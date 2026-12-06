@@ -84,6 +84,7 @@ function head({ path, title, description, noindex, type = "website", crumbs = []
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${SITE.name}: ${SITE.tagline}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:site" content="@_solo_engineer" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,

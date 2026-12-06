@@ -324,7 +324,7 @@ function End() {
         <div style={{ opacity: c, fontSize: 40, color: "var(--cz-text)" }}>cozy-ui.solo.engineer</div>
         <div style={{ opacity: c, fontSize: 30, color: "var(--cz-text-muted)" }}>MIT · 30 components · shadcn/ui · Liquid Glass</div>
         <div className="cz-button cz-button--reward cz-button--lg" data-force={local >= 70 && local < 77 ? "active" : undefined} style={{ opacity: spring({ frame: local - 44, fps, config: { damping: 12 } }), scale: 0.8 + 0.2 * spring({ frame: local - 44, fps, config: { damping: 10 } }), zoom: 1.5, marginTop: 6, fontFamily: "inherit" }}>
-          Customize it for your brand · DM @_trou3 on X
+          Customize it for your brand · DM @_solo_engineer on X
         </div>
       </AbsoluteFill>
     </SceneFade>

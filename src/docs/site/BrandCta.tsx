@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 
 /** Where people ask for a custom brand version of the kit. */
-export const BRAND_CTA_URL = "https://x.com/_trou3";
-export const BRAND_CTA_LABEL = "DM @_trou3 on X";
+export const BRAND_CTA_URL = "https://x.com/_solo_engineer";
+export const BRAND_CTA_LABEL = "DM @_solo_engineer on X";
 
 export function BrandCta({ compact = false }: { compact?: boolean }) {
   if (compact) return <a href={BRAND_CTA_URL} rel="noopener">Customize for your brand</a>;

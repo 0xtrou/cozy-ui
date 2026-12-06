@@ -310,7 +310,7 @@ Play them in the browser; the source is one file each.
 
 ## Customize it for your brand
 
-Need Cozy UI in your own colours, type and material, or components your product needs? DM [@_trou3 on X](https://x.com/_trou3).
+Need Cozy UI in your own colours, type and material, or components your product needs? DM [@_solo_engineer on X](https://x.com/_solo_engineer).
 
 ## Contributing
 
