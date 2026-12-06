@@ -1,6 +1,6 @@
 # Cozy UI
 
-> Cozy UI is an open-source (MIT) set of 35 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+> Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
 
 Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/0xtrou/cozy-ui
 
@@ -138,6 +138,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info.md): A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list. Exports: `CharacterInfo`.
 - [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery.md): A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next. Exports: `Gallery`.
 - [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card.md): Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder. Exports: `ItemCard`, `CardHand`, `CardGrid`, `DEFAULT_ELEMENTS`.
+- [Game Map](https://0xtrou.github.io/cozy-ui/docs/components/game-map.md): A world map and a HUD minimap that share one set of data: pins, regions, clouds over places not yet found, dashed quest routes and the player. Drag, scroll, pinch or use the keyboard to move; click a pin for a popup. Everything is in your game's own units, so markers come straight from game state. Exports: `GameMap`, `MiniMap`.
 
 ## Optional
 
@@ -147,4 +148,4 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Memory Match (demo game)](https://0xtrou.github.io/cozy-ui/demos/memory-match.md): Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars.
 - [Bop the Mole (demo game)](https://0xtrou.github.io/cozy-ui/demos/bop-the-mole.md): Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog.
 - [Character Screen (block)](https://0xtrou.github.io/cozy-ui/blocks/character-screen.md): A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab.
-- [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet.
+- [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet.

@@ -1,1 +1,0 @@
-import{t as e}from"./item-card-BOHyrcwl.js";import{CARDS as t}from"./game-data-wwYsRp-A.js";import{q as n}from"./index-BF95GMNI.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full`,cards:t,size:150,ownedIds:[`carp`,`pumpkin`,`lantern`,`sprout`,`hat`]})}export{i as default};

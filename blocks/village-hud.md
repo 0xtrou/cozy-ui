@@ -1,6 +1,6 @@
 # Village HUD
 
-A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet. Tap Harvest, then pick a card.
+A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet. Tap Harvest, then pick a card.
 
 ## Source
 
@@ -8,9 +8,15 @@ A game HUD over a little village scene built only from Cozy UI parts: resource c
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { GameMap, MiniMap } from "@/components/ui/game-map";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Coin, Grain, Scene, Sprout, Tools, Tree } from "@/docs/art";
+import { VillageMapArt } from "@/docs/art/map";
+import { KINDS, MAP_H, MAP_W, MARKERS, REGIONS, ROUTE } from "./map-data";
+
+const world = { mapWidth: MAP_W, mapHeight: MAP_H, background: <VillageMapArt />, markers: MARKERS, regions: REGIONS, paths: ROUTE, kinds: KINDS, player: { x: 520, y: 300, heading: 135, label: "You" } };
 
 const perks = [
   { Icon: Sprout, title: "Wider paddy", text: "Rice plots yield 20% more grain." },
@@ -26,6 +32,7 @@ export default function VillageHud() {
   const [ready, setReady] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
   const [showPick, setShowPick] = useState(true);
+  const [mapOpen, setMapOpen] = useState(false);
 
   return (
     <div className="@container w-full">
@@ -45,6 +52,19 @@ export default function VillageHud() {
           <Progress value={xp} size="sm" className="w-20 sm:w-28" aria-label="Experience" />
         </div>
       </div>
+
+      {/* minimap: click to open the village map */}
+      <div className="absolute right-4 top-3 hidden @md:block">
+        <MiniMap {...world} size={128} zoom={0.7} zoomControls={false} onOpen={() => setMapOpen(true)} />
+      </div>
+      <Button size="sm" variant="outline" className="absolute right-3 top-3 @md:hidden" onClick={() => setMapOpen(true)}>Map</Button>
+      <Dialog open={mapOpen} onOpenChange={setMapOpen}>
+        <DialogContent style={{ width: "min(94vw, 960px)", maxWidth: "none" }}>
+          <DialogTitle>Village map</DialogTitle>
+          <DialogDescription>Click a pin to see what is there.</DialogDescription>
+          <GameMap {...world} search height="min(62vh, 520px)" />
+        </DialogContent>
+      </Dialog>
 
       {/* floating harvest button above the house */}
       {ready && (
