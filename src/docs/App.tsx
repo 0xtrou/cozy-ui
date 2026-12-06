@@ -1,0 +1,143 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { blocks, components, demos, pageByPath, pages, SITE } from "./content";
+import { StageLoading } from "./site/StageLoading";
+
+// One chunk per page: a visitor downloads the shell plus the page they open.
+const ComponentPage = lazy(() => import("./pages/ComponentPage").then((m) => ({ default: m.ComponentPage })));
+const Home = lazy(() => import("./pages/Home").then((m) => ({ default: m.Home })));
+const Introduction = lazy(() => import("./pages/Introduction").then((m) => ({ default: m.Introduction })));
+const Installation = lazy(() => import("./pages/Installation").then((m) => ({ default: m.Installation })));
+const Palettes = lazy(() => import("./pages/Palettes").then((m) => ({ default: m.Palettes })));
+const Motion = lazy(() => import("./pages/Motion").then((m) => ({ default: m.Motion })));
+const Materials = lazy(() => import("./pages/Materials").then((m) => ({ default: m.Materials })));
+const Tokens = lazy(() => import("./pages/Tokens").then((m) => ({ default: m.Tokens })));
+const ExamplePage = lazy(() => import("./pages/ExamplePage").then((m) => ({ default: m.ExamplePage })));
+const Mcp = lazy(() => import("./pages/Mcp").then((m) => ({ default: m.Mcp })));
+const Unity = lazy(() => import("./pages/Unity").then((m) => ({ default: m.Unity })));
+// Not needed for the first paint: loaded on demand.
+const CommandMenu = lazy(() => import("./site/CommandMenu"));
+const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
+import { Footer } from "./site/Footer";
+import { Header } from "./site/Header";
+import { Sidebar } from "./site/Sidebar";
+import { Toc } from "./site/Toc";
+import { Link, RouterProvider, useRouter, withBase } from "./site/router";
+import { setPalette } from "./site/palette";
+
+/** Toasts mount after hydration in their own component, so the page itself never re-renders for them. */
+function LazyToaster() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? <Suspense fallback={null}><Toaster /></Suspense> : null;
+}
+
+function DocContent({ path }: { path: string }) {
+  const comp = components.find((c) => `/docs/components/${c.slug}` === path);
+  if (comp) return <ComponentPage key={comp.slug} doc={comp} />;
+  if (demos.some((d) => `/demos/${d.slug}` === path) || blocks.some((b) => `/blocks/${b.slug}` === path)) return <ExamplePage path={path} />;
+  switch (path) {
+    case "/docs": return <Introduction />;
+    case "/docs/installation": return <Installation />;
+    case "/docs/palettes": return <Palettes onPick={setPalette} />;
+    case "/docs/motion": return <Motion />;
+    case "/docs/materials": return <Materials />;
+    case "/docs/tokens": return <Tokens />;
+    case "/docs/unity": return <Unity />;
+    case "/docs/mcp": return <Mcp />;
+    default:
+      return (
+        <>
+          <h1 className="doc-h1">Page not found</h1>
+          <p className="doc-lead">That page doesn’t exist. Try the search (⌘K) or start from the <Link to="/docs">introduction</Link>.</p>
+        </>
+      );
+  }
+}
+
+function Shell() {
+  const { path } = useRouter();
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [searchLoaded, setSearchLoaded] = useState(false);
+  const openSearch = () => { setSearchLoaded(true); setSearch(true); };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable;
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        openSearch();
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  const page = pageByPath(path);
+
+  useEffect(() => {
+    setMenu(false);
+    const title = path === "/" ? `${SITE.name}: ${SITE.tagline}` : page?.group === "Components" ? `${page.title}: cozy 3D React component for shadcn/ui · ${SITE.name}` : `${page?.title ?? "Not found"} · ${SITE.name}`;
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", page?.description ?? SITE.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `${SITE.url}${path === "/" ? "/" : `${path}/`}`);
+  }, [path, page]);
+
+  const idx = page ? pages.indexOf(page) : -1;
+  const prev = idx > 0 ? pages[idx - 1] : undefined;
+  const next = idx >= 0 ? pages[idx + 1] : undefined;
+  const isHome = path === "/";
+
+  return (
+    <>
+      <LazyToaster />
+      <a href="#main" className="skip-link">Skip to content</a>
+      <div className="site-shell">
+        <Header onSearch={openSearch} menuOpen={menu} onMenu={() => setMenu((m) => !m)} />
+        {searchLoaded && <Suspense fallback={null}><CommandMenu open={search} setOpen={setSearch} /></Suspense>}
+        {isHome ? (
+          <main id="main" className="site-container">
+            {menu && <Sidebar open onNavigate={() => setMenu(false)} />}
+            <Suspense fallback={<StageLoading />}>
+              <Home />
+            </Suspense>
+          </main>
+        ) : (
+          <div className="site-container doc-layout">
+            <Sidebar open={menu} onNavigate={() => setMenu(false)} />
+            <main id="main" className="doc-main">
+              <Breadcrumb className="mb-4">
+                <BreadcrumbList>
+                  <BreadcrumbItem><BreadcrumbLink asChild><Link to={path.startsWith("/blocks") ? "/blocks/village-hud" : path.startsWith("/demos") ? "/demos/tiny-farm" : "/docs"}>{path.startsWith("/blocks") ? "Blocks" : path.startsWith("/demos") ? "Demos" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
+                  {page?.group === "Components" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  {page && path !== "/docs" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{page.title}</BreadcrumbPage></BreadcrumbItem></>)}
+                </BreadcrumbList>
+              </Breadcrumb>
+              <article className="doc-article">
+                <Suspense fallback={<StageLoading />}>
+                  <DocContent path={path} />
+                </Suspense>
+              </article>
+              <nav className="doc-pager" aria-label="Previous and next page">
+                {prev ? <Link className="doc-pager__card" to={prev.path}><span>Previous</span>{prev.title}</Link> : <span />}
+                {next ? <Link className="doc-pager__card doc-pager__card--next" to={next.path}><span>Next</span>{next.title}</Link> : <span />}
+              </nav>
+            </main>
+            <Toc />
+          </div>
+        )}
+        <Footer />
+      </div>
+    </>
+  );
+}
+
+export function App({ path }: { path: string }) {
+  return (
+    <RouterProvider initialPath={path}>
+      <Shell />
+    </RouterProvider>
+  );
+}
+
+export { withBase };

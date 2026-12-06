@@ -1,0 +1,36 @@
+name: Feature or component request
+description: Ask for a new component, variant, palette or improvement.
+title: "feat(<component>): "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request?
+      options: [New component, New variant or prop, Palette or tokens, Motion, Accessibility, Docs or demos, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: The use case. What are you building, and what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How it could work. API ideas, a sketch or a reference from shadcn/ui or Radix are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open a pull request for this.

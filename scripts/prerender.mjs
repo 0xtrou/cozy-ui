@@ -1,0 +1,301 @@
+// Static site generation for GitHub Pages: one real HTML file per route, with its own
+// title, description, canonical URL, Open Graph / Twitter tags and JSON-LD, plus
+// sitemap.xml, robots.txt, 404.html, llms.txt and llms-full.txt (for AI search engines), and a
+// Markdown twin of every docs page (<path>.md, linked from llms.txt and each page's head).
+// Run after `vite build` and `vite build --ssr src/entry-server.tsx --outDir dist-ssr`.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { articleToMarkdown } from "./html-to-md.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const ssr = await import(pathToFileURL(join(root, "dist-ssr/entry-server.js")).href);
+const { render, pages, SITE, COMPONENT_SECTIONS, components, demos, blocks, faq, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } = ssr;
+const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
+const base = "/cozy-ui/";
+// The AI agent install prompt: one source, shared with the docs pages and the READMEs.
+const agentPrompt = readFileSync(join(root, "src/docs/agent-prompt.md"), "utf8").trim();
+
+// ---- performance: inline the (single, global) stylesheet so the first paint needs no extra request,
+//      and preload the body font. Pages are ~20 KB gzip heavier, but nothing blocks rendering.
+let template = readFileSync(join(dist, "index.html"), "utf8");
+template = template.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/, (_, href) => {
+  const css = readFileSync(join(dist, href.replace(base, "")), "utf8");
+  return `<style>${css}</style>`;
+});
+// Both weights are above the fold: ExtraLight for the h1 (the LCP element), Regular for everything else.
+const fontPreload = readdirSync(join(dist, "assets"))
+  .filter((f) => /^Nunito-(ExtraLight|Regular).*\.woff2$/.test(f))
+  .map((f) => `<link rel="preload" href="${base}assets/${f}" as="font" type="font/woff2" crossorigin />`)
+  .join("\n    ");
+
+// ---- modulepreload: the JS chunks a route needs, from the build manifest, so they download in parallel
+const pageFile = {
+  "/": "src/docs/pages/Home.tsx", "/docs": "src/docs/pages/Introduction.tsx", "/docs/installation": "src/docs/pages/Installation.tsx",
+  "/docs/palettes": "src/docs/pages/Palettes.tsx", "/docs/motion": "src/docs/pages/Motion.tsx", "/docs/materials": "src/docs/pages/Materials.tsx", "/docs/tokens": "src/docs/pages/Tokens.tsx",
+  "/docs/unity": "src/docs/pages/Unity.tsx", "/docs/mcp": "src/docs/pages/Mcp.tsx",
+};
+function routeFiles(path) {
+  if (pageFile[path]) return [pageFile[path], ...(path === "/" ? [exampleFile("block-village-hud")] : [])];
+  const comp = components.find((c) => `/docs/components/${c.slug}` === path);
+  if (comp) return ["src/docs/pages/ComponentPage.tsx", ...comp.examples.map((e) => exampleFile(e.id))];
+  const demo = demos.find((d) => `/demos/${d.slug}` === path);
+  if (demo) return ["src/docs/pages/ExamplePage.tsx", exampleFile(demo.example)];
+  const block = blocks.find((b) => `/blocks/${b.slug}` === path);
+  if (block) return ["src/docs/pages/ExamplePage.tsx", exampleFile(block.example)];
+  return [];
+}
+const entryKey = Object.keys(manifest).find((k) => manifest[k].isEntry);
+const entryChunks = new Set([manifest[entryKey].file, ...(manifest[entryKey].imports ?? []).map((k) => manifest[k].file)]);
+function preloads(path) {
+  const seen = new Set();
+  const walk = (key) => {
+    const m = manifest[key];
+    if (!m || seen.has(m.file)) return;
+    seen.add(m.file);
+    (m.imports ?? []).forEach(walk);
+  };
+  routeFiles(path).forEach(walk);
+  return [...seen].filter((f) => !entryChunks.has(f) && f.endsWith(".js")).map((f) => `<link rel="modulepreload" href="${base}${f}" />`).join("\n    ");
+}
+const today = new Date().toISOString().slice(0, 10);
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const url = (path) => `${SITE.url}${path === "/" ? "/" : `${path}/`}`;
+const json = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
+
+const mdUrl = (path) => `${SITE.url}${path}.md`;
+
+function head({ path, title, description, noindex, type = "website", crumbs = [], extra = [], md = false }) {
+  const image = `${SITE.url}/og.png`;
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<link rel="canonical" href="${url(path)}" />`,
+    noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    `<meta property="og:type" content="${type}" />`,
+    `<meta property="og:site_name" content="${SITE.name}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${url(path)}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${SITE.name}: ${SITE.tagline}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+    `<meta name="twitter:image" content="${image}" />`,
+    `<link rel="alternate" type="text/plain" title="llms.txt" href="${SITE.url}/llms.txt" />`,
+    md ? `<link rel="alternate" type="text/markdown" title="Markdown" href="${mdUrl(path)}" />` : "",
+    crumbs.length
+      ? json({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: url(c.path) })),
+        })
+      : "",
+    ...extra,
+  ].filter(Boolean).join("\n    ");
+}
+
+function write(path, html) {
+  const file = path === "/" ? join(dist, "index.html") : join(dist, path.slice(1), "index.html");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+const page = async (path, h, body) => template.replace("<!--app-head-->", `${h}\n    ${fontPreload}\n    ${preloads(path)}`).replace("<!--app-html-->", body ?? (await render(path)));
+
+// ---- home
+const software = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: SITE.name,
+  description: SITE.description,
+  url: url("/"),
+  codeRepository: SITE.repo,
+  license: "https://opensource.org/licenses/MIT",
+  programmingLanguage: ["TypeScript", "React", "CSS"],
+  runtimePlatform: "Web browser",
+  keywords: "shadcn/ui, React components, Radix UI, Tailwind CSS, 3D UI, cozy UI, game UI, design system, data table",
+};
+const website = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: url("/"), description: SITE.description };
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+write("/", await page("/", head({ path: "/", title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description, extra: [json(website), json(software), json(faqLd)] })));
+
+// ---- docs pages
+const bodies = new Map(); // path -> rendered HTML, reused for the Markdown twins
+for (const p of pages) {
+  const crumbs = [{ name: p.group === "Blocks" ? "Blocks" : p.group === "Demos" ? "Demos" : "Docs", path: p.group === "Blocks" ? "/blocks/village-hud" : p.group === "Demos" ? "/demos/tiny-farm" : "/docs" }];
+  if (p.group === "Components") crumbs.push({ name: "Components", path: "/docs/components/button" });
+  if (p.path !== "/docs") crumbs.push({ name: p.title, path: p.path });
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: `${p.title} · ${SITE.name}`,
+    description: p.description,
+    url: url(p.path),
+    dateModified: today,
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: url("/") },
+    about: p.group === "Components" ? `${p.title} React component for shadcn/ui` : p.title,
+  };
+  const title = p.group === "Components" ? `${p.title}: cozy 3D React component for shadcn/ui · ${SITE.name}` : `${p.title} · ${SITE.name}`;
+  const body = await render(p.path);
+  bodies.set(p.path, body);
+  write(p.path, await page(p.path, head({ path: p.path, title, description: p.description, type: "article", crumbs, extra: [json(article)], md: true }), body));
+}
+
+// ---- 404 (GitHub Pages serves it for unknown paths; the client router takes over)
+writeFileSync(join(dist, "404.html"), await page("/404", head({ path: "/404", title: `Page not found · ${SITE.name}`, description: SITE.description, noindex: true })));
+
+// ---- sitemap, robots
+const all = ["/", ...pages.map((p) => p.path)];
+writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${all.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${today}</lastmod><priority>${p === "/" ? "1.0" : p.startsWith("/docs/components") ? "0.8" : "0.7"}</priority></url>`).join("\n")}
+</urlset>
+`);
+writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+
+// ---- llms.txt (https://llmstxt.org) and the full text version
+const gs = pages.filter((p) => p.group === "Getting started");
+const comps = pages.filter((p) => p.group === "Components");
+
+
+const full = [`# ${SITE.name} — full reference\n\n${SITE.description}\n\nRegistry: ${REGISTRY_URL}/{name}.json (namespace ${REGISTRY_NAMESPACE}). License: MIT.\n`];
+full.push(`## Installation
+
+### npm package (React 18 or 19, no Tailwind needed)
+
+1. \`npm install @0xtrou/cozy-ui\`
+2. In the root entry file (Vite: src/main.tsx; Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Remix / React Router: app/root.tsx): \`import "@0xtrou/cozy-ui/fonts.css";\` and \`import "@0xtrou/cozy-ui/styles.css";\`. On Tailwind CSS v4, import \`@0xtrou/cozy-ui/cozy.css\` instead of \`styles.css\`.
+3. \`import { Button, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";\` (or one component: \`@0xtrou/cozy-ui/button\`). Mount \`<Toaster />\` once for toasts; wrap the app in \`<TooltipProvider>\` for tooltips.
+
+### shadcn registry (shadcn/ui with Tailwind CSS v4; the source is copied into your repo)
+
+1. \`npx shadcn@latest init\` if there is no components.json.
+2. In components.json: \`{ "registries": { "${REGISTRY_NAMESPACE}": "${REGISTRY_URL}/{name}.json" } }\`.
+3. \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme\` and \`npm install @fontsource/nunito\`.
+4. In the global CSS file (for example app/globals.css) after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\` (cozy-theme writes styles/cozy.css; use the relative path to it).
+5. Add components: \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/button\`.
+
+### CSS only (Vue, Svelte, plain HTML)
+
+\`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />\` and \`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />\`, then classes such as \`<button class="cz-button cz-button--reward">\`.
+
+### Every path
+
+Give the page the kit's look: \`body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-font-family); }\`. Palettes: \`<html data-palette="village|meadow|lotus|river|lantern">\`. Liquid Glass: \`data-material="glass"\`.
+
+### Agent install prompt
+
+~~~~text
+${agentPrompt}
+~~~~
+`);
+full.push(`## FAQ\n\n${faq.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}\n`);
+const mcpComponents = [];
+const exportsBySlug = new Map(); // slug -> exported names, for llms.txt
+for (const c of components) {
+  const parts = [`## ${c.title}\n\n${c.description}\n\nDocs: ${url(`/docs/components/${c.slug}`)}\n\nInstall: \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/${c.file}\``];
+  parts.push(`### Usage\n\n\`\`\`tsx\n${c.usage}\n\`\`\``);
+  if (c.props?.length) parts.push(`### Props\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n${c.props.map((p) => `| ${p.name} | \`${p.type.replace(/\|/g, "\\|")}\` | ${p.default ? `\`${p.default}\`` : "–"} | ${p.description} |`).join("\n")}`);
+  if (c.notes?.length) parts.push(c.notes.join("\n\n"));
+  parts.push(`### Example\n\n\`\`\`tsx\n${await example(c.examples[0].id).loadCode()}\n\`\`\``);
+  parts.push(`### Source (components/ui/${c.file}.tsx)\n\n\`\`\`tsx\n${await loadUiSource(c.file)}\n\`\`\``);
+  full.push(parts.join("\n\n") + "\n");
+  const src = await loadUiSource(c.file);
+  const exportNames = [
+    ...(src.match(/^export \{([^}]*)\}/m)?.[1] ?? "").split(","),
+    ...[...src.matchAll(/^export (?:function|const) ([A-Z]\w*)/gm)].map((m) => m[1]),
+  ].map((x) => x.trim()).filter(Boolean);
+  const exportsLine = exportNames.join(", ");
+  exportsBySlug.set(c.slug, exportNames.filter((x) => !/Variants$/.test(x)));
+  mcpComponents.push({
+    slug: c.slug, title: c.title, file: c.file, description: c.description,
+    exports: exportNames.filter((x) => !/Variants$/.test(x)).slice(0, 6),
+    markdown: parts.join("\n\n").replace(/^## /, "# ") + `\n\nnpm: \`import { ${exportsLine} } from "@0xtrou/cozy-ui"\` (after \`npm install @0xtrou/cozy-ui\` and \`import "@0xtrou/cozy-ui/styles.css"\`).`,
+  });
+}
+
+// ---- data for the MCP server package (packages/cozy-ui-mcp/data.json)
+const palettesMd = `# Palettes\n\nSet one with \`<html data-palette="…">\` or on any element to theme a section. With no attribute the page follows the system (Village in light mode, Lantern in dark mode).\n\n${Object.entries(ssr.tokens.palettes).map(([k, p]) => `## ${p.label} (\`${k}\`, ${p.scheme})\n\n${p.description}\n\n${Object.entries(p.colors).map(([r, v]) => `- \`--cz-${r}\`: ${v}`).join("\n")}`).join("\n\n")}\n`;
+// ---- Markdown twins of every docs page (<path>.md). Components reuse the MCP / llms-full markdown;
+//      the other pages are converted from their prerendered HTML.
+const link = (href) => (href.startsWith("#") ? href : href.startsWith(base) ? `${SITE.url}/${href.slice(base.length)}` : href);
+let twins = 0;
+const guideMd = new Map(); // path -> Markdown, for llms-full.txt
+for (const p of pages) {
+  const comp = mcpComponents.find((c) => `/docs/components/${c.slug}` === p.path);
+  let md;
+  if (comp) md = `${comp.markdown}\n`;
+  else {
+    md = articleToMarkdown(bodies.get(p.path), (h) => (h.startsWith("#") ? `${url(p.path)}${h}` : link(h)));
+    if (p.path === "/docs/palettes") md += `\n## Colour roles\n\n${palettesMd.split("\n## ").slice(1).map((x) => `### ${x}`).join("\n")}`;
+    const ex = demos.find((d) => `/demos/${d.slug}` === p.path) ?? blocks.find((b) => `/blocks/${b.slug}` === p.path);
+    if (ex) md += `\n## Source\n\n\`\`\`tsx\n${await example(ex.example).loadCode()}\n\`\`\`\n`;
+    md += `\nDocs: ${url(p.path)}\n`;
+  }
+  guideMd.set(p.path, md);
+  writeFileSync(join(dist, `${p.path.slice(1)}.md`), md);
+  twins++;
+}
+
+// The guide pages (palettes, materials, motion, tokens, …) go into llms-full.txt too, one heading level down.
+const demote = (md) => { let fenced = false; return md.split("\n").map((l) => { if (/^(```|~~~~)/.test(l)) fenced = !fenced; return !fenced && /^#{1,5} /.test(l) ? `#${l}` : l; }).join("\n"); };
+full.splice(2, 0, `## Guides\n\n${gs.filter((p) => p.path !== "/docs/installation").map((p) => demote(guideMd.get(p.path))).join("\n")}`);
+writeFileSync(join(dist, "llms-full.txt"), full.join("\n"));
+
+const others = pages.filter((p) => p.group === "Demos" || p.group === "Blocks");
+const item = (p) => `- [${p.title}](${mdUrl(p.path)}): ${p.description}`;
+const llms = `# ${SITE.name}
+
+> ${SITE.description}
+
+Every docs page below links to its Markdown version (\`<page>.md\`). The HTML page is the same URL without \`.md\`, with a trailing slash. License: MIT. Source: ${SITE.repo}
+
+Quick install:
+
+- npm (React 18 or 19, no Tailwind needed): \`npm install @0xtrou/cozy-ui\`, then in the root entry file \`import "@0xtrou/cozy-ui/fonts.css"\` and \`import "@0xtrou/cozy-ui/styles.css"\` (on Tailwind CSS v4 import \`@0xtrou/cozy-ui/cozy.css\` instead of \`styles.css\`). Components: \`import { Button } from "@0xtrou/cozy-ui"\` or \`from "@0xtrou/cozy-ui/button"\`. Mount \`<Toaster />\` once for \`toast\`; wrap the app in \`<TooltipProvider>\` for tooltips.
+- shadcn registry (components.json and Tailwind CSS v4): add \`"registries": { "${REGISTRY_NAMESPACE}": "${REGISTRY_URL}/{name}.json" }\` to components.json, run \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/<component>\` and \`npm install @fontsource/nunito\`, then in the global CSS after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\`.
+- CSS only (any stack): \`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />\` and \`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />\`, then classes such as \`cz-button cz-button--reward\`.
+- Palettes: \`<html data-palette="village|meadow|lotus|river|lantern">\`. Liquid Glass: \`data-material="glass"\` on the page or a section.
+- MCP server: \`claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp\`, or \`{ "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }\` in other clients.
+
+## Agent install prompt
+
+Paste this into an AI coding agent to install Cozy UI in a project:
+
+~~~~text
+${agentPrompt}
+~~~~
+
+## Docs
+
+${gs.map(item).join("\n")}
+
+## Components
+
+${COMPONENT_SECTIONS.map(([section, slugs]) => `### ${section}\n\n${slugs.map((slug) => {
+  return `${item(comps.find((p) => p.slug === slug))} Exports: ${exportsBySlug.get(slug).map((x) => `\`${x}\``).join(", ")}.`;
+}).join("\n")}`).join("\n\n")}
+
+## Optional
+
+- [Full text for LLMs](${SITE.url}/llms-full.txt): every component with install command, usage, props, an example and source.
+- [Registry index](${REGISTRY_URL}/registry.json)
+${others.map((p) => `- [${p.title} (${p.group === "Demos" ? "demo game" : "block"})](${mdUrl(p.path)}): ${p.description}`).join("\n")}
+`;
+writeFileSync(join(dist, "llms.txt"), llms);
+
+writeFileSync(join(root, "packages/cozy-ui-mcp/data.json"), JSON.stringify({
+  version: today, namespace: REGISTRY_NAMESPACE, registryUrl: REGISTRY_URL, site: SITE.url,
+  overview: llms, install: full[1], palettes: palettesMd, tokens: ssr.tokens, components: mcpComponents,
+}));
+
+console.log(`prerendered ${all.length} pages + 404, ${twins} Markdown twins, sitemap.xml, robots.txt, llms.txt, llms-full.txt`);

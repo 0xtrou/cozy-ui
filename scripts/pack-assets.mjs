@@ -1,0 +1,22 @@
+// Copies the non-JS assets into packages/cozy-ui/dist and checks the package layout.
+import { copyFileSync, mkdirSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = join(root, "packages/cozy-ui");
+const dist = join(pkg, "dist");
+for (const f of readdirSync(dist)) if (f.startsWith("__styles")) rmSync(join(dist, f));
+mkdirSync(join(dist, "fonts"), { recursive: true });
+copyFileSync(join(root, "public/r/cozy.css"), join(dist, "cozy.css"));
+copyFileSync(join(root, "src/tokens/tokens.json"), join(dist, "tokens.json"));
+for (const f of ["Nunito-Regular.woff2", "Nunito-ExtraLight.woff2", "OFL.txt"]) copyFileSync(join(root, "src/fonts", f), join(dist, "fonts", f));
+writeFileSync(join(dist, "fonts.css"), `/* Nunito (SIL OFL 1.1, fonts/OFL.txt), Latin + Vietnamese subset, for Cozy UI. */
+@font-face { font-family: "Nunito"; src: url("./fonts/Nunito-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("./fonts/Nunito-ExtraLight.woff2") format("woff2"); font-weight: 200; font-display: swap; }
+`);
+copyFileSync(join(root, "LICENSE"), join(pkg, "LICENSE"));
+for (const f of ["index.js", "components/ui/button.js", "components/ui/data-table.js", "lib/utils.js", "styles.css", "cozy.css", "fonts.css", "tokens.json", "types/index.d.ts", "types/components/ui/button.d.ts"]) {
+  if (!existsSync(join(dist, f))) throw new Error(`missing dist/${f}`);
+}
+console.log("package assets ready in packages/cozy-ui/dist");

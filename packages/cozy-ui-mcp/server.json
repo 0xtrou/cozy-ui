@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.0xtrou/cozy-ui-mcp",
+  "description": "Cozy UI React component docs, props, install commands and design tokens for AI assistants.",
+  "repository": {
+    "url": "https://github.com/0xtrou/cozy-ui",
+    "source": "github",
+    "subfolder": "packages/cozy-ui-mcp"
+  },
+  "websiteUrl": "https://0xtrou.github.io/cozy-ui/docs/mcp/",
+  "version": "0.1.4",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@0xtrou/cozy-ui-mcp",
+      "version": "0.1.4",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

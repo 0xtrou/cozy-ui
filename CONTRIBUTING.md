@@ -1,0 +1,65 @@
+# Contributing to Cozy UI
+
+Thanks for helping! Bug reports, component ideas and pull requests are all welcome.
+
+## Issues
+
+Use the templates when you [open an issue](https://github.com/0xtrou/cozy-ui/issues/new/choose):
+
+- **Bug report**: the component, what happened vs what you expected, steps to reproduce (a CodeSandbox or StackBlitz link helps a lot), your browser, framework and versions.
+- **Feature or component request**: the problem it solves, a proposed API, and alternatives you considered.
+
+## Pull requests
+
+1. Fork, then branch from `main`.
+2. `pnpm install`, then `pnpm dev` for the docs at http://localhost:5173/cozy-ui/.
+3. Follow the [component rules](#adding-a-component) below.
+4. Before pushing: `pnpm build && pnpm contrast && pnpm test`.
+5. Open the PR and fill in the template. A check reads it:
+   - **Title** in [Conventional Commits](https://www.conventionalcommits.org/) form: `fix(slider): thumb jumps on touch`, `feat(data-table): column resizing`, `docs: …`. Add `!` for a breaking change.
+   - **Summary** of what changes and why.
+   - **Type of change**: tick at least one.
+   - **Bug fix** → link the issue (or write “no issue”), steps to reproduce, root cause and the fix.
+   - **New component or feature** → what it adds, why, and the API.
+   - **Visual, motion or component change** → screenshots, before and after, at 390 px and 1280 px, light and Lantern (dark).
+   - **Breaking change** → what breaks and how to migrate.
+   - **Checklist**: `pnpm build` and `pnpm contrast` ticked at least.
+
+Run the same check locally: `PR_TITLE="fix(slider): …" pnpm check-pr path/to/description.md`.
+
+## Project layout
+
+| Path | What |
+|---|---|
+| `src/tokens/tokens.json` | Source of truth: base tokens and the five palettes. |
+| `src/styles/components.css` | Component skins and motion as plain classes (`cz-button`, `cz-card`, …). |
+| `public/r/cozy.css` | Generated: tokens + skins in one file, what users install. |
+| `src/components/ui/` | The components (shadcn APIs). |
+| `src/docs/` | The documentation site. |
+| `registry.json` → `public/r/*.json` | shadcn registry, built by `shadcn build`. |
+| `scripts/` | Tokens, contrast check, prerender (SEO), logo and social card. |
+
+## Develop
+
+```bash
+pnpm install
+pnpm dev        # docs at http://localhost:5173/cozy-ui/
+pnpm build      # tokens, registry, type check, static site with prerendered pages in dist/
+pnpm contrast   # WCAG AA check for every palette
+pnpm test       # PR template checks
+pnpm build:package  # the npm package in packages/cozy-ui/dist
+```
+
+Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
+
+The site deploys to GitHub Pages from `main` (`.github/workflows/pages.yml`).
+
+## Adding a component
+
+1. Write it on a Radix primitive in `src/components/ui/`, following shadcn's API.
+2. Style it as a `cz-<name>` block in `src/styles/components.css`, using only `--cz-*` variables. Raised blocks use `background: var(--cz-shadow-plastic), <face>` and the `rim, bevel, wall, outline, contact` shadow stack; wells use `--cz-shadow-well`. Animate `translate`, `scale` and `rotate`, not `transform`.
+3. Add it to `registry.json`, and to `src/docs/content.ts` with examples in `src/docs/examples/`.
+4. `pnpm build && pnpm contrast`, then check it at 390 px.
+
+
+By contributing you agree that your work is released under the [MIT license](LICENSE).

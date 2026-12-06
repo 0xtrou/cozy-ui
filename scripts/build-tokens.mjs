@@ -1,0 +1,65 @@
+// Turns src/tokens/tokens.json into CSS:
+//   src/styles/tokens.css  — base tokens, every palette, shadcn variable bridge (imported by the docs)
+//   public/r/cozy.css      — tokens.css + components.css + glass.css in one file (what users copy or install)
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tokens = JSON.parse(readFileSync(join(root, "src/tokens/tokens.json"), "utf8"));
+const out = [];
+const decl = (name, value, note) => `  --cz-${name}: ${value};${note ? ` /* ${note} */` : ""}`;
+
+const palette = (p, indent = "") =>
+  [`${indent}  color-scheme: ${p.scheme};`, ...Object.entries(p.colors).map(([k, v]) => indent + decl(k, v))].join("\n");
+
+// shadcn/ui variables point at the active palette, so stock shadcn components follow it too.
+const bridge = {
+  background: "page", foreground: "text", card: "surface", "card-foreground": "text",
+  popover: "surface", "popover-foreground": "text", primary: "primary", "primary-foreground": "primary-text",
+  secondary: "secondary", "secondary-foreground": "secondary-text", muted: "surface-sunken",
+  "muted-foreground": "text-muted", accent: "accent", "accent-foreground": "accent-text",
+  destructive: "danger", border: "outline", input: "outline", ring: "ring",
+};
+
+out.push("/* Cozy UI tokens. GENERATED from src/tokens/tokens.json by scripts/build-tokens.mjs. Do not edit. */", "");
+out.push(":root {");
+for (const [group, entries] of Object.entries(tokens.base)) {
+  for (const [name, { value, note }] of Object.entries(entries)) out.push(decl(`${group}-${name}`, value, note));
+}
+out.push("  --radius: var(--cz-radius-md);", "}", "");
+
+const names = Object.keys(tokens.palettes);
+const dark = names.find((n) => tokens.palettes[n].scheme === "dark");
+out.push(`/* default palette: ${names[0]} */`, `:root {`, palette(tokens.palettes[names[0]]), "}", "");
+if (dark) {
+  out.push(
+    `/* follow the system dark setting unless a palette or data-theme="light" is set */`,
+    `@media (prefers-color-scheme: dark) {`,
+    `  :root:not([data-theme="light"]):not([data-palette]) {`,
+    palette(tokens.palettes[dark], "  "),
+    "  }",
+    "}",
+    `:root[data-theme="dark"]:not([data-palette]) {`,
+    palette(tokens.palettes[dark]),
+    "}",
+    "",
+  );
+}
+for (const n of names) out.push(`[data-palette="${n}"] {`, palette(tokens.palettes[n]), "}", "");
+
+// A nested data-material="plastic" area restores the plastic shading tokens that glass overrides.
+out.push('[data-material="plastic"] {');
+for (const k of ["plastic", "rim", "bevel", "specular"]) out.push(decl(`shadow-${k}`, tokens.base.shadow[k].value));
+out.push("}", "");
+
+out.push(":root, [data-palette] {");
+for (const [k, v] of Object.entries(bridge)) out.push(`  --${k}: var(--cz-${v});`);
+out.push("}", "");
+
+const css = out.join("\n");
+writeFileSync(join(root, "src/styles/tokens.css"), css);
+const components = readFileSync(join(root, "src/styles/components.css"), "utf8") + "\n" + readFileSync(join(root, "src/styles/glass.css"), "utf8");
+mkdirSync(join(root, "public/r"), { recursive: true });
+writeFileSync(join(root, "public/r/cozy.css"), `${css}\n${components}`);
+console.log(`tokens: ${names.length} palettes -> src/styles/tokens.css, public/r/cozy.css`);

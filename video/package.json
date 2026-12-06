@@ -1,0 +1,17 @@
+{
+  "name": "cozy-ui-video",
+  "private": true,
+  "type": "module",
+  "description": "Marketing video for Cozy UI, made with Remotion (free for individuals; see remotion.dev/license).",
+  "scripts": {
+    "sounds": "node scripts/make-audio.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/make-audio.mjs && remotion render src/index.ts CozyLaunch out/cozy-ui.mp4 --codec h264 --browser-executable /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  }
+}

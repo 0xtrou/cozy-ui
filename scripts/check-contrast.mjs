@@ -1,0 +1,47 @@
+// WCAG 2.x contrast check for every palette: text roles on the surfaces they sit on.
+// Fails (exit 1) if any pair is under 4.5:1. Run: pnpm --filter ui-kit contrast
+import { readFileSync } from "node:fs";
+const { palettes } = JSON.parse(readFileSync(new URL("../src/tokens/tokens.json", import.meta.url)));
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const pairs = [
+  ["text", "page"], ["text", "surface"], ["text-muted", "surface"], ["text-muted", "page"], ["text", "surface-sunken"],
+  ["primary-text", "primary"], ["secondary-text", "secondary"], ["success-text", "success"], ["reward-text", "reward"],
+  ["danger-text", "danger"], ["info-text", "info"], ["accent-text", "accent"], ["danger", "surface"],
+  ["text", "tint-success"], ["text", "tint-info"], ["text", "tint-danger"], ["tooltip-text", "tooltip"],
+];
+let bad = 0;
+for (const [name, p] of Object.entries(palettes)) {
+  const rows = pairs.map(([fg, bg]) => { const r = ratio(p.colors[fg], p.colors[bg]); if (r < 4.5) bad++; return `${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  ${fg} on ${bg}`; });
+  console.log(`\n${name}\n${rows.join("\n")}`);
+}
+// Liquid Glass (src/styles/glass.css), checked over the page and over each colour pool of the
+// backdrop (reward, primary, success 40%, info 36%). Clear controls: white 20% (dark palettes: ink 28%).
+// Tinted controls: primary/success/danger tinted 30% toward --cz-text, 82% kept; reward/secondary 62%.
+// Boards and panels (dialog, sheet, menu, popover, toast, card, alert, table, calendar): 72%.
+// Badges follow the same tint rules as buttons.
+const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
+for (const [name, p] of Object.entries(palettes)) {
+  const c = p.colors;
+  const backs = { page: c.page, reward: mix(c.reward, c.page, 0.4), primary: mix(c.primary, c.page, 0.4), success: mix(c.success, c.page, 0.4), info: mix(c.info, c.page, 0.36) };
+  // clear glass carries only --cz-text labels; dark palettes dim (black 28%) instead of lighten
+  const clear = (b) => (p.scheme === "dark" ? mix("#0c0a14", b, 0.28) : mix("#ffffff", b, 0.2));
+  const checks = [
+    ["text on clear glass", c.text, clear],
+    ...["primary", "success", "danger", "info"].map((r) => [`${r}-text on tinted glass`, c[`${r}-text`], (b) => mix(mix(c[r], c.text, 0.7), b, r === "info" ? 0.92 : 0.82)]),
+    ...["reward", "secondary", "accent"].map((r) => [`${r}-text on tinted glass`, c[`${r}-text`], (b) => mix(c[r], b, 0.62)]),
+    ...["tint-success", "tint-info", "tint-danger"].map((r) => [`text on ${r} glass panel`, c.text, (b) => mix(c[r], b, 0.72)]),
+    ["text on glass board", c.text, (b) => mix(c.surface, b, 0.72)],
+    ["text-muted on glass board", c["text-muted"], (b) => mix(c.surface, b, 0.72)],
+  ];
+  const rows = checks.map(([label, fg, bgOf]) => {
+    const [worst, r] = Object.entries(backs).map(([k, b]) => [k, ratio(fg, bgOf(b))]).sort((x, y) => x[1] - y[1])[0];
+    if (r < 4.5) bad++;
+    return `${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  ${label} (worst over ${worst})`;
+  });
+  console.log(`\n${name} (glass)\n${rows.join("\n")}`);
+}
+process.exit(bad ? 1 : 0);

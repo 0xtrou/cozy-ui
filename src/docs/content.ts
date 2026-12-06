@@ -1,0 +1,375 @@
+// Every documentation page, in sidebar order. Examples live in ./examples and are
+// shown both rendered and as source (via Vite's ?raw), so code and preview never drift.
+// Everything heavy is loaded on demand: each example is its own chunk, and source code
+// is fetched only when a Code or Manual tab opens.
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+
+const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
+const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
+const uiSources = import.meta.glob<string>("../components/ui/*.tsx", { query: "?raw", import: "default" });
+
+export type Example = {
+  id: string;
+  title?: string;
+  description?: string;
+  Component: LazyExoticComponent<ComponentType>;
+  loadCode: () => Promise<string>;
+};
+export type Prop = { name: string; type: string; default?: string; description: string };
+export type ComponentDoc = {
+  slug: string;
+  title: string;
+  description: string;
+  file: string; // components/ui/<file>.tsx
+  extraFiles?: string[];
+  dependencies: string[];
+  radix?: string;
+  examples: { id: string; title?: string; description?: string }[];
+  usage: string;
+  props?: Prop[];
+  notes?: string[];
+};
+
+const lazyCache = new Map<string, LazyExoticComponent<ComponentType>>();
+
+export function example(id: string, title?: string, description?: string): Example {
+  const key = `./examples/${id}.tsx`;
+  const load = exampleLoaders[key];
+  if (!load) throw new Error(`missing example ${id}`);
+  let Component = lazyCache.get(id);
+  if (!Component) lazyCache.set(id, (Component = lazy(load)));
+  return { id, title, description, Component, loadCode: async () => (await exampleSources[key]()).trim() };
+}
+/** Source file of an example, as the build manifest names it (used to preload a page's chunks). */
+export const exampleFile = (id: string) => `src/docs/examples/${id}.tsx`;
+export const loadUiSource = async (file: string) => ((await uiSources[`../components/ui/${file}.tsx`]?.()) ?? "").trim();
+
+export const components: ComponentDoc[] = [
+  {
+    slug: "button", title: "Button", file: "button", dependencies: ["radix-ui", "class-variance-authority"],
+    description: "A chunky pressable block. It lifts on hover and sinks into its own wall when pressed.",
+    examples: [
+      { id: "button-demo" },
+      { id: "button-states", title: "States", description: "Rest, hover, pressed, keyboard focus and disabled. Disabled turns flat and dashed, so it reads without colour." },
+      { id: "button-sizes", title: "Sizes" },
+      { id: "button-icon", title: "With a glyph" },
+      { id: "button-loading", title: "Loading", description: "`loading` shows a spinner, sets aria-busy and blocks clicks." },
+    ],
+    usage: `import { Button } from "@/components/ui/button"\n\n<Button variant="reward">Claim reward</Button>`,
+    props: [
+      { name: "variant", type: '"default" | "secondary" | "success" | "reward" | "outline" | "ghost" | "destructive"', default: '"default"', description: "Face and wall colours, from the active palette." },
+      { name: "size", type: '"default" | "sm" | "lg" | "icon" | "icon-sm"', default: '"default"', description: "Every size keeps a 44 px touch target or more." },
+      { name: "loading", type: "boolean", default: "false", description: "Spinner, aria-busy, disabled while true." },
+      { name: "asChild", type: "boolean", default: "false", description: "Render the child element (for example a link) with button styling." },
+    ],
+  },
+  {
+    slug: "input", title: "Input", file: "input", dependencies: [],
+    description: "A text field carved into the surface: the opposite of a button, it sinks in.",
+    examples: [
+      { id: "input-demo" },
+      { id: "input-label", title: "With label and hint" },
+      { id: "input-states", title: "States", description: "Focus ring, invalid (shakes once, plus a written message), disabled." },
+    ],
+    usage: `import { Input } from "@/components/ui/input"\n\n<Input placeholder="Name your village…" />`,
+    notes: ["Set aria-invalid=\"true\" for errors and always pair it with text; colour alone is never the only signal."],
+  },
+  {
+    slug: "textarea", title: "Textarea", file: "textarea", dependencies: [],
+    description: "Multi-line version of Input with the same sunken well.",
+    examples: [{ id: "textarea-demo" }],
+    usage: `import { Textarea } from "@/components/ui/textarea"\n\n<Textarea placeholder="Write a note…" />`,
+  },
+  {
+    slug: "label", title: "Label", file: "label", dependencies: ["radix-ui"],
+    description: "Accessible label that also lays out an inline control and its text.",
+    examples: [{ id: "label-demo" }],
+    usage: `import { Label } from "@/components/ui/label"\n\n<Label htmlFor="name">Village name</Label>`,
+  },
+  {
+    slug: "checkbox", title: "Checkbox", file: "checkbox", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "Ticks with a little jelly wobble and a stamped check mark.",
+    examples: [{ id: "checkbox-demo" }],
+    usage: `import { Checkbox } from "@/components/ui/checkbox"\n\n<Checkbox defaultChecked />`,
+  },
+  {
+    slug: "switch", title: "Switch", file: "switch", dependencies: ["radix-ui"],
+    description: "A marble that rolls along a sunken groove and squashes as it lands.",
+    examples: [{ id: "switch-demo" }],
+    usage: `import { Switch } from "@/components/ui/switch"\n\n<Switch defaultChecked />`,
+  },
+  {
+    slug: "slider", title: "Slider", file: "slider", dependencies: ["radix-ui"],
+    description: "Groove and marble thumbs. Supports one value or a range.",
+    examples: [{ id: "slider-demo" }, { id: "slider-range", title: "Range and disabled" }],
+    usage: `import { Slider } from "@/components/ui/slider"\n\n<Slider defaultValue={[60]} max={100} step={1} aria-label="Volume" />`,
+  },
+  {
+    slug: "card", title: "Card", file: "card", dependencies: [],
+    description: "A thick paper board with a wall and a soft contact shadow.",
+    examples: [
+      { id: "card-demo" },
+      { id: "card-interactive", title: "Interactive", description: "Add `cz-card--interactive` for cards that lift on hover and press down when chosen." },
+    ],
+    usage: `import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"`,
+  },
+  {
+    slug: "tabs", title: "Tabs", file: "tabs", dependencies: ["radix-ui"],
+    description: "A sunken tray with one raised tile that slides, with a bounce, to the active tab.",
+    examples: [{ id: "tabs-demo" }, { id: "tabs-icons", title: "With icons", description: "On phones the icon stacks above the label and tabs share the width." }],
+    usage: `import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"`,
+  },
+  {
+    slug: "badge", title: "Badge", file: "badge", dependencies: ["radix-ui", "class-variance-authority"],
+    description: "Small raised chips for status and counts.",
+    examples: [{ id: "badge-demo" }, { id: "badge-bounce", title: "Bounce", description: "`bounce` makes a badge bob gently to draw the eye. Use one at a time." }],
+    usage: `import { Badge } from "@/components/ui/badge"\n\n<Badge variant="success">Ripe</Badge>`,
+    props: [
+      { name: "variant", type: '"default" | "primary" | "secondary" | "success" | "info" | "accent" | "destructive" | "outline"', default: '"default"', description: "Default is the reward colour." },
+      { name: "bounce", type: "boolean", default: "false", description: "Idle bobbing motion." },
+    ],
+  },
+  {
+    slug: "progress", title: "Progress", file: "progress", dependencies: ["radix-ui"],
+    description: "A rounded tube that fills with a springy ease and rolling stripes. It glints when full.",
+    examples: [{ id: "progress-demo" }, { id: "progress-tones", title: "Tones and sizes" }],
+    usage: `import { Progress } from "@/components/ui/progress"\n\n<Progress value={64} tone="success" />`,
+    props: [
+      { name: "value", type: "number", description: "Current value, 0 to max." },
+      { name: "tone", type: '"reward" | "success" | "primary"', default: '"reward"', description: "Fill colour." },
+      { name: "size", type: '"default" | "sm"', default: '"default"', description: "Small is 14 px tall." },
+    ],
+  },
+  {
+    slug: "avatar", title: "Avatar", file: "avatar", dependencies: ["radix-ui"],
+    description: "Round token with a wall. Tilts on hover.",
+    examples: [{ id: "avatar-demo" }],
+    usage: `import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"`,
+    props: [{ name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "36, 48 or 72 px." }],
+  },
+  {
+    slug: "tooltip", title: "Tooltip", file: "tooltip", dependencies: ["radix-ui"],
+    description: "A little hanging tag that swings into place.",
+    examples: [{ id: "tooltip-demo" }],
+    usage: `import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip"`,
+  },
+  {
+    slug: "dialog", title: "Dialog", file: "dialog", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "A framed board that bounces in over a warm dimmed backdrop, and drops away on close.",
+    examples: [{ id: "dialog-demo" }, { id: "dialog-confirm", title: "Confirm a destructive action" }],
+    usage: `import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"`,
+  },
+  {
+    slug: "toast", title: "Toast", file: "sonner", extraFiles: ["glyphs"], dependencies: ["sonner"],
+    description: "Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, never red.",
+    examples: [{ id: "toast-demo" }, { id: "toast-static", title: "Static", description: "The same skin as plain markup." }],
+    usage: `import { Toaster } from "@/components/ui/sonner"\nimport { toast } from "sonner"\n\n// once, near the root\n<Toaster />\n\ntoast.success("Rice harvested", { description: "+120 coins" })`,
+  },
+  {
+    slug: "table", title: "Table", file: "table", extraFiles: ["glyphs"], dependencies: [],
+    description: "A plain, semantic table on a board: grey sentence-case headers, no header band, no zebra rows, numbers right-aligned.",
+    examples: [{ id: "table-demo" }],
+    usage: `import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption } from "@/components/ui/table"`,
+    notes: ["For sorting, filtering, selection and paging use Data Table. Add `is-num` to numeric cells and their head."],
+  },
+  {
+    slug: "data-table", title: "Data Table", file: "data-table", dependencies: ["@tanstack/react-table@^8.21.3"],
+    description: "A full list screen on TanStack Table: frozen ID and action columns, sticky header, sort on every column, search and faceted filters, selection with bulk actions, paging, column choice, URL state and honest loading, empty and error states.",
+    examples: [
+      { id: "data-table-demo", description: "Click a row (or press Enter) to open it; the breadcrumb leads back. Sort, search, filters and page are written to the URL (`?plots.sort=yield.desc`), so a view can be shared." },
+      { id: "data-table-states", title: "States", description: "Loading draws bars at the real cell sizes; empty and error keep the frame, say what happened and offer the next step." },
+    ],
+    usage: `import { DataTable, DataTableColumnHeader, IconAction, facetFilter } from "@/components/ui/data-table"
+
+const columns: ColumnDef<Plot>[] = [
+  { accessorKey: "id", size: 96, header: ({ column }) => <DataTableColumnHeader column={column} title="ID" /> },
+  { accessorKey: "status", filterFn: facetFilter, header: ({ column }) => <DataTableColumnHeader column={column} title="Status" /> },
+  { accessorKey: "yield", meta: { align: "end" }, header: ({ column }) => <DataTableColumnHeader column={column} title="Yield" /> },
+  { id: "actions", size: 104, cell: ({ row }) => <IconAction label="Open" onClick={() => open(row.original)}><OpenGlyph /></IconAction> },
+]
+
+<DataTable
+  label="Plots"
+  columns={columns}
+  data={plots}
+  pin={{ left: ["id"], right: ["actions"] }}
+  facets={[{ column: "status", title: "Status" }]}
+  urlKey="plots"
+  onRowClick={open}
+  bulkActions={(rows, clear) => <IconAction label="Harvest selected" onClick={clear}><RiceGlyph /></IconAction>}
+/>`,
+    props: [
+      { name: "label", type: "string", description: "Accessible name of the table; also used in the search label." },
+      { name: "columns / data", type: "ColumnDef<T>[] / T[]", description: "TanStack Table v8 columns and rows. `meta: { title, align: \"end\", skeleton }` per column." },
+      { name: "pin", type: "{ left?: string[]; right?: string[] }", description: "Columns frozen to the edges (ID/name left, actions right). The middle scrolls." },
+      { name: "facets", type: "{ column; title; options? }[]", description: "One faceted filter per fixed-value column, with counts. Give the column `filterFn: facetFilter`." },
+      { name: "bulkActions", type: "(rows, clear) => ReactNode", description: "Turns on selection; shown in a bar inside the board when rows are selected." },
+      { name: "onRowClick", type: "(row: T) => void", description: "Opens the item. Clicks on controls inside the row are ignored; Enter works too." },
+      { name: "urlKey", type: "string", description: "Mirror search, sort, filters, page and size in the query string under this prefix." },
+      { name: "status", type: '"ready" | "loading" | "error"', default: '"ready"', description: "With `errorText`, `lastGood` and `onRetry` for errors; `empty` replaces the empty message." },
+      { name: "pageSizes", type: "number[]", default: "[10, 20, 50]", description: "Choices in Rows per page; the first is the default." },
+      { name: "maxHeight", type: "number | string", default: "560", description: "Height of the scrolling body; the header sticks inside it." },
+    ],
+    notes: [
+      "Table rules this component follows: full width; ID or name frozen left and actions frozen right, only the middle scrolls (on narrow screens only the first left column stays frozen); sticky header; 12 px grey sentence-case headers with no band and no zebra rows; every column sorts, with the arrow on the active column only; search plus one faceted filter per fixed-value column, Reset and the row count; numbers and dates right-aligned; a row opens its detail screen, which has a breadcrumb back; sort and filters live in the URL; every action is an icon button with a tooltip and an accessible name; loading, empty and error states keep the frame.",
+    ],
+  },
+  {
+    slug: "sheet", title: "Sheet", file: "sheet", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "A framed board that slides in from an edge with a springy settle. Use it for create and edit forms; the bottom sheet suits phones.",
+    examples: [{ id: "sheet-demo" }, { id: "sheet-sides", title: "Sides" }],
+    usage: `import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from "@/components/ui/sheet"\n\n<SheetContent side="bottom">…</SheetContent>`,
+    props: [{ name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"right"', description: "Edge it slides from." }],
+  },
+  {
+    slug: "calendar", title: "Calendar", file: "calendar", extraFiles: ["glyphs"], dependencies: [],
+    description: "A board of date tiles. Pick one day or a range; marked days get a dot. Full keyboard support and no date library.",
+    examples: [
+      { id: "calendar-demo" },
+      { id: "calendar-range", title: "Range", description: "`mode=\"range\"`: the first tap sets the start, the second the end, and the band previews as you hover. Sundays are disabled here." },
+      { id: "calendar-picker", title: "Date picker", description: "A Calendar inside a Popover, opened from an outline Button. Past days are disabled." },
+    ],
+    usage: `import { Calendar } from "@/components/ui/calendar"\n\nconst [day, setDay] = useState<Date>()\n<Calendar mode="single" selected={day} onSelect={setDay} />`,
+    props: [
+      { name: "mode", type: '"single" | "range"', default: '"single"', description: "One day, or a from–to range." },
+      { name: "selected", type: "Date | { from?: Date; to?: Date }", default: "", description: "The picked day or range (controlled)." },
+      { name: "onSelect", type: "(value) => void", default: "", description: "Called with the new day (or undefined when unpicked), or the new range." },
+      { name: "disabled", type: "(day: Date) => boolean", default: "", description: "Return true to disable a day, e.g. past days or Sundays." },
+      { name: "marked", type: "Date[]", default: "", description: "Days that get a small dot: events, market days, harvests." },
+      { name: "month / defaultMonth / onMonthChange", type: "Date", default: "selected or today", description: "The month shown." },
+      { name: "weekStartsOn", type: "0 | 1", default: "1", description: "Sunday or Monday." },
+      { name: "locale", type: "string", default: "browser", description: "BCP 47 locale for month and weekday names, e.g. \"vi-VN\"." },
+    ],
+    notes: ["Keyboard: arrows move a day or a week, Home and End go to the week's start and end, PageUp and PageDown change the month (with Shift, the year), Enter or Space picks.", "Uses the native Date in local time; bring your own date library only for formatting if you like."],
+  },
+  {
+    slug: "select", title: "Select", file: "select", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "A raised trigger that presses in while open, and a floating board of options. The highlighted option lifts.",
+    examples: [{ id: "select-demo" }],
+    usage: `import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"`,
+  },
+  {
+    slug: "dropdown-menu", title: "Dropdown Menu", file: "dropdown-menu", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "Actions and options on a floating board: items, labels, separators, shortcuts, checkbox and radio items, and an optional full-text search.",
+    examples: [
+      { id: "dropdown-menu-demo" },
+      { id: "dropdown-menu-search", title: "Full-text search", description: "Put `DropdownMenuSearch` first. Every typed word must appear in the item text or its `keywords`; case and accents are ignored, so “da lat” finds Đà Lạt. Arrow Down or Enter goes to the first match." },
+    ],
+    props: [
+      { name: "DropdownMenuSearch placeholder", type: "string", default: '"Search…"', description: "Also used as the input's accessible name." },
+      { name: "DropdownMenuSearch emptyText", type: "ReactNode", default: '"Nothing found"', description: "Shown when no item matches." },
+      { name: "Item keywords", type: "string[]", default: "", description: "Extra words an item matches, on DropdownMenuItem, CheckboxItem and RadioItem." },
+    ],
+    usage: `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"`,
+  },
+  {
+    slug: "popover", title: "Popover", file: "popover", dependencies: ["radix-ui"],
+    description: "A small board that pops out of its trigger.",
+    examples: [{ id: "popover-demo" }],
+    usage: `import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"`,
+  },
+  {
+    slug: "accordion", title: "Accordion", file: "accordion", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "Stacked boards; the open one unfolds and its chevron flips with a bounce.",
+    examples: [{ id: "accordion-demo" }],
+    usage: `import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"`,
+  },
+  {
+    slug: "radio-group", title: "Radio Group", file: "radio-group", dependencies: ["radix-ui"],
+    description: "Marbles dropped into sunken cups. Works as plain rows or as choice cards.",
+    examples: [{ id: "radio-group-demo" }, { id: "radio-group-cards", title: "Choice cards", description: "Wrap each item in a `label.cz-radio-card`." }],
+    usage: `import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"`,
+  },
+  {
+    slug: "toggle-group", title: "Toggle Group", file: "toggle-group", dependencies: ["radix-ui"],
+    description: "A tray of keys: pressed keys stay pressed. Single or multiple choice, plus a standalone Toggle.",
+    examples: [{ id: "toggle-group-demo" }],
+    usage: `import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"`,
+  },
+  {
+    slug: "alert", title: "Alert", file: "alert", dependencies: ["class-variance-authority"],
+    description: "An inline notice board with a glyph, a title and a line of detail.",
+    examples: [{ id: "alert-demo" }],
+    usage: `import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"`,
+    props: [{ name: "variant", type: '"default" | "success" | "info" | "destructive"', default: '"default"', description: "Tint and glyph colour." }],
+  },
+  {
+    slug: "skeleton", title: "Skeleton", file: "skeleton", dependencies: [],
+    description: "Sunken clay placeholders with a slow sheen. Size them like the real content so nothing jumps.",
+    examples: [{ id: "skeleton-demo" }],
+    usage: `import { Skeleton } from "@/components/ui/skeleton"\n\n<Skeleton className="h-5 w-40" />`,
+  },
+  {
+    slug: "pagination", title: "Pagination", file: "pagination", extraFiles: ["glyphs"], dependencies: [],
+    description: "Page links as small blocks; the current page is the raised primary one.",
+    examples: [{ id: "pagination-demo" }],
+    usage: `import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis } from "@/components/ui/pagination"`,
+  },
+  {
+    slug: "breadcrumb", title: "Breadcrumb", file: "breadcrumb", extraFiles: ["glyphs"], dependencies: ["radix-ui"],
+    description: "Where you are, and the way back. Used on detail screens opened from a table.",
+    examples: [{ id: "data-table-demo", title: "In context", description: "Open any row to see the breadcrumb." }],
+    usage: `import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"`,
+  },
+  {
+    slug: "separator", title: "Separator", file: "separator", dependencies: ["radix-ui"],
+    description: "A carved groove between groups, horizontal or vertical.",
+    examples: [{ id: "separator-demo" }],
+    usage: `import { Separator } from "@/components/ui/separator"`,
+  },
+];
+
+export const demos = [
+  { slug: "tiny-farm", title: "Tiny Farm", example: "demo-farm", description: "A small idle farming game built only from Cozy UI: plant, wait, harvest, buy upgrades in a sheet and pick a reward card when you level up." },
+  { slug: "memory-match", title: "Memory Match", example: "demo-memory", description: "Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars." },
+  { slug: "bop-the-mole", title: "Bop the Mole", example: "demo-mole", description: "Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog." },
+];
+
+export const blocks = [{ slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet." }];
+
+export const SITE = {
+  name: "Cozy UI",
+  url: "https://0xtrou.github.io/cozy-ui",
+  repo: "https://github.com/0xtrou/cozy-ui",
+  tagline: "Cozy 3D components for shadcn/ui",
+  description:
+    "Cozy UI is an open-source (MIT) set of 30 chunky, toy-like React components for shadcn/ui: buttons you can press, five palettes, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+};
+
+export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
+export type Page = { slug: string; path: string; title: string; group: Group; description: string };
+
+const gs = (slug: string, title: string, description: string): Page => ({
+  slug, title, description, group: "Getting started", path: slug === "introduction" ? "/docs" : `/docs/${slug}`,
+});
+
+export const pages: Page[] = [
+  gs("introduction", "Introduction", "What Cozy UI is, how it is built and what you get: 3D blocks, five palettes, motion and a shadcn registry."),
+  gs("installation", "Installation", "Install Cozy UI your way: npm package for React, the shadcn registry, plain CSS for any stack, an MCP server for AI assistants, Unity and design tokens."),
+  gs("palettes", "Palettes", "Five colour palettes (Village, Meadow, Lotus, River, Lantern dark) on one set of colour roles. Switch with one attribute."),
+  gs("materials", "Materials", "Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette."),
+  gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
+  gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
+  gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
+  gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
+  ...components.map((c) => ({ slug: c.slug, title: c.title, group: "Components" as const, description: c.description, path: `/docs/components/${c.slug}` })),
+  ...demos.map((d) => ({ slug: d.slug, title: d.title, group: "Demos" as const, description: d.description, path: `/demos/${d.slug}` })),
+  ...blocks.map((b) => ({ slug: b.slug, title: b.title, group: "Blocks" as const, description: b.description, path: `/blocks/${b.slug}` })),
+];
+
+/** Sidebar and index sections for components, in reading order. */
+export const COMPONENT_SECTIONS: [string, string[]][] = [
+  ["Forms", ["button", "input", "textarea", "label", "checkbox", "radio-group", "switch", "slider", "select", "toggle-group", "calendar"]],
+  ["Layout", ["card", "tabs", "accordion", "separator"]],
+  ["Overlays", ["dialog", "sheet", "popover", "dropdown-menu", "tooltip"]],
+  ["Feedback", ["alert", "toast", "progress", "skeleton"]],
+  ["Data display", ["table", "data-table", "badge", "avatar"]],
+  ["Navigation", ["breadcrumb", "pagination"]],
+];
+export const NEW_COMPONENTS = ["calendar", "dropdown-menu"];
+
+export const pageByPath = (path: string) => pages.find((p) => p.path === path);
+
+/** Namespace for the shadcn CLI. The URL is set in components.json (see Installation). */
+export const REGISTRY_NAMESPACE = "@cozy";
+export const REGISTRY_URL = `${SITE.url}/r`;

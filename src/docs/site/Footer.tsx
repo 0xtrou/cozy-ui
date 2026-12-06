@@ -1,0 +1,17 @@
+import { SITE } from "../content";
+import { BrandCta } from "./BrandCta";
+import { Link } from "./router";
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <p className="m-0">
+          Built with shadcn/ui, Radix UI and Tailwind CSS. Source on <a href={SITE.repo} rel="noopener">GitHub</a>, released under the{" "}
+          <a href={`${SITE.repo}/blob/main/LICENSE`} rel="noopener">MIT license</a>.
+        </p>
+        <p className="m-0"><Link to="/docs/installation">Install</Link> · <Link to="/docs/components/button">Components</Link> · <a href={`${SITE.url}/llms.txt`}>llms.txt</a> · <BrandCta compact /></p>
+      </div>
+    </footer>
+  );
+}

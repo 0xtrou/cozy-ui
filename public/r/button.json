@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "A chunky pressable block that lifts on hover and sinks when pressed.",
+  "dependencies": [
+    "radix-ui",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@cozy/cozy-theme"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/button.tsx",
+      "content": "import * as React from \"react\";\nimport { Slot } from \"radix-ui\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/utils\";\n\nconst buttonVariants = cva(\"cz-button\", {\n  variants: {\n    variant: {\n      default: \"cz-button--primary\",\n      secondary: \"cz-button--secondary\",\n      success: \"cz-button--success\",\n      reward: \"cz-button--reward\",\n      outline: \"cz-button--outline\",\n      ghost: \"cz-button--ghost\",\n      destructive: \"cz-button--destructive\",\n    },\n    size: {\n      default: \"\",\n      sm: \"cz-button--sm\",\n      lg: \"cz-button--lg\",\n      icon: \"cz-button--icon\",\n      \"icon-sm\": \"cz-button--icon cz-button--sm\",\n    },\n  },\n  defaultVariants: { variant: \"default\", size: \"default\" },\n});\n\ntype ButtonProps = React.ComponentProps<\"button\"> &\n  VariantProps<typeof buttonVariants> & {\n    asChild?: boolean;\n    /** Shows a spinner and blocks clicks while true. */\n    loading?: boolean;\n  };\n\nfunction Button({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }: ButtonProps) {\n  const Comp = asChild ? Slot.Root : \"button\";\n  return (\n    <Comp\n      data-slot=\"button\"\n      data-loading={loading || undefined}\n      aria-busy={loading || undefined}\n      disabled={disabled || loading}\n      className={cn(buttonVariants({ variant, size }), className)}\n      {...props}\n    >\n      {asChild ? children : (\n        <>\n          {loading && <span className=\"cz-spinner\" aria-hidden />}\n          {children}\n        </>\n      )}\n    </Comp>\n  );\n}\n\nexport { Button, buttonVariants };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

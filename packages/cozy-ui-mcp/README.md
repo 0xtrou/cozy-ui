@@ -1,0 +1,66 @@
+# @0xtrou/cozy-ui-mcp
+
+An [MCP](https://modelcontextprotocol.io) server for **[Cozy UI](https://0xtrou.github.io/cozy-ui/)**. It gives AI assistants the
+component docs, install commands, design tokens and palettes, offline and matched to the published version.
+
+## What it serves
+
+**Resources**
+
+| URI | What |
+|---|---|
+| `cozy-ui://overview.md` | What Cozy UI is and every page of the docs |
+| `cozy-ui://install.md` | npm and shadcn CLI install steps |
+| `cozy-ui://palettes.md` | The five palettes and their colour roles |
+| `cozy-ui://tokens.json` | All design tokens |
+| `cozy-ui://components/<slug>.md` | One per component: description, install, usage, props, example, source |
+
+**Tools**
+
+| Tool | Input | Returns |
+|---|---|---|
+| `list_components` | – | every component with a one-line description |
+| `get_component` | `name` | the full docs of one component |
+| `search_docs` | `query`, `limit?` | best matches with excerpts |
+| `get_install_command` | `components[]`, `method?` (`npm` or `shadcn`) | the exact install command and import |
+
+## Use it
+
+Claude Code:
+
+```bash
+claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
+```
+
+Claude Desktop, Cursor, VS Code and other clients (`mcpServers` / `servers` config):
+
+```json
+{
+  "mcpServers": {
+    "cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }
+  }
+}
+```
+
+### mcpfs
+
+[mcpfs](https://github.com/openai/mcpfs) mounts MCP servers as a read-only filesystem. Mount Cozy UI next to your project:
+
+```bash
+npm install -g @0xtrou/cozy-ui-mcp
+mkdir -p /tmp/cozy
+mcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp
+
+ls /tmp/cozy/resources/cozy-ui/components        # button.md, data-table.md, …
+cat /tmp/cozy/resources/cozy-ui/components/sheet.md
+/tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm
+/tmp/cozy/search 'sticky header'
+
+fusermount3 -u -- /tmp/cozy
+```
+
+With other servers: `mcpfs-fusefs mount /tmp/mcp --server cozy stdio:// --command cozy-ui-mcp --server …`.
+
+## License
+
+MIT

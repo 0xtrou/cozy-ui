@@ -1,0 +1,23 @@
+import { StrictMode } from "react";
+import { renderToString } from "react-dom/server";
+import { prerenderToNodeStream } from "react-dom/static";
+import { App } from "@/docs/App";
+
+export { pages, SITE, COMPONENT_SECTIONS, components, blocks, demos, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } from "@/docs/content";
+export { faq } from "@/docs/pages/Home";
+export { default as tokens } from "@/tokens/tokens.json";
+
+const app = (path: string) => (
+  <StrictMode>
+    <App path={path} />
+  </StrictMode>
+);
+
+/** Renders a route to complete HTML. The first pass waits for every lazy page and example to load;
+ *  the second renders synchronously, so the content is inline (not a streamed, script-revealed boundary)
+ *  and readable by crawlers that don't run JavaScript. */
+export async function render(path: string) {
+  const { prelude } = await prerenderToNodeStream(app(path));
+  for await (const _ of prelude) void _; // drain
+  return renderToString(app(path));
+}

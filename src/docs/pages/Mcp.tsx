@@ -1,0 +1,58 @@
+import { CodeBlock } from "../site/CodeBlock";
+
+const resources: [string, string][] = [
+  ["cozy-ui://overview.md", "What Cozy UI is and every page of the docs"],
+  ["cozy-ui://install.md", "npm and shadcn CLI install steps"],
+  ["cozy-ui://palettes.md", "The five palettes and their colour roles"],
+  ["cozy-ui://tokens.json", "All design tokens"],
+  ["cozy-ui://components/<slug>.md", "One per component: description, install, usage, props, example and source"],
+];
+const tools: [string, string, string][] = [
+  ["list_components", "–", "Every component with a one-line description"],
+  ["get_component", "name", "The full docs of one component"],
+  ["search_docs", "query, limit?", "Best matches with excerpts"],
+  ["get_install_command", "components[], method? (npm | shadcn)", "The exact install command and import"],
+];
+
+export function Mcp() {
+  return (
+    <article>
+      <h1 className="doc-h1">MCP server</h1>
+      <p className="doc-lead">
+        Give your AI assistant the Cozy UI docs. <code className="doc-inline">@0xtrou/cozy-ui-mcp</code> is a Model Context Protocol
+        server with every component’s docs, install commands, tokens and palettes. It runs locally over stdio and works offline.
+      </p>
+
+      <h2 className="doc-h2">Claude Code</h2>
+      <CodeBlock code="claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp" />
+
+      <h2 className="doc-h2">Claude Desktop, Cursor, VS Code</h2>
+      <CodeBlock title="mcp config" code={`{\n  "mcpServers": {\n    "cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }\n  }\n}`} />
+
+      <h2 className="doc-h2">mcpfs</h2>
+      <p className="doc-p">
+        <a href="https://github.com/openai/mcpfs" rel="noopener">mcpfs</a> mounts MCP servers as a read-only folder, so agents and
+        scripts can use <code className="doc-inline">ls</code>, <code className="doc-inline">cat</code> and{" "}
+        <code className="doc-inline">grep</code> on the docs, and run tools as commands.
+      </p>
+      <CodeBlock code={`npm install -g @0xtrou/cozy-ui-mcp\nmkdir -p /tmp/cozy\nmcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp\n\nls /tmp/cozy/resources/cozy-ui/components\ncat /tmp/cozy/resources/cozy-ui/components/sheet.md\n/tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm\n/tmp/cozy/search 'sticky header'\n\nfusermount3 -u -- /tmp/cozy`} />
+
+      <h2 className="doc-h2">Resources</h2>
+      <div className="doc-table-wrap">
+        <table className="doc-table">
+          <thead><tr><th>URI</th><th>What</th></tr></thead>
+          <tbody>{resources.map(([u, d]) => <tr key={u}><td><code>{u}</code></td><td>{d}</td></tr>)}</tbody>
+        </table>
+      </div>
+
+      <h2 className="doc-h2">Tools</h2>
+      <div className="doc-table-wrap">
+        <table className="doc-table">
+          <thead><tr><th>Tool</th><th>Input</th><th>Returns</th></tr></thead>
+          <tbody>{tools.map(([n, i, r]) => <tr key={n}><td><code>{n}</code></td><td><code>{i}</code></td><td>{r}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="doc-note mt-6">Prefer plain text? The same content is at <a href="https://0xtrou.github.io/cozy-ui/llms.txt">llms.txt</a> and <a href="https://0xtrou.github.io/cozy-ui/llms-full.txt">llms-full.txt</a>.</p>
+    </article>
+  );
+}

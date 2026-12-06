@@ -1,0 +1,34 @@
+// Library build for the npm package (packages/cozy-ui/dist):
+// - one ES module per source file (preserveModules), so bundlers tree-shake unused components
+// - each component also importable on its own: "@0xtrou/cozy-ui/button"
+// - styles.css built from src/lib.css; JS stays readable (libraries are minified by the app's bundler)
+import path from "node:path";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+const external = [/^react($|\/)/, /^react-dom($|\/)/, /^radix-ui/, /^@radix-ui\//, "class-variance-authority", "clsx", "tailwind-merge", "sonner", /^@tanstack\/react-table/];
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  publicDir: false,
+  build: {
+    outDir: "packages/cozy-ui/dist",
+    emptyOutDir: true,
+    sourcemap: true,
+    minify: false,
+    cssMinify: true,
+    cssCodeSplit: false,
+    lib: { entry: { index: "src/index.ts", "__styles": "src/lib-styles.ts" }, formats: ["es"], cssFileName: "styles" },
+    rollupOptions: {
+      external,
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        entryFileNames: "[name].js",
+        banner: (chunk) => (chunk.fileName.endsWith(".js") && chunk.fileName.includes("components/") ? '"use client";' : ""),
+      },
+    },
+  },
+});
