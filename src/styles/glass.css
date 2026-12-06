@@ -232,6 +232,117 @@
     .cz-statbar__track { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 46%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.12); }
     .cz-character__portrait { border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 60%, transparent); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
     .cz-character__attr, .cz-iteminfo__stats, .cz-inventory__cap { background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); box-shadow: var(--cz-glass-rim); }
+
+    /* ---------- Item cards: a glass frame with a rarity rim, frosted panels ---------- */
+    .cz-tcard__front {
+      border-color: color-mix(in srgb, var(--rarity, var(--cz-outline)) 55%, transparent);
+      background:
+        var(--cz-glass-sheen),
+        linear-gradient(160deg, color-mix(in srgb, var(--element) 42%, transparent), color-mix(in srgb, var(--element) 22%, transparent)),
+        color-mix(in srgb, var(--cz-surface) 62%, transparent);
+      /* no backdrop-filter on the faces: it flattens the 3D flip in every engine and the back would show */
+      box-shadow: var(--cz-glass-rim), inset 0 0 0 1.2cqw color-mix(in srgb, var(--rarity, transparent) 45%, transparent), 0 6cqw 12cqw -5cqw rgb(0 0 0 / 0.35);
+    }
+    .cz-tcard__head, .cz-tcard__body, .cz-tcard__type {
+      border-color: color-mix(in srgb, var(--cz-outline) 22%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      box-shadow: var(--cz-glass-rim);
+    }
+    .cz-tcard__art { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); box-shadow: var(--cz-glass-rim), inset 0 -1.6cqw 0 color-mix(in srgb, var(--element) 20%, transparent); }
+    .cz-tcard__element, .cz-tcard__cost, .cz-tcard__badge { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-tcard__back { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-primary) var(--cz-glass-tint), transparent); box-shadow: var(--cz-glass-rim), 0 6cqw 12cqw -5cqw rgb(0 0 0 / 0.35); }
+    .cz-tcard[data-unowned] .cz-tcard__front { border-color: color-mix(in srgb, var(--cz-outline) 40%, transparent); background: var(--cz-glass-fill); box-shadow: var(--cz-glass-rim); }
+    .cz-tcard[data-selected] .cz-tcard__front { box-shadow: var(--cz-glass-rim), 0 0 0 1.6cqw color-mix(in srgb, var(--cz-reward) 70%, transparent), 0 6cqw 12cqw -5cqw rgb(0 0 0 / 0.35); }
+
+    /* ---------- Game map: the map is content; search, chips, buttons and the panel float as glass ---------- */
+    .cz-map { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3); }
+    .cz-map__search input, .cz-map__chip, .cz-map__fab, .cz-map__zoom, .cz-map__panel-close {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-map__chip[aria-pressed="false"] { background: var(--cz-glass-fill); }
+    .cz-map__search input:focus-visible { box-shadow: var(--cz-glass-rim), 0 0 0 3px var(--cz-ring); }
+    .cz-map__results, .cz-map__panel {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.35);
+    }
+    .cz-map__panel-icon, .cz-map__results-icon, .cz-map__chip-icon { border-color: color-mix(in srgb, var(--cz-outline) 40%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-map__cluster { border-color: color-mix(in srgb, var(--cz-outline) 45%, transparent); background: var(--cz-glass-sheen), color-mix(in srgb, var(--kc) 70%, transparent); -webkit-backdrop-filter: var(--cz-glass-control-filter); backdrop-filter: var(--cz-glass-control-filter); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-map__region-name[data-fog] { border-color: color-mix(in srgb, var(--cz-outline) 40%, transparent); background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-map-cloud) 80%, transparent); }
+
+    /* ---------- MiniMap: a glass lens ---------- */
+    .cz-minimap__view { border-color: color-mix(in srgb, #fff 55%, transparent); box-shadow: var(--cz-glass-rim), inset 0 0 0 3px color-mix(in srgb, #fff 35%, transparent), 0 14px 26px -10px rgb(0 0 0 / 0.4); }
+    .cz-minimap__zoom button, .cz-minimap__region {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-minimap__arrow-icon { border-color: color-mix(in srgb, var(--cz-outline) 45%, transparent); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+
+    /* ---------- Economy: wallet chips float as glass; shop cards and the purchase panels are frosted ---------- */
+    .cz-currency:where(:not([data-alert])) {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-shop__item:where(:not([data-sold-out], [data-disabled])) {
+      border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 50%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--rarity, var(--cz-surface)) 10%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-shop__item:is([data-sold-out], [data-disabled]) { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 70%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-shop__tabs { border-radius: var(--cz-radius-full); background: color-mix(in srgb, var(--cz-surface-sunken) 45%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.1); }
+    .cz-shop__tab[aria-selected="true"] { border-color: transparent; border-radius: var(--cz-radius-full); background: var(--cz-glass-sheen), var(--cz-glass-fill-hover); box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25); }
+    .cz-shop__state, .cz-shop__ribbon, .cz-shop__badge { box-shadow: var(--cz-glass-rim); }
+    .cz-purchase__item, .cz-purchase__total {
+      border-color: color-mix(in srgb, var(--rarity, var(--cz-outline)) 40%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      box-shadow: var(--cz-glass-rim);
+    }
+    .cz-purchase__need { border-color: color-mix(in srgb, var(--cz-danger) 55%, transparent); background: color-mix(in srgb, var(--cz-danger) 14%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); box-shadow: var(--cz-glass-rim); }
+
+    /* ---------- Progression: perk cards are glass tiles with a rarity rim; buffs are little glass lenses ---------- */
+    .cz-perks__card:where(:not([data-locked])) {
+      border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 55%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--rarity, var(--cz-surface)) 12%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-perks__card[data-selected] { box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--cz-reward) 75%, transparent), 0 16px 30px -12px rgb(0 0 0 / 0.35); }
+    .cz-perks__card[data-locked] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 70%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-buffs__buff {
+      border-color: color-mix(in srgb, var(--tone, var(--cz-outline)) 45%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-buffs__buff[data-kind="debuff"] { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-danger) 22%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); }
+    /* skill tree: glass nodes and panel over the tree */
+    .cz-skill__stage { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3); }
+    .cz-skill__node[data-state="locked"] .cz-skill__face, .cz-skill__node[data-state="available"] .cz-skill__face {
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+    }
+    .cz-skill__panel, .cz-skill__sheet {
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+    }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */

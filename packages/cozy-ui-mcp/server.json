@@ -8,12 +8,12 @@
     "subfolder": "packages/cozy-ui-mcp"
   },
   "websiteUrl": "https://0xtrou.github.io/cozy-ui/docs/mcp/",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@0xtrou/cozy-ui-mcp",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "transport": {
         "type": "stdio"
       }

@@ -6,7 +6,7 @@
 
 <p align="center"><b>Cozy 3D components for shadcn/ui.</b><br />
 Chunky, toy-like React components you can press: a plastic face, a solid wall and a soft shadow,<br />
-springy motion and five palettes, plus a built-in game kit: inventory, cards, world map and minimap.<br />
+springy motion and five palettes, plus a built-in game kit: inventory, cards, world map, shop, perks and skill tree.<br />
 Built on Radix UI and Tailwind CSS v4.</p>
 
 <p align="center">
@@ -103,18 +103,25 @@ Cozy UI ships ready-made game screens, not just buttons. They take plain data, e
 | [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
 | [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book with silhouettes until found, progress, filters and a big view |
 | [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus `CardHand` and `CardGrid` |
+| [Currency Bar](https://0xtrou.github.io/cozy-ui/docs/components/currency-bar/) | HUD wallet with animated amounts, floating deltas, caps, a get-more button and a "not enough" shake |
+| [Shop](https://0xtrou.github.io/cozy-ui/docs/components/shop/) | In-game store with tabs, deals and countdowns, discounts, stock, owned items and real-money currency packs |
+| [Purchase Dialog](https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, busy, success and error (your game charges) |
+| [Perk Picker](https://0xtrou.github.io/cozy-ui/docs/components/perk-picker/) | Pick one perk on level-up, with rarity, reroll, skip and confirm |
+| [Skill Tree](https://0xtrou.github.io/cozy-ui/docs/components/skill-tree/) | Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom |
+| [Buff Bar](https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/) | Buffs and debuffs with countdown rings, stacks and tooltips |
 | [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
 
 ```tsx
-import { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
+import { Inventory, ItemCard, GameMap, MiniMap, Shop } from "@0xtrou/cozy-ui"
 
 <Inventory items={bag} onItemsChange={(next) => setBag(next)} slots={24} />
+<Shop items={stock} wallet={wallet} onBuy={(item) => setPicked(item)} />
 <ItemCard card={{ id: "carp", name: "River Carp", art: "/cards/carp.png", rarity: "rare", element: "water" }} />
 <MiniMap {...world} onOpen={() => setMapOpen(true)} />
 <GameMap {...world} search onMarkerSelect={(place) => travel(place)} />
 ```
 
-See them together in the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) and [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) blocks.
+See them together in the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/), [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) and [Village Shop](https://0xtrou.github.io/cozy-ui/blocks/village-shop/) blocks.
 
 ## Install
 
@@ -284,7 +291,7 @@ Play them in the browser; the source is one file each.
 
 ## Components
 
-36 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
+42 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
 
 | Group | Components |
 |---|---|

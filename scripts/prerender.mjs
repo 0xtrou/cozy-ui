@@ -11,7 +11,7 @@ import { articleToMarkdown } from "./html-to-md.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const ssr = await import(pathToFileURL(join(root, "dist-ssr/entry-server.js")).href);
-const { render, pages, SITE, COMPONENT_SECTIONS, components, demos, blocks, faq, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } = ssr;
+const { render, pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS, components, demos, blocks, faq, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } = ssr;
 const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
 const base = "/cozy-ui/";
 // The AI agent install prompt: one source, shared with the docs pages and the READMEs.
@@ -131,7 +131,8 @@ write("/", await page("/", head({ path: "/", title: `${SITE.name}: ${SITE.taglin
 // ---- docs pages
 const bodies = new Map(); // path -> rendered HTML, reused for the Markdown twins
 for (const p of pages) {
-  const crumbs = [{ name: p.group === "Blocks" ? "Blocks" : p.group === "Demos" ? "Demos" : "Docs", path: p.group === "Blocks" ? "/blocks/village-hud" : p.group === "Demos" ? "/demos/tiny-farm" : "/docs" }];
+  const game = p.group === "Blocks" || (p.group === "Components" && GAME_COMPONENTS.includes(p.slug));
+  const crumbs = [{ name: p.group === "Demos" ? "Demos" : "Docs", path: p.group === "Demos" ? "/demos/tiny-farm" : "/docs" }, ...(game ? [{ name: "Game kit", path: "/docs/game-ui" }] : [])];
   if (p.group === "Components") crumbs.push({ name: "Components", path: "/docs/components/button" });
   if (p.path !== "/docs") crumbs.push({ name: p.title, path: p.path });
   const article = {
@@ -281,7 +282,7 @@ ${gs.map(item).join("\n")}
 
 ## Components
 
-${COMPONENT_SECTIONS.map(([section, slugs]) => `### ${section}\n\n${slugs.map((slug) => {
+${[...GAME_SECTIONS.map(([section, slugs]) => [`Game kit: ${section}`, slugs]), ...COMPONENT_SECTIONS].map(([section, slugs]) => `### ${section}\n\n${slugs.map((slug) => {
   return `${item(comps.find((p) => p.slug === slug))} Exports: ${exportsBySlug.get(slug).map((x) => `\`${x}\``).join(", ")}.`;
 }).join("\n")}`).join("\n\n")}
 

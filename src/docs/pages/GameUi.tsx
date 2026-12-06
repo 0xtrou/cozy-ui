@@ -8,6 +8,12 @@ const kit: [slug: string, name: string, what: string, wire: string][] = [
   ["character-info", "Character Info", "Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots.", "character, onEquipmentSelect"],
   ["gallery", "Gallery", "Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous.", "entries, onOpenChange"],
   ["item-card", "Item Card", "Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder.", "card, onSelect, owned"],
+  ["currency-bar", "Currency Bar", "HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a \"not enough\" shake.", "wallet, onAdd, highlight"],
+  ["shop", "Shop", "In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs.", "items, wallet, onBuy"],
+  ["purchase-dialog", "Purchase Dialog", "The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges.", "item, wallet, onConfirm"],
+  ["perk-picker", "Perk Picker", "Pick one of a few perks on level-up, with rarity, reroll, skip and confirm.", "perks, onConfirm, onReroll"],
+  ["skill-tree", "Skill Tree", "Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel.", "nodes, ranks, onRanksChange, points"],
+  ["buff-bar", "Buff Bar", "Active buffs and debuffs with countdown rings, stacks and tooltips.", "buffs, onExpire"],
   ["game-map", "Game Map and MiniMap", "World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows.", "markers, regions, player, onMarkerSelect"],
 ];
 
@@ -17,7 +23,7 @@ export function GameUi() {
       <h1 className="doc-h1">Build game UI</h1>
       <p className="doc-lead">
         Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards,
-        a world map and a minimap. They hold no game rules. You pass plain data, they draw it and tell you what the player
+        a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs. They hold no game rules. You pass plain data, they draw it and tell you what the player
         did, so they fit any game state: React state, a store, a server or an ECS.
       </p>
 
@@ -35,7 +41,7 @@ export function GameUi() {
       <p className="doc-p mt-4">
         Two full screens show them together: the <Link to="/blocks/character-screen">Character Screen</Link> (sheet, bag, item details,
         equip and sell, collection) and the <Link to="/blocks/village-hud">Village HUD</Link> (resources, harvest button, level-up cards,
-        minimap that opens the map).
+        minimap that opens the map) and the <Link to="/blocks/village-shop">Village Shop</Link> (wallet, shelves, purchase dialog, gem packs).
       </p>
 
       <h2 className="doc-h2" id="install">Install</h2>
@@ -43,7 +49,7 @@ export function GameUi() {
       <CodeBlock title="Terminal" code={`npm install @0xtrou/cozy-ui`} />
       <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/styles.css"\nimport { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
       <p className="doc-p mt-4">Or copy the source into your project with the shadcn CLI and change anything:</p>
-      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/inventory ${REGISTRY_NAMESPACE}/item-info ${REGISTRY_NAMESPACE}/character-info ${REGISTRY_NAMESPACE}/gallery ${REGISTRY_NAMESPACE}/item-card ${REGISTRY_NAMESPACE}/game-map`} />
+      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
 
       <h2 className="doc-h2" id="data">Data in, events out</h2>
       <p className="doc-p">
@@ -105,6 +111,43 @@ useRegionChange(world.regions, world.player, (r) => r && toast(\`Entering \${r.n
 <GameMap {...world} search scale={{ perUnit: 0.5, unit: "m" }}
   onWaypointChange={setWaypoint}
   markerActions={(m) => <Button onClick={() => travel(m.id)}>Travel</Button>} />`} />
+
+      <h2 className="doc-h2" id="shop">Shop and payments</h2>
+      <p className="doc-p">
+        Cozy UI draws the store; it never charges anyone. In-game prices use your currencies (<code className="doc-inline">{"{ currency: \"coin\", amount: 120 }"}</code>);
+        real-money prices are strings your store SDK already formatted (<code className="doc-inline">{"{ real: \"$4.99\" }"}</code>). Call the App Store or
+        Google Play in-app purchase API (required for digital goods in mobile apps) or Stripe on the web from <code className="doc-inline">onConfirm</code>, and return its Promise:
+        the dialog shows busy, then success or the error with a retry.
+      </p>
+      <CodeBlock title="Store.tsx" code={`import { CurrencyBar, Shop, PurchaseDialog, spend } from "@0xtrou/cozy-ui"
+
+<Shop items={stock} wallet={wallet} categories={tabs} onBuy={setPicked} onSelect={setPicked}
+  headerEnd={<CurrencyBar wallet={wallet} onAdd={() => setTab("gems")} highlight={short} />} />
+
+<PurchaseDialog
+  open={!!picked} onOpenChange={(o) => !o && setPicked(null)}
+  item={picked} wallet={wallet} maxQuantity={10}
+  realMoneyNote="Charged by the App Store"
+  onGetMore={(currency) => { setPicked(null); setTab("gems"); setShort(currency) }}
+  onConfirm={(item, qty) => item.data.iap
+    ? store.purchase(item.data.sku)                    // your IAP / Stripe call, returns a Promise
+    : game.buy(item.id, qty)}                          // or spend(wallet, price) for in-game coins
+/>`} />
+
+      <h2 className="doc-h2" id="progression">Perks, skills and buffs</h2>
+      <p className="doc-p">
+        The game keeps the rules: which perks are offered, how many points the player has, when a buff ends. The components show them and report choices.
+        Skill points are yours to count; <code className="doc-inline">spentPoints(ranks, nodes)</code> and <code className="doc-inline">canLearn(...)</code> help on the server too.
+      </p>
+      <CodeBlock title="LevelUp.tsx" code={`import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
+
+<PerkPicker perks={offer} rerolls={rerolls} onReroll={reroll} onConfirm={(perk) => game.takePerk(perk.id)} />
+
+<SkillTree nodes={tree} ranks={ranks} onRanksChange={(next, change) => game.learn(change.id, change.to)}
+  points={level * 2 - spentPoints(ranks, tree)} level={level} allowRefund />
+
+<BuffBar buffs={effects.map((e) => ({ id: e.id, name: e.name, icon: e.icon, endsAt: e.endsAt }))}
+  onExpire={(b) => game.removeEffect(b.id)} />`} />
 
       <h2 className="doc-h2" id="theming">Rarities, elements and look</h2>
       <ul className="doc-p list-disc pl-5">

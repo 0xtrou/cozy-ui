@@ -749,6 +749,148 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "economy-core",
+      "type": "registry:ui",
+      "title": "Economy Core",
+      "description": "Shared currencies, prices, wallet helpers and the PriceTag for the economy components.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/economy-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "currency-bar",
+      "type": "registry:ui",
+      "title": "Currency Bar",
+      "description": "HUD wallet chips with animated amounts, floating deltas, caps, get-more buttons and a not-enough shake.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/currency-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "purchase-dialog",
+      "type": "registry:ui",
+      "title": "Purchase Dialog",
+      "description": "Purchase confirm dialog with quantity, totals, balance before and after, get-more, busy, success and error states.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/economy-core",
+        "@cozy/game-core",
+        "@cozy/dialog",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/purchase-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "shop",
+      "type": "registry:ui",
+      "title": "Shop",
+      "description": "In-game store grid with category tabs, featured deals, countdowns, discounts, stock, owned and currency packs.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/economy-core",
+        "@cozy/game-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/shop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "perk-picker",
+      "type": "registry:ui",
+      "title": "Perk Picker",
+      "description": "Pick-one-of-three perk cards with rarity, level-up text, reroll, skip and confirm.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/perk-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "buff-bar",
+      "type": "registry:ui",
+      "title": "Buff Bar",
+      "description": "HUD row of buffs and debuffs with countdown rings, stacks and tooltips.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/buff-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "skill-tree",
+      "type": "registry:ui",
+      "title": "Skill Tree",
+      "description": "Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom, and a details panel.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skill-tree.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
     }
   ]
 }

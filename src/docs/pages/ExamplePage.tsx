@@ -18,7 +18,7 @@ export function ExamplePage({ path }: { path: string }) {
   return (
     <>
       <h1 className="doc-h1">{block.title}</h1>
-      <p className="doc-lead">{block.description} Tap Harvest, then pick a card.</p>
+      <p className="doc-lead">{block.description}</p>
       <Preview ex={example(block.example)} stageClassName="doc-stage--flush" />
     </>
   );

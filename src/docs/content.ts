@@ -3,6 +3,12 @@
 // Everything heavy is loaded on demand: each example is its own chunk, and source code
 // is fetched only when a Code or Manual tab opens.
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { doc as currency_barDoc } from "./entries/currency-bar";
+import { doc as purchase_dialogDoc } from "./entries/purchase-dialog";
+import { doc as shopDoc } from "./entries/shop";
+import { doc as perk_pickerDoc } from "./entries/perk-picker";
+import { doc as buff_barDoc } from "./entries/buff-bar";
+import { doc as skill_treeDoc } from "./entries/skill-tree";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
@@ -456,6 +462,7 @@ const columns: ColumnDef<Plot>[] = [
       { name: "regionAt / useRegionChange", type: "function / hook", default: "", description: "The region that contains a point, and a hook that calls you when the player moves into another region (e.g. to show \"Entering the Rice paddies\")." },
     ],
   },
+  currency_barDoc, purchase_dialogDoc, shopDoc, perk_pickerDoc, buff_barDoc, skill_treeDoc,
 ];
 
 export const demos = [
@@ -464,7 +471,7 @@ export const demos = [
   { slug: "bop-the-mole", title: "Bop the Mole", example: "demo-mole", description: "Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog." },
 ];
 
-export const blocks = [{ slug: "character-screen", title: "Character Screen", example: "block-character-screen", description: "A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab." }, { slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet." }];
+export const blocks = [{ slug: "village-shop", title: "Village Shop", example: "block-village-shop", description: "An in-game store from Cozy UI parts: a wallet with animated amounts, shelves with tabs, deals, stock and gem packs, and a purchase dialog with quantity, balances and \"get more\" when the player is short." }, { slug: "character-screen", title: "Character Screen", example: "block-character-screen", description: "A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab." }, { slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet. Tap Harvest, then pick a card." }];
 
 export const SITE = {
   name: "Cozy UI",
@@ -472,7 +479,7 @@ export const SITE = {
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
-    "Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+    "Cozy UI is an open-source (MIT) set of 42 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
 };
 
 export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
@@ -505,9 +512,36 @@ export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
   ["Data display", ["table", "data-table", "badge", "avatar"]],
   ["Navigation", ["breadcrumb", "pagination"]],
-  ["Game", ["inventory", "item-info", "character-info", "gallery", "item-card", "game-map"]],
 ];
-export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery", "item-card", "game-map"];
+
+/** The game kit, grouped the way a game is built. Slugs are component pages. */
+export const GAME_SECTIONS: [string, string[]][] = [
+  ["Items", ["inventory", "item-info", "item-card", "gallery"]],
+  ["Characters and progression", ["character-info", "perk-picker", "skill-tree", "buff-bar"]],
+  ["World", ["game-map"]],
+  ["Economy", ["currency-bar", "shop", "purchase-dialog"]],
+];
+export const GAME_COMPONENTS = GAME_SECTIONS.flatMap(([, slugs]) => slugs);
+
+/** The docs sidebar: top-level groups, each with optional sub-sections of page paths. */
+export type NavGroup = { title: string; sections: { title?: string; paths: string[] }[] };
+const cpath = (slug: string) => `/docs/components/${slug}`;
+export const NAV: NavGroup[] = [
+  { title: "Getting started", sections: [{ paths: ["/docs", "/docs/installation", "/docs/mcp"] }] },
+  {
+    title: "Game kit",
+    sections: [
+      { paths: ["/docs/game-ui"] },
+      ...GAME_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })),
+      { title: "Screens", paths: blocks.map((b) => `/blocks/${b.slug}`) },
+      { title: "Engines", paths: ["/docs/unity"] },
+    ],
+  },
+  { title: "Theming", sections: [{ paths: ["/docs/palettes", "/docs/materials", "/docs/motion", "/docs/tokens"] }] },
+  { title: "Components", sections: COMPONENT_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })) },
+  { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
+];
+export const NEW_COMPONENTS = ["currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

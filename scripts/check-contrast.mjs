@@ -54,4 +54,13 @@ for (const [name, p] of Object.entries(palettes)) {
   });
   console.log(`\n${name} (rarity)\n${rows.join("\n")}`);
 }
+// Danger as text (--cz-danger-ink: errors, "not enough" prices, stat drops) on cards (surface, surface-top, surface-sunken).
+for (const [name, p] of Object.entries(palettes)) {
+  const c = p.colors;
+  const rows = ["surface", "surface-top", "surface-sunken"].map((k) => {
+    const r = ratio(mix(c.danger, c.text, 0.78), c[k]); if (r < 4.5) bad++;
+    return `${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  danger text (--cz-danger-ink) on ${k}`;
+  });
+  console.log(`\n${name} (economy)\n${rows.join("\n")}`);
+}
 process.exit(bad ? 1 : 0);

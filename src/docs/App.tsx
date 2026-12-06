@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { blocks, components, demos, pageByPath, pages, SITE } from "./content";
+import { blocks, components, demos, GAME_COMPONENTS, pageByPath, pages, SITE } from "./content";
 import { StageLoading } from "./site/StageLoading";
 
 // One chunk per page: a visitor downloads the shell plus the page they open.
@@ -110,8 +110,9 @@ function Shell() {
             <main id="main" className="doc-main">
               <Breadcrumb className="mb-4">
                 <BreadcrumbList>
-                  <BreadcrumbItem><BreadcrumbLink asChild><Link to={path.startsWith("/blocks") ? "/blocks/village-hud" : path.startsWith("/demos") ? "/demos/tiny-farm" : "/docs"}>{path.startsWith("/blocks") ? "Blocks" : path.startsWith("/demos") ? "Demos" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
-                  {page?.group === "Components" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  <BreadcrumbItem><BreadcrumbLink asChild><Link to={path.startsWith("/demos") ? "/demos/tiny-farm" : "/docs"}>{path.startsWith("/demos") ? "Demos" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
+                  {(path.startsWith("/blocks") || (page?.group === "Components" && GAME_COMPONENTS.includes(page.slug))) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/game-ui">Game kit</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  {page?.group === "Components" && !GAME_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
                   {page && path !== "/docs" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{page.title}</BreadcrumbPage></BreadcrumbItem></>)}
                 </BreadcrumbList>
               </Breadcrumb>

@@ -20,6 +20,17 @@ import { GameMap, MiniMap } from "@/components/ui/game-map";
 import { Inventory, type InventorySlots } from "@/components/ui/inventory";
 import { ItemInfo } from "@/components/ui/item-info";
 import { CardHand } from "@/components/ui/item-card";
+import { BuffBar, type Buff } from "@/components/ui/buff-bar";
+import { CurrencyBar } from "@/components/ui/currency-bar";
+import { spend, type Wallet } from "@/components/ui/economy-core";
+import { PerkPicker } from "@/components/ui/perk-picker";
+import { Shop } from "@/components/ui/shop";
+import { SkillTree, spentPoints } from "@/components/ui/skill-tree";
+import { Grain, Sun } from "@/docs/art";
+import { Lantern as LanternArt, Teapot } from "@/docs/art/game";
+import { FIRST_THREE } from "../examples/perks-data";
+import { storeItems } from "../examples/shop-data";
+import { FARMER_BRANCHES, FARMER_NODES } from "../examples/skill-tree-data";
 import { VillageMapArt } from "@/docs/art/map";
 import { BAG, CARDS, COLLECTION, ITEMS, PARTY } from "../examples/game-data";
 import { KINDS, MAP_H, MAP_W, MARKERS, PLAYER_ICON, REGIONS, ROUTE } from "../examples/map-data";
@@ -104,24 +115,60 @@ function KitTile({ slug, title, text, children, className }: { slug: string; tit
   );
 }
 
+// Shop preview: fixed items (no live deal clock, so the server and the browser render the same).
+const KIT_SHOP = storeItems(0).filter((i) => ["rice", "corn", "lantern-set", "teapot"].includes(i.id));
+const KIT_BUFFS = (now: number): Buff[] => [
+  { id: "fed", name: "Well fed", icon: <Grain />, description: "Crops grow 10% faster.", endsAt: now + 120_000, duration: 150_000 },
+  { id: "rain", name: "Rainy day", icon: <Sun />, kind: "debuff", description: "Rice cannot dry on the road.", endsAt: now + 45_000, duration: 60_000 },
+  { id: "fest", name: "Festival spirit", icon: <LanternArt />, stacks: 3, description: "Neighbours cheer you on." },
+  { id: "tea", name: "Tea break", icon: <Teapot />, description: "A short rest restores energy.", endsAt: now + 600_000, duration: 900_000 },
+];
+
 function GameKit() {
   const [picked, setPicked] = useState<string | null>("lantern");
+  const [bag, setBag] = useState<InventorySlots>(() => BAG.slice(0, 12));
+  const [wallet, setWallet] = useState<Wallet>({ coin: 1250, gem: 40 });
+  const [perk, setPerk] = useState<string | null>(null);
+  const [ranks, setRanks] = useState<Record<string, number>>({ till: 1 });
+  const [buffs, setBuffs] = useState<Buff[]>(() => KIT_BUFFS(0).filter((b) => b.endsAt == null));
+  useEffect(() => setBuffs(KIT_BUFFS(Date.now())), []);
   return (
     <section className="home-kit" aria-labelledby="kit">
       <div className="home-kit__head">
-        <h2 id="kit" className="home-h2">A whole game kit, built in.</h2>
-        <p className="home-p">Seven ready-made game pieces in the same cozy style. Feed them your items, cards and places; they handle drag and drop, layout, touch, keyboard and screen readers, and tell you what the player did.</p>
+        <p className="home-kit__eyebrow">Game kit</p>
+        <h2 id="kit" className="home-h2">Your game's UI, already built.</h2>
+        <p className="home-p">Inventory, character sheet, cards, a world map, a shop, perks and a skill tree, in the same cozy style. Feed them your items, cards and places; they handle drag and drop, layout, touch, keyboard and screen readers, and tell you what the player did. No game logic inside, so they fit React state, a store, a server or an ECS.</p>
         <div className="home-cta">
           <Button asChild variant="reward"><Link to="/docs/game-ui">Build game UI guide</Link></Button>
-          <Button asChild variant="outline"><Link to="/blocks/village-hud">See it in a HUD</Link></Button>
+          <Button asChild variant="outline"><Link to="/blocks/character-screen">Open a full screen</Link></Button>
+          <Button asChild variant="ghost"><Link to="/docs/unity">Port it to Unity</Link></Button>
         </div>
       </div>
       <div className="home-kit__grid">
-        <KitTile slug="game-map" title="Game Map" className="home-kit__tile--map" text="A world map that works like a maps app: pins that make room for each other, a place panel, search, filter chips, waypoints and clouds over places not found yet.">
+        <KitTile slug="game-map" title="Game Map" className="home-kit__tile--wide" text="A world map that works like a maps app: pins that make room for each other, a place panel, search, filter chips, waypoints and clouds over places not found yet.">
           <GameMap {...world} player={{ x: 520, y: 300, heading: 120, label: "You", icon: PLAYER_ICON }} height={340} gestures="cooperative" scale={{ perUnit: 0.5, unit: "m" }} label="Village map preview" />
         </KitTile>
         <KitTile slug="item-card" title="Item Card" text="Collectible cards with rarity frames, foil, 3D tilt and flip. Fan them as a hand or file them in a binder.">
           <CardHand cards={CARDS.slice(0, 5)} size={150} selectedId={picked} onSelect={(c) => setPicked((p) => (p === c.id ? null : c.id))} label="Card hand preview" />
+        </KitTile>
+        <KitTile slug="shop" title="Shop and Currency Bar" className="home-kit__tile--wide" text="An in-game store with tabs, deals, stock and real-money packs, and a HUD wallet whose numbers count up and down. Your game charges; the UI just asks.">
+          <Shop items={KIT_SHOP} wallet={wallet} cardSize={128} onBuy={(item) => { const next = spend(wallet, item.price); if (next) { setWallet(next); toast.success(`Bought ${item.label ?? String(item.name)}`); } }}
+            headerEnd={<CurrencyBar wallet={wallet} size="sm" onAdd={() => setWallet((w) => ({ ...w, coin: (w.coin ?? 0) + 500 }))} />} label="Shop preview" />
+        </KitTile>
+        <KitTile slug="perk-picker" title="Perk Picker" text="Level up and pick one: rarity edges, reroll, skip and confirm, with keyboard and screen reader support.">
+          <PerkPicker perks={FIRST_THREE} value={perk} onValueChange={(id) => setPerk(id)} title="Level 8!" variant="list" />
+        </KitTile>
+        <KitTile slug="skill-tree" title="Skill Tree" className="home-kit__tile--wide" text="Prerequisites, ranks and points, learn and refund, pan and zoom, and a details panel that never covers the node.">
+          <SkillTree nodes={FARMER_NODES} branches={FARMER_BRANCHES} ranks={ranks} onRanksChange={(next) => setRanks(next)} points={8 - spentPoints(ranks, FARMER_NODES)} height={360} label="Skill tree preview" />
+        </KitTile>
+        <KitTile slug="buff-bar" title="Buff Bar" text="Active effects with countdown rings, stacks, debuffs and tooltips.">
+          <div className="grid place-items-center py-4"><BuffBar buffs={buffs} /></div>
+        </KitTile>
+        <KitTile slug="inventory" title="Inventory" className="home-kit__tile--wide" text="Drag items between slots, merge stacks, lock bag space, sort and search. Mouse, touch and keyboard.">
+          <Inventory label="Backpack preview" items={bag} onItemsChange={(next) => setBag(next)} columns={6} slotSize={56} />
+        </KitTile>
+        <KitTile slug="character-info" title="Character Info" text="Portrait, level and XP, bars, attributes and equipment slots.">
+          <CharacterInfo character={PARTY[0]} variant="compact" />
         </KitTile>
         <KitTile slug="game-map" title="MiniMap" text="A HUD minimap that follows the player, turns with them and points to tracked places off the edge.">
           <div className="grid place-items-center py-3"><MiniMap {...world} player={{ x: 600, y: 520, heading: 30 }} size={150} zoom={0.8} label="Minimap preview" /></div>
@@ -134,16 +181,6 @@ function GameKit() {
         </KitTile>
       </div>
     </section>
-  );
-}
-
-function GameTeaser() {
-  const [bag, setBag] = useState<InventorySlots>(() => BAG.slice(0, 12));
-  return (
-    <div className="home-teaser">
-      <CharacterInfo character={PARTY[0]} variant="compact" />
-      <Inventory label="Backpack preview" items={bag} onItemsChange={(next) => setBag(next)} columns={4} slotSize={56} />
-    </div>
   );
 }
 
@@ -172,6 +209,8 @@ export function Home() {
         <HeroVideo />
       </section>
 
+      <GameKit />
+
       <section className="home-points" aria-label="Why Cozy UI">
         {[
           ["Feels physical", "Hover lifts, a press squashes into the wall, rewards bounce. Motion stops for people who ask for less."],
@@ -183,18 +222,6 @@ export function Home() {
         ))}
       </section>
 
-      <section className="home-band" aria-labelledby="games">
-        <div className="home-band__copy">
-          <h2 id="games" className="home-h2">Game UI that drops straight in.</h2>
-          <p className="home-p">Drag items between slots, merge stacks, lock bag space, compare gear and fill a collection book. The components hold no game logic: pass your data, listen to events, keep your own state, server or ECS.</p>
-          <div className="home-cta">
-            <Button asChild variant="reward"><Link to="/blocks/character-screen">Open the character screen</Link></Button>
-            <Button asChild variant="outline"><Link to="/docs/unity">Port it to Unity</Link></Button>
-          </div>
-        </div>
-        <div className="home-band__demo"><GameTeaser /></div>
-      </section>
-      <GameKit />
       <section className="home-grid" aria-label="Examples">
         <h2 className="home-h2 home-cell--wide">Everything an app needs, too.</h2>
         <div className="home-cell home-cell--wide"><Hud /></div>
