@@ -20,6 +20,11 @@ Built on Radix UI and Tailwind CSS v4.</p>
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind_CSS-v4-2D6A92?style=flat-square" />
 </p>
 
+<p align="center">
+  <a href="https://www.producthunt.com/posts/cozy-ui?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cozy-ui" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=light" alt="Cozy UI on Product Hunt" width="250" height="54" /></a>
+</p>
+
+
 <!-- Trendshift: once the repo is listed on https://trendshift.io, replace REPO_ID and uncomment.
 <p align="center">
   <a href="https://trendshift.io/repositories/REPO_ID" target="_blank"><img src="https://trendshift.io/api/badge/repositories/REPO_ID" alt="0xtrou/cozy-ui | Trendshift" width="250" height="55" /></a>

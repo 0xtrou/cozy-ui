@@ -2,6 +2,11 @@
 
 **Cozy 3D components for React.** Chunky, toy-like controls you can press: a plastic face, a solid wall and a soft shadow, springy motion and five palettes. 42 components on Radix UI, including a full Data Table and game UI (Inventory, Item Info, Character Info, Gallery, Item Card, Game Map, Shop, Currency Bar, Purchase Dialog, Perk Picker, Skill Tree, Buff Bar). Works with or without Tailwind.
 
+<p align="center">
+  <a href="https://www.producthunt.com/posts/cozy-ui?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cozy-ui" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=light" alt="Cozy UI on Product Hunt" width="250" height="54" /></a>
+</p>
+
+
 ## Install with an AI agent
 
 Paste this prompt into Claude Code, Cursor or GitHub Copilot. The agent detects your stack, picks the npm package, the shadcn registry or CSS only, installs it, adds the imports, renders one sample button and runs your build.

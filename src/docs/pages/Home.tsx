@@ -205,6 +205,10 @@ export function Home() {
             <Button asChild size="lg" variant="outline"><a href="#install-with-ai">Install with AI</a></Button>
           </div>
           <p className="home-meta">Free and MIT · {components.length} components · 5 palettes · Liquid Glass · React 18 and 19</p>
+          <a className="home-ph" href="https://www.producthunt.com/posts/cozy-ui?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cozy-ui" target="_blank" rel="noopener noreferrer" aria-label="Cozy UI on Product Hunt">
+            <img className="home-ph__light" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=light" alt="Cozy UI on Product Hunt" width={250} height={54} loading="lazy" />
+            <img className="home-ph__dark" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=dark" alt="" width={250} height={54} loading="lazy" />
+          </a>
         </div>
         <HeroVideo />
       </section>
