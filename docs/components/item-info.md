@@ -2,7 +2,7 @@
 
 The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/item-info/
+Docs: https://cozy-ui.solo.engineer/docs/components/item-info/
 
 Install: `npx shadcn@latest add @cozy/item-info`
 

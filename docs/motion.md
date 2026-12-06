@@ -56,4 +56,4 @@ Keyframes animate the individual `translate`, `scale` and `rotate` properties, s
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/motion/
+Docs: https://cozy-ui.solo.engineer/docs/motion/

@@ -132,4 +132,4 @@ export default function MemoryMatch() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/demos/memory-match/
+Docs: https://cozy-ui.solo.engineer/demos/memory-match/

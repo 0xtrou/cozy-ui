@@ -6,20 +6,20 @@ Cozy UI ships ready-made game screens: inventory, item details, character sheet,
 
 | Component | What it does | Wire it with |
 |---|---|---|
-| [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort. | `items``onItemsChange(next``change)` |
-| [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) | Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons. | `item``compareTo``actions` |
-| [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
-| [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous. | `entries``onOpenChange` |
-| [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder. | `card``onSelect``owned` |
-| [Currency Bar](https://0xtrou.github.io/cozy-ui/docs/components/currency-bar/) | HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a "not enough" shake. | `wallet``onAdd``highlight` |
-| [Shop](https://0xtrou.github.io/cozy-ui/docs/components/shop/) | In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs. | `items``wallet``onBuy` |
-| [Purchase Dialog](https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges. | `item``wallet``onConfirm` |
-| [Perk Picker](https://0xtrou.github.io/cozy-ui/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
-| [Skill Tree](https://0xtrou.github.io/cozy-ui/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
-| [Buff Bar](https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
-| [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
+| [Inventory](https://cozy-ui.solo.engineer/docs/components/inventory/) | Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort. | `items``onItemsChange(next``change)` |
+| [Item Info](https://cozy-ui.solo.engineer/docs/components/item-info/) | Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons. | `item``compareTo``actions` |
+| [Character Info](https://cozy-ui.solo.engineer/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
+| [Gallery](https://cozy-ui.solo.engineer/docs/components/gallery/) | Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous. | `entries``onOpenChange` |
+| [Item Card](https://cozy-ui.solo.engineer/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder. | `card``onSelect``owned` |
+| [Currency Bar](https://cozy-ui.solo.engineer/docs/components/currency-bar/) | HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a "not enough" shake. | `wallet``onAdd``highlight` |
+| [Shop](https://cozy-ui.solo.engineer/docs/components/shop/) | In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs. | `items``wallet``onBuy` |
+| [Purchase Dialog](https://cozy-ui.solo.engineer/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges. | `item``wallet``onConfirm` |
+| [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
+| [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
+| [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
+| [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
 
-Two full screens show them together: the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://0xtrou.github.io/cozy-ui/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
+Two full screens show them together: the [Character Screen](https://cozy-ui.solo.engineer/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://cozy-ui.solo.engineer/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://cozy-ui.solo.engineer/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
 
 ## Install
 
@@ -164,7 +164,7 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 - Rarity colours come from the palette (`--cz-rarity-common` … `--cz-rarity-legendary`). Pass `rarities` to use your own names and colours.
 - Card elements come from `DEFAULT_ELEMENTS`; pass `elements` with your own set.
 - Every `render*` prop (renderCard, renderDetail, renderArt, renderMarker, renderDetails…) swaps one part and keeps the rest.
-- All five [palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/) and the [glass material](https://0xtrou.github.io/cozy-ui/docs/materials/) apply to the game components too.
+- All five [palettes](https://cozy-ui.solo.engineer/docs/palettes/) and the [glass material](https://cozy-ui.solo.engineer/docs/materials/) apply to the game components too.
 
 ## Input and accessibility
 
@@ -174,6 +174,6 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 
 ## Game engines
 
-For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://0xtrou.github.io/cozy-ui/docs/unity/).
+For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://cozy-ui.solo.engineer/docs/unity/).
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/game-ui/
+Docs: https://cozy-ui.solo.engineer/docs/game-ui/

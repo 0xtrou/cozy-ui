@@ -103,4 +103,4 @@ export default function CharacterScreen() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/blocks/character-screen/
+Docs: https://cozy-ui.solo.engineer/blocks/character-screen/

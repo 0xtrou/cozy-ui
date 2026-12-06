@@ -2,7 +2,7 @@
 
 A full list screen on TanStack Table: frozen ID and action columns, sticky header, sort on every column, search and faceted filters, selection with bulk actions, paging, column choice, URL state and honest loading, empty and error states.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/data-table/
+Docs: https://cozy-ui.solo.engineer/docs/components/data-table/
 
 Install: `npx shadcn@latest add @cozy/data-table`
 

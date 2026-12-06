@@ -2,7 +2,7 @@
 
 A sunken tray with one raised tile that slides, with a bounce, to the active tab.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/tabs/
+Docs: https://cozy-ui.solo.engineer/docs/components/tabs/
 
 Install: `npx shadcn@latest add @cozy/tabs`
 

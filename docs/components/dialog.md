@@ -2,7 +2,7 @@
 
 A framed board that bounces in over a warm dimmed backdrop, and drops away on close.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/dialog/
+Docs: https://cozy-ui.solo.engineer/docs/components/dialog/
 
 Install: `npx shadcn@latest add @cozy/dialog`
 

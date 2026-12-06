@@ -2,7 +2,7 @@
 
 Page links as small blocks; the current page is the raised primary one.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/pagination/
+Docs: https://cozy-ui.solo.engineer/docs/components/pagination/
 
 Install: `npx shadcn@latest add @cozy/pagination`
 

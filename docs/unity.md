@@ -44,4 +44,4 @@ Button.uss:
 
 Tip: the 9-slice sprites can be captured from this site with a headless browser, one per variant and state, so the game and the web stay identical.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/unity/
+Docs: https://cozy-ui.solo.engineer/docs/unity/

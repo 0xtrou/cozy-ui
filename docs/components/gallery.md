@@ -2,7 +2,7 @@
 
 A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/gallery/
+Docs: https://cozy-ui.solo.engineer/docs/components/gallery/
 
 Install: `npx shadcn@latest add @cozy/gallery`
 

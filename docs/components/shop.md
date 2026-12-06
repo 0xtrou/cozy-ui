@@ -2,7 +2,7 @@
 
 An in-game store grid: category tabs, a featured deal row with countdowns, discounts, low stock, sold-out and owned states, a wallet check that greys out what the player cannot afford, and currency packs for real money. It only draws the shop. Your game keeps the wallet and the stock, and charges the player from the `onBuy` event.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/shop/
+Docs: https://cozy-ui.solo.engineer/docs/components/shop/
 
 Install: `npx shadcn@latest add @cozy/shop`
 

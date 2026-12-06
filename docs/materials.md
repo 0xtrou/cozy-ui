@@ -50,4 +50,4 @@ Lower values make the glass clearer but can drop text contrast; run your colours
 
 - ## Customize it for your brand Your colours, type, material and the components your product needs, tuned and contrast-checked.: [DM @_trou3 on X](https://x.com/_trou3)
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/materials/
+Docs: https://cozy-ui.solo.engineer/docs/materials/

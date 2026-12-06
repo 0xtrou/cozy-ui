@@ -89,4 +89,4 @@ export default function VillageShop() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/blocks/village-shop/
+Docs: https://cozy-ui.solo.engineer/blocks/village-shop/

@@ -17,8 +17,8 @@ Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. The
 - **Tokens** in one JSON file become CSS variables: base sizes, depth, motion, and colour roles per palette.
 - **Skins** are plain classes (`cz-button`, `cz-card`) in one stylesheet, `cozy.css`. Tailwind is optional.
 - **Components** are shadcn/ui components with the same API, pointed at those classes.
-- The class names map one-to-one to [Unity UI Toolkit (USS)](https://0xtrou.github.io/cozy-ui/docs/unity/), for games that share the look.
+- The class names map one-to-one to [Unity UI Toolkit (USS)](https://cozy-ui.solo.engineer/docs/unity/), for games that share the look.
 
 Cozy UI is open source under the MIT license: use it in any project, commercial or not.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/
+Docs: https://cozy-ui.solo.engineer/docs/

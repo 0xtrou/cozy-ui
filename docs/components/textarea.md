@@ -2,7 +2,7 @@
 
 Multi-line version of Input with the same sunken well.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/textarea/
+Docs: https://cozy-ui.solo.engineer/docs/components/textarea/
 
 Install: `npx shadcn@latest add @cozy/textarea`
 

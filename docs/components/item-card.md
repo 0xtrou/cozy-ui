@@ -2,7 +2,7 @@
 
 Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/item-card/
+Docs: https://cozy-ui.solo.engineer/docs/components/item-card/
 
 Install: `npx shadcn@latest add @cozy/item-card`
 

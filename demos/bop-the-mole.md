@@ -116,4 +116,4 @@ export default function BopTheMole() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/demos/bop-the-mole/
+Docs: https://cozy-ui.solo.engineer/demos/bop-the-mole/

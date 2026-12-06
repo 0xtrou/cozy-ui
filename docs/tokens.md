@@ -1,6 +1,6 @@
 # Tokens
 
-One JSON file, `tokens.json`, is the source. A script writes the CSS variables; the same file can feed other platforms. Colour roles are listed on [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/).
+One JSON file, `tokens.json`, is the source. A script writes the CSS variables; the same file can feed other platforms. Colour roles are listed on [Palettes](https://cozy-ui.solo.engineer/docs/palettes/).
 
 ## Radius
 
@@ -90,4 +90,4 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-motion-ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | toy-like overshoot; USS: ease-out-back |
 | `--cz-motion-ease-spring` | `cubic-bezier(0.5, 1.8, 0.4, 0.8)` | stronger overshoot for pops |
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/tokens/
+Docs: https://cozy-ui.solo.engineer/docs/tokens/

@@ -2,7 +2,7 @@
 
 A thick paper board with a wall and a soft contact shadow.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/card/
+Docs: https://cozy-ui.solo.engineer/docs/components/card/
 
 Install: `npx shadcn@latest add @cozy/card`
 

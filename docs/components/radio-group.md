@@ -2,7 +2,7 @@
 
 Marbles dropped into sunken cups. Works as plain rows or as choice cards.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/radio-group/
+Docs: https://cozy-ui.solo.engineer/docs/components/radio-group/
 
 Install: `npx shadcn@latest add @cozy/radio-group`
 

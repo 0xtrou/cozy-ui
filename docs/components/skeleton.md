@@ -2,7 +2,7 @@
 
 Sunken clay placeholders with a slow sheen. Size them like the real content so nothing jumps.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/skeleton/
+Docs: https://cozy-ui.solo.engineer/docs/components/skeleton/
 
 Install: `npx shadcn@latest add @cozy/skeleton`
 

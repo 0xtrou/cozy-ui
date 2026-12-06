@@ -2,7 +2,7 @@
 
 Where you are, and the way back. Used on detail screens opened from a table.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb/
+Docs: https://cozy-ui.solo.engineer/docs/components/breadcrumb/
 
 Install: `npx shadcn@latest add @cozy/breadcrumb`
 

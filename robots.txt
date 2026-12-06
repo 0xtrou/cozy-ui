@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://0xtrou.github.io/cozy-ui/sitemap.xml
+Sitemap: https://cozy-ui.solo.engineer/sitemap.xml

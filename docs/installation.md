@@ -7,7 +7,7 @@ Paste it into Claude Code, Cursor or GitHub Copilot. The agent detects your stac
 Install Cozy UI (prompt):
 
 ```text
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://0xtrou.github.io/cozy-ui/ (plain text: https://0xtrou.github.io/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://cozy-ui.solo.engineer/ (plain text: https://cozy-ui.solo.engineer/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -23,7 +23,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 3. Install.
    - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" }
+       "registries": { "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json" }
      Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
@@ -64,13 +64,13 @@ Pick the path that matches your team. Each one gets you to a pressable cozy butt
 
 | You are | Use | Why this path |
 |---|---|---|
-| Anyone with an AI coding agent | [Agent prompt](https://0xtrou.github.io/cozy-ui/docs/installation/#agent-prompt) | Paste one prompt; the agent picks the path below and installs it. |
-| React team that wants it working today | [npm package](https://0xtrou.github.io/cozy-ui/docs/installation/#npm) | One install, prebuilt styles, no Tailwind needed. |
-| Project already on shadcn/ui | [shadcn registry](https://0xtrou.github.io/cozy-ui/docs/installation/#shadcn) | Code is copied into your repo, so you can change anything. |
-| Any other stack (Vue, Svelte, plain HTML) | [CSS only](https://0xtrou.github.io/cozy-ui/docs/installation/#css) | The look is plain CSS classes; no React needed. |
-| Team using an AI coding assistant | [MCP server](https://0xtrou.github.io/cozy-ui/docs/installation/#ai) | The assistant reads the real docs instead of guessing props. |
-| Game team on Unity | [Unity guide](https://0xtrou.github.io/cozy-ui/docs/installation/#unity) | Same tokens and class names in USS. |
-| Designer | [Tokens](https://0xtrou.github.io/cozy-ui/docs/installation/#design) | One JSON file holds every colour, depth and timing. |
+| Anyone with an AI coding agent | [Agent prompt](https://cozy-ui.solo.engineer/docs/installation/#agent-prompt) | Paste one prompt; the agent picks the path below and installs it. |
+| React team that wants it working today | [npm package](https://cozy-ui.solo.engineer/docs/installation/#npm) | One install, prebuilt styles, no Tailwind needed. |
+| Project already on shadcn/ui | [shadcn registry](https://cozy-ui.solo.engineer/docs/installation/#shadcn) | Code is copied into your repo, so you can change anything. |
+| Any other stack (Vue, Svelte, plain HTML) | [CSS only](https://cozy-ui.solo.engineer/docs/installation/#css) | The look is plain CSS classes; no React needed. |
+| Team using an AI coding assistant | [MCP server](https://cozy-ui.solo.engineer/docs/installation/#ai) | The assistant reads the real docs instead of guessing props. |
+| Game team on Unity | [Unity guide](https://cozy-ui.solo.engineer/docs/installation/#unity) | Same tokens and class names in USS. |
+| Designer | [Tokens](https://cozy-ui.solo.engineer/docs/installation/#design) | One JSON file holds every colour, depth and timing. |
 
 ## React app: npm package
 
@@ -111,7 +111,7 @@ components.json:
 ```json
 {
   "registries": {
-    "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json"
+    "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json"
   }
 }
 ```
@@ -167,18 +167,18 @@ Your assistant looks up components, props and install commands from the real doc
 claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
 ```
 
-Cursor, VS Code, mcpfs and other clients: see [MCP server](https://0xtrou.github.io/cozy-ui/docs/mcp/).
+Cursor, VS Code, mcpfs and other clients: see [MCP server](https://cozy-ui.solo.engineer/docs/mcp/).
 
 ## Game team: Unity UI Toolkit
 
-Keep one visual language between your web pages and your game. Tokens become USS variables and class names stay the same: [Unity guide](https://0xtrou.github.io/cozy-ui/docs/unity/).
+Keep one visual language between your web pages and your game. Tokens become USS variables and class names stay the same: [Unity guide](https://cozy-ui.solo.engineer/docs/unity/).
 
 ## Designer: tokens
 
-`@0xtrou/cozy-ui/tokens.json` holds radius, depth, shadows, spacing, type, motion and the five palettes. See [Tokens](https://0xtrou.github.io/cozy-ui/docs/tokens/) and [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/).
+`@0xtrou/cozy-ui/tokens.json` holds radius, depth, shadows, spacing, type, motion and the five palettes. See [Tokens](https://cozy-ui.solo.engineer/docs/tokens/) and [Palettes](https://cozy-ui.solo.engineer/docs/palettes/).
 
 ## Choose a palette
 
 Every path: set `<html data-palette="meadow">`, or leave it out to follow the system (Village by day, Lantern at night).
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/installation/
+Docs: https://cozy-ui.solo.engineer/docs/installation/

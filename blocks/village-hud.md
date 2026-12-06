@@ -121,4 +121,4 @@ export default function VillageHud() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/blocks/village-hud/
+Docs: https://cozy-ui.solo.engineer/blocks/village-hud/

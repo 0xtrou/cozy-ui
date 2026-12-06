@@ -2,7 +2,7 @@
 
 Active effects on the HUD. Each buff or debuff is a round icon with a countdown ring, a short time label ("4:32", "2h"), a stacks badge and a tooltip with the name, description, source and time left. Debuffs use the danger colour, and under 10 seconds an icon gently blinks. Timers use absolute end times.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/
+Docs: https://cozy-ui.solo.engineer/docs/components/buff-bar/
 
 Install: `npx shadcn@latest add @cozy/buff-bar`
 

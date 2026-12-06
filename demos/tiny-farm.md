@@ -189,4 +189,4 @@ export default function TinyFarm() {
 }
 ```
 
-Docs: https://0xtrou.github.io/cozy-ui/demos/tiny-farm/
+Docs: https://cozy-ui.solo.engineer/demos/tiny-farm/

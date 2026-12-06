@@ -2,7 +2,7 @@
 
 A raised trigger that presses in while open, and a floating board of options. The highlighted option lifts.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/select/
+Docs: https://cozy-ui.solo.engineer/docs/components/select/
 
 Install: `npx shadcn@latest add @cozy/select`
 

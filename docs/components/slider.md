@@ -2,7 +2,7 @@
 
 Groove and marble thumbs. Supports one value or a range.
 
-Docs: https://0xtrou.github.io/cozy-ui/docs/components/slider/
+Docs: https://cozy-ui.solo.engineer/docs/components/slider/
 
 Install: `npx shadcn@latest add @cozy/slider`
 
