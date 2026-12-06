@@ -1,7 +1,7 @@
 name: Deploy docs to GitHub Pages
 
 # Builds the docs (prerendered pages + shadcn registry) and publishes dist/ to the
-# gh-pages branch, which GitHub Pages serves at https://0xtrou.github.io/cozy-ui/.
+# gh-pages branch, which GitHub Pages serves at https://cozy-ui.solo.engineer/.
 on:
   push:
     branches: [main]
@@ -32,4 +32,5 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
+          cname: cozy-ui.solo.engineer
           commit_message: "docs: deploy ${{ github.sha }}"

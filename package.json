@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Cozy 3D components for shadcn/ui: chunky, toy-like React components with five palettes, springy motion and a full data table. Radix UI + Tailwind CSS v4.",
   "license": "MIT",
-  "homepage": "https://0xtrou.github.io/cozy-ui/",
+  "homepage": "https://cozy-ui.solo.engineer/",
   "repository": {
     "type": "git",
     "url": "https://github.com/0xtrou/cozy-ui.git"

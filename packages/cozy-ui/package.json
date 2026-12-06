@@ -4,7 +4,7 @@
   "description": "Cozy 3D React components: chunky, toy-like controls with a plastic face, a solid wall and a soft shadow, five palettes, springy motion, a full data table and a built-in game kit (inventory, item cards, world map, minimap). Radix UI based, works with or without Tailwind.",
   "license": "MIT",
   "author": "0xtrou",
-  "homepage": "https://0xtrou.github.io/cozy-ui/",
+  "homepage": "https://cozy-ui.solo.engineer/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/0xtrou/cozy-ui.git",

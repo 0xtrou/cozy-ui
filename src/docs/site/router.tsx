@@ -1,6 +1,6 @@
 import * as React from "react";
 
-/** Site base, e.g. "/cozy-ui/". Paths inside the app are written without it ("/docs/components/button"). */
+/** Site base, e.g. "/". Paths inside the app are written without it ("/docs/components/button"). */
 export const BASE = import.meta.env.BASE_URL;
 export const withBase = (path: string) => `${BASE.replace(/\/$/, "")}${path === "/" ? "/" : path}`;
 export const stripBase = (pathname: string) => {
