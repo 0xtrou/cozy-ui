@@ -1,7 +1,7 @@
 // Sample map data shared by the GameMap and MiniMap examples. Units are the
 // map's own (1200 × 800), so markers can come straight from game state.
 import type { MapKind, MapMarker, MapPath, MapRegion } from "@/components/ui/game-map";
-import { Barn, Coin, Fish, Grain, Tree } from "@/docs/art";
+import { Barn, Coin, Fish, Grain, Scene, Tree } from "@/docs/art";
 import { CatFace, Lantern, RabbitFace } from "@/docs/art/game";
 
 export const MAP_W = 1200;
@@ -16,15 +16,15 @@ export const KINDS: Record<string, MapKind> = {
 };
 
 export const MARKERS: MapMarker[] = [
-  { id: "home", x: 470, y: 268, label: "Your house", kind: "home", description: "Bed, storage chest and the kitchen." },
-  { id: "market", x: 746, y: 466, label: "Morning market", kind: "shop", description: "Seeds, tools and snacks. Opens at dawn.", tracked: true },
+  { id: "home", x: 470, y: 268, label: "Your house", kind: "home", priority: 2, image: <Scene />, subtitle: "Home · Level 3", description: "Bed, storage chest and the kitchen." },
+  { id: "market", x: 746, y: 466, label: "Morning market", kind: "shop", priority: 1, subtitle: "Open 5–9 am", description: "Seeds, tools and snacks. Opens at dawn.", tracked: true },
   { id: "teahouse", x: 680, y: 300, label: "Tea house", kind: "shop", description: "Sit with neighbours and hear the news." },
   { id: "paddy-s", x: 390, y: 720, label: "South paddy", kind: "field", description: "Rice is ready to harvest.", alert: true, tracked: true },
   { id: "paddy-e", x: 950, y: 680, label: "East paddy", kind: "field", description: "Planted two days ago." },
   { id: "pond", x: 300, y: 170, label: "Lotus pond", kind: "field", description: "Good fishing after the rain.", icon: <Fish /> },
   { id: "lan", x: 400, y: 238, label: "Lan's house", kind: "friend", icon: <RabbitFace />, description: "Lan makes lanterns. Visit to trade." },
   { id: "bao", x: 1040, y: 400, label: "Bao's dock", kind: "friend", description: "Bao fishes here most mornings." },
-  { id: "festival", x: 560, y: 360, label: "Lantern festival", kind: "quest", description: "Hang five lanterns on the old banyan tree.", alert: true, tracked: true },
+  { id: "festival", x: 560, y: 360, label: "Lantern festival", kind: "quest", priority: 3, subtitle: "Quest · 2 of 5 lanterns", description: "Hang five lanterns on the old banyan tree.", alert: true, tracked: true },
   { id: "orchard", x: 860, y: 222, label: "Old orchard", kind: "field", icon: <Tree />, description: "Mangoes in summer." },
   { id: "temple", x: 1060, y: 120, label: "Hill temple", kind: "quest", description: "A bell rings here at sunset.", tracked: true },
   { id: "grove", x: 120, y: 220, label: "Bamboo grove", kind: "quest", description: "Something rustles between the stalks." },

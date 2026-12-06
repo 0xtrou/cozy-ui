@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { GameMap, MiniMap, type MapPlayer } from "@/components/ui/game-map";
+import { toast } from "sonner";
+import { GameMap, MiniMap, useRegionChange, type MapPlayer } from "@/components/ui/game-map";
 import { VillageMapArt } from "@/docs/art/map";
 import { KINDS, MAP_H, MAP_W, MARKERS, REGIONS, ROUTE } from "./map-data";
 
@@ -13,6 +14,7 @@ export default function MiniMapDemo() {
   const [player, setPlayer] = useState<MapPlayer>({ x: 520, y: 300, heading: 90 });
   const [walking, setWalking] = useState(false);
   const [open, setOpen] = useState(false);
+  useRegionChange(REGIONS, player, (r) => r && toast(r.discovered === false ? "Entering unexplored land" : `Entering ${r.name}`));
 
   useEffect(() => {
     if (!walking) return;
@@ -52,7 +54,7 @@ export default function MiniMapDemo() {
         <DialogContent style={{ width: "min(94vw, 960px)", maxWidth: "none" }}>
           <DialogTitle>Village map</DialogTitle>
           <DialogDescription>Pins with arrows on the minimap are tracked places.</DialogDescription>
-          <GameMap {...data} player={{ ...player, label: "You" }} search height="min(62vh, 520px)" defaultView={{ x: player.x, y: player.y }} />
+          <GameMap {...data} player={{ ...player, label: "You" }} search height="min(62vh, 520px)" scale={{ perUnit: 0.5, unit: "m" }} defaultView={{ x: player.x, y: player.y }} />
         </DialogContent>
       </Dialog>
     </div>
