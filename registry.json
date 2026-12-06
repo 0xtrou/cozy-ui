@@ -715,6 +715,23 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "item-card",
+      "type": "registry:ui",
+      "title": "Item Card",
+      "description": "Collectible game cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus a fanned hand and a binder grid.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/item-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

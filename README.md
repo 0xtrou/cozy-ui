@@ -158,7 +158,7 @@ Full steps for each: [Installation](https://0xtrou.github.io/cozy-ui/docs/instal
 
 No attribute: Village by day, Lantern at night (follows the system). [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/)
 
-**Build game UI.** `Inventory` (drag and drop, stacking, locked slots, tabs, search, sort), `ItemInfo` (stats with compare), `CharacterInfo` (bars, attributes, equipment) and `Gallery` (collection book) take plain data and emit events, so they fit any game state. See the [Character Screen block](https://0xtrou.github.io/cozy-ui/blocks/character-screen/).
+**Build game UI.** `Inventory` (drag and drop, stacking, locked slots, tabs, search, sort), `ItemInfo` (stats with compare), `CharacterInfo` (bars, attributes, equipment) `Gallery` (collection book) and `ItemCard` (collectible cards with foil, tilt and flip, plus `CardHand` and `CardGrid`) take plain data and emit events, so they fit any game state. See the [Character Screen block](https://0xtrou.github.io/cozy-ui/blocks/character-screen/).
 
 **Go Liquid Glass.** Add `data-material="glass"` to the page or a section. Following Apple's guidance, the layer that floats over content (buttons, tabs, toggles, menus, dialogs, sheets) turns into clear glass capsules and boards, while cards and inputs keep the cozy plastic. Text passes WCAG AA in every palette, and glass turns solid under `prefers-reduced-transparency`. [Materials](https://0xtrou.github.io/cozy-ui/docs/materials/)
 
@@ -259,7 +259,7 @@ Play them in the browser; the source is one file each.
 
 ## Components
 
-34 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
+35 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
 
 | Group | Components |
 |---|---|
@@ -268,7 +268,7 @@ Play them in the browser; the source is one file each.
 | Overlays | [Dialog](https://0xtrou.github.io/cozy-ui/docs/components/dialog/) · [Sheet](https://0xtrou.github.io/cozy-ui/docs/components/sheet/) · [Popover](https://0xtrou.github.io/cozy-ui/docs/components/popover/) · [Dropdown Menu](https://0xtrou.github.io/cozy-ui/docs/components/dropdown-menu/) · [Tooltip](https://0xtrou.github.io/cozy-ui/docs/components/tooltip/) |
 | Feedback | [Alert](https://0xtrou.github.io/cozy-ui/docs/components/alert/) · [Toast](https://0xtrou.github.io/cozy-ui/docs/components/toast/) · [Progress](https://0xtrou.github.io/cozy-ui/docs/components/progress/) · [Skeleton](https://0xtrou.github.io/cozy-ui/docs/components/skeleton/) |
 | Data display | [Table](https://0xtrou.github.io/cozy-ui/docs/components/table/) · [Data Table](https://0xtrou.github.io/cozy-ui/docs/components/data-table/) · [Badge](https://0xtrou.github.io/cozy-ui/docs/components/badge/) · [Avatar](https://0xtrou.github.io/cozy-ui/docs/components/avatar/) |
-| Game | [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) · [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) · [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) · [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) |
+| Game | [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) · [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) · [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) · [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) · [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) |
 | Navigation | [Breadcrumb](https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb/) · [Pagination](https://0xtrou.github.io/cozy-ui/docs/components/pagination/) |
 
 ## Customize it for your brand

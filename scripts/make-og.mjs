@@ -32,7 +32,7 @@ p{margin:0;font-size:24px;white-space:nowrap;color:var(--cz-text-muted)}
 .cz-badge{font-size:18px}
 .cz-progress{height:28px}
 </style></head><body><div class="wrap">
-<div><div class="wm">${wordmark}</div><h1>Cozy 3D components for shadcn/ui</h1><p>34 components · game UI · Liquid Glass · MIT</p></div>
+<div><div class="wm">${wordmark}</div><h1>Cozy 3D components for shadcn/ui</h1><p>35 components · game UI · Liquid Glass · MIT</p></div>
 <div class="right">
  <div class="row"><button class="cz-button cz-button--primary">Harvest</button><button class="cz-button cz-button--secondary">Later</button><button class="cz-button cz-button--success">Done</button></div>
  <div class="row" style="align-items:center"><span class="cz-switch" data-state="checked"><span class="cz-switch__thumb"></span></span><span class="cz-badge">+120 coins</span><span class="cz-badge cz-badge--success">Ripe</span><span class="cz-badge cz-badge--info">Rain</span></div>

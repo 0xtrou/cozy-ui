@@ -400,6 +400,31 @@ const columns: ColumnDef<Plot>[] = [
       { name: "renderCard / renderDetail / detailActions", type: "(entry) => ReactNode", default: "", description: "Your own card inside, big-view body and buttons." },
     ],
   },
+  {
+    slug: "item-card", title: "Item Card", file: "item-card", extraFiles: ["game-core"], dependencies: [],
+    description: "Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder.",
+    examples: [
+      { id: "item-card-demo", description: "Pass a `CardData` object and you are done. Rare cards get a shimmer, epic and legendary get holo foil. Move the pointer over a card to tilt it." },
+      { id: "item-card-sizes", title: "Sizes, flip and not collected", description: "`size` is \"sm\", \"md\", \"lg\" or a number of px; text and frame scale with it. `flipOnClick` turns the card over; `owned={false}` shows a silhouette." },
+      { id: "item-card-hand", title: "Hand", description: "`CardHand` fans the cards and shrinks them to fit narrow screens. Click a card to lift it; the selected one stays up." },
+      { id: "item-card-grid", title: "Binder", description: "`CardGrid` with `ownedIds` shows the set you have and silhouettes for the rest." },
+    ],
+    usage: `import { ItemCard, type CardData } from "@/components/ui/item-card"\n\nconst carp: CardData = {\n  id: "carp", name: "River Carp", art: "/cards/carp.png", rarity: "rare", element: "water",\n  stat: { label: "HP", value: 60 }, type: "Fish · River",\n  abilities: [{ name: "Splash", cost: 1, value: 20, text: "Water two plots." }],\n  footer: { number: "012/120", set: "Village Set" },\n}\n\n<ItemCard card={carp} size="md" onSelect={(c) => play(c)} />`,
+    props: [
+      { name: "card", type: "CardData<T>", default: "", description: "{ id, name, label?, art?, rarity?, element?, stat?, type?, abilities?, flavor?, footer?, foil?, badge?, data? }. `art` is a React node or an image URL." },
+      { name: "size", type: '"sm" | "md" | "lg" | number', default: '"md"', description: "160, 240 or 320 px wide, or any width. Height follows the 5:7 card shape and everything inside scales with it. Never wider than its container." },
+      { name: "onSelect / selected / disabled", type: "(card) => void / boolean", default: "", description: "With onSelect the card is a button (click, Enter, Space)." },
+      { name: "flipped / defaultFlipped / onFlippedChange / flipOnClick", type: "boolean / fn", default: "false", description: "Show the back. flipOnClick turns the card on click instead of selecting it." },
+      { name: "back", type: "ReactNode", default: "pattern", description: "Your own card back (logo, set art)." },
+      { name: "tilt", type: "boolean", default: "true", description: "3D tilt and glare toward the pointer. Off under reduced motion." },
+      { name: "owned", type: "boolean", default: "true", description: "false shows a dark silhouette with ??? for cards not collected yet." },
+      { name: "card.foil", type: '"holo" | "shimmer" | "none"', default: "by rarity", description: "Holo for epic and legendary, shimmer for rare, none otherwise." },
+      { name: "elements / rarities", type: "Record<string, { label, color, icon? }>", default: "DEFAULT_ELEMENTS / DEFAULT_RARITIES", description: "Your own element and rarity sets; colours are any CSS colour." },
+      { name: "renderArt / renderAbility / renderFooter", type: "fn", default: "", description: "Replace parts of the front, e.g. a 3D canvas or animated sprite as the art." },
+      { name: "CardHand", type: "{ cards, size?, selectedId?, onSelect?, spread?, overlap?, disabledIds?, cardProps? }", default: "spread 24, overlap 0.45", description: "A fanned hand. `spread` is the total angle in degrees, `overlap` the share each card hides of the previous one." },
+      { name: "CardGrid", type: "{ cards, size?, selectedId?, onSelect?, ownedIds?, cardProps? }", default: "", description: "A responsive binder grid; cards not in ownedIds show as silhouettes." },
+    ],
+  },
 ];
 
 export const demos = [
@@ -416,7 +441,7 @@ export const SITE = {
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
-    "Cozy UI is an open-source (MIT) set of 34 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+    "Cozy UI is an open-source (MIT) set of 35 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
 };
 
 export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
@@ -448,9 +473,9 @@ export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
   ["Data display", ["table", "data-table", "badge", "avatar"]],
   ["Navigation", ["breadcrumb", "pagination"]],
-  ["Game", ["inventory", "item-info", "character-info", "gallery"]],
+  ["Game", ["inventory", "item-info", "character-info", "gallery", "item-card"]],
 ];
-export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery"];
+export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery", "item-card"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

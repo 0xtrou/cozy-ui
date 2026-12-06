@@ -3,6 +3,7 @@ import type { Character } from "@/components/ui/character-info";
 import type { GalleryEntry } from "@/components/ui/gallery";
 import type { GameItem } from "@/components/ui/game-core";
 import type { InventorySlots } from "@/components/ui/inventory";
+import type { CardData } from "@/components/ui/item-card";
 import { Coin, Fish, Grain, Pumpkin, Sprout, Tools, Tree } from "@/docs/art";
 import { BuffaloFace, CatFace, DuckFace, Gem, Hoe, Lantern, RabbitFace, StrawHat, Teapot, WateringCan } from "@/docs/art/game";
 
@@ -97,4 +98,16 @@ export const FRIENDS: GalleryEntry<Character>[] = [
   { id: "bao", name: "Bao", image: <BuffaloFace />, rarity: "uncommon", caption: "Fisher", data: PARTY[1] },
   { id: "lan", name: "Lan", image: <RabbitFace />, rarity: "epic", caption: "Lantern maker", data: PARTY[2] },
   { id: "vit", name: "Vịt", image: <DuckFace />, rarity: "legendary", unlocked: false },
+];
+
+/* Collectible cards (ItemCard). Original village set. */
+export const CARDS: CardData[] = [
+  { id: "carp", name: "River Carp", art: <Fish />, rarity: "uncommon", element: "water", stat: { label: "HP", value: 60 }, type: "Fish · River", abilities: [{ name: "Splash", cost: 1, value: 20, text: "Water two plots next to this card." }], flavor: "Jumps highest at dawn, near the bamboo bridge.", footer: { number: "012/060", set: "Village Set" } },
+  { id: "pumpkin", name: "Giant Pumpkin", art: <Pumpkin />, rarity: "rare", element: "earth", stat: { label: "HP", value: 120 }, type: "Crop · Autumn", abilities: [{ name: "Heavy Harvest", cost: 2, value: "×3", text: "Your next harvest gives three times the coins." }], flavor: "Took a whole season and a lot of patience.", footer: { number: "027/060", set: "Village Set" } },
+  { id: "lantern", name: "Paper Lantern", art: <Lantern />, rarity: "epic", element: "ember", stat: { label: "HP", value: 80 }, type: "Decor · Festival", abilities: [{ name: "Warm Glow", cost: 1, text: "Friends who visit stay one more turn." }, { name: "Night Market", cost: 3, value: 50, text: "Earn 50 coins after sunset." }], footer: { number: "041/060", set: "Village Set" } },
+  { id: "gem", name: "Moon Gem", art: <Gem />, rarity: "legendary", element: "moon", stat: { label: "HP", value: 150 }, type: "Treasure", abilities: [{ name: "Full Moon", cost: 3, value: 99, text: "Once a game: every crop grows at once." }], flavor: "Only appears when the moon is full.", footer: { number: "060/060", set: "Village Set" }, badge: "New" },
+  { id: "sprout", name: "Corn Sprout", art: <Sprout />, rarity: "common", element: "leaf", stat: { label: "HP", value: 40 }, type: "Seed · Summer", abilities: [{ name: "Grow", cost: 1, value: 10, text: "Draw a card." }], footer: { number: "003/060", set: "Village Set" } },
+  { id: "teapot", name: "Jade Teapot", art: <Teapot />, rarity: "rare", element: "spirit", stat: { label: "HP", value: 90 }, type: "Decor · Home", abilities: [{ name: "Tea Time", cost: 2, text: "Heal 30 energy for each friend in the village." }], footer: { number: "033/060", set: "Village Set" } },
+  { id: "hat", name: "Straw Hat", art: <StrawHat />, rarity: "common", element: "sun", stat: { label: "HP", value: 50 }, type: "Gear · Head", abilities: [{ name: "Shade", cost: 1, text: "Ignore the next heat wave." }], footer: { number: "008/060", set: "Village Set" } },
+  { id: "can", name: "Watering Can", art: <WateringCan />, rarity: "uncommon", element: "water", stat: { label: "HP", value: 55 }, type: "Gear · Tool", abilities: [{ name: "Shower", cost: 2, value: 30, text: "Water a whole row." }], footer: { number: "015/060", set: "Village Set" } },
 ];
