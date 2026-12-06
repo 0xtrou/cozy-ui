@@ -1,6 +1,6 @@
 # Cozy UI
 
-> Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+> Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
 
 Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/0xtrou/cozy-ui
 
@@ -78,6 +78,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Materials](https://0xtrou.github.io/cozy-ui/docs/materials.md): Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette.
 - [Motion](https://0xtrou.github.io/cozy-ui/docs/motion.md): Springy, physical motion for every component and cz-motion utilities, with reduced-motion support.
 - [Tokens](https://0xtrou.github.io/cozy-ui/docs/tokens.md): Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file.
+- [Build game UI](https://0xtrou.github.io/cozy-ui/docs/game-ui.md): Ready-made game screens: inventory, item info, character sheet, collection book, collectible cards, a world map and a minimap. Plain data in, events out, for any game state.
 - [MCP server](https://0xtrou.github.io/cozy-ui/docs/mcp.md): Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens.
 - [Unity UI Toolkit](https://0xtrou.github.io/cozy-ui/docs/unity.md): How Cozy UI tokens and class names map to Unity UI Toolkit (USS).
 
@@ -138,7 +139,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info.md): A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list. Exports: `CharacterInfo`.
 - [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery.md): A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next. Exports: `Gallery`.
 - [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card.md): Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder. Exports: `ItemCard`, `CardHand`, `CardGrid`, `DEFAULT_ELEMENTS`.
-- [Game Map](https://0xtrou.github.io/cozy-ui/docs/components/game-map.md): A world map and a HUD minimap that share one set of data: pins, regions, clouds over places not yet found, dashed quest routes and the player. Drag, scroll, pinch or use the keyboard to move; click a pin for a popup. Everything is in your game's own units, so markers come straight from game state. Exports: `GameMap`, `MiniMap`.
+- [Game Map](https://0xtrou.github.io/cozy-ui/docs/components/game-map.md): A world map and a HUD minimap that share one set of data, laid out like a maps app: small pins whose labels make room for each other, numbered clusters when zoomed out, a place panel (side panel on wide maps, bottom sheet on phones), filter chips, search, "find me", zoom and a scale bar. Regions can sit under clouds until discovered. Everything is in your game's own units, so markers come straight from game state. Exports: `GameMap`, `MiniMap`.
 
 ## Optional
 
