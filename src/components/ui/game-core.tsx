@@ -174,3 +174,31 @@ function StatBar({ label, value, max, tone = "success", icon, valueText, classNa
 
 export { ItemSlot, RarityBadge, StatBar };
 export type { ItemSlotProps, StatBarProps };
+
+/* ---------- time helpers (deals, buffs, timers) ---------- */
+
+/** Formats a duration in ms for game timers: "0:45", "4:32", "1:05:09", "2d 4h". Negative values count as 0. */
+export function formatDuration(ms: number, style: "clock" | "short" = "clock"): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (style === "short" || d > 0) {
+    if (d > 0) return h ? `${d}d ${h}h` : `${d}d`;
+    if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+    if (m > 0) return sec && m < 10 ? `${m}m ${sec}s` : `${m}m`;
+    return `${sec}s`;
+  }
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+}
+
+/** The current time (Date.now()), refreshed every `intervalMs` while `enabled`. Use it for countdowns. */
+export function useNow(intervalMs = 1000, enabled = true): number {
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    if (!enabled) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs, enabled]);
+  return now;
+}
