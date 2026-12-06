@@ -15,6 +15,7 @@ const Tokens = lazy(() => import("./pages/Tokens").then((m) => ({ default: m.Tok
 const ExamplePage = lazy(() => import("./pages/ExamplePage").then((m) => ({ default: m.ExamplePage })));
 const Mcp = lazy(() => import("./pages/Mcp").then((m) => ({ default: m.Mcp })));
 const Unity = lazy(() => import("./pages/Unity").then((m) => ({ default: m.Unity })));
+const GameUi = lazy(() => import("./pages/GameUi").then((m) => ({ default: m.GameUi })));
 // Not needed for the first paint: loaded on demand.
 const CommandMenu = lazy(() => import("./site/CommandMenu"));
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
@@ -44,6 +45,7 @@ function DocContent({ path }: { path: string }) {
     case "/docs/materials": return <Materials />;
     case "/docs/tokens": return <Tokens />;
     case "/docs/unity": return <Unity />;
+    case "/docs/game-ui": return <GameUi />;
     case "/docs/mcp": return <Mcp />;
     default:
       return (

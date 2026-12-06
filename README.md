@@ -6,7 +6,8 @@
 
 <p align="center"><b>Cozy 3D components for shadcn/ui.</b><br />
 Chunky, toy-like React components you can press: a plastic face, a solid wall and a soft shadow,<br />
-springy motion and five palettes. Built on Radix UI and Tailwind CSS v4.</p>
+springy motion and five palettes, plus a built-in game kit: inventory, cards, world map and minimap.<br />
+Built on Radix UI and Tailwind CSS v4.</p>
 
 <p align="center">
   <a href="https://0xtrou.github.io/cozy-ui/"><img alt="Docs" src="https://img.shields.io/badge/docs-0xtrou.github.io%2Fcozy--ui-C65A3A?style=flat-square" /></a>
@@ -91,6 +92,30 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 **Contents:** [Install](#install) · [Guide](#guide) · [Examples](#examples) · [Components](#components) · [Contributing](#contributing) · [License](#license)
 
+## Built-in game kit
+
+Cozy UI ships ready-made game screens, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Build game UI guide](https://0xtrou.github.io/cozy-ui/docs/game-ui/).
+
+| Component | What it gives you |
+| --- | --- |
+| [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar with drag and drop (mouse, touch, keyboard), stacking and merging, locked slots, tabs, search and sort |
+| [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) | Item details and tooltips with rarity, stats, compare against equipped gear and action buttons |
+| [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
+| [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book with silhouettes until found, progress, filters and a big view |
+| [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus `CardHand` and `CardGrid` |
+| [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
+
+```tsx
+import { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
+
+<Inventory items={bag} onItemsChange={(next) => setBag(next)} slots={24} />
+<ItemCard card={{ id: "carp", name: "River Carp", art: "/cards/carp.png", rarity: "rare", element: "water" }} />
+<MiniMap {...world} onOpen={() => setMapOpen(true)} />
+<GameMap {...world} search onMarkerSelect={(place) => travel(place)} />
+```
+
+See them together in the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) and [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) blocks.
+
 ## Install
 
 Pick one. All three give you the same look.
@@ -158,7 +183,7 @@ Full steps for each: [Installation](https://0xtrou.github.io/cozy-ui/docs/instal
 
 No attribute: Village by day, Lantern at night (follows the system). [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/)
 
-**Build game UI.** `Inventory` (drag and drop, stacking, locked slots, tabs, search, sort), `ItemInfo` (stats with compare), `CharacterInfo` (bars, attributes, equipment) `Gallery` (collection book) and `ItemCard` (collectible cards with foil, tilt and flip, plus `CardHand` and `CardGrid`) and `GameMap` with `MiniMap` (pins, regions, cloud fog, routes, edge arrows) take plain data and emit events, so they fit any game state. See the [Character Screen block](https://0xtrou.github.io/cozy-ui/blocks/character-screen/).
+**Build game UI.** Inventory, Item Info, Character Info, Gallery, Item Card and Game Map with MiniMap take plain data and emit events, so they fit any game state. Start with the [Build game UI guide](https://0xtrou.github.io/cozy-ui/docs/game-ui/), then open the [Character Screen block](https://0xtrou.github.io/cozy-ui/blocks/character-screen/).
 
 **Go Liquid Glass.** Add `data-material="glass"` to the page or a section. Following Apple's guidance, the layer that floats over content (buttons, tabs, toggles, menus, dialogs, sheets) turns into clear glass capsules and boards, while cards and inputs keep the cozy plastic. Text passes WCAG AA in every palette, and glass turns solid under `prefers-reduced-transparency`. [Materials](https://0xtrou.github.io/cozy-ui/docs/materials/)
 

@@ -15,8 +15,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CharacterInfo } from "@/components/ui/character-info";
+import { Gallery } from "@/components/ui/gallery";
+import { GameMap, MiniMap } from "@/components/ui/game-map";
 import { Inventory, type InventorySlots } from "@/components/ui/inventory";
-import { BAG, PARTY } from "../examples/game-data";
+import { ItemInfo } from "@/components/ui/item-info";
+import { CardHand } from "@/components/ui/item-card";
+import { VillageMapArt } from "@/docs/art/map";
+import { BAG, CARDS, COLLECTION, ITEMS, PARTY } from "../examples/game-data";
+import { KINDS, MAP_H, MAP_W, MARKERS, PLAYER_ICON, REGIONS, ROUTE } from "../examples/map-data";
 import { components, demos, example, REGISTRY_NAMESPACE, SITE } from "../content";
 import { AgentPrompt } from "../site/AgentPrompt";
 import { CodeBlock } from "../site/CodeBlock";
@@ -30,7 +36,7 @@ export const faq: { q: string; a: string }[] = [
   { q: "Does it work with Next.js, Vite and Remix?", a: "Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind." },
   { q: "Is there a dark mode?", a: "Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette." },
   { q: "Is it accessible?", a: "Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },
-  { q: "Is it made for games?", a: "Yes. Besides the app components it has game UI: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, and a collection gallery. They take plain data and emit events, so any game state works. Tokens and class names also map to Unity UI Toolkit (USS)." },
+  { q: "Is it made for games?", a: "Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, and a HUD minimap. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS)." },
 ];
 
 function MiniTable() {
@@ -84,6 +90,53 @@ function HeroVideo() {
   );
 }
 
+const world = { mapWidth: MAP_W, mapHeight: MAP_H, background: <VillageMapArt />, markers: MARKERS, regions: REGIONS, paths: ROUTE, kinds: KINDS };
+
+function KitTile({ slug, title, text, children, className }: { slug: string; title: string; text: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`home-kit__tile ${className ?? ""}`}>
+      <div className="home-kit__demo">{children}</div>
+      <div className="home-kit__copy">
+        <Link to={`/docs/components/${slug}`} className="home-kit__name">{title} →</Link>
+        <p className="home-kit__text">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function GameKit() {
+  const [picked, setPicked] = useState<string | null>("lantern");
+  return (
+    <section className="home-kit" aria-labelledby="kit">
+      <div className="home-kit__head">
+        <h2 id="kit" className="home-h2">A whole game kit, built in.</h2>
+        <p className="home-p">Seven ready-made game pieces in the same cozy style. Feed them your items, cards and places; they handle drag and drop, layout, touch, keyboard and screen readers, and tell you what the player did.</p>
+        <div className="home-cta">
+          <Button asChild variant="reward"><Link to="/docs/game-ui">Build game UI guide</Link></Button>
+          <Button asChild variant="outline"><Link to="/blocks/village-hud">See it in a HUD</Link></Button>
+        </div>
+      </div>
+      <div className="home-kit__grid">
+        <KitTile slug="game-map" title="Game Map" className="home-kit__tile--map" text="A world map that works like a maps app: pins that make room for each other, a place panel, search, filter chips, waypoints and clouds over places not found yet.">
+          <GameMap {...world} player={{ x: 520, y: 300, heading: 120, label: "You", icon: PLAYER_ICON }} height={340} gestures="cooperative" scale={{ perUnit: 0.5, unit: "m" }} label="Village map preview" />
+        </KitTile>
+        <KitTile slug="item-card" title="Item Card" text="Collectible cards with rarity frames, foil, 3D tilt and flip. Fan them as a hand or file them in a binder.">
+          <CardHand cards={CARDS.slice(0, 5)} size={150} selectedId={picked} onSelect={(c) => setPicked((p) => (p === c.id ? null : c.id))} label="Card hand preview" />
+        </KitTile>
+        <KitTile slug="game-map" title="MiniMap" text="A HUD minimap that follows the player, turns with them and points to tracked places off the edge.">
+          <div className="grid place-items-center py-3"><MiniMap {...world} player={{ x: 600, y: 520, heading: 30 }} size={150} zoom={0.8} label="Minimap preview" /></div>
+        </KitTile>
+        <KitTile slug="item-info" title="Item Info" text="Item details and tooltips with rarity, stats and a compare against what you wear.">
+          <ItemInfo item={ITEMS.hat2} compareTo={ITEMS.hat} variant="compact" />
+        </KitTile>
+        <KitTile slug="gallery" title="Gallery" text="A collection book for items, fish or friends: silhouettes until found, with a progress bar.">
+          <Gallery entries={COLLECTION.slice(0, 6)} cardSize={88} artScale={0.66} label="Collection preview" />
+        </KitTile>
+      </div>
+    </section>
+  );
+}
+
 function GameTeaser() {
   const [bag, setBag] = useState<InventorySlots>(() => BAG.slice(0, 12));
   return (
@@ -102,8 +155,8 @@ export function Home() {
     <div className="home">
       <section className="home-hero">
         <div className="home-hero__copy">
-          <Link to="/docs/components/inventory" className="home-pill">
-            <Badge variant="primary">New</Badge> Game UI: inventory, character sheet, gallery →
+          <Link to="/docs/game-ui" className="home-pill">
+            <Badge variant="primary">New</Badge> Game kit: cards, world map, minimap →
           </Link>
           <h1 className="home-title">Cozy components you can press.</h1>
           <p className="home-lead">
@@ -122,7 +175,7 @@ export function Home() {
       <section className="home-points" aria-label="Why Cozy UI">
         {[
           ["Feels physical", "Hover lifts, a press squashes into the wall, rewards bounce. Motion stops for people who ask for less."],
-          ["Ready for games", "Inventory with drag and drop, item info, character sheet and gallery. Plain data in, events out."],
+          ["Ready for games", "Inventory, character sheet, item cards, a world map and a minimap. Plain data in, events out."],
           ["Your brand, fast", "Five palettes, Liquid Glass and design tokens. Every text pair passes WCAG AA."],
           ["Install your way", "npm, the shadcn registry, plain CSS for any stack, or one prompt for your AI agent."],
         ].map(([t, d]) => (
@@ -141,6 +194,7 @@ export function Home() {
         </div>
         <div className="home-band__demo"><GameTeaser /></div>
       </section>
+      <GameKit />
       <section className="home-grid" aria-label="Examples">
         <h2 className="home-h2 home-cell--wide">Everything an app needs, too.</h2>
         <div className="home-cell home-cell--wide"><Hud /></div>

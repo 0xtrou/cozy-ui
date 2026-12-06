@@ -74,6 +74,30 @@ Docs and live demos: **https://0xtrou.github.io/cozy-ui/**
 
 **Liquid glass:** add `data-material="glass"` to the page or a section. [Materials](https://0xtrou.github.io/cozy-ui/docs/materials/)
 
+## Built-in game kit
+
+Cozy UI ships ready-made game screens, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Build game UI guide](https://0xtrou.github.io/cozy-ui/docs/game-ui/).
+
+| Component | What it gives you |
+| --- | --- |
+| [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar with drag and drop (mouse, touch, keyboard), stacking and merging, locked slots, tabs, search and sort |
+| [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) | Item details and tooltips with rarity, stats, compare against equipped gear and action buttons |
+| [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
+| [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book with silhouettes until found, progress, filters and a big view |
+| [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus `CardHand` and `CardGrid` |
+| [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
+
+```tsx
+import { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
+
+<Inventory items={bag} onItemsChange={(next) => setBag(next)} slots={24} />
+<ItemCard card={{ id: "carp", name: "River Carp", art: "/cards/carp.png", rarity: "rare", element: "water" }} />
+<MiniMap {...world} onOpen={() => setMapOpen(true)} />
+<GameMap {...world} search onMarkerSelect={(place) => travel(place)} />
+```
+
+See them together in the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) and [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) blocks.
+
 ## Install
 
 ```bash
