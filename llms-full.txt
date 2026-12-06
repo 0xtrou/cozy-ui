@@ -1,0 +1,4108 @@
+# Cozy UI — full reference
+
+Cozy UI is an open-source (MIT) set of 30 chunky, toy-like React components for shadcn/ui: buttons you can press, five palettes, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+
+Registry: https://0xtrou.github.io/cozy-ui/r/{name}.json (namespace @cozy). License: MIT.
+
+## Installation
+
+### npm package (React 18 or 19, no Tailwind needed)
+
+1. `npm install @0xtrou/cozy-ui`
+2. In the root entry file (Vite: src/main.tsx; Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Remix / React Router: app/root.tsx): `import "@0xtrou/cozy-ui/fonts.css";` and `import "@0xtrou/cozy-ui/styles.css";`. On Tailwind CSS v4, import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css`.
+3. `import { Button, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";` (or one component: `@0xtrou/cozy-ui/button`). Mount `<Toaster />` once for toasts; wrap the app in `<TooltipProvider>` for tooltips.
+
+### shadcn registry (shadcn/ui with Tailwind CSS v4; the source is copied into your repo)
+
+1. `npx shadcn@latest init` if there is no components.json.
+2. In components.json: `{ "registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" } }`.
+3. `npx shadcn@latest add @cozy/cozy-theme` and `npm install @fontsource/nunito`.
+4. In the global CSS file (for example app/globals.css) after the shadcn variables: `@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";` (cozy-theme writes styles/cozy.css; use the relative path to it).
+5. Add components: `npx shadcn@latest add @cozy/button`.
+
+### CSS only (Vue, Svelte, plain HTML)
+
+`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />` and `<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />`, then classes such as `<button class="cz-button cz-button--reward">`.
+
+### Every path
+
+Give the page the kit's look: `body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-font-family); }`. Palettes: `<html data-palette="village|meadow|lotus|river|lantern">`. Liquid Glass: `data-material="glass"`.
+
+### Agent install prompt
+
+~~~~text
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://0xtrou.github.io/cozy-ui/ (plain text: https://0xtrou.github.io/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+
+1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
+   - React version ("react" in package.json), or "no React".
+   - Framework or bundler: Next.js (App Router or Pages Router), Vite, Remix / React Router, Astro, or other.
+   - Tailwind CSS v4: yes if "tailwindcss" is version 4 or later, or a CSS file has @import "tailwindcss".
+   - shadcn/ui: yes if components.json exists at the project root.
+
+2. Pick exactly one path and tell me which and why:
+   - A. shadcn registry: components.json exists AND Tailwind CSS v4 is used. The source is copied into the repo.
+   - B. npm package: React 18 or 19, every other React case (no Tailwind, Tailwind v3, or no components.json).
+   - C. CSS only: no React (Vue, Svelte, plain HTML, server templates).
+   If React is older than 18, stop and tell me.
+
+3. Install.
+   - A. In components.json, add this key next to the existing ones:
+       "registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" }
+     Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
+     Then install @fontsource/nunito.
+   - B. Install @0xtrou/cozy-ui.
+   - C. Nothing to install.
+
+4. Add the styles once, at the app root.
+   - A. In the global CSS file that imports Tailwind (for example app/globals.css or src/index.css), after the shadcn theme variables:
+       @import "@fontsource/nunito/400.css";
+       @import "@fontsource/nunito/200.css";
+       @import "<relative path to the cozy.css the CLI wrote, usually styles/cozy.css>";
+   - B. In the root entry file (Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Vite: src/main.tsx; Remix / React Router: app/root.tsx):
+       import "@0xtrou/cozy-ui/fonts.css";
+       import "@0xtrou/cozy-ui/styles.css";
+     If Tailwind CSS v4 is used, import "@0xtrou/cozy-ui/cozy.css" instead of "@0xtrou/cozy-ui/styles.css", so utilities are not shipped twice.
+   - C. In the <head> of the main HTML template:
+       <link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />
+       <link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />
+   In every path, give the page the kit's background and type in the global CSS:
+       body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-font-family); }
+
+5. Palette (only if I asked for one). Set data-palette on the <html> element: village, meadow, lotus, river or lantern (dark). With no attribute the page follows the system: Village in light mode, Lantern in dark mode. For Liquid Glass, also set data-material="glass".
+
+6. Verify with one sample. Add one button to an existing page:
+   - A. import { Button } from "@/components/ui/button" (use the "ui" alias from components.json), then <Button variant="reward">Harvest</Button>
+   - B. import { Button } from "@0xtrou/cozy-ui", then <Button variant="reward">Harvest</Button>
+   - C. <button class="cz-button cz-button--reward">Harvest</button>
+   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add @cozy/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
+   If the app uses Tooltip: wrap the root in <TooltipProvider> (B: from "@0xtrou/cozy-ui"; A: from "@/components/ui/tooltip").
+
+7. Run the project's build and type check: the "build" and "typecheck" scripts in package.json if they exist, otherwise npx tsc --noEmit. Fix any error you caused.
+
+8. Report the path you chose, every file you changed and the command results. Then suggest the Cozy UI MCP server, so you can look up components and props from the real docs:
+   Claude Code: claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
+   Cursor, VS Code, Claude Desktop (mcpServers config): "cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }
+~~~~
+
+## Guides
+
+## Introduction
+
+Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 30 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
+
+### What you get
+
+**Blocks you can press**: Every control has depth. Hover lifts it, pressing sinks it into its wall with a little squash.
+
+**Five palettes**: Village, Meadow, Lotus, River and Lantern (dark). Switch with one attribute, even per section. All pass WCAG AA.
+
+**Motion with manners**: Springy 140–360 ms motion on every interaction, and none at all under reduced motion.
+
+**Vietnamese-ready type**: Nunito with roomy line height for stacked marks: Ổ rơm, cối xay, giếng khơi.
+
+### How it is built
+
+- **Tokens** in one JSON file become CSS variables: base sizes, depth, motion, and colour roles per palette.
+- **Skins** are plain classes (`cz-button`, `cz-card`) in one stylesheet, `cozy.css`. Tailwind is optional.
+- **Components** are shadcn/ui components with the same API, pointed at those classes.
+- The class names map one-to-one to [Unity UI Toolkit (USS)](https://0xtrou.github.io/cozy-ui/docs/unity/), for games that share the look.
+
+Cozy UI is open source under the MIT license: use it in any project, commercial or not.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/
+
+## Palettes
+
+Five palettes share one set of colour roles, so every component works in all of them. Set one on the page, or on any element to theme just that part.
+
+```html
+<html data-palette="meadow">
+
+<!-- or only a section -->
+<section data-palette="lantern">…</section>
+```
+
+With no `data-palette`, the page uses Village, and switches to Lantern when the system is in dark mode (or `data-theme="dark"` is set).
+
+### Village
+
+Default. Terracotta tiles, warm lime-washed walls, rice gold and bamboo green.
+
+### Meadow
+
+Young rice and banana leaves after rain.
+
+### Lotus
+
+Lotus pond in early summer: petal pink, leaf green, warm cream.
+
+### River
+
+Morning river and sky: clear blues with sandy banks.
+
+### Lantern · dark
+
+Dark. An evening lit by an oil lamp: deep indigo, warm amber.
+
+### Make your own
+
+Add a block to `tokens.json` under `palettes` and run `pnpm tokens`, or write the variables by hand. Every role must be set; walls are the face colour about one step darker. `pnpm contrast` checks every text pair against WCAG AA (4.5:1).
+
+my-palette.css:
+
+```css
+[data-palette="tea"] {
+  color-scheme: light;
+  --cz-page: #F3E7C9;
+  --cz-page-sky: #BFE3EE;
+  --cz-surface: #FBF4E2;
+  --cz-surface-top: #FFFAF0;
+  --cz-surface-bottom: #F5EAD0;
+  --cz-surface-wall: #C9A979;
+  --cz-surface-sunken: #E8D7AE;
+  --cz-text: #3B2618;
+  --cz-text-muted: #6B4E36;
+  --cz-text-inverse: #FFF8E7;
+  --cz-outline: #5A3A28;
+  --cz-outline-soft: #8A5B3C;
+  --cz-primary: #B04A2C;
+  --cz-primary-wall: #8C3920;
+  --cz-primary-text: #FFF8E7;
+  --cz-secondary: #E9C77E;
+  --cz-secondary-wall: #C9A35A;
+  --cz-secondary-text: #3B2618;
+  --cz-success: #4F7330;
+  --cz-success-wall: #3A5622;
+  --cz-success-text: #FFF8E7;
+  --cz-success-bright: #8DB84A;
+  --cz-reward: #E2A93A;
+  --cz-reward-wall: #B9832A;
+  --cz-reward-text: #3B2618;
+  --cz-danger: #9E3A2C;
+  --cz-danger-wall: #76281E;
+  --cz-danger-text: #FFF8E7;
+  --cz-info: #5D7486;
+  --cz-info-text: #FFF8E7;
+  --cz-accent: #BFE3EE;
+  --cz-accent-text: #3B2618;
+  --cz-tint-success: #EEF5DD;
+  --cz-tint-info: #E3EBF0;
+  --cz-tint-danger: #F7E1D8;
+  --cz-ring: #B04A2C;
+  --cz-overlay: rgb(59 38 24 / 0.55);
+  --cz-contact: rgb(59 38 24 / 0.38);
+  --cz-tooltip: #5A3A28;
+  --cz-tooltip-text: #F3E7C9;
+}
+```
+
+- ## Customize it for your brand Your colours, type, material and the components your product needs, tuned and contrast-checked.: [DM @_trou3 on X](https://x.com/_trou3)
+
+### Colour roles
+
+#### Village (`village`, light)
+
+Default. Terracotta tiles, warm lime-washed walls, rice gold and bamboo green.
+
+- `--cz-page`: #F3E7C9
+- `--cz-page-sky`: #BFE3EE
+- `--cz-surface`: #FBF4E2
+- `--cz-surface-top`: #FFFAF0
+- `--cz-surface-bottom`: #F5EAD0
+- `--cz-surface-wall`: #C9A979
+- `--cz-surface-sunken`: #E8D7AE
+- `--cz-text`: #3B2618
+- `--cz-text-muted`: #6B4E36
+- `--cz-text-inverse`: #FFF8E7
+- `--cz-outline`: #5A3A28
+- `--cz-outline-soft`: #8A5B3C
+- `--cz-primary`: #B04A2C
+- `--cz-primary-wall`: #8C3920
+- `--cz-primary-text`: #FFF8E7
+- `--cz-secondary`: #E9C77E
+- `--cz-secondary-wall`: #C9A35A
+- `--cz-secondary-text`: #3B2618
+- `--cz-success`: #4F7330
+- `--cz-success-wall`: #3A5622
+- `--cz-success-text`: #FFF8E7
+- `--cz-success-bright`: #8DB84A
+- `--cz-reward`: #E2A93A
+- `--cz-reward-wall`: #B9832A
+- `--cz-reward-text`: #3B2618
+- `--cz-danger`: #9E3A2C
+- `--cz-danger-wall`: #76281E
+- `--cz-danger-text`: #FFF8E7
+- `--cz-info`: #5D7486
+- `--cz-info-text`: #FFF8E7
+- `--cz-accent`: #BFE3EE
+- `--cz-accent-text`: #3B2618
+- `--cz-tint-success`: #EEF5DD
+- `--cz-tint-info`: #E3EBF0
+- `--cz-tint-danger`: #F7E1D8
+- `--cz-ring`: #B04A2C
+- `--cz-overlay`: rgb(59 38 24 / 0.55)
+- `--cz-contact`: rgb(59 38 24 / 0.38)
+- `--cz-tooltip`: #5A3A28
+- `--cz-tooltip-text`: #F3E7C9
+
+#### Meadow (`meadow`, light)
+
+Young rice and banana leaves after rain.
+
+- `--cz-page`: #E9F0D2
+- `--cz-page-sky`: #CFE8D8
+- `--cz-surface`: #F8FBEC
+- `--cz-surface-top`: #FDFFF5
+- `--cz-surface-bottom`: #EDF3D8
+- `--cz-surface-wall`: #A9B97A
+- `--cz-surface-sunken`: #D9E4B8
+- `--cz-text`: #26301A
+- `--cz-text-muted`: #4D5A36
+- `--cz-text-inverse`: #FBFFF0
+- `--cz-outline`: #3B4724
+- `--cz-outline-soft`: #6B7A45
+- `--cz-primary`: #3F6E2A
+- `--cz-primary-wall`: #2D521D
+- `--cz-primary-text`: #FBFFF0
+- `--cz-secondary`: #D6E59A
+- `--cz-secondary-wall`: #AFC26A
+- `--cz-secondary-text`: #26301A
+- `--cz-success`: #2F6B4F
+- `--cz-success-wall`: #1F4D38
+- `--cz-success-text`: #F2FFF7
+- `--cz-success-bright`: #6FBF8E
+- `--cz-reward`: #E8C547
+- `--cz-reward-wall`: #BC9B2C
+- `--cz-reward-text`: #26301A
+- `--cz-danger`: #A0412E
+- `--cz-danger-wall`: #782D20
+- `--cz-danger-text`: #FFF6EE
+- `--cz-info`: #4F6E7E
+- `--cz-info-text`: #F4FBFF
+- `--cz-accent`: #CFE8D8
+- `--cz-accent-text`: #26301A
+- `--cz-tint-success`: #E2F2E6
+- `--cz-tint-info`: #E1EBEF
+- `--cz-tint-danger`: #F6E1D9
+- `--cz-ring`: #3F6E2A
+- `--cz-overlay`: rgb(38 48 26 / 0.55)
+- `--cz-contact`: rgb(38 48 26 / 0.36)
+- `--cz-tooltip`: #3B4724
+- `--cz-tooltip-text`: #E9F0D2
+
+#### Lotus (`lotus`, light)
+
+Lotus pond in early summer: petal pink, leaf green, warm cream.
+
+- `--cz-page`: #F8E4E4
+- `--cz-page-sky`: #F3D3DA
+- `--cz-surface`: #FFF6F3
+- `--cz-surface-top`: #FFFBF9
+- `--cz-surface-bottom`: #F9E8E3
+- `--cz-surface-wall`: #D9A6A9
+- `--cz-surface-sunken`: #F0D2CF
+- `--cz-text`: #3D1F28
+- `--cz-text-muted`: #6E4352
+- `--cz-text-inverse`: #FFF5F7
+- `--cz-outline`: #5B2E3C
+- `--cz-outline-soft`: #8E5A68
+- `--cz-primary`: #B2456A
+- `--cz-primary-wall`: #8A3150
+- `--cz-primary-text`: #FFF5F7
+- `--cz-secondary`: #F4C3CF
+- `--cz-secondary-wall`: #D69AAA
+- `--cz-secondary-text`: #3D1F28
+- `--cz-success`: #4E7A43
+- `--cz-success-wall`: #385A30
+- `--cz-success-text`: #F7FFF2
+- `--cz-success-bright`: #8CC27A
+- `--cz-reward`: #EFB94B
+- `--cz-reward-wall`: #C28E2E
+- `--cz-reward-text`: #3D1F28
+- `--cz-danger`: #9A2F2F
+- `--cz-danger-wall`: #722020
+- `--cz-danger-text`: #FFF5F2
+- `--cz-info`: #5E6C8A
+- `--cz-info-text`: #F6F8FF
+- `--cz-accent`: #CFE6D2
+- `--cz-accent-text`: #3D1F28
+- `--cz-tint-success`: #EAF4E4
+- `--cz-tint-info`: #E7EAF3
+- `--cz-tint-danger`: #F8DEDB
+- `--cz-ring`: #B2456A
+- `--cz-overlay`: rgb(61 31 40 / 0.55)
+- `--cz-contact`: rgb(61 31 40 / 0.36)
+- `--cz-tooltip`: #5B2E3C
+- `--cz-tooltip-text`: #F8E4E4
+
+#### River (`river`, light)
+
+Morning river and sky: clear blues with sandy banks.
+
+- `--cz-page`: #E2EEF2
+- `--cz-page-sky`: #BFE0EE
+- `--cz-surface`: #F7FBFC
+- `--cz-surface-top`: #FFFFFF
+- `--cz-surface-bottom`: #E9F2F5
+- `--cz-surface-wall`: #9CB8C4
+- `--cz-surface-sunken`: #D3E3EA
+- `--cz-text`: #1C2C36
+- `--cz-text-muted`: #435866
+- `--cz-text-inverse`: #F5FBFF
+- `--cz-outline`: #2B4150
+- `--cz-outline-soft`: #5A7586
+- `--cz-primary`: #2D6A92
+- `--cz-primary-wall`: #1F4E6D
+- `--cz-primary-text`: #F5FBFF
+- `--cz-secondary`: #EAD9AE
+- `--cz-secondary-wall`: #C6B07C
+- `--cz-secondary-text`: #1C2C36
+- `--cz-success`: #2F6B55
+- `--cz-success-wall`: #204D3D
+- `--cz-success-text`: #F2FFFA
+- `--cz-success-bright`: #6CC2A0
+- `--cz-reward`: #E9B54A
+- `--cz-reward-wall`: #BD8B2E
+- `--cz-reward-text`: #1C2C36
+- `--cz-danger`: #A33D33
+- `--cz-danger-wall`: #7A2A23
+- `--cz-danger-text`: #FFF6F4
+- `--cz-info`: #5A6F86
+- `--cz-info-text`: #F5F9FF
+- `--cz-accent`: #C6E6D9
+- `--cz-accent-text`: #1C2C36
+- `--cz-tint-success`: #E1F2EA
+- `--cz-tint-info`: #E2EAF2
+- `--cz-tint-danger`: #F6E0DC
+- `--cz-ring`: #2D6A92
+- `--cz-overlay`: rgb(28 44 54 / 0.55)
+- `--cz-contact`: rgb(28 44 54 / 0.34)
+- `--cz-tooltip`: #2B4150
+- `--cz-tooltip-text`: #E2EEF2
+
+#### Lantern (`lantern`, dark)
+
+Dark. An evening lit by an oil lamp: deep indigo, warm amber.
+
+- `--cz-page`: #1B1828
+- `--cz-page-sky`: #272247
+- `--cz-surface`: #2C2740
+- `--cz-surface-top`: #363050
+- `--cz-surface-bottom`: #262236
+- `--cz-surface-wall`: #151222
+- `--cz-surface-sunken`: #1F1B2E
+- `--cz-text`: #F3E7C9
+- `--cz-text-muted`: #C5B79A
+- `--cz-text-inverse`: #1B1828
+- `--cz-outline`: #0C0A14
+- `--cz-outline-soft`: #4A4266
+- `--cz-primary`: #E9A23B
+- `--cz-primary-wall`: #A86C1E
+- `--cz-primary-text`: #24160A
+- `--cz-secondary`: #4A4266
+- `--cz-secondary-wall`: #2F2946
+- `--cz-secondary-text`: #F3E7C9
+- `--cz-success`: #79B85A
+- `--cz-success-wall`: #4D7E36
+- `--cz-success-text`: #14200C
+- `--cz-success-bright`: #9BD27A
+- `--cz-reward`: #F2C25A
+- `--cz-reward-wall`: #B48A2E
+- `--cz-reward-text`: #24160A
+- `--cz-danger`: #E07A62
+- `--cz-danger-wall`: #A14A36
+- `--cz-danger-text`: #24100A
+- `--cz-info`: #8FA6C9
+- `--cz-info-text`: #141A26
+- `--cz-accent`: #3D5470
+- `--cz-accent-text`: #F3E7C9
+- `--cz-tint-success`: #2F3B2E
+- `--cz-tint-info`: #2B3142
+- `--cz-tint-danger`: #3E2A2E
+- `--cz-ring`: #F2C25A
+- `--cz-overlay`: rgb(8 6 14 / 0.7)
+- `--cz-contact`: rgb(0 0 0 / 0.5)
+- `--cz-tooltip`: #F3E7C9
+- `--cz-tooltip-text`: #1B1828
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/palettes/
+
+## Materials
+
+Two materials: soft plastic (default) and Liquid Glass. Every component has a glass version: controls become clear capsules, panels and boards become regular glass, after Apple's Liquid Glass guidance. Glass looks best over colour or a picture. It works with every palette.
+
+### Turn it on
+
+For the whole app, or one section such as a game HUD or a hero:
+
+```html
+<html data-material="glass" data-palette="lotus">
+
+<!-- or one section, with a warm backdrop so the glass has something to show -->
+<section data-material="glass" class="cz-glass-backdrop">…</section>
+```
+
+Inside a glass page, `data-material="plastic"` turns one area back to plastic.
+
+Glass reads best over colour or a picture. `cz-glass-backdrop` paints soft palette-coloured light; any image or scene behind works too.
+
+### What changes
+
+| Part | Plastic | Glass |
+|---|---|---|
+| Controls | Raised blocks with a wall | Clear glass capsules: a light blur, a thin bright rim and a soft floating shadow (buttons, select, tabs, toggles, checkbox, radio, calendar days) |
+| Prominent actions | Coloured plastic | Tinted glass (primary, success, destructive, reward, secondary), and tinted glass badges |
+| Panels and boards | Plastic boards | Regular glass: stronger blur and luminosity so text reads (cards, alerts, accordions, tables, calendar, dialogs, sheets, menus, popovers, toasts) |
+| Fields | Sunken wells | Clear wells with a soft inner shadow (inputs, search, facets) |
+| Press | Sinks into its wall | Swells and brightens, like a drop |
+
+### Readable by default
+
+- Tinted glass with light text is deepened first, dark palettes dim the glass instead of lightening it, and boards keep 72% of their colour, so every text pair passes WCAG AA in all five palettes, over the page and over the backdrop's colour pools (checked by `pnpm contrast`).
+- With `prefers-reduced-transparency` or `prefers-contrast: more`, glass turns solid and the blur is off.
+
+### Tune it
+
+CSS:
+
+```css
+[data-material="glass"] {
+  --cz-glass-fill: light-dark(rgb(255 255 255 / 0.2), rgb(12 10 20 / 0.28));
+  --cz-glass-tint: 82%;   /* colour kept on tinted (prominent) glass */
+  --cz-glass-board: 72%;  /* surface colour kept on dialogs, menus, sheets */
+  --cz-glass-control-filter: blur(3px) saturate(1.8) brightness(1.06);
+  --cz-glass-board-filter: blur(22px) saturate(1.8) brightness(1.04);
+}
+```
+
+Lower values make the glass clearer but can drop text contrast; run your colours through a contrast check if you change them.
+
+- ## Customize it for your brand Your colours, type, material and the components your product needs, tuned and contrast-checked.: [DM @_trou3 on X](https://x.com/_trou3)
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/materials/
+
+## Motion
+
+Short, springy and physical, like soft toys. Durations stay between 80 and 360 ms. Everything stops under `prefers-reduced-motion`.
+
+### Utilities
+
+Add a class to any element. Click a tile to replay it.
+
+- `cz-motion-pop`: Rewards and toasts appearing
+
+- `cz-motion-bounce-in`: Cards dealt onto the table
+
+- `cz-motion-rise`: Content fading up into place
+
+- `cz-motion-jelly`: Something just got filled or ticked
+
+- `cz-motion-wiggle`: Nudge: “tap me”
+
+- `cz-motion-shake`: Not allowed / wrong input
+
+- `cz-motion-swing`: Hanging tags and signs
+
+- `cz-motion-float`: Idle bubbles over the world (loops)
+
+### Built into components
+
+| Component | Motion |
+|---|---|
+| Button | Hover lifts 2 px and grows the wall; press sinks it with a 2% squash (80 ms), release springs back with overshoot. |
+| Checkbox | Box does a jelly wobble; the tick is stamped in, rotating from −12°. |
+| Switch | Thumb rolls with a bounce and squashes as it lands. |
+| Slider | Thumb swells on hover and flattens while dragged. |
+| Tabs | One raised tile slides to the active tab with overshoot; the panel rises in. |
+| Progress | Fill springs to its value; stripes roll; at 100% it glints. |
+| Tooltip | Swings in like a hanging tag. |
+| Dialog | Overlay fades; the board bounces in and drops away on close. |
+| Input | Shakes once when it becomes invalid. |
+
+### Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--cz-motion-instant` | `80ms` |  |
+| `--cz-motion-fast` | `140ms` | hover, press |
+| `--cz-motion-base` | `220ms` | toggles, tabs, tooltips |
+| `--cz-motion-slow` | `360ms` | dialogs, toasts, progress |
+| `--cz-motion-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |  |
+| `--cz-motion-ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | toy-like overshoot; USS: ease-out-back |
+| `--cz-motion-ease-spring` | `cubic-bezier(0.5, 1.8, 0.4, 0.8)` | stronger overshoot for pops |
+
+Keyframes animate the individual `translate`, `scale` and `rotate` properties, so they never fight the `transform` that Radix and sonner use for positioning.
+
+```css
+.my-coin-burst {
+  animation: cz-pop var(--cz-motion-slow) var(--cz-motion-ease-out) both;
+}
+```
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/motion/
+
+## Tokens
+
+One JSON file, `tokens.json`, is the source. A script writes the CSS variables; the same file can feed other platforms. Colour roles are listed on [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes/).
+
+### Radius
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-radius-sm` | `8px` |  |
+| `--cz-radius-md` | `12px` | buttons, inputs |
+| `--cz-radius-lg` | `16px` | cards, toasts |
+| `--cz-radius-xl` | `22px` | dialogs |
+| `--cz-radius-full` | `999px` | switches, avatars, progress |
+
+### Border
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-border-thin` | `2px` | badges, small chips, in-game HUD |
+| `--cz-border-thick` | `3px` | buttons, inputs, cards |
+| `--cz-border-frame` | `5px` | dialog frame |
+
+### Depth
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-depth-lift` | `7px` | height of a raised block: its solid side wall |
+| `--cz-depth-lift-hover` | `9px` |  |
+| `--cz-depth-lift-sm` | `5px` |  |
+| `--cz-depth-press` | `1px` | what is left of the wall while pressed |
+
+### Shadow
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-shadow-rim` | `inset 0 3px 0 rgb(255 255 255 / 0.55)` | rim light on the top edge |
+| `--cz-shadow-bevel` | `inset 0 -5px 0 rgb(0 0 0 / 0.16)` | darker lower lip |
+| `--cz-shadow-well` | `inset 0 4px 0 rgb(0 0 0 / 0.14), inset 0 8px 10px -4px rgb(0 0 0 / 0.12)` | sunken wells: inputs, tracks |
+| `--cz-shadow-plastic` | `linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 48%, rgb(0 0 0 / 0.08) 100%)` | soft plastic face overlay, layered over the face colour |
+| `--cz-shadow-specular` | `rgb(255 255 255 / 0.55)` | small glint, top left |
+
+### Space
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-space-1` | `4px` |  |
+| `--cz-space-2` | `8px` |  |
+| `--cz-space-3` | `12px` |  |
+| `--cz-space-4` | `16px` |  |
+| `--cz-space-5` | `20px` |  |
+| `--cz-space-6` | `24px` |  |
+| `--cz-space-8` | `32px` |  |
+| `--cz-space-10` | `40px` |  |
+| `--cz-space-12` | `48px` |  |
+
+### Size
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-size-touch` | `44px` | minimum touch target |
+| `--cz-size-control-sm` | `36px` |  |
+| `--cz-size-control-md` | `48px` |  |
+| `--cz-size-control-lg` | `56px` |  |
+
+### Font
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded, full Vietnamese and Latin coverage |
+| `--cz-font-weight-regular` | `400` |  |
+| `--cz-font-weight-thin` | `200` | display only, 24px and up |
+| `--cz-font-size-xs` | `12px` | absolute minimum |
+| `--cz-font-size-sm` | `14px` | minimum for body copy |
+| `--cz-font-size-md` | `16px` |  |
+| `--cz-font-size-lg` | `20px` |  |
+| `--cz-font-size-xl` | `24px` |  |
+| `--cz-font-size-2xl` | `32px` |  |
+| `--cz-font-size-3xl` | `44px` |  |
+| `--cz-font-line-height` | `1.45` | roomy: Vietnamese stacks two diacritics (Ổ, Ấ) |
+
+### Motion
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-motion-instant` | `80ms` |  |
+| `--cz-motion-fast` | `140ms` | hover, press |
+| `--cz-motion-base` | `220ms` | toggles, tabs, tooltips |
+| `--cz-motion-slow` | `360ms` | dialogs, toasts, progress |
+| `--cz-motion-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |  |
+| `--cz-motion-ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | toy-like overshoot; USS: ease-out-back |
+| `--cz-motion-ease-spring` | `cubic-bezier(0.5, 1.8, 0.4, 0.8)` | stronger overshoot for pops |
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/tokens/
+
+## MCP server
+
+Give your AI assistant the Cozy UI docs. `@0xtrou/cozy-ui-mcp` is a Model Context Protocol server with every component’s docs, install commands, tokens and palettes. It runs locally over stdio and works offline.
+
+### Claude Code
+
+```bash
+claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
+```
+
+### Claude Desktop, Cursor, VS Code
+
+mcp config:
+
+```json
+{
+  "mcpServers": {
+    "cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }
+  }
+}
+```
+
+### mcpfs
+
+[mcpfs](https://github.com/openai/mcpfs) mounts MCP servers as a read-only folder, so agents and scripts can use `ls`, `cat` and `grep` on the docs, and run tools as commands.
+
+```bash
+npm install -g @0xtrou/cozy-ui-mcp
+mkdir -p /tmp/cozy
+mcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp
+
+ls /tmp/cozy/resources/cozy-ui/components
+cat /tmp/cozy/resources/cozy-ui/components/sheet.md
+/tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm
+/tmp/cozy/search 'sticky header'
+
+fusermount3 -u -- /tmp/cozy
+```
+
+### Resources
+
+| URI | What |
+|---|---|
+| `cozy-ui://overview.md` | What Cozy UI is and every page of the docs |
+| `cozy-ui://install.md` | npm and shadcn CLI install steps |
+| `cozy-ui://palettes.md` | The five palettes and their colour roles |
+| `cozy-ui://tokens.json` | All design tokens |
+| `cozy-ui://components/<slug>.md` | One per component: description, install, usage, props, example and source |
+
+### Tools
+
+| Tool | Input | Returns |
+|---|---|---|
+| `list_components` | `–` | Every component with a one-line description |
+| `get_component` | `name` | The full docs of one component |
+| `search_docs` | `query, limit?` | Best matches with excerpts |
+| `get_install_command` | `components[], method? (npm \| shadcn)` | The exact install command and import |
+
+Prefer plain text? The same content is at [llms.txt](https://0xtrou.github.io/cozy-ui/llms.txt) and [llms-full.txt](https://0xtrou.github.io/cozy-ui/llms-full.txt).
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/mcp/
+
+## Unity UI Toolkit
+
+The structure is built to port to Unity UI Toolkit (USS): the same tokens, the same class names. Here is what carries over and what needs another route.
+
+| Web | Unity (USS) |
+|---|---|
+| `CSS variables (--cz-*)` | USS variables, same names. Generate a tokens.uss from tokens.json. |
+| `.cz-button, .cz-button--primary` | Same USS class names on VisualElements. |
+| `:hover :active :focus :disabled` | USS pseudo-classes of the same name; :checked for Toggle. |
+| `[data-state] from Radix` | Add or remove a class from C# (e.g. .is-checked). |
+| `box-shadow, gradients` | Not in USS. Use 9-slice sprites (-unity-slice-*) of each block, or draw with Painter2D. |
+| `::before glint` | A child VisualElement. |
+| `color-mix(), filter` | Pre-compute the colours as extra tokens. |
+| `transition` | Supported. Use ease-out-back for --cz-motion-ease-bounce. |
+| `@keyframes` | Not in USS. Drive with experimental.animation or a small tween in C#. |
+| `@font-face` | Create a Font Asset from the same TTF files. |
+
+### Example
+
+Button.uss:
+
+```css
+:root {
+  --cz-primary: #B04A2C;
+  --cz-outline: #5A3A28;
+  --cz-radius-md: 12px;
+}
+
+.cz-button {
+  border-width: 3px;
+  border-color: var(--cz-outline);
+  border-radius: var(--cz-radius-md);
+  min-height: 48px;
+  /* face, rim, wall and contact shadow come from a 9-slice sprite */
+  background-image: url("project://database/Assets/UI/button-primary.png");
+  -unity-slice-left: 16; -unity-slice-right: 16;
+  -unity-slice-top: 12; -unity-slice-bottom: 18;
+  transition: translate 140ms ease-out-back;
+}
+
+.cz-button:hover { translate: 0 -2px; }
+.cz-button:active { translate: 0 6px; }
+```
+
+Tip: the 9-slice sprites can be captured from this site with a headless browser, one per variant and state, so the game and the web stay identical.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/unity/
+
+## FAQ
+
+### What is Cozy UI?
+
+Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships 30 components, five palettes and a motion system.
+
+### How do I install Cozy UI?
+
+Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or add the registry to components.json ("@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json"), then run npx shadcn@latest add @cozy/cozy-theme @cozy/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.
+
+### Does it work with Next.js, Vite and Remix?
+
+Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind.
+
+### Is there a dark mode?
+
+Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette.
+
+### Is it accessible?
+
+Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion.
+
+### Can I use the design in a game engine?
+
+The tokens and class names are designed to map to Unity UI Toolkit (USS). The docs list what carries over and what needs sprites or code.
+
+## Button
+
+A chunky pressable block. It lifts on hover and sinks into its own wall when pressed.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/button/
+
+Install: `npx shadcn@latest add @cozy/button`
+
+### Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+<Button variant="reward">Claim reward</Button>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| variant | `"default" \| "secondary" \| "success" \| "reward" \| "outline" \| "ghost" \| "destructive"` | `"default"` | Face and wall colours, from the active palette. |
+| size | `"default" \| "sm" \| "lg" \| "icon" \| "icon-sm"` | `"default"` | Every size keeps a 44 px touch target or more. |
+| loading | `boolean` | `false` | Spinner, aria-busy, disabled while true. |
+| asChild | `boolean` | `false` | Render the child element (for example a link) with button styling. |
+
+### Example
+
+```tsx
+import { Button } from "@/components/ui/button";
+
+export default function ButtonDemo() {
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-3">
+      <Button>Harvest</Button>
+      <Button variant="secondary">Later</Button>
+      <Button variant="success">Done</Button>
+      <Button variant="reward">Claim reward</Button>
+      <Button variant="outline">Details</Button>
+      <Button variant="ghost">Skip</Button>
+      <Button variant="destructive">Remove</Button>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/button.tsx)
+
+```tsx
+import * as React from "react";
+import { Slot } from "radix-ui";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const buttonVariants = cva("cz-button", {
+  variants: {
+    variant: {
+      default: "cz-button--primary",
+      secondary: "cz-button--secondary",
+      success: "cz-button--success",
+      reward: "cz-button--reward",
+      outline: "cz-button--outline",
+      ghost: "cz-button--ghost",
+      destructive: "cz-button--destructive",
+    },
+    size: {
+      default: "",
+      sm: "cz-button--sm",
+      lg: "cz-button--lg",
+      icon: "cz-button--icon",
+      "icon-sm": "cz-button--icon cz-button--sm",
+    },
+  },
+  defaultVariants: { variant: "default", size: "default" },
+});
+
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    /** Shows a spinner and blocks clicks while true. */
+    loading?: boolean;
+  };
+
+function Button({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }: ButtonProps) {
+  const Comp = asChild ? Slot.Root : "button";
+  return (
+    <Comp
+      data-slot="button"
+      data-loading={loading || undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    >
+      {asChild ? children : (
+        <>
+          {loading && <span className="cz-spinner" aria-hidden />}
+          {children}
+        </>
+      )}
+    </Comp>
+  );
+}
+
+export { Button, buttonVariants };
+```
+
+## Input
+
+A text field carved into the surface: the opposite of a button, it sinks in.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/input/
+
+Install: `npx shadcn@latest add @cozy/input`
+
+### Usage
+
+```tsx
+import { Input } from "@/components/ui/input"
+
+<Input placeholder="Name your village…" />
+```
+
+Set aria-invalid="true" for errors and always pair it with text; colour alone is never the only signal.
+
+### Example
+
+```tsx
+import { Input } from "@/components/ui/input";
+
+export default function InputDemo() {
+  return <Input className="max-w-sm" placeholder="Name your village…" />;
+}
+```
+
+### Source (components/ui/input.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return <input type={type} data-slot="input" className={cn("cz-input", className)} {...props} />;
+}
+
+export { Input };
+```
+
+## Textarea
+
+Multi-line version of Input with the same sunken well.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/textarea/
+
+Install: `npx shadcn@latest add @cozy/textarea`
+
+### Usage
+
+```tsx
+import { Textarea } from "@/components/ui/textarea"
+
+<Textarea placeholder="Write a note…" />
+```
+
+### Example
+
+```tsx
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+export default function TextareaDemo() {
+  return (
+    <div className="grid w-full max-w-md gap-2">
+      <Label htmlFor="note">Note for your neighbour</Label>
+      <Textarea id="note" placeholder="Come over for green tea this evening!" />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/textarea.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return <textarea data-slot="textarea" className={cn("cz-input", className)} {...props} />;
+}
+
+export { Textarea };
+```
+
+## Label
+
+Accessible label that also lays out an inline control and its text.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/label/
+
+Install: `npx shadcn@latest add @cozy/label`
+
+### Usage
+
+```tsx
+import { Label } from "@/components/ui/label"
+
+<Label htmlFor="name">Village name</Label>
+```
+
+### Example
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+
+export default function LabelDemo() {
+  return (
+    <Label className="cursor-pointer">
+      <Checkbox defaultChecked /> Remind me when the rice is ripe
+    </Label>
+  );
+}
+```
+
+### Source (components/ui/label.tsx)
+
+```tsx
+import * as React from "react";
+import { Label as LabelPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
+  return <LabelPrimitive.Root data-slot="label" className={cn("cz-label", className)} {...props} />;
+}
+
+export { Label };
+```
+
+## Checkbox
+
+Ticks with a little jelly wobble and a stamped check mark.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/checkbox/
+
+Install: `npx shadcn@latest add @cozy/checkbox`
+
+### Usage
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox"
+
+<Checkbox defaultChecked />
+```
+
+### Example
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+
+export default function CheckboxDemo() {
+  return (
+    <div className="grid gap-3">
+      <Label className="cursor-pointer"><Checkbox defaultChecked /> Water the seedlings</Label>
+      <Label className="cursor-pointer"><Checkbox /> Let neighbours help with watering</Label>
+      <Label><Checkbox disabled /> Unlocks at level 5</Label>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/checkbox.tsx)
+
+```tsx
+import * as React from "react";
+import { Checkbox as CheckboxPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { CheckGlyph } from "./glyphs";
+
+function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+  return (
+    <CheckboxPrimitive.Root data-slot="checkbox" className={cn("cz-checkbox", className)} {...props}>
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator">
+        <CheckGlyph />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  );
+}
+
+export { Checkbox };
+```
+
+## Switch
+
+A marble that rolls along a sunken groove and squashes as it lands.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/switch/
+
+Install: `npx shadcn@latest add @cozy/switch`
+
+### Usage
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+<Switch defaultChecked />
+```
+
+### Example
+
+```tsx
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+
+export default function SwitchDemo() {
+  const [music, setMusic] = useState(true);
+  return (
+    <div className="grid gap-4">
+      <Label className="cursor-pointer"><Switch checked={music} onCheckedChange={setMusic} /> Music {music ? "on" : "off"}</Label>
+      <Label className="cursor-pointer"><Switch /> Vibration</Label>
+      <Label><Switch disabled defaultChecked /> Cloud save (offline)</Label>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/switch.tsx)
+
+```tsx
+import * as React from "react";
+import { Switch as SwitchPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+  return (
+    <SwitchPrimitive.Root data-slot="switch" className={cn("cz-switch", className)} {...props}>
+      <SwitchPrimitive.Thumb data-slot="switch-thumb" className="cz-switch__thumb" />
+    </SwitchPrimitive.Root>
+  );
+}
+
+export { Switch };
+```
+
+## Slider
+
+Groove and marble thumbs. Supports one value or a range.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/slider/
+
+Install: `npx shadcn@latest add @cozy/slider`
+
+### Usage
+
+```tsx
+import { Slider } from "@/components/ui/slider"
+
+<Slider defaultValue={[60]} max={100} step={1} aria-label="Volume" />
+```
+
+### Example
+
+```tsx
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+
+export default function SliderDemo() {
+  const [volume, setVolume] = useState([60]);
+  return (
+    <div className="grid w-full max-w-sm gap-1">
+      <div className="flex justify-between">
+        <Label>Volume</Label>
+        <span className="text-sm text-text-muted tabular-nums">{volume[0]}%</span>
+      </div>
+      <Slider value={volume} onValueChange={setVolume} max={100} step={1} aria-label="Volume" />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/slider.tsx)
+
+```tsx
+import * as React from "react";
+import { Slider as SliderPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+/** `aria-label` / `aria-labelledby` are passed to every thumb (the focusable part), numbered for ranges. */
+function Slider({
+  className,
+  defaultValue,
+  value,
+  min = 0,
+  max = 100,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  ...props
+}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+  const values = React.useMemo(
+    () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]),
+    [value, defaultValue, min, max],
+  );
+  return (
+    <SliderPrimitive.Root
+      data-slot="slider"
+      defaultValue={defaultValue}
+      value={value}
+      min={min}
+      max={max}
+      className={cn("cz-slider", className)}
+      {...props}
+    >
+      <SliderPrimitive.Track data-slot="slider-track" className="cz-slider__track">
+        <SliderPrimitive.Range data-slot="slider-range" className="cz-slider__range" />
+      </SliderPrimitive.Track>
+      {values.map((_, i) => (
+        <SliderPrimitive.Thumb
+          data-slot="slider-thumb"
+          key={i}
+          className="cz-slider__thumb"
+          aria-label={ariaLabel ? (values.length > 1 ? `${ariaLabel} (${i + 1} of ${values.length})` : ariaLabel) : undefined}
+          aria-labelledby={ariaLabelledby}
+        />
+      ))}
+    </SliderPrimitive.Root>
+  );
+}
+
+export { Slider };
+```
+
+## Card
+
+A thick paper board with a wall and a soft contact shadow.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/card/
+
+Install: `npx shadcn@latest add @cozy/card`
+
+### Usage
+
+```tsx
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+```
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+
+export default function CardDemo() {
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Rice paddy · level 2</CardTitle>
+        <CardDescription>The ears are filling out. Ready to harvest in 12 minutes.</CardDescription>
+        <CardAction><Badge variant="success">Growing</Badge></CardAction>
+      </CardHeader>
+      <CardContent>
+        <Progress value={64} tone="success" aria-label="Growth" />
+      </CardContent>
+      <CardFooter>
+        <Button variant="secondary" size="sm">Fertilise</Button>
+        <Button size="sm">Upgrade</Button>
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+### Source (components/ui/card.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+function Card({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card" className={cn("cz-card", className)} {...props} />;
+}
+function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-header"
+      className={cn("grid auto-rows-min grid-rows-[auto_auto] items-start gap-1 has-data-[slot=card-action]:grid-cols-[1fr_auto]", className)}
+      {...props}
+    />
+  );
+}
+function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card-title" className={cn("cz-card__title", className)} {...props} />;
+}
+function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
+  return <p data-slot="card-description" className={cn("cz-card__description", className)} {...props} />;
+}
+function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div data-slot="card-action" className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)} {...props} />
+  );
+}
+function CardContent({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card-content" className={cn(className)} {...props} />;
+}
+function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card-footer" className={cn("flex flex-wrap items-center gap-3", className)} {...props} />;
+}
+
+export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent };
+```
+
+## Tabs
+
+A sunken tray with one raised tile that slides, with a bounce, to the active tab.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/tabs/
+
+Install: `npx shadcn@latest add @cozy/tabs`
+
+### Usage
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+```
+
+### Example
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export default function TabsDemo() {
+  return (
+    <Tabs defaultValue="fields" className="w-full max-w-md">
+      <TabsList>
+        <TabsTrigger value="fields">Fields</TabsTrigger>
+        <TabsTrigger value="orchard">Orchard</TabsTrigger>
+        <TabsTrigger value="barn">Barn</TabsTrigger>
+        <TabsTrigger value="tools">Tools</TabsTrigger>
+      </TabsList>
+      <TabsContent value="fields">Rice and vegetable plots: plant, wait, harvest.</TabsContent>
+      <TabsContent value="orchard">Banana grove and luffa trellis.</TabsContent>
+      <TabsContent value="barn">Chicken coop and fish pond.</TabsContent>
+      <TabsContent value="tools">Pedal thresher and rice mill.</TabsContent>
+    </Tabs>
+  );
+}
+```
+
+### Source (components/ui/tabs.tsx)
+
+```tsx
+import * as React from "react";
+import { Tabs as TabsPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col", className)} {...props} />;
+}
+
+/** The list measures its active trigger and slides one raised indicator under it. */
+function TabsList({ className, children, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [box, setBox] = React.useState<{ x: number; y: number; w: number; h: number } | null>(null);
+
+  React.useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>('[data-state="active"]');
+      if (!active) return setBox(null);
+      setBox({ x: active.offsetLeft, y: active.offsetTop, w: active.offsetWidth, h: active.offsetHeight });
+    };
+    measure();
+    const mo = new MutationObserver(measure);
+    mo.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"] });
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => { mo.disconnect(); ro.disconnect(); };
+  }, []);
+
+  return (
+    <TabsPrimitive.List ref={ref} data-slot="tabs-list" data-measured={box ? "" : undefined} className={cn("cz-tabs__list", className)} {...props}>
+      {box && (
+        <span
+          aria-hidden
+          className="cz-tabs__indicator"
+          style={{ width: box.w, height: box.h, translate: `${box.x}px ${box.y - 3}px`, top: 0 }}
+        />
+      )}
+      {children}
+    </TabsPrimitive.List>
+  );
+}
+function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+  return <TabsPrimitive.Trigger data-slot="tabs-trigger" className={cn("cz-tabs__trigger", className)} {...props} />;
+}
+function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
+  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("cz-tabs__content", className)} {...props} />;
+}
+
+export { Tabs, TabsList, TabsTrigger, TabsContent };
+```
+
+## Badge
+
+Small raised chips for status and counts.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/badge/
+
+Install: `npx shadcn@latest add @cozy/badge`
+
+### Usage
+
+```tsx
+import { Badge } from "@/components/ui/badge"
+
+<Badge variant="success">Ripe</Badge>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| variant | `"default" \| "primary" \| "secondary" \| "success" \| "info" \| "accent" \| "destructive" \| "outline"` | `"default"` | Default is the reward colour. |
+| bounce | `boolean` | `false` | Idle bobbing motion. |
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+
+export default function BadgeDemo() {
+  return (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Badge>Reward</Badge>
+      <Badge variant="primary">New</Badge>
+      <Badge variant="secondary">Level 7</Badge>
+      <Badge variant="success">Ripe</Badge>
+      <Badge variant="info">Rain soon</Badge>
+      <Badge variant="accent">Sunny</Badge>
+      <Badge variant="destructive">Wilted</Badge>
+      <Badge variant="outline">Plot 4</Badge>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/badge.tsx)
+
+```tsx
+import * as React from "react";
+import { Slot } from "radix-ui";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const badgeVariants = cva("cz-badge", {
+  variants: {
+    variant: {
+      default: "",
+      primary: "cz-badge--primary",
+      secondary: "cz-badge--secondary",
+      success: "cz-badge--success",
+      info: "cz-badge--info",
+      accent: "cz-badge--accent",
+      destructive: "cz-badge--destructive",
+      outline: "cz-badge--outline",
+    },
+    bounce: { true: "cz-badge--bounce", false: "" },
+  },
+  defaultVariants: { variant: "default", bounce: false },
+});
+
+function Badge({
+  className,
+  variant,
+  bounce,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "span";
+  return <Comp data-slot="badge" className={cn(badgeVariants({ variant, bounce }), className)} {...props} />;
+}
+
+export { Badge, badgeVariants };
+```
+
+## Progress
+
+A rounded tube that fills with a springy ease and rolling stripes. It glints when full.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/progress/
+
+Install: `npx shadcn@latest add @cozy/progress`
+
+### Usage
+
+```tsx
+import { Progress } from "@/components/ui/progress"
+
+<Progress value={64} tone="success" />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| value | `number` | – | Current value, 0 to max. |
+| tone | `"reward" \| "success" \| "primary"` | `"reward"` | Fill colour. |
+| size | `"default" \| "sm"` | `"default"` | Small is 14 px tall. |
+
+### Example
+
+```tsx
+import { useEffect, useState } from "react";
+import { Progress } from "@/components/ui/progress";
+
+export default function ProgressDemo() {
+  const [value, setValue] = useState(18);
+  useEffect(() => {
+    const id = setInterval(() => setValue((v) => (v >= 100 ? 12 : Math.min(100, v + 22))), 1200);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="grid w-full max-w-sm gap-1">
+      <span className="text-sm">Experience · {value}%</span>
+      <Progress value={value} aria-label="Experience" />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/progress.tsx)
+
+```tsx
+import * as React from "react";
+import { Progress as ProgressPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root> & {
+  tone?: "reward" | "success" | "primary";
+  size?: "default" | "sm";
+};
+
+function Progress({ className, value, max = 100, tone = "reward", size = "default", ...props }: ProgressProps) {
+  const pct = Math.min(100, Math.max(0, ((value ?? 0) / max) * 100));
+  return (
+    <ProgressPrimitive.Root
+      data-slot="progress"
+      data-complete={pct >= 100 || undefined}
+      value={value == null ? value : Math.min(max, Math.max(0, value))}
+      max={max}
+      className={cn("cz-progress", tone !== "reward" && `cz-progress--${tone}`, size === "sm" && "cz-progress--sm", className)}
+      {...props}
+    >
+      <ProgressPrimitive.Indicator data-slot="progress-indicator" className="cz-progress__fill" style={{ transform: `translateX(-${100 - pct}%)` }} />
+    </ProgressPrimitive.Root>
+  );
+}
+
+export { Progress };
+```
+
+## Avatar
+
+Round token with a wall. Tilts on hover.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/avatar/
+
+Install: `npx shadcn@latest add @cozy/avatar`
+
+### Usage
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| size | `"sm" \| "default" \| "lg"` | `"default"` | 36, 48 or 72 px. |
+
+### Example
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Barn } from "@/docs/art";
+
+export default function AvatarDemo() {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Avatar size="sm"><AvatarFallback>M</AvatarFallback></Avatar>
+      <Avatar><AvatarFallback>Ox</AvatarFallback></Avatar>
+      <Avatar size="lg"><AvatarFallback>Cat</AvatarFallback></Avatar>
+      <Avatar size="lg"><Barn className="size-full p-2" role="img" aria-label="Barn" /></Avatar>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/avatar.tsx)
+
+```tsx
+import * as React from "react";
+import { Avatar as AvatarPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Avatar({ className, size = "default", ...props }: React.ComponentProps<typeof AvatarPrimitive.Root> & { size?: "sm" | "default" | "lg" }) {
+  return (
+    <AvatarPrimitive.Root
+      data-slot="avatar"
+      className={cn("cz-avatar", size !== "default" && `cz-avatar--${size}`, className)}
+      {...props}
+    />
+  );
+}
+function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+  return <AvatarPrimitive.Image data-slot="avatar-image" className={cn(className)} {...props} />;
+}
+function AvatarFallback({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+  return <AvatarPrimitive.Fallback data-slot="avatar-fallback" className={cn("cz-avatar__fallback", className)} {...props} />;
+}
+
+export { Avatar, AvatarImage, AvatarFallback };
+```
+
+## Tooltip
+
+A little hanging tag that swings into place.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/tooltip/
+
+Install: `npx shadcn@latest add @cozy/tooltip`
+
+### Usage
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip"
+```
+
+### Example
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+// Wrap your app once in <TooltipProvider>.
+export default function TooltipDemo() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline">Hover or focus me</Button>
+      </TooltipTrigger>
+      <TooltipContent>Village well: draw water for the fields</TooltipContent>
+    </Tooltip>
+  );
+}
+```
+
+### Source (components/ui/tooltip.tsx)
+
+```tsx
+import * as React from "react";
+import { Tooltip as TooltipPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function TooltipProvider({ delayDuration = 120, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />;
+}
+function Tooltip(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+}
+function TooltipTrigger(props: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+}
+function TooltipContent({ className, sideOffset = 6, children, ...props }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  return (
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Content data-slot="tooltip-content" sideOffset={sideOffset} className={cn("cz-tooltip", className)} {...props}>
+        {children}
+        <TooltipPrimitive.Arrow className="cz-tooltip__arrow" width={14} height={7} />
+      </TooltipPrimitive.Content>
+    </TooltipPrimitive.Portal>
+  );
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+```
+
+## Dialog
+
+A framed board that bounces in over a warm dimmed backdrop, and drops away on close.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/dialog/
+
+Install: `npx shadcn@latest add @cozy/dialog`
+
+### Usage
+
+```tsx
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
+```
+
+### Example
+
+```tsx
+import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function DialogDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild><Button>Rename village</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename your village</DialogTitle>
+          <DialogDescription>Friends will see the new name the next time they visit.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="new-name">Name</Label>
+          <Input id="new-name" defaultValue="Cloudvale" />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+          <DialogClose asChild><Button>Save</Button></DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+### Source (components/ui/dialog.tsx)
+
+```tsx
+import * as React from "react";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { CloseGlyph } from "./glyphs";
+
+function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+}
+function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
+  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+}
+function DialogPortal(props: React.ComponentProps<typeof DialogPrimitive.Portal>) {
+  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+}
+function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) {
+  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+}
+function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+  return <DialogPrimitive.Overlay data-slot="dialog-overlay" className={cn("cz-overlay", className)} {...props} />;
+}
+function DialogContent({
+  className,
+  children,
+  showCloseButton = true,
+  onOpenAutoFocus,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        onOpenAutoFocus={(e) => {
+          // keep keyboard focus inside, but don't jump into (and select) the first field
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+          onOpenAutoFocus?.(e);
+        }}
+        tabIndex={-1}
+        data-slot="dialog-content" className={cn("cz-dialog", className)} {...props}>
+        {children}
+        {showCloseButton && (
+          <DialogPrimitive.Close asChild>
+            <Button variant="outline" size="icon-sm" className="cz-dialog__close" aria-label="Close">
+              <CloseGlyph />
+            </Button>
+          </DialogPrimitive.Close>
+        )}
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+}
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="dialog-header" className={cn("grid gap-2 pr-12", className)} {...props} />;
+}
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="dialog-footer" className={cn("flex flex-col-reverse gap-3 sm:flex-row sm:justify-end", className)} {...props} />;
+}
+function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn("cz-dialog__title", className)} {...props} />;
+}
+function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
+  return <DialogPrimitive.Description data-slot="dialog-description" className={cn("cz-dialog__description", className)} {...props} />;
+}
+
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger };
+```
+
+## Toast
+
+Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, never red.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/toast/
+
+Install: `npx shadcn@latest add @cozy/sonner`
+
+### Usage
+
+```tsx
+import { Toaster } from "@/components/ui/sonner"
+import { toast } from "sonner"
+
+// once, near the root
+<Toaster />
+
+toast.success("Rice harvested", { description: "+120 coins" })
+```
+
+### Example
+
+```tsx
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+
+// Render <Toaster /> once near the root of your app.
+export default function ToastDemo() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      <Button variant="success" onClick={() => toast.success("Rice harvested", { description: "+120 coins, +8 XP" })}>Success</Button>
+      <Button variant="secondary" onClick={() => toast.warning("Rain is coming", { description: "Bring the drying rice in from the yard." })}>Warning</Button>
+      <Button variant="outline" onClick={() => toast("A neighbour dropped by", { description: "They left a basket of sweet potatoes." })}>Default</Button>
+      <Button variant="destructive" onClick={() => toast.error("Power cut!", { description: "The thresher rests for a while. Light the oil lamp." })}>Error</Button>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/sonner.tsx)
+
+```tsx
+import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { InfoGlyph, RainGlyph, RiceGlyph, CloseGlyph, SpinnerGlyph } from "./glyphs";
+
+/** shadcn Toaster: unstyled sonner wearing the cz-toast skin. Warnings use the rain glyph, never red. */
+function Toaster(props: ToasterProps) {
+  return (
+    <Sonner
+      position="top-center"
+      gap={10}
+      toastOptions={{
+        unstyled: true,
+        classNames: {
+          toast: "cz-toast",
+          success: "cz-toast--success",
+          info: "cz-toast--info",
+          warning: "cz-toast--warning",
+          error: "cz-toast--error",
+        },
+      }}
+      icons={{
+        success: <RiceGlyph style={{ color: "var(--cz-success)" }} />,
+        info: <InfoGlyph style={{ color: "var(--cz-outline)" }} />,
+        warning: <RainGlyph style={{ color: "var(--cz-info)" }} />,
+        error: <CloseGlyph style={{ color: "var(--cz-danger)" }} />,
+        loading: <SpinnerGlyph style={{ color: "var(--cz-outline)" }} />,
+      }}
+      {...props}
+    />
+  );
+}
+
+export { Toaster };
+```
+
+## Table
+
+A plain, semantic table on a board: grey sentence-case headers, no header band, no zebra rows, numbers right-aligned.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/table/
+
+Install: `npx shadcn@latest add @cozy/table`
+
+### Usage
+
+```tsx
+import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption } from "@/components/ui/table"
+```
+
+For sorting, filtering, selection and paging use Data Table. Add `is-num` to numeric cells and their head.
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+const rows = [
+  { plot: "Plot 1", crop: "Rice", status: "Ripe", coins: 120 },
+  { plot: "Plot 2", crop: "Sweet potato", status: "Growing", coins: 260 },
+  { plot: "Plot 3", crop: "Luffa gourd", status: "Growing", coins: 640 },
+  { plot: "Plot 4", crop: "Bananas", status: "Ripe", coins: 380 },
+];
+
+export default function TableDemo() {
+  return (
+    <Table>
+      <TableCaption>Today’s fields.</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Plot</TableHead>
+          <TableHead>Crop</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="is-num">Yield</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.plot}>
+            <TableCell>{r.plot}</TableCell>
+            <TableCell>{r.crop}</TableCell>
+            <TableCell><Badge variant={r.status === "Ripe" ? "success" : "secondary"}>{r.status}</Badge></TableCell>
+            <TableCell className="is-num">{r.coins} coins</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={3}>Total</TableCell>
+          <TableCell className="is-num">{rows.reduce((s, r) => s + r.coins, 0).toLocaleString("en")} coins</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  );
+}
+```
+
+### Source (components/ui/table.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { ArrowUpGlyph } from "./glyphs";
+
+function Table({ className, ...props }: React.ComponentProps<"table">) {
+  return (
+    <div data-slot="table-container" className="cz-table-wrap">
+      <table data-slot="table" className={cn("cz-table", className)} {...props} />
+    </div>
+  );
+}
+function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+  return <thead data-slot="table-header" className={cn("cz-table__header", className)} {...props} />;
+}
+function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+  return <tbody data-slot="table-body" className={cn("cz-table__body", className)} {...props} />;
+}
+function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+  return <tfoot data-slot="table-footer" className={cn("cz-table__footer", className)} {...props} />;
+}
+function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+  return <tr data-slot="table-row" className={cn("cz-table__row", className)} {...props} />;
+}
+function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+  return <th data-slot="table-head" className={cn("cz-table__head", className)} {...props} />;
+}
+function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+  return <td data-slot="table-cell" className={cn("cz-table__cell", className)} {...props} />;
+}
+function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
+  return <caption data-slot="table-caption" className={cn("cz-table__caption", className)} {...props} />;
+}
+
+/** A header button that shows and cycles sort direction. Put it inside a TableHead. */
+function TableSortButton({
+  direction = "none",
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"button"> & { direction?: "asc" | "desc" | "none" }) {
+  return (
+    <button type="button" data-dir={direction} className={cn("cz-table__sort", className)} {...props}>
+      {children}
+      <ArrowUpGlyph />
+    </button>
+  );
+}
+
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, TableSortButton };
+```
+
+## Data Table
+
+A full list screen on TanStack Table: frozen ID and action columns, sticky header, sort on every column, search and faceted filters, selection with bulk actions, paging, column choice, URL state and honest loading, empty and error states.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/data-table/
+
+Install: `npx shadcn@latest add @cozy/data-table`
+
+### Usage
+
+```tsx
+import { DataTable, DataTableColumnHeader, IconAction, facetFilter } from "@/components/ui/data-table"
+
+const columns: ColumnDef<Plot>[] = [
+  { accessorKey: "id", size: 96, header: ({ column }) => <DataTableColumnHeader column={column} title="ID" /> },
+  { accessorKey: "status", filterFn: facetFilter, header: ({ column }) => <DataTableColumnHeader column={column} title="Status" /> },
+  { accessorKey: "yield", meta: { align: "end" }, header: ({ column }) => <DataTableColumnHeader column={column} title="Yield" /> },
+  { id: "actions", size: 104, cell: ({ row }) => <IconAction label="Open" onClick={() => open(row.original)}><OpenGlyph /></IconAction> },
+]
+
+<DataTable
+  label="Plots"
+  columns={columns}
+  data={plots}
+  pin={{ left: ["id"], right: ["actions"] }}
+  facets={[{ column: "status", title: "Status" }]}
+  urlKey="plots"
+  onRowClick={open}
+  bulkActions={(rows, clear) => <IconAction label="Harvest selected" onClick={clear}><RiceGlyph /></IconAction>}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | – | Accessible name of the table; also used in the search label. |
+| columns / data | `ColumnDef<T>[] / T[]` | – | TanStack Table v8 columns and rows. `meta: { title, align: "end", skeleton }` per column. |
+| pin | `{ left?: string[]; right?: string[] }` | – | Columns frozen to the edges (ID/name left, actions right). The middle scrolls. |
+| facets | `{ column; title; options? }[]` | – | One faceted filter per fixed-value column, with counts. Give the column `filterFn: facetFilter`. |
+| bulkActions | `(rows, clear) => ReactNode` | – | Turns on selection; shown in a bar inside the board when rows are selected. |
+| onRowClick | `(row: T) => void` | – | Opens the item. Clicks on controls inside the row are ignored; Enter works too. |
+| urlKey | `string` | – | Mirror search, sort, filters, page and size in the query string under this prefix. |
+| status | `"ready" \| "loading" \| "error"` | `"ready"` | With `errorText`, `lastGood` and `onRetry` for errors; `empty` replaces the empty message. |
+| pageSizes | `number[]` | `[10, 20, 50]` | Choices in Rows per page; the first is the default. |
+| maxHeight | `number \| string` | `560` | Height of the scrolling body; the header sticks inside it. |
+
+Table rules this component follows: full width; ID or name frozen left and actions frozen right, only the middle scrolls (on narrow screens only the first left column stays frozen); sticky header; 12 px grey sentence-case headers with no band and no zebra rows; every column sorts, with the arrow on the active column only; search plus one faceted filter per fixed-value column, Reset and the row count; numbers and dates right-aligned; a row opens its detail screen, which has a breadcrumb back; sort and filters live in the URL; every action is an icon button with a tooltip and an accessible name; loading, empty and error states keep the frame.
+
+### Example
+
+```tsx
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { DataTable, DataTableColumnHeader, IconAction, facetFilter, type DataTableColumnMeta } from "@/components/ui/data-table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DotsGlyph, DropGlyph, OpenGlyph, RiceGlyph, TrashGlyph } from "@/components/ui/glyphs";
+import { Button } from "@/components/ui/button";
+import { plots, statusTone, type Plot } from "./data-table-plots";
+
+const fmt = new Intl.NumberFormat("en");
+
+function PlotDetail({ plot, onBack }: { plot: Plot; onBack: () => void }) {
+  const fields: [string, string][] = [
+    ["Crop", plot.crop], ["Owner", plot.owner], ["Area", `${plot.area} tiles`], ["Planted", plot.planted], ["Yield", `${fmt.format(plot.yield)} coins`],
+  ];
+  return (
+    <div className="cz-motion-rise grid gap-4">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem><BreadcrumbLink asChild><button type="button" onClick={onBack}>Plots</button></BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbPage>{plot.id}</BreadcrumbPage></BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="m-0 text-2xl font-normal">{plot.name}</h3>
+        <Badge variant={statusTone[plot.status]}>{plot.status}</Badge>
+      </div>
+      <dl className="cz-card m-0 grid grid-cols-2 gap-4 sm:grid-cols-5">
+        {fields.map(([k, v]) => (
+          <div key={k} className="grid gap-1"><dt className="text-xs text-text-muted">{k}</dt><dd className="m-0">{v}</dd></div>
+        ))}
+      </dl>
+      <div><Button variant="outline" size="sm" onClick={onBack}>Back to plots</Button></div>
+    </div>
+  );
+}
+
+export default function DataTableDemo() {
+  const [open, setOpen] = useState<Plot | null>(null);
+
+  const columns = useMemo<ColumnDef<Plot, any>[]>(() => [
+    {
+      accessorKey: "id", size: 96, meta: { title: "ID", skeleton: "48px" } satisfies DataTableColumnMeta, enableHiding: false,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="ID" />,
+    },
+    {
+      accessorKey: "name", size: 170, meta: { title: "Plot" }, enableHiding: false,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Plot" />,
+    },
+    {
+      accessorKey: "crop", meta: { title: "Crop" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Crop" />,
+    },
+    {
+      accessorKey: "owner", meta: { title: "Owner" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Owner" />,
+    },
+    {
+      accessorKey: "status", meta: { title: "Status", skeleton: "64px" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
+      cell: ({ row }) => <Badge variant={statusTone[row.original.status]}>{row.original.status}</Badge>,
+    },
+    {
+      accessorKey: "area", meta: { title: "Area", align: "end", skeleton: "40px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Area" />,
+      cell: ({ getValue }) => `${getValue()} tiles`,
+    },
+    {
+      accessorKey: "planted", meta: { title: "Planted", align: "end", skeleton: "84px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Planted" />,
+    },
+    {
+      accessorKey: "yield", meta: { title: "Yield", align: "end", skeleton: "56px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Yield" />,
+      cell: ({ getValue }) => fmt.format(getValue() as number),
+    },
+    {
+      id: "actions", size: 100, enableSorting: false, enableHiding: false, meta: { title: "Actions", align: "end", skeleton: "60px" },
+      header: () => <span className="sr-only">Actions</span>,
+      cell: ({ row }) => (
+        <div className="cz-dt__row-actions">
+          <IconAction label="Open" onClick={() => setOpen(row.original)}><OpenGlyph /></IconAction>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="cz-button cz-button--ghost cz-button--icon cz-button--sm" aria-label={`More for ${row.original.id}`}><DotsGlyph /></button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => toast(`Watered ${row.original.name}`)}><DropGlyph className="size-4" /> Water</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toast.success(`Harvested ${row.original.name}`)}><RiceGlyph className="size-4" /> Harvest</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => toast.error(`Cleared ${row.original.name}`)}><TrashGlyph className="size-4" /> Clear plot</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    },
+  ], []);
+
+  if (open) return <div className="w-full"><PlotDetail plot={open} onBack={() => setOpen(null)} /></div>;
+
+  return (
+    <DataTable
+      label="Plots"
+      className="w-full"
+      columns={columns}
+      data={plots}
+      getRowId={(p) => p.id}
+      pin={{ left: ["id", "name"], right: ["actions"] }}
+      facets={[{ column: "status", title: "Status" }, { column: "crop", title: "Crop" }, { column: "owner", title: "Owner" }]}
+      searchPlaceholder="Search plots, crops, owners…"
+      initialSort={[{ id: "yield", desc: true }]}
+      urlKey="plots"
+      onRowClick={setOpen}
+      bulkActions={(rows, clear) => (
+        <>
+          <IconAction label="Water selected" onClick={() => { toast(`Watered ${rows.length} plots`); clear(); }}><DropGlyph /></IconAction>
+          <IconAction label="Harvest selected" onClick={() => { toast.success(`Harvested ${rows.length} plots`); clear(); }}><RiceGlyph /></IconAction>
+        </>
+      )}
+    />
+  );
+}
+```
+
+### Source (components/ui/data-table.tsx)
+
+```tsx
+import * as React from "react";
+import {
+  type Column,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type FilterFn,
+  type Row,
+  type RowSelectionState,
+  type SortingState,
+  type VisibilityState,
+  flexRender,
+  getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { Checkbox } from "./checkbox";
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "./dropdown-menu";
+import { ArrowUpGlyph, ChevronGlyph, ChevronsGlyph, CloseGlyph, ColumnsGlyph, FilterGlyph, RefreshGlyph, SearchGlyph } from "./glyphs";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
+import { Skeleton } from "./skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+
+/* ==========================================================================
+   DataTable — a full data table on TanStack Table v8:
+   - full width; chosen columns frozen left (id/name) and right (actions), the middle scrolls
+   - sticky header; every column sorts (arrow on the active column only)
+   - toolbar: search, one faceted filter per fixed-value column (with counts), Reset, the count
+   - row selection with a bulk-action bar inside the table board
+   - pagination with rows per page; column visibility
+   - row click (or Enter) opens the item; sort, filters and page can live in the URL
+   - loading, empty and error states keep the table's frame
+   ========================================================================== */
+
+export type DataTableColumnMeta = {
+  /** Header text, also used in "Columns" and filter labels. */
+  title?: string;
+  /** "end" right-aligns numbers and dates. */
+  align?: "start" | "end";
+  /** Width of a loading bar in this column, e.g. "60%". */
+  skeleton?: string;
+};
+
+export type DataTableFacet = {
+  /** Column id to filter. The column should use `filterFn: facetFilter`. */
+  column: string;
+  title: string;
+  /** Fixed options; defaults to the column's unique values. */
+  options?: { label: string; value: string }[];
+};
+
+/** Filter function for faceted columns: keeps rows whose value is one of the chosen values. */
+export const facetFilter: FilterFn<unknown> = (row, id, value: string[]) =>
+  !value?.length || value.includes(String(row.getValue(id)));
+
+type DataTableProps<T> = {
+  /** Accessible name of the table, e.g. "Plots". */
+  label: string;
+  columns: ColumnDef<T, any>[];
+  data: T[];
+  getRowId?: (row: T, index: number) => string;
+  /** Column ids frozen to the left and right edges. The selection column is added to the left automatically. */
+  pin?: { left?: string[]; right?: string[] };
+  facets?: DataTableFacet[];
+  searchPlaceholder?: string;
+  /** Turns on row selection; renders bulk actions for the selected rows. */
+  bulkActions?: (rows: T[], clear: () => void) => React.ReactNode;
+  enableSelection?: boolean;
+  /** Called on row click or Enter. Clicks on buttons, links and checkboxes inside the row are ignored. */
+  onRowClick?: (row: T) => void;
+  /** Mirror sort, search, filters, page and page size in the URL query, prefixed with this key. */
+  urlKey?: string;
+  initialSort?: SortingState;
+  pageSizes?: number[];
+  /** "loading" draws bars at real size; "error" shows the error inside the frame. */
+  status?: "ready" | "loading" | "error";
+  errorText?: string;
+  /** When the data was last good, shown with an error, e.g. "10:42". */
+  lastGood?: string;
+  onRetry?: () => void;
+  /** Replaces the default empty message. */
+  empty?: React.ReactNode;
+  /** Extra controls at the right end of the toolbar. */
+  toolbarEnd?: React.ReactNode;
+  /** Height of the scrolling body; the header sticks inside it. */
+  maxHeight?: number | string;
+  className?: string;
+};
+
+/* ---------- URL state ---------- */
+
+type UrlState = { q: string; sorting: SortingState; filters: ColumnFiltersState; page: number; size?: number };
+
+function readUrl(key: string | undefined): Partial<UrlState> {
+  if (!key || typeof window === "undefined") return {};
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const out: Partial<UrlState> = {};
+    const q = p.get(`${key}.q`);
+    if (q) out.q = q;
+    const s = p.get(`${key}.sort`);
+    if (s) {
+      const [id, dir] = s.split(".");
+      out.sorting = [{ id, desc: dir === "desc" }];
+    }
+    const filters: ColumnFiltersState = [];
+    p.forEach((v, k) => {
+      if (k.startsWith(`${key}.f.`) && v) filters.push({ id: k.slice(key.length + 3), value: v.split(",") });
+    });
+    if (filters.length) out.filters = filters;
+    const page = Number(p.get(`${key}.page`));
+    if (page > 1) out.page = page - 1;
+    const size = Number(p.get(`${key}.size`));
+    if (size > 0) out.size = size;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeUrl(key: string | undefined, st: UrlState, defaultSize: number) {
+  if (!key || typeof window === "undefined") return;
+  try {
+    const url = new URL(window.location.href);
+    const p = url.searchParams;
+    [...p.keys()].filter((k) => k.startsWith(`${key}.`)).forEach((k) => p.delete(k));
+    if (st.q) p.set(`${key}.q`, st.q);
+    if (st.sorting[0]) p.set(`${key}.sort`, `${st.sorting[0].id}.${st.sorting[0].desc ? "desc" : "asc"}`);
+    st.filters.forEach((f) => {
+      const v = f.value as string[];
+      if (v?.length) p.set(`${key}.f.${f.id}`, v.join(","));
+    });
+    if (st.page > 0) p.set(`${key}.page`, String(st.page + 1));
+    if (st.size && st.size !== defaultSize) p.set(`${key}.size`, String(st.size));
+    window.history.replaceState(window.history.state, "", url);
+  } catch {
+    /* sandboxed history: keep state in memory only */
+  }
+}
+
+/* ---------- Small parts ---------- */
+
+/** An icon-only action with a tooltip; the tooltip text is also its accessible name. */
+export function IconAction({ label, children, className, variant = "ghost", ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant={variant} size="icon-sm" aria-label={label} className={cn("cz-dt__action", className)} {...props}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Sortable header. Click cycles ascending → descending → off. */
+export function DataTableColumnHeader<T>({ column, title }: { column: Column<T, unknown>; title: string }) {
+  if (!column.getCanSort()) return <span>{title}</span>;
+  const dir = column.getIsSorted();
+  return (
+    <button
+      type="button"
+      className="cz-table__sort"
+      data-dir={dir || "none"}
+      onClick={column.getToggleSortingHandler()}
+      aria-label={`Sort by ${title}${dir ? (dir === "asc" ? ", ascending" : ", descending") : ""}`}
+    >
+      {title}
+      {dir && <ArrowUpGlyph />}
+    </button>
+  );
+}
+
+function FacetFilter<T>({ column, title, options }: { column: Column<T, unknown>; title: string; options?: DataTableFacet["options"] }) {
+  const counts = column.getFacetedUniqueValues();
+  const opts = options ?? [...counts.keys()].map((v) => ({ label: String(v), value: String(v) })).sort((a, b) => a.label.localeCompare(b.label));
+  const chosen = new Set((column.getFilterValue() as string[] | undefined) ?? []);
+  const [q, setQ] = React.useState("");
+  const shown = opts.filter((o) => o.label.toLowerCase().includes(q.toLowerCase()));
+  const set = (next: Set<string>) => column.setFilterValue(next.size ? [...next] : undefined);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className="cz-dt__facet" data-active={chosen.size > 0 || undefined}>
+          <FilterGlyph />
+          {title}
+          {chosen.size > 0 && (
+            <span className="cz-dt__facet-values">
+              {chosen.size > 2 ? (
+                <span className="cz-dt__chip">{chosen.size} selected</span>
+              ) : (
+                [...chosen].map((v) => <span key={v} className="cz-dt__chip">{opts.find((o) => o.value === v)?.label ?? v}</span>)
+              )}
+            </span>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="cz-dt__pop">
+        {opts.length > 6 && <input className="cz-input cz-dt__pop-search" placeholder={`Find ${title.toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Find ${title}`} />}
+        <div className="cz-dt__pop-list" role="group" aria-label={title}>
+          {shown.map((o) => {
+            const on = chosen.has(o.value);
+            return (
+              <label key={o.value} className="cz-dt__pop-item">
+                <Checkbox
+                  checked={on}
+                  onCheckedChange={() => {
+                    const next = new Set(chosen);
+                    on ? next.delete(o.value) : next.add(o.value);
+                    set(next);
+                  }}
+                />
+                <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                <span className="cz-dt__count">{counts.get(o.value) ?? 0}</span>
+              </label>
+            );
+          })}
+          {shown.length === 0 && <p className="m-0 px-2 py-3 text-sm text-text-muted">No match.</p>}
+        </div>
+        {chosen.size > 0 && (
+          <div className="cz-dt__pop-foot">
+            <Button size="sm" variant="ghost" className="w-full" onClick={() => set(new Set())}>Clear filter</Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const isInteractive = (el: EventTarget | null) =>
+  el instanceof Element && !!el.closest("button, a, input, select, textarea, label, [role='checkbox'], [role='menuitem'], [data-no-row-click]");
+
+/* ---------- The table ---------- */
+
+export function DataTable<T>({
+  label,
+  columns: userColumns,
+  data,
+  getRowId,
+  pin,
+  facets = [],
+  searchPlaceholder = "Search…",
+  bulkActions,
+  enableSelection = !!bulkActions,
+  onRowClick,
+  urlKey,
+  initialSort = [],
+  pageSizes = [10, 20, 50],
+  status = "ready",
+  errorText = "Couldn’t load this list.",
+  lastGood,
+  onRetry,
+  empty,
+  toolbarEnd,
+  maxHeight = 560,
+  className,
+}: DataTableProps<T>) {
+  const fromUrl = React.useMemo(() => readUrl(urlKey), [urlKey]);
+  const [sorting, setSorting] = React.useState<SortingState>(fromUrl.sorting ?? initialSort);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(fromUrl.filters ?? []);
+  const [globalFilter, setGlobalFilter] = React.useState(fromUrl.q ?? "");
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [pagination, setPagination] = React.useState({ pageIndex: fromUrl.page ?? 0, pageSize: fromUrl.size ?? pageSizes[0] });
+
+  // On narrow boards (phones) only the first left pin and the right pins stay frozen,
+  // so the middle always has room to scroll.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setCompact(e.contentRect.width < 560));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const leftPins = [...(enableSelection ? ["select"] : []), ...(compact ? (pin?.left ?? []).slice(0, 1) : pin?.left ?? [])];
+
+  const columns = React.useMemo<ColumnDef<T, any>[]>(() => {
+    if (!enableSelection) return userColumns;
+    const select: ColumnDef<T, any> = {
+      id: "select",
+      size: 52,
+      enableSorting: false,
+      enableHiding: false,
+      header: ({ table }) => (
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? "indeterminate" : false}
+          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+          aria-label="Select all rows on this page"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} aria-label="Select row" />
+      ),
+    };
+    return [select, ...userColumns];
+  }, [enableSelection, userColumns]);
+
+  const table = useReactTable({
+    data,
+    columns,
+    getRowId,
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter,
+      columnVisibility,
+      rowSelection,
+      pagination,
+      columnPinning: { left: leftPins, right: pin?.right ?? [] },
+    },
+    enableRowSelection: enableSelection,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: (u) => { setColumnFilters(u); setPagination((p) => ({ ...p, pageIndex: 0 })); },
+    onGlobalFilterChange: (u) => { setGlobalFilter(u); setPagination((p) => ({ ...p, pageIndex: 0 })); },
+    onColumnVisibilityChange: setColumnVisibility,
+    onRowSelectionChange: setRowSelection,
+    onPaginationChange: setPagination,
+    globalFilterFn: "includesString",
+    autoResetPageIndex: false,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  React.useEffect(() => {
+    writeUrl(urlKey, { q: globalFilter, sorting, filters: columnFilters, page: pagination.pageIndex, size: pagination.pageSize }, pageSizes[0]);
+  }, [urlKey, globalFilter, sorting, columnFilters, pagination, pageSizes]);
+
+  // keep the page in range when filters shrink the list
+  const pageCount = Math.max(1, table.getPageCount());
+  React.useEffect(() => {
+    if (pagination.pageIndex > pageCount - 1) setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }));
+  }, [pageCount, pagination.pageIndex]);
+
+  const filtered = table.getFilteredRowModel().rows.length;
+  const selected = table.getFilteredSelectedRowModel().rows.map((r) => r.original);
+  const isFiltered = !!globalFilter || columnFilters.length > 0;
+  const reset = () => { setGlobalFilter(""); setColumnFilters([]); };
+  const visibleColumns = table.getVisibleLeafColumns().length;
+  const meta = (c: Column<T, unknown>) => (c.columnDef.meta ?? {}) as DataTableColumnMeta;
+
+  const pinStyle = (c: Column<T, unknown>): React.CSSProperties => {
+    const side = c.getIsPinned();
+    if (!side) return {};
+    return {
+      position: "sticky",
+      [side]: side === "left" ? c.getStart("left") : c.getAfter("right"),
+      width: c.getSize(),
+      minWidth: c.getSize(),
+    };
+  };
+  const pinClass = (c: Column<T, unknown>) =>
+    cn(
+      c.getIsPinned() && "is-pinned",
+      c.getIsPinned() === "left" && c.getIsLastColumn("left") && "is-pinned-edge-start",
+      c.getIsPinned() === "right" && c.getIsFirstColumn("right") && "is-pinned-edge-end",
+      meta(c).align === "end" && "is-num",
+    );
+
+  const rows = table.getRowModel().rows;
+
+  const body = () => {
+    if (status === "loading") {
+      return Array.from({ length: Math.min(pagination.pageSize, 8) }, (_, i) => (
+        <tr key={i} className="cz-table__row" aria-hidden>
+          {table.getVisibleLeafColumns().map((c) => (
+            <td key={c.id} className={cn("cz-table__cell", pinClass(c))} style={pinStyle(c)}>
+              <Skeleton className={cn("h-4", meta(c).align === "end" && "ml-auto")} style={{ width: c.id === "select" ? 22 : meta(c).skeleton ?? "70%" }} />
+            </td>
+          ))}
+        </tr>
+      ));
+    }
+    if (status === "error") {
+      return (
+        <tr className="cz-table__row">
+          <td className="cz-table__cell" colSpan={visibleColumns}>
+            <div className="cz-dt__state cz-dt__state--error" role="alert">
+              <CloseGlyph />
+              <div className="grid">
+                <span>{errorText}</span>
+                {lastGood && <span className="text-sm text-text-muted">Last good data: {lastGood}</span>}
+              </div>
+              {onRetry && <IconAction label="Retry" variant="outline" onClick={onRetry}><RefreshGlyph /></IconAction>}
+            </div>
+          </td>
+        </tr>
+      );
+    }
+    if (rows.length === 0) {
+      return (
+        <tr className="cz-table__row">
+          <td className="cz-table__cell" colSpan={visibleColumns}>
+            <div className="cz-dt__state">
+              {empty ?? (
+                <>
+                  <span>{isFiltered ? "Nothing matches these filters." : "Nothing here yet."}</span>
+                  {isFiltered && <IconAction label="Reset filters" variant="outline" onClick={reset}><RefreshGlyph /></IconAction>}
+                </>
+              )}
+            </div>
+          </td>
+        </tr>
+      );
+    }
+    return rows.map((row: Row<T>) => (
+      <tr
+        key={row.id}
+        className={cn("cz-table__row", onRowClick && "is-clickable")}
+        data-state={row.getIsSelected() ? "selected" : undefined}
+        tabIndex={onRowClick ? 0 : undefined}
+        onClick={onRowClick ? (e) => !isInteractive(e.target) && onRowClick(row.original) : undefined}
+        onKeyDown={onRowClick ? (e) => e.key === "Enter" && e.target === e.currentTarget && onRowClick(row.original) : undefined}
+      >
+        {row.getVisibleCells().map((cell) => (
+          <td key={cell.id} className={cn("cz-table__cell", pinClass(cell.column))} style={pinStyle(cell.column)}>
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </td>
+        ))}
+      </tr>
+    ));
+  };
+
+  const { pageIndex, pageSize } = table.getState().pagination;
+  const from = filtered === 0 ? 0 : pageIndex * pageSize + 1;
+  const to = Math.min(filtered, (pageIndex + 1) * pageSize);
+
+  return (
+    <TooltipProvider>
+      <div data-slot="data-table" className={cn("cz-dt", className)}>
+        <div className="cz-dt__toolbar" role="toolbar" aria-label={`${label} filters`}>
+          <label className="cz-dt__search">
+            <SearchGlyph aria-hidden />
+            <input
+              className="cz-input"
+              placeholder={searchPlaceholder}
+              value={globalFilter}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+              aria-label={`Search ${label}`}
+            />
+          </label>
+          {facets.map((f) => {
+            const col = table.getColumn(f.column);
+            return col ? <FacetFilter key={f.column} column={col} title={f.title} options={f.options} /> : null;
+          })}
+          {isFiltered && <Button variant="ghost" size="sm" onClick={reset}>Reset</Button>}
+          <span className="cz-dt__total">{filtered} {filtered === 1 ? "row" : "rows"}</span>
+          {toolbarEnd}
+          <DropdownMenu>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon-sm" aria-label="Choose columns" className="cz-dt__action"><ColumnsGlyph /></Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>Choose columns</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Columns</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {table.getAllLeafColumns().filter((c) => c.getCanHide()).map((c) => (
+                <DropdownMenuCheckboxItem key={c.id} checked={c.getIsVisible()} onCheckedChange={(v) => c.toggleVisibility(!!v)} onSelect={(e) => e.preventDefault()}>
+                  {meta(c).title ?? c.id}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="cz-dt__board">
+          {selected.length > 0 && bulkActions && (
+            <div className="cz-dt__select-bar" role="region" aria-label="Selected rows">
+              <span>{selected.length} selected</span>
+              <div className="flex items-center gap-1">{bulkActions(selected, () => table.resetRowSelection())}</div>
+              <IconAction label="Clear selection" className="ml-auto" onClick={() => table.resetRowSelection()}><CloseGlyph /></IconAction>
+            </div>
+          )}
+          <div ref={scrollRef} className="cz-dt__scroll" style={{ maxHeight }}>
+            <table className="cz-table cz-table--data" aria-label={label} aria-busy={status === "loading" || undefined}>
+              <thead className="cz-table__header">
+                {table.getHeaderGroups().map((hg) => (
+                  <tr key={hg.id}>
+                    {hg.headers.map((h) => (
+                      <th
+                        key={h.id}
+                        className={cn("cz-table__head", pinClass(h.column))}
+                        style={pinStyle(h.column)}
+                        aria-sort={h.column.getIsSorted() === "asc" ? "ascending" : h.column.getIsSorted() === "desc" ? "descending" : undefined}
+                      >
+                        {h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext())}
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+              <tbody className="cz-table__body">{body()}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="cz-dt__pager">
+          <span className="cz-dt__range">{from}–{to} of {filtered}</span>
+          <div className="cz-dt__pager-controls">
+            <span className="cz-dt__size">
+              <span className="hidden sm:inline">Rows per page</span>
+              <Select value={String(pageSize)} onValueChange={(v) => table.setPageSize(Number(v))}>
+                <SelectTrigger aria-label="Rows per page" className="cz-dt__size-trigger"><SelectValue /></SelectTrigger>
+                <SelectContent>{pageSizes.map((s) => <SelectItem key={s} value={String(s)}>{s}</SelectItem>)}</SelectContent>
+              </Select>
+            </span>
+            <span className="tabular-nums whitespace-nowrap">Page {pageIndex + 1} of {pageCount}</span>
+            <div className="flex gap-1">
+              <IconAction label="First page" variant="outline" disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()}><ChevronsGlyph style={{ rotate: "180deg" }} /></IconAction>
+              <IconAction label="Previous page" variant="outline" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}><ChevronGlyph style={{ rotate: "180deg" }} /></IconAction>
+              <IconAction label="Next page" variant="outline" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}><ChevronGlyph /></IconAction>
+              <IconAction label="Last page" variant="outline" disabled={!table.getCanNextPage()} onClick={() => table.lastPage()}><ChevronsGlyph /></IconAction>
+            </div>
+          </div>
+        </div>
+      </div>
+    </TooltipProvider>
+  );
+}
+```
+
+## Sheet
+
+A framed board that slides in from an edge with a springy settle. Use it for create and edit forms; the bottom sheet suits phones.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/sheet/
+
+Install: `npx shadcn@latest add @cozy/sheet`
+
+### Usage
+
+```tsx
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from "@/components/ui/sheet"
+
+<SheetContent side="bottom">…</SheetContent>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| side | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | Edge it slides from. |
+
+### Example
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+export default function SheetDemo() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild><Button variant="outline">Village settings</Button></SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Village settings</SheetTitle>
+          <SheetDescription>Changes are saved when you press Save.</SheetDescription>
+        </SheetHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="sheet-name">Village name</Label>
+          <Input id="sheet-name" defaultValue="Cloudvale" />
+        </div>
+        <Label className="cursor-pointer"><Switch defaultChecked /> Let friends visit</Label>
+        <Label className="cursor-pointer"><Switch /> Show my village on the map</Label>
+        <SheetFooter>
+          <SheetClose asChild><Button variant="secondary">Cancel</Button></SheetClose>
+          <SheetClose asChild><Button>Save</Button></SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+### Source (components/ui/sheet.tsx)
+
+```tsx
+import * as React from "react";
+import { Dialog as SheetPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { CloseGlyph } from "./glyphs";
+
+function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+}
+function SheetTrigger(props: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
+}
+function SheetClose(props: React.ComponentProps<typeof SheetPrimitive.Close>) {
+  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
+}
+function SheetContent({
+  className,
+  children,
+  side = "right",
+  showCloseButton = true,
+  onOpenAutoFocus,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Content> & { side?: "top" | "right" | "bottom" | "left"; showCloseButton?: boolean }) {
+  return (
+    <SheetPrimitive.Portal>
+      <SheetPrimitive.Overlay data-slot="sheet-overlay" className="cz-overlay" />
+      <SheetPrimitive.Content
+        onOpenAutoFocus={(e) => {
+          // keep keyboard focus inside, but don't jump into (and select) the first field
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+          onOpenAutoFocus?.(e);
+        }}
+        tabIndex={-1}
+        data-slot="sheet-content" className={cn("cz-sheet", `cz-sheet--${side}`, className)} {...props}>
+        {children}
+        {showCloseButton && (
+          <SheetPrimitive.Close asChild>
+            <Button variant="outline" size="icon-sm" className="cz-sheet__close" aria-label="Close">
+              <CloseGlyph />
+            </Button>
+          </SheetPrimitive.Close>
+        )}
+      </SheetPrimitive.Content>
+    </SheetPrimitive.Portal>
+  );
+}
+function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sheet-header" className={cn("grid gap-2 pr-12", className)} {...props} />;
+}
+function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col-reverse gap-3 sm:flex-row sm:justify-end", className)} {...props} />;
+}
+function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
+  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("cz-dialog__title", className)} {...props} />;
+}
+function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {
+  return <SheetPrimitive.Description data-slot="sheet-description" className={cn("cz-dialog__description", className)} {...props} />;
+}
+
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription };
+```
+
+## Calendar
+
+A board of date tiles. Pick one day or a range; marked days get a dot. Full keyboard support and no date library.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/calendar/
+
+Install: `npx shadcn@latest add @cozy/calendar`
+
+### Usage
+
+```tsx
+import { Calendar } from "@/components/ui/calendar"
+
+const [day, setDay] = useState<Date>()
+<Calendar mode="single" selected={day} onSelect={setDay} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| mode | `"single" \| "range"` | `"single"` | One day, or a from–to range. |
+| selected | `Date \| { from?: Date; to?: Date }` | – | The picked day or range (controlled). |
+| onSelect | `(value) => void` | – | Called with the new day (or undefined when unpicked), or the new range. |
+| disabled | `(day: Date) => boolean` | – | Return true to disable a day, e.g. past days or Sundays. |
+| marked | `Date[]` | – | Days that get a small dot: events, market days, harvests. |
+| month / defaultMonth / onMonthChange | `Date` | `selected or today` | The month shown. |
+| weekStartsOn | `0 \| 1` | `1` | Sunday or Monday. |
+| locale | `string` | `browser` | BCP 47 locale for month and weekday names, e.g. "vi-VN". |
+
+Keyboard: arrows move a day or a week, Home and End go to the week's start and end, PageUp and PageDown change the month (with Shift, the year), Enter or Space picks.
+
+Uses the native Date in local time; bring your own date library only for formatting if you like.
+
+### Example
+
+```tsx
+import { useState } from "react";
+import { Calendar } from "@/components/ui/calendar";
+
+export default function CalendarDemo() {
+  const [day, setDay] = useState<Date | undefined>(() => new Date());
+  const t = new Date();
+  // market days: every 5th day of the month, like a village market
+  const market = [5, 10, 15, 20, 25, 30].map((d) => new Date(t.getFullYear(), t.getMonth(), d));
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Calendar mode="single" selected={day} onSelect={setDay} marked={market} aria-label="Pick a day" />
+      <p className="m-0 text-sm text-text-muted" aria-live="polite">
+        {day ? `Picked ${day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}` : "No day picked"} · dots are market days
+      </p>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/calendar.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { ChevronGlyph } from "@/components/ui/glyphs";
+
+/* A month of chunky date tiles. No date library: plain Date in local time.
+   Keyboard: arrows move a day/week, Home/End the week, PageUp/PageDown the month
+   (with Shift: the year), Enter or Space selects. */
+
+export type DateRange = { from?: Date; to?: Date };
+
+type Common = {
+  /** Month shown (controlled). */
+  month?: Date;
+  defaultMonth?: Date;
+  onMonthChange?: (month: Date) => void;
+  /** Return true to disable a day. */
+  disabled?: (day: Date) => boolean;
+  /** Dates with a small marker under the number, e.g. harvest days. */
+  marked?: Date[];
+  /** 0 = Sunday, 1 = Monday. Default 1. */
+  weekStartsOn?: 0 | 1;
+  /** BCP 47 locale for month and weekday names. Default: the browser's. */
+  locale?: string;
+  className?: string;
+  "aria-label"?: string;
+};
+type SingleProps = Common & { mode?: "single"; selected?: Date; onSelect?: (day: Date | undefined) => void };
+type RangeProps = Common & { mode: "range"; selected?: DateRange; onSelect?: (range: DateRange) => void };
+export type CalendarProps = SingleProps | RangeProps;
+
+const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const same = (a?: Date, b?: Date) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const addMonths = (d: Date, n: number) => {
+  const t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  return new Date(t.getFullYear(), t.getMonth(), Math.min(d.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+};
+const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+function Calendar(props: CalendarProps) {
+  const { month: monthProp, defaultMonth, onMonthChange, disabled, marked, weekStartsOn = 1, locale, className } = props;
+  const today = React.useMemo(() => day0(new Date()), []);
+  const initial = monthProp ?? defaultMonth ?? (props.mode === "range" ? props.selected?.from : props.selected) ?? today;
+  const [monthState, setMonthState] = React.useState(() => new Date(initial.getFullYear(), initial.getMonth(), 1));
+  const month = monthProp ? new Date(monthProp.getFullYear(), monthProp.getMonth(), 1) : monthState;
+  const [focus, setFocus] = React.useState<Date>(() => day0(initial));
+  const [hover, setHover] = React.useState<Date | undefined>();
+  const grid = React.useRef<HTMLDivElement>(null);
+  const wantFocus = React.useRef(false);
+  const titleId = React.useId();
+
+  const setMonth = (m: Date) => {
+    const first = new Date(m.getFullYear(), m.getMonth(), 1);
+    if (!monthProp) setMonthState(first);
+    onMonthChange?.(first);
+  };
+  const moveFocus = (d: Date) => {
+    setFocus(d);
+    if (d.getMonth() !== month.getMonth() || d.getFullYear() !== month.getFullYear()) setMonth(d);
+    wantFocus.current = true;
+  };
+  React.useEffect(() => {
+    if (!wantFocus.current) return;
+    wantFocus.current = false;
+    grid.current?.querySelector<HTMLButtonElement>(`[data-day="${key(focus)}"]`)?.focus();
+  });
+
+  const fmtMonth = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+  const fmtDay = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const fmtWeekdayLong = new Intl.DateTimeFormat(locale, { weekday: "long" });
+
+  const start = addDays(month, -((month.getDay() - weekStartsOn + 7) % 7));
+  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  const weekdays = days.slice(0, 7);
+  const markedKeys = React.useMemo(() => new Set((marked ?? []).map((d) => key(d))), [marked]);
+  // keep the roving tab stop inside the shown month
+  const tabDay = focus.getMonth() === month.getMonth() && focus.getFullYear() === month.getFullYear() ? focus : month;
+
+  const range = props.mode === "range" ? props.selected ?? {} : undefined;
+  const previewTo = range?.from && !range.to ? hover : undefined;
+  const inRange = (d: Date) => {
+    if (!range?.from) return false;
+    const end = range.to ?? previewTo;
+    if (!end) return false;
+    const [a, b] = range.from <= end ? [range.from, end] : [end, range.from];
+    return d > a && d < b;
+  };
+
+  const choose = (d: Date) => {
+    if (disabled?.(d)) return;
+    setFocus(d);
+    if (props.mode === "range") {
+      const r = props.selected ?? {};
+      if (!r.from || r.to) props.onSelect?.({ from: d, to: undefined });
+      else if (same(d, r.from)) props.onSelect?.({ from: undefined, to: undefined });
+      else props.onSelect?.(d < r.from ? { from: d, to: r.from } : { from: r.from, to: d });
+    } else {
+      props.onSelect?.(same(d, props.selected) ? undefined : d);
+    }
+    if (d.getMonth() !== month.getMonth()) setMonth(d);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const d = focus;
+    const dow = (d.getDay() - weekStartsOn + 7) % 7;
+    const map: Record<string, () => Date> = {
+      ArrowLeft: () => addDays(d, -1),
+      ArrowRight: () => addDays(d, 1),
+      ArrowUp: () => addDays(d, -7),
+      ArrowDown: () => addDays(d, 7),
+      Home: () => addDays(d, -dow),
+      End: () => addDays(d, 6 - dow),
+      PageUp: () => addMonths(d, e.shiftKey ? -12 : -1),
+      PageDown: () => addMonths(d, e.shiftKey ? 12 : 1),
+    };
+    if (map[e.key]) { e.preventDefault(); moveFocus(map[e.key]()); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(d); }
+  };
+
+  return (
+    <div className={cn("cz-calendar", className)} data-mode={props.mode ?? "single"}>
+      <div className="cz-calendar__head">
+        <button type="button" className="cz-calendar__nav" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
+          <ChevronGlyph style={{ rotate: "180deg" }} />
+        </button>
+        <div id={titleId} className="cz-calendar__title" aria-live="polite">{fmtMonth.format(month)}</div>
+        <button type="button" className="cz-calendar__nav" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
+          <ChevronGlyph />
+        </button>
+      </div>
+      <div ref={grid} role="grid" aria-labelledby={props["aria-label"] ? undefined : titleId} aria-label={props["aria-label"]} className="cz-calendar__grid" onKeyDown={onKeyDown} onMouseLeave={() => setHover(undefined)}>
+        <div role="row" className="cz-calendar__row">
+          {weekdays.map((d) => (
+            <div key={d.getDay()} role="columnheader" aria-label={fmtWeekdayLong.format(d)} className="cz-calendar__weekday">{fmtWeekday.format(d).slice(0, 2)}</div>
+          ))}
+        </div>
+        {weeks.map((w, i) => (
+          <div key={i} role="row" className="cz-calendar__row">
+            {w.map((d) => {
+              const outside = d.getMonth() !== month.getMonth();
+              const isDisabled = disabled?.(d) ?? false;
+              const isStart = range ? same(d, range.from) : false;
+              const isEnd = range ? same(d, range.to ?? previewTo) : false;
+              const selected = range ? isStart || same(d, range.to) : same(d, props.selected as Date | undefined);
+              return (
+                <div key={key(d)} role="gridcell" aria-selected={selected || inRange(d) || undefined} className="cz-calendar__cell" data-in-range={inRange(d) || undefined} data-range-start={(isStart && !!(range?.to ?? previewTo)) || undefined} data-range-end={(isEnd && !!range?.from && !same(range.from, range.to ?? previewTo)) || undefined}>
+                  <button
+                    type="button"
+                    data-day={key(d)}
+                    className="cz-calendar__day"
+                    tabIndex={same(d, tabDay) ? 0 : -1}
+                    disabled={isDisabled}
+                    data-selected={selected || undefined}
+                    data-today={same(d, today) || undefined}
+                    data-outside={outside || undefined}
+                    data-marked={markedKeys.has(key(d)) || undefined}
+                    aria-label={fmtDay.format(d) + (markedKeys.has(key(d)) ? ", marked" : "")}
+                    aria-current={same(d, today) ? "date" : undefined}
+                    onClick={() => choose(d)}
+                    onFocus={() => setFocus(d)}
+                    onMouseEnter={() => range?.from && !range.to && setHover(d)}
+                  >
+                    {d.getDate()}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export { Calendar };
+```
+
+## Select
+
+A raised trigger that presses in while open, and a floating board of options. The highlighted option lifts.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/select/
+
+Install: `npx shadcn@latest add @cozy/select`
+
+### Usage
+
+```tsx
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+```
+
+### Example
+
+```tsx
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+export default function SelectDemo() {
+  return (
+    <div className="grid w-full max-w-xs gap-2">
+      <Label>Crop to plant</Label>
+      <Select>
+        <SelectTrigger aria-label="Crop"><SelectValue placeholder="Pick a crop…" /></SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Fields</SelectLabel>
+            <SelectItem value="rice">Rice</SelectItem>
+            <SelectItem value="corn">Corn</SelectItem>
+            <SelectItem value="sweet-potato">Sweet potato</SelectItem>
+          </SelectGroup>
+          <SelectSeparator />
+          <SelectGroup>
+            <SelectLabel>Garden</SelectLabel>
+            <SelectItem value="luffa">Luffa gourd</SelectItem>
+            <SelectItem value="spinach">Water spinach</SelectItem>
+            <SelectItem value="pumpkin" disabled>Pumpkin (level 9)</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/select.tsx)
+
+```tsx
+import * as React from "react";
+import { Select as SelectPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { CheckGlyph, ChevronGlyph } from "./glyphs";
+
+function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  return <SelectPrimitive.Root data-slot="select" {...props} />;
+}
+function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
+  return <SelectPrimitive.Group data-slot="select-group" {...props} />;
+}
+function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
+  return <SelectPrimitive.Value data-slot="select-value" {...props} />;
+}
+function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
+  return (
+    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn("cz-select", className)} {...props}>
+      {children}
+      <SelectPrimitive.Icon asChild>
+        <ChevronGlyph />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
+  );
+}
+function SelectContent({ className, children, position = "popper", sideOffset = 6, ...props }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Content
+        data-slot="select-content"
+        position={position}
+        sideOffset={sideOffset}
+        className={cn("cz-menu", position === "popper" && "cz-menu--select", className)}
+        {...props}
+      >
+        <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+      </SelectPrimitive.Content>
+    </SelectPrimitive.Portal>
+  );
+}
+function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
+  return <SelectPrimitive.Label data-slot="select-label" className={cn("cz-menu__label", className)} {...props} />;
+}
+function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+  return (
+    <SelectPrimitive.Item data-slot="select-item" className={cn("cz-menu__item", className)} {...props}>
+      <span className="cz-menu__indicator">
+        <SelectPrimitive.ItemIndicator>
+          <CheckGlyph />
+        </SelectPrimitive.ItemIndicator>
+      </span>
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    </SelectPrimitive.Item>
+  );
+}
+function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+  return <SelectPrimitive.Separator data-slot="select-separator" className={cn("cz-menu__separator", className)} {...props} />;
+}
+
+export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue };
+```
+
+## Dropdown Menu
+
+Actions and options on a floating board: items, labels, separators, shortcuts, checkbox and radio items, and an optional full-text search.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/dropdown-menu/
+
+Install: `npx shadcn@latest add @cozy/dropdown-menu`
+
+### Usage
+
+```tsx
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| DropdownMenuSearch placeholder | `string` | `"Search…"` | Also used as the input's accessible name. |
+| DropdownMenuSearch emptyText | `ReactNode` | `"Nothing found"` | Shown when no item matches. |
+| Item keywords | `string[]` | – | Extra words an item matches, on DropdownMenuItem, CheckboxItem and RadioItem. |
+
+### Example
+
+```tsx
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export default function DropdownMenuDemo() {
+  const [music, setMusic] = useState(true);
+  const [speed, setSpeed] = useState("normal");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button variant="outline">Open menu</Button></DropdownMenuTrigger>
+      <DropdownMenuContent className="w-60" align="start">
+        <DropdownMenuSearch placeholder="Search actions…" />
+        <DropdownMenuLabel>My village</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuItem keywords={["neighbour", "travel"]}>Visit a friend <DropdownMenuShortcut>V</DropdownMenuShortcut></DropdownMenuItem>
+          <DropdownMenuItem keywords={["house", "furniture"]}>Decorate <DropdownMenuShortcut>D</DropdownMenuShortcut></DropdownMenuItem>
+          <DropdownMenuItem disabled>Market (opens at dawn)</DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem checked={music} onCheckedChange={setMusic}>Music</DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Game speed</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={speed} onValueChange={setSpeed}>
+          <DropdownMenuRadioItem value="slow">Slow</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="normal">Normal</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="fast">Fast</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+### Source (components/ui/dropdown-menu.tsx)
+
+```tsx
+import * as React from "react";
+import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { CheckGlyph, SearchGlyph } from "./glyphs";
+
+/* ---------- Full-text search ----------
+   Put <DropdownMenuSearch /> first in the content. Items whose text (plus their
+   `keywords`) does not contain every typed word are left out; matching ignores
+   case and accents (Vietnamese "Đà Lạt" matches "da lat"). Labels and
+   separators hide while a query is typed. */
+
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+
+function textOf(node: React.ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(" ");
+  if (React.isValidElement(node)) {
+    if (node.type === DropdownMenuShortcut) return "";
+    return textOf((node.props as { children?: React.ReactNode }).children);
+  }
+  return "";
+}
+
+type SearchCtx = { query: string; setQuery: (q: string) => void; inputRef: React.RefObject<HTMLInputElement | null> };
+const MenuSearchContext = React.createContext<SearchCtx | null>(null);
+
+/** True when the item should show for the current query. */
+function useMenuMatch(children: React.ReactNode, textValue?: string, keywords?: string[]) {
+  const ctx = React.useContext(MenuSearchContext);
+  const q = ctx?.query.trim();
+  if (!q) return true;
+  const hay = fold([textValue ?? textOf(children), ...(keywords ?? [])].join(" "));
+  return fold(q).split(/\s+/).every((w) => hay.includes(w));
+}
+const useSearching = () => !!React.useContext(MenuSearchContext)?.query.trim();
+
+function DropdownMenuSearch({ className, placeholder = "Search…", emptyText = "Nothing found", ...props }: Omit<React.ComponentProps<"input">, "value" | "onChange"> & { emptyText?: React.ReactNode }) {
+  const ctx = React.useContext(MenuSearchContext);
+  const wrap = React.useRef<HTMLDivElement>(null);
+  const [empty, setEmpty] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const menu = wrap.current?.closest(".cz-menu");
+    setEmpty(!!ctx?.query.trim() && !menu?.querySelector('[role^="menuitem"]'));
+  });
+  // Radix focuses the menu when it opens; take focus right after so people can type at once.
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => ctx?.inputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!ctx) return null;
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" || e.key === "Enter") {
+      const first = wrap.current?.closest(".cz-menu")?.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])');
+      if (first) {
+        e.preventDefault();
+        if (e.key === "Enter") first.click();
+        else first.focus();
+      }
+      return;
+    }
+    if (e.key === "Escape") return; // let the menu close
+    e.stopPropagation(); // keep letters out of the menu's typeahead
+  };
+  return (
+    <div ref={wrap} className="cz-menu__search-wrap">
+      <label className="cz-menu__search">
+        <SearchGlyph aria-hidden />
+        <input
+          ref={ctx.inputRef}
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={placeholder}
+          aria-label={props["aria-label"] ?? placeholder}
+          className={cn("cz-menu__search-input", className)}
+          value={ctx.query}
+          onChange={(e) => ctx.setQuery(e.target.value)}
+          onKeyDown={onKeyDown}
+          {...props}
+        />
+      </label>
+      {empty && <div className="cz-menu__empty" role="status">{emptyText}</div>}
+    </div>
+  );
+}
+
+function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+}
+function DropdownMenuTrigger(props: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
+}
+function DropdownMenuGroup(props: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
+  return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
+}
+function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
+  return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
+}
+function DropdownMenuContent({ className, sideOffset = 6, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const [query, setQuery] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const ctx = React.useMemo(() => ({ query, setQuery, inputRef }), [query]);
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <MenuSearchContext.Provider value={ctx}>
+        <DropdownMenuPrimitive.Content
+          data-slot="dropdown-menu-content"
+          sideOffset={sideOffset}
+          className={cn("cz-menu", className)}
+          {...props}
+        />
+      </MenuSearchContext.Provider>
+    </DropdownMenuPrimitive.Portal>
+  );
+}
+type Searchable = { /** Extra words the search matches, e.g. synonyms. */ keywords?: string[] };
+
+function DropdownMenuItem({
+  className,
+  variant = "default",
+  keywords,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & Searchable & { variant?: "default" | "destructive" }) {
+  if (!useMenuMatch(props.children, props.textValue, keywords)) return null;
+  return (
+    <DropdownMenuPrimitive.Item
+      data-slot="dropdown-menu-item"
+      className={cn("cz-menu__item", variant === "destructive" && "cz-menu__item--danger", className)}
+      {...props}
+    />
+  );
+}
+function DropdownMenuCheckboxItem({ className, children, keywords, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & Searchable) {
+  if (!useMenuMatch(children, props.textValue, keywords)) return null;
+  return (
+    <DropdownMenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn("cz-menu__item", className)} {...props}>
+      <span className="cz-menu__indicator">
+        <DropdownMenuPrimitive.ItemIndicator><CheckGlyph /></DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenuPrimitive.CheckboxItem>
+  );
+}
+function DropdownMenuRadioItem({ className, children, keywords, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & Searchable) {
+  if (!useMenuMatch(children, props.textValue, keywords)) return null;
+  return (
+    <DropdownMenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" className={cn("cz-menu__item", className)} {...props}>
+      <span className="cz-menu__indicator">
+        <DropdownMenuPrimitive.ItemIndicator>
+          <span className="block size-3 rounded-full border-2 border-[var(--cz-outline)] bg-[var(--cz-success-bright)]" />
+        </DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenuPrimitive.RadioItem>
+  );
+}
+function DropdownMenuLabel({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
+  if (useSearching()) return null;
+  return <DropdownMenuPrimitive.Label data-slot="dropdown-menu-label" className={cn("cz-menu__label", className)} {...props} />;
+}
+function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+  if (useSearching()) return null;
+  return <DropdownMenuPrimitive.Separator data-slot="dropdown-menu-separator" className={cn("cz-menu__separator", className)} {...props} />;
+}
+function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="dropdown-menu-shortcut" className={cn("cz-menu__shortcut", className)} {...props} />;
+}
+
+export {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem,
+  DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut,
+  DropdownMenuSearch,
+};
+```
+
+## Popover
+
+A small board that pops out of its trigger.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/popover/
+
+Install: `npx shadcn@latest add @cozy/popover`
+
+### Usage
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+```
+
+### Example
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+export default function PopoverDemo() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild><Button variant="outline">Plot size</Button></PopoverTrigger>
+      <PopoverContent>
+        <div className="grid gap-3">
+          <div className="grid gap-1">
+            <h4 className="m-0 text-base font-normal">Plot size</h4>
+            <p className="m-0 text-sm text-text-muted">Bigger plots take longer to till.</p>
+          </div>
+          <div className="grid grid-cols-[5rem_1fr] items-center gap-3">
+            <Label htmlFor="pw">Width</Label><Input id="pw" defaultValue="3 tiles" />
+            <Label htmlFor="ph">Depth</Label><Input id="ph" defaultValue="2 tiles" />
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
+### Source (components/ui/popover.tsx)
+
+```tsx
+import * as React from "react";
+import { Popover as PopoverPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+}
+function PopoverTrigger(props: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+}
+function PopoverAnchor(props: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
+}
+function PopoverContent({ className, align = "center", sideOffset = 8, children, ...props }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content data-slot="popover-content" align={align} sideOffset={sideOffset} className={cn("cz-popover", className)} {...props}>
+        {children}
+        <PopoverPrimitive.Arrow className="cz-popover__arrow" width={16} height={8} />
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
+  );
+}
+
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };
+```
+
+## Accordion
+
+Stacked boards; the open one unfolds and its chevron flips with a bounce.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/accordion/
+
+Install: `npx shadcn@latest add @cozy/accordion`
+
+### Usage
+
+```tsx
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
+```
+
+### Example
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+export default function AccordionDemo() {
+  return (
+    <Accordion type="single" collapsible defaultValue="grow" className="w-full max-w-md">
+      <AccordionItem value="grow">
+        <AccordionTrigger>How do crops grow while I’m away?</AccordionTrigger>
+        <AccordionContent>They keep growing in real time. Ripe crops wait for you; nothing is lost.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="visit">
+        <AccordionTrigger>Can friends visit my village?</AccordionTrigger>
+        <AccordionContent>Yes. They can walk around, water a plot for you and leave a gift at the gate.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="rain">
+        <AccordionTrigger>What happens when it rains?</AccordionTrigger>
+        <AccordionContent>Bring drying rice inside. Fields love it: rain waters every plot at once.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+### Source (components/ui/accordion.tsx)
+
+```tsx
+import * as React from "react";
+import { Accordion as AccordionPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { ChevronGlyph } from "./glyphs";
+
+function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+  return <AccordionPrimitive.Root data-slot="accordion" className={cn("cz-accordion", className)} {...props} />;
+}
+function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+  return <AccordionPrimitive.Item data-slot="accordion-item" className={cn("cz-accordion__item", className)} {...props} />;
+}
+function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  return (
+    <AccordionPrimitive.Header className="m-0 flex">
+      <AccordionPrimitive.Trigger data-slot="accordion-trigger" className={cn("cz-accordion__trigger", className)} {...props}>
+        {children}
+        <ChevronGlyph />
+      </AccordionPrimitive.Trigger>
+    </AccordionPrimitive.Header>
+  );
+}
+function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  return (
+    <AccordionPrimitive.Content data-slot="accordion-content" className="cz-accordion__content" {...props}>
+      <div className={cn("cz-accordion__inner", className)}>{children}</div>
+    </AccordionPrimitive.Content>
+  );
+}
+
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+```
+
+## Radio Group
+
+Marbles dropped into sunken cups. Works as plain rows or as choice cards.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/radio-group/
+
+Install: `npx shadcn@latest add @cozy/radio-group`
+
+### Usage
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+```
+
+### Example
+
+```tsx
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
+export default function RadioGroupDemo() {
+  return (
+    <RadioGroup defaultValue="normal" aria-label="Difficulty">
+      <Label className="cursor-pointer"><RadioGroupItem value="relaxed" /> Relaxed: crops never wilt</Label>
+      <Label className="cursor-pointer"><RadioGroupItem value="normal" /> Normal</Label>
+      <Label className="cursor-pointer"><RadioGroupItem value="busy" /> Busy farmer: more orders, more weather</Label>
+    </RadioGroup>
+  );
+}
+```
+
+### Source (components/ui/radio-group.tsx)
+
+```tsx
+import * as React from "react";
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-3", className)} {...props} />;
+}
+function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
+  return (
+    <RadioGroupPrimitive.Item data-slot="radio-group-item" className={cn("cz-radio", className)} {...props}>
+      <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator">
+        <span className="cz-radio__dot" />
+      </RadioGroupPrimitive.Indicator>
+    </RadioGroupPrimitive.Item>
+  );
+}
+
+export { RadioGroup, RadioGroupItem };
+```
+
+## Toggle Group
+
+A tray of keys: pressed keys stay pressed. Single or multiple choice, plus a standalone Toggle.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/toggle-group/
+
+Install: `npx shadcn@latest add @cozy/toggle-group`
+
+### Usage
+
+```tsx
+import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+```
+
+### Example
+
+```tsx
+import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { RainGlyph } from "@/components/ui/glyphs";
+
+export default function ToggleGroupDemo() {
+  return (
+    <div className="grid justify-items-center gap-5">
+      <ToggleGroup type="single" defaultValue="day" aria-label="Time of day">
+        <ToggleGroupItem value="dawn">Dawn</ToggleGroupItem>
+        <ToggleGroupItem value="day">Day</ToggleGroupItem>
+        <ToggleGroupItem value="dusk">Dusk</ToggleGroupItem>
+        <ToggleGroupItem value="night">Night</ToggleGroupItem>
+      </ToggleGroup>
+      <ToggleGroup type="multiple" defaultValue={["chickens", "fish"]} aria-label="Show on map">
+        <ToggleGroupItem value="chickens">Chickens</ToggleGroupItem>
+        <ToggleGroupItem value="fish">Fish</ToggleGroupItem>
+        <ToggleGroupItem value="friends">Friends</ToggleGroupItem>
+      </ToggleGroup>
+      <Toggle aria-label="Rain forecast"><RainGlyph /> Rain forecast</Toggle>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/toggle-group.tsx)
+
+```tsx
+import * as React from "react";
+import { ToggleGroup as ToggleGroupPrimitive, Toggle as TogglePrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Toggle({ className, ...props }: React.ComponentProps<typeof TogglePrimitive.Root>) {
+  return <TogglePrimitive.Root data-slot="toggle" className={cn("cz-toggle", className)} {...props} />;
+}
+function ToggleGroup({ className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
+  return <ToggleGroupPrimitive.Root data-slot="toggle-group" className={cn("cz-toggle-group", className)} {...props} />;
+}
+function ToggleGroupItem({ className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {
+  return <ToggleGroupPrimitive.Item data-slot="toggle-group-item" className={cn("cz-toggle", className)} {...props} />;
+}
+
+export { Toggle, ToggleGroup, ToggleGroupItem };
+```
+
+## Alert
+
+An inline notice board with a glyph, a title and a line of detail.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/alert/
+
+Install: `npx shadcn@latest add @cozy/alert`
+
+### Usage
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| variant | `"default" \| "success" \| "info" \| "destructive"` | `"default"` | Tint and glyph colour. |
+
+### Example
+
+```tsx
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { InfoGlyph, RainGlyph, RiceGlyph, CloseGlyph } from "@/components/ui/glyphs";
+
+export default function AlertDemo() {
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Alert><InfoGlyph /><AlertTitle>Market day tomorrow</AlertTitle><AlertDescription>Prices for bananas go up by 10%.</AlertDescription></Alert>
+      <Alert variant="success"><RiceGlyph /><AlertTitle>Good harvest</AlertTitle><AlertDescription>Your paddies produced 20% more grain this season.</AlertDescription></Alert>
+      <Alert variant="info"><RainGlyph /><AlertTitle>Rain this afternoon</AlertTitle><AlertDescription>Bring the drying rice inside before 3 pm.</AlertDescription></Alert>
+      <Alert variant="destructive"><CloseGlyph /><AlertTitle>Couldn’t save</AlertTitle><AlertDescription>You’re offline. We’ll try again when you’re back.</AlertDescription></Alert>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/alert.tsx)
+
+```tsx
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const alertVariants = cva("cz-alert", {
+  variants: {
+    variant: { default: "", success: "cz-alert--success", info: "cz-alert--info", destructive: "cz-alert--destructive" },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+function Alert({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
+}
+function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-title" className={cn("cz-alert__title", className)} {...props} />;
+}
+function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-description" className={cn("cz-alert__description", className)} {...props} />;
+}
+
+export { Alert, AlertTitle, AlertDescription };
+```
+
+## Skeleton
+
+Sunken clay placeholders with a slow sheen. Size them like the real content so nothing jumps.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/skeleton/
+
+Install: `npx shadcn@latest add @cozy/skeleton`
+
+### Usage
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton"
+
+<Skeleton className="h-5 w-40" />
+```
+
+### Example
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function SkeletonDemo() {
+  return (
+    <div className="flex w-full max-w-sm items-center gap-4">
+      <Skeleton className="size-14 shrink-0 rounded-full" />
+      <div className="grid flex-1 gap-2">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-5 w-1/2" />
+      </div>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/skeleton.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="skeleton" aria-hidden className={cn("cz-skeleton", className)} {...props} />;
+}
+
+export { Skeleton };
+```
+
+## Pagination
+
+Page links as small blocks; the current page is the raised primary one.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/pagination/
+
+Install: `npx shadcn@latest add @cozy/pagination`
+
+### Usage
+
+```tsx
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis } from "@/components/ui/pagination"
+```
+
+### Example
+
+```tsx
+import { useState } from "react";
+import {
+  Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+} from "@/components/ui/pagination";
+
+export default function PaginationDemo() {
+  const [page, setPage] = useState(2);
+  const go = (p: number) => (e: React.MouseEvent) => { e.preventDefault(); setPage(Math.min(10, Math.max(1, p))); };
+  const shown = [page - 1, page, page + 1].filter((p) => p >= 1 && p <= 10);
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem><PaginationPrevious href="#" onClick={go(page - 1)} aria-disabled={page === 1} /></PaginationItem>
+        {shown[0] > 1 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+        {shown.map((p) => (
+          <PaginationItem key={p}><PaginationLink href="#" isActive={p === page} onClick={go(p)}>{p}</PaginationLink></PaginationItem>
+        ))}
+        {shown[shown.length - 1] < 10 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+        <PaginationItem><PaginationNext href="#" onClick={go(page + 1)} aria-disabled={page === 10} /></PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+```
+
+### Source (components/ui/pagination.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "./button";
+import { ChevronGlyph, DotsGlyph } from "./glyphs";
+
+function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  return <nav role="navigation" aria-label="Pagination" data-slot="pagination" className={cn("cz-pagination", className)} {...props} />;
+}
+function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) {
+  return <ul data-slot="pagination-content" className={cn("cz-pagination__list", className)} {...props} />;
+}
+function PaginationItem(props: React.ComponentProps<"li">) {
+  return <li data-slot="pagination-item" {...props} />;
+}
+
+type PaginationLinkProps = { isActive?: boolean } & React.ComponentProps<"a">;
+
+function PaginationLink({ className, isActive, ...props }: PaginationLinkProps) {
+  return (
+    <a
+      aria-current={isActive ? "page" : undefined}
+      data-slot="pagination-link"
+      data-active={isActive}
+      className={cn(buttonVariants({ variant: isActive ? "default" : "outline", size: "icon-sm" }), "no-underline", className)}
+      {...props}
+    />
+  );
+}
+function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
+  return (
+    <PaginationLink aria-label="Previous page" className={cn("w-auto gap-1 px-3", className)} {...props}>
+      <ChevronGlyph style={{ rotate: "180deg" }} />
+      <span className="hidden sm:inline">Previous</span>
+    </PaginationLink>
+  );
+}
+function PaginationNext({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
+  return (
+    <PaginationLink aria-label="Next page" className={cn("w-auto gap-1 px-3", className)} {...props}>
+      <span className="hidden sm:inline">Next</span>
+      <ChevronGlyph />
+    </PaginationLink>
+  );
+}
+function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span aria-hidden data-slot="pagination-ellipsis" className={cn("cz-pagination__ellipsis", className)} {...props}>
+      <DotsGlyph />
+    </span>
+  );
+}
+
+export { Pagination, PaginationContent, PaginationLink, PaginationItem, PaginationPrevious, PaginationNext, PaginationEllipsis };
+```
+
+## Breadcrumb
+
+Where you are, and the way back. Used on detail screens opened from a table.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb/
+
+Install: `npx shadcn@latest add @cozy/breadcrumb`
+
+### Usage
+
+```tsx
+import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+```
+
+### Example
+
+```tsx
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { DataTable, DataTableColumnHeader, IconAction, facetFilter, type DataTableColumnMeta } from "@/components/ui/data-table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DotsGlyph, DropGlyph, OpenGlyph, RiceGlyph, TrashGlyph } from "@/components/ui/glyphs";
+import { Button } from "@/components/ui/button";
+import { plots, statusTone, type Plot } from "./data-table-plots";
+
+const fmt = new Intl.NumberFormat("en");
+
+function PlotDetail({ plot, onBack }: { plot: Plot; onBack: () => void }) {
+  const fields: [string, string][] = [
+    ["Crop", plot.crop], ["Owner", plot.owner], ["Area", `${plot.area} tiles`], ["Planted", plot.planted], ["Yield", `${fmt.format(plot.yield)} coins`],
+  ];
+  return (
+    <div className="cz-motion-rise grid gap-4">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem><BreadcrumbLink asChild><button type="button" onClick={onBack}>Plots</button></BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbPage>{plot.id}</BreadcrumbPage></BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="m-0 text-2xl font-normal">{plot.name}</h3>
+        <Badge variant={statusTone[plot.status]}>{plot.status}</Badge>
+      </div>
+      <dl className="cz-card m-0 grid grid-cols-2 gap-4 sm:grid-cols-5">
+        {fields.map(([k, v]) => (
+          <div key={k} className="grid gap-1"><dt className="text-xs text-text-muted">{k}</dt><dd className="m-0">{v}</dd></div>
+        ))}
+      </dl>
+      <div><Button variant="outline" size="sm" onClick={onBack}>Back to plots</Button></div>
+    </div>
+  );
+}
+
+export default function DataTableDemo() {
+  const [open, setOpen] = useState<Plot | null>(null);
+
+  const columns = useMemo<ColumnDef<Plot, any>[]>(() => [
+    {
+      accessorKey: "id", size: 96, meta: { title: "ID", skeleton: "48px" } satisfies DataTableColumnMeta, enableHiding: false,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="ID" />,
+    },
+    {
+      accessorKey: "name", size: 170, meta: { title: "Plot" }, enableHiding: false,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Plot" />,
+    },
+    {
+      accessorKey: "crop", meta: { title: "Crop" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Crop" />,
+    },
+    {
+      accessorKey: "owner", meta: { title: "Owner" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Owner" />,
+    },
+    {
+      accessorKey: "status", meta: { title: "Status", skeleton: "64px" }, filterFn: facetFilter as never,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
+      cell: ({ row }) => <Badge variant={statusTone[row.original.status]}>{row.original.status}</Badge>,
+    },
+    {
+      accessorKey: "area", meta: { title: "Area", align: "end", skeleton: "40px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Area" />,
+      cell: ({ getValue }) => `${getValue()} tiles`,
+    },
+    {
+      accessorKey: "planted", meta: { title: "Planted", align: "end", skeleton: "84px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Planted" />,
+    },
+    {
+      accessorKey: "yield", meta: { title: "Yield", align: "end", skeleton: "56px" },
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Yield" />,
+      cell: ({ getValue }) => fmt.format(getValue() as number),
+    },
+    {
+      id: "actions", size: 100, enableSorting: false, enableHiding: false, meta: { title: "Actions", align: "end", skeleton: "60px" },
+      header: () => <span className="sr-only">Actions</span>,
+      cell: ({ row }) => (
+        <div className="cz-dt__row-actions">
+          <IconAction label="Open" onClick={() => setOpen(row.original)}><OpenGlyph /></IconAction>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="cz-button cz-button--ghost cz-button--icon cz-button--sm" aria-label={`More for ${row.original.id}`}><DotsGlyph /></button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => toast(`Watered ${row.original.name}`)}><DropGlyph className="size-4" /> Water</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toast.success(`Harvested ${row.original.name}`)}><RiceGlyph className="size-4" /> Harvest</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => toast.error(`Cleared ${row.original.name}`)}><TrashGlyph className="size-4" /> Clear plot</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    },
+  ], []);
+
+  if (open) return <div className="w-full"><PlotDetail plot={open} onBack={() => setOpen(null)} /></div>;
+
+  return (
+    <DataTable
+      label="Plots"
+      className="w-full"
+      columns={columns}
+      data={plots}
+      getRowId={(p) => p.id}
+      pin={{ left: ["id", "name"], right: ["actions"] }}
+      facets={[{ column: "status", title: "Status" }, { column: "crop", title: "Crop" }, { column: "owner", title: "Owner" }]}
+      searchPlaceholder="Search plots, crops, owners…"
+      initialSort={[{ id: "yield", desc: true }]}
+      urlKey="plots"
+      onRowClick={setOpen}
+      bulkActions={(rows, clear) => (
+        <>
+          <IconAction label="Water selected" onClick={() => { toast(`Watered ${rows.length} plots`); clear(); }}><DropGlyph /></IconAction>
+          <IconAction label="Harvest selected" onClick={() => { toast.success(`Harvested ${rows.length} plots`); clear(); }}><RiceGlyph /></IconAction>
+        </>
+      )}
+    />
+  );
+}
+```
+
+### Source (components/ui/breadcrumb.tsx)
+
+```tsx
+import * as React from "react";
+import { Slot } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { ChevronGlyph } from "./glyphs";
+
+function Breadcrumb(props: React.ComponentProps<"nav">) {
+  return <nav aria-label="Breadcrumb" data-slot="breadcrumb" {...props} />;
+}
+function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
+  return <ol data-slot="breadcrumb-list" className={cn("cz-breadcrumb", className)} {...props} />;
+}
+function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
+  return <li data-slot="breadcrumb-item" className={cn("cz-breadcrumb__item", className)} {...props} />;
+}
+function BreadcrumbLink({ asChild, className, ...props }: React.ComponentProps<"a"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "a";
+  return <Comp data-slot="breadcrumb-link" className={cn("cz-breadcrumb__link", className)} {...props} />;
+}
+function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" className={cn("cz-breadcrumb__page", className)} {...props} />;
+}
+function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">) {
+  return (
+    <li data-slot="breadcrumb-separator" role="presentation" aria-hidden className={cn("cz-breadcrumb__sep", className)} {...props}>
+      {children ?? <ChevronGlyph />}
+    </li>
+  );
+}
+
+export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator };
+```
+
+## Separator
+
+A carved groove between groups, horizontal or vertical.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/separator/
+
+Install: `npx shadcn@latest add @cozy/separator`
+
+### Usage
+
+```tsx
+import { Separator } from "@/components/ui/separator"
+```
+
+### Example
+
+```tsx
+import { Separator } from "@/components/ui/separator";
+
+export default function SeparatorDemo() {
+  return (
+    <div className="w-full max-w-sm">
+      <div className="grid gap-1">
+        <h4 className="m-0 text-base font-normal">Cloudvale</h4>
+        <p className="m-0 text-sm text-text-muted">A village in the clouds, population 12.</p>
+      </div>
+      <Separator className="my-4" />
+      <div className="flex h-6 items-center gap-4 text-sm">
+        <span>Fields</span><Separator orientation="vertical" /><span>Barn</span><Separator orientation="vertical" /><span>Market</span>
+      </div>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/separator.tsx)
+
+```tsx
+import * as React from "react";
+import { Separator as SeparatorPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+function Separator({ className, orientation = "horizontal", decorative = true, ...props }: React.ComponentProps<typeof SeparatorPrimitive.Root>) {
+  return <SeparatorPrimitive.Root data-slot="separator" decorative={decorative} orientation={orientation} className={cn("cz-separator", className)} {...props} />;
+}
+
+export { Separator };
+```

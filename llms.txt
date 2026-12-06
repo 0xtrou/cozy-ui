@@ -1,0 +1,141 @@
+# Cozy UI
+
+> Cozy UI is an open-source (MIT) set of 30 chunky, toy-like React components for shadcn/ui: buttons you can press, five palettes, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+
+Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/0xtrou/cozy-ui
+
+Quick install:
+
+- npm (React 18 or 19, no Tailwind needed): `npm install @0xtrou/cozy-ui`, then in the root entry file `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"` (on Tailwind CSS v4 import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css`). Components: `import { Button } from "@0xtrou/cozy-ui"` or `from "@0xtrou/cozy-ui/button"`. Mount `<Toaster />` once for `toast`; wrap the app in `<TooltipProvider>` for tooltips.
+- shadcn registry (components.json and Tailwind CSS v4): add `"registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" }` to components.json, run `npx shadcn@latest add @cozy/cozy-theme @cozy/<component>` and `npm install @fontsource/nunito`, then in the global CSS after the shadcn variables: `@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";`.
+- CSS only (any stack): `<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />` and `<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />`, then classes such as `cz-button cz-button--reward`.
+- Palettes: `<html data-palette="village|meadow|lotus|river|lantern">`. Liquid Glass: `data-material="glass"` on the page or a section.
+- MCP server: `claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp`, or `{ "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }` in other clients.
+
+## Agent install prompt
+
+Paste this into an AI coding agent to install Cozy UI in a project:
+
+~~~~text
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://0xtrou.github.io/cozy-ui/ (plain text: https://0xtrou.github.io/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+
+1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
+   - React version ("react" in package.json), or "no React".
+   - Framework or bundler: Next.js (App Router or Pages Router), Vite, Remix / React Router, Astro, or other.
+   - Tailwind CSS v4: yes if "tailwindcss" is version 4 or later, or a CSS file has @import "tailwindcss".
+   - shadcn/ui: yes if components.json exists at the project root.
+
+2. Pick exactly one path and tell me which and why:
+   - A. shadcn registry: components.json exists AND Tailwind CSS v4 is used. The source is copied into the repo.
+   - B. npm package: React 18 or 19, every other React case (no Tailwind, Tailwind v3, or no components.json).
+   - C. CSS only: no React (Vue, Svelte, plain HTML, server templates).
+   If React is older than 18, stop and tell me.
+
+3. Install.
+   - A. In components.json, add this key next to the existing ones:
+       "registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" }
+     Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
+     Then install @fontsource/nunito.
+   - B. Install @0xtrou/cozy-ui.
+   - C. Nothing to install.
+
+4. Add the styles once, at the app root.
+   - A. In the global CSS file that imports Tailwind (for example app/globals.css or src/index.css), after the shadcn theme variables:
+       @import "@fontsource/nunito/400.css";
+       @import "@fontsource/nunito/200.css";
+       @import "<relative path to the cozy.css the CLI wrote, usually styles/cozy.css>";
+   - B. In the root entry file (Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Vite: src/main.tsx; Remix / React Router: app/root.tsx):
+       import "@0xtrou/cozy-ui/fonts.css";
+       import "@0xtrou/cozy-ui/styles.css";
+     If Tailwind CSS v4 is used, import "@0xtrou/cozy-ui/cozy.css" instead of "@0xtrou/cozy-ui/styles.css", so utilities are not shipped twice.
+   - C. In the <head> of the main HTML template:
+       <link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />
+       <link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />
+   In every path, give the page the kit's background and type in the global CSS:
+       body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-font-family); }
+
+5. Palette (only if I asked for one). Set data-palette on the <html> element: village, meadow, lotus, river or lantern (dark). With no attribute the page follows the system: Village in light mode, Lantern in dark mode. For Liquid Glass, also set data-material="glass".
+
+6. Verify with one sample. Add one button to an existing page:
+   - A. import { Button } from "@/components/ui/button" (use the "ui" alias from components.json), then <Button variant="reward">Harvest</Button>
+   - B. import { Button } from "@0xtrou/cozy-ui", then <Button variant="reward">Harvest</Button>
+   - C. <button class="cz-button cz-button--reward">Harvest</button>
+   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add @cozy/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
+   If the app uses Tooltip: wrap the root in <TooltipProvider> (B: from "@0xtrou/cozy-ui"; A: from "@/components/ui/tooltip").
+
+7. Run the project's build and type check: the "build" and "typecheck" scripts in package.json if they exist, otherwise npx tsc --noEmit. Fix any error you caused.
+
+8. Report the path you chose, every file you changed and the command results. Then suggest the Cozy UI MCP server, so you can look up components and props from the real docs:
+   Claude Code: claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
+   Cursor, VS Code, Claude Desktop (mcpServers config): "cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }
+~~~~
+
+## Docs
+
+- [Introduction](https://0xtrou.github.io/cozy-ui/docs.md): What Cozy UI is, how it is built and what you get: 3D blocks, five palettes, motion and a shadcn registry.
+- [Installation](https://0xtrou.github.io/cozy-ui/docs/installation.md): Install Cozy UI your way: npm package for React, the shadcn registry, plain CSS for any stack, an MCP server for AI assistants, Unity and design tokens.
+- [Palettes](https://0xtrou.github.io/cozy-ui/docs/palettes.md): Five colour palettes (Village, Meadow, Lotus, River, Lantern dark) on one set of colour roles. Switch with one attribute.
+- [Materials](https://0xtrou.github.io/cozy-ui/docs/materials.md): Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette.
+- [Motion](https://0xtrou.github.io/cozy-ui/docs/motion.md): Springy, physical motion for every component and cz-motion utilities, with reduced-motion support.
+- [Tokens](https://0xtrou.github.io/cozy-ui/docs/tokens.md): Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file.
+- [MCP server](https://0xtrou.github.io/cozy-ui/docs/mcp.md): Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens.
+- [Unity UI Toolkit](https://0xtrou.github.io/cozy-ui/docs/unity.md): How Cozy UI tokens and class names map to Unity UI Toolkit (USS).
+
+## Components
+
+### Forms
+
+- [Button](https://0xtrou.github.io/cozy-ui/docs/components/button.md): A chunky pressable block. It lifts on hover and sinks into its own wall when pressed. Exports: `Button`.
+- [Input](https://0xtrou.github.io/cozy-ui/docs/components/input.md): A text field carved into the surface: the opposite of a button, it sinks in. Exports: `Input`.
+- [Textarea](https://0xtrou.github.io/cozy-ui/docs/components/textarea.md): Multi-line version of Input with the same sunken well. Exports: `Textarea`.
+- [Label](https://0xtrou.github.io/cozy-ui/docs/components/label.md): Accessible label that also lays out an inline control and its text. Exports: `Label`.
+- [Checkbox](https://0xtrou.github.io/cozy-ui/docs/components/checkbox.md): Ticks with a little jelly wobble and a stamped check mark. Exports: `Checkbox`.
+- [Radio Group](https://0xtrou.github.io/cozy-ui/docs/components/radio-group.md): Marbles dropped into sunken cups. Works as plain rows or as choice cards. Exports: `RadioGroup`, `RadioGroupItem`.
+- [Switch](https://0xtrou.github.io/cozy-ui/docs/components/switch.md): A marble that rolls along a sunken groove and squashes as it lands. Exports: `Switch`.
+- [Slider](https://0xtrou.github.io/cozy-ui/docs/components/slider.md): Groove and marble thumbs. Supports one value or a range. Exports: `Slider`.
+- [Select](https://0xtrou.github.io/cozy-ui/docs/components/select.md): A raised trigger that presses in while open, and a floating board of options. The highlighted option lifts. Exports: `Select`, `SelectContent`, `SelectGroup`, `SelectItem`, `SelectLabel`, `SelectSeparator`, `SelectTrigger`, `SelectValue`.
+- [Toggle Group](https://0xtrou.github.io/cozy-ui/docs/components/toggle-group.md): A tray of keys: pressed keys stay pressed. Single or multiple choice, plus a standalone Toggle. Exports: `Toggle`, `ToggleGroup`, `ToggleGroupItem`.
+- [Calendar](https://0xtrou.github.io/cozy-ui/docs/components/calendar.md): A board of date tiles. Pick one day or a range; marked days get a dot. Full keyboard support and no date library. Exports: `Calendar`.
+
+### Layout
+
+- [Card](https://0xtrou.github.io/cozy-ui/docs/components/card.md): A thick paper board with a wall and a soft contact shadow. Exports: `Card`, `CardHeader`, `CardFooter`, `CardTitle`, `CardAction`, `CardDescription`, `CardContent`.
+- [Tabs](https://0xtrou.github.io/cozy-ui/docs/components/tabs.md): A sunken tray with one raised tile that slides, with a bounce, to the active tab. Exports: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`.
+- [Accordion](https://0xtrou.github.io/cozy-ui/docs/components/accordion.md): Stacked boards; the open one unfolds and its chevron flips with a bounce. Exports: `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
+- [Separator](https://0xtrou.github.io/cozy-ui/docs/components/separator.md): A carved groove between groups, horizontal or vertical. Exports: `Separator`.
+
+### Overlays
+
+- [Dialog](https://0xtrou.github.io/cozy-ui/docs/components/dialog.md): A framed board that bounces in over a warm dimmed backdrop, and drops away on close. Exports: `Dialog`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPortal`, `DialogTitle`, `DialogTrigger`.
+- [Sheet](https://0xtrou.github.io/cozy-ui/docs/components/sheet.md): A framed board that slides in from an edge with a springy settle. Use it for create and edit forms; the bottom sheet suits phones. Exports: `Sheet`, `SheetTrigger`, `SheetClose`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`.
+- [Popover](https://0xtrou.github.io/cozy-ui/docs/components/popover.md): A small board that pops out of its trigger. Exports: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`.
+- [Dropdown Menu](https://0xtrou.github.io/cozy-ui/docs/components/dropdown-menu.md): Actions and options on a floating board: items, labels, separators, shortcuts, checkbox and radio items, and an optional full-text search. Exports: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSearch`.
+- [Tooltip](https://0xtrou.github.io/cozy-ui/docs/components/tooltip.md): A little hanging tag that swings into place. Exports: `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`.
+
+### Feedback
+
+- [Alert](https://0xtrou.github.io/cozy-ui/docs/components/alert.md): An inline notice board with a glyph, a title and a line of detail. Exports: `Alert`, `AlertTitle`, `AlertDescription`.
+- [Toast](https://0xtrou.github.io/cozy-ui/docs/components/toast.md): Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, never red. Exports: `Toaster`.
+- [Progress](https://0xtrou.github.io/cozy-ui/docs/components/progress.md): A rounded tube that fills with a springy ease and rolling stripes. It glints when full. Exports: `Progress`.
+- [Skeleton](https://0xtrou.github.io/cozy-ui/docs/components/skeleton.md): Sunken clay placeholders with a slow sheen. Size them like the real content so nothing jumps. Exports: `Skeleton`.
+
+### Data display
+
+- [Table](https://0xtrou.github.io/cozy-ui/docs/components/table.md): A plain, semantic table on a board: grey sentence-case headers, no header band, no zebra rows, numbers right-aligned. Exports: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableHead`, `TableRow`, `TableCell`, `TableCaption`, `TableSortButton`.
+- [Data Table](https://0xtrou.github.io/cozy-ui/docs/components/data-table.md): A full list screen on TanStack Table: frozen ID and action columns, sticky header, sort on every column, search and faceted filters, selection with bulk actions, paging, column choice, URL state and honest loading, empty and error states. Exports: `IconAction`, `DataTableColumnHeader`, `DataTable`.
+- [Badge](https://0xtrou.github.io/cozy-ui/docs/components/badge.md): Small raised chips for status and counts. Exports: `Badge`.
+- [Avatar](https://0xtrou.github.io/cozy-ui/docs/components/avatar.md): Round token with a wall. Tilts on hover. Exports: `Avatar`, `AvatarImage`, `AvatarFallback`.
+
+### Navigation
+
+- [Breadcrumb](https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb.md): Where you are, and the way back. Used on detail screens opened from a table. Exports: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`.
+- [Pagination](https://0xtrou.github.io/cozy-ui/docs/components/pagination.md): Page links as small blocks; the current page is the raised primary one. Exports: `Pagination`, `PaginationContent`, `PaginationLink`, `PaginationItem`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
+
+## Optional
+
+- [Full text for LLMs](https://0xtrou.github.io/cozy-ui/llms-full.txt): every component with install command, usage, props, an example and source.
+- [Registry index](https://0xtrou.github.io/cozy-ui/r/registry.json)
+- [Tiny Farm (demo game)](https://0xtrou.github.io/cozy-ui/demos/tiny-farm.md): A small idle farming game built only from Cozy UI: plant, wait, harvest, buy upgrades in a sheet and pick a reward card when you level up.
+- [Memory Match (demo game)](https://0xtrou.github.io/cozy-ui/demos/memory-match.md): Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars.
+- [Bop the Mole (demo game)](https://0xtrou.github.io/cozy-ui/demos/bop-the-mole.md): Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog.
+- [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet.

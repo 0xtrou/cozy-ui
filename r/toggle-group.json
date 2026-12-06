@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "title": "Toggle Group",
+  "description": "Tray of pressable keys.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@cozy/cozy-theme"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/toggle-group.tsx",
+      "content": "import * as React from \"react\";\nimport { ToggleGroup as ToggleGroupPrimitive, Toggle as TogglePrimitive } from \"radix-ui\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Toggle({ className, ...props }: React.ComponentProps<typeof TogglePrimitive.Root>) {\n  return <TogglePrimitive.Root data-slot=\"toggle\" className={cn(\"cz-toggle\", className)} {...props} />;\n}\nfunction ToggleGroup({ className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {\n  return <ToggleGroupPrimitive.Root data-slot=\"toggle-group\" className={cn(\"cz-toggle-group\", className)} {...props} />;\n}\nfunction ToggleGroupItem({ className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {\n  return <ToggleGroupPrimitive.Item data-slot=\"toggle-group-item\" className={cn(\"cz-toggle\", className)} {...props} />;\n}\n\nexport { Toggle, ToggleGroup, ToggleGroupItem };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

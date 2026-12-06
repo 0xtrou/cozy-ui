@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cozy UI">
+<g transform="translate(0 0) scale(1.0)">
+  <rect x="5" y="13" width="54" height="46" rx="15" fill="#8C3920" stroke="#3B2618" stroke-width="3.5"/>
+  <rect x="5" y="5" width="54" height="46" rx="15" fill="#C65A3A" stroke="#3B2618" stroke-width="3.5"/>
+  <path d="M11.5 19.5c1.5-5.5 6.5-8.8 12-8.8h16" fill="none" stroke="#E07F5C" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M40.2 21.5a11.2 11.2 0 1 0 0 15" fill="none" stroke="#3B2618" stroke-width="11" stroke-linecap="round"/>
+  <path d="M40.2 21.5a11.2 11.2 0 1 0 0 15" fill="none" stroke="#FFF3DC" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
