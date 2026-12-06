@@ -1,6 +1,6 @@
 {
   "name": "@0xtrou/cozy-ui",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Cozy 3D React components: chunky, toy-like controls with a plastic face, a solid wall and a soft shadow, five palettes, springy motion and a full data table. Radix UI based, works with or without Tailwind.",
   "license": "MIT",
   "author": "0xtrou",
