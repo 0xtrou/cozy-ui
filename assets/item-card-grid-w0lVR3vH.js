@@ -1,1 +1,0 @@
-import{t as e}from"./item-card-BZxFc0jT.js";import{CARDS as t}from"./game-data-CEWIxGof.js";import{q as n}from"./index-BeuBT41A.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full`,cards:t,size:150,ownedIds:[`carp`,`pumpkin`,`lantern`,`sprout`,`hat`]})}export{i as default};

@@ -1,1 +1,0 @@
-import{U as e,c as t,k as n,q as r}from"./index-BeuBT41A.js";var i=r();function a(){return(0,i.jsxs)(`div`,{className:`flex flex-wrap justify-center gap-3`,children:[(0,i.jsxs)(t,{variant:`success`,children:[(0,i.jsx)(n,{}),` Ready`]}),(0,i.jsxs)(t,{variant:`outline`,children:[(0,i.jsx)(e,{}),` Find a friend`]})]})}export{a as default};
