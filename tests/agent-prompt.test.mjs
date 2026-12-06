@@ -18,7 +18,7 @@ for (const file of READMES) {
 test("the prompt names every install path and the exact commands", () => {
   for (const s of [
     "components.json",
-    '"@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json"',
+    '"@cozy": "https://cozy-ui.solo.engineer/r/{name}.json"',
     "npx shadcn@latest add @cozy/cozy-theme @cozy/button",
     "@0xtrou/cozy-ui/fonts.css",
     "@0xtrou/cozy-ui/styles.css",

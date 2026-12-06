@@ -13,7 +13,7 @@ const dist = join(root, "dist");
 const ssr = await import(pathToFileURL(join(root, "dist-ssr/entry-server.js")).href);
 const { render, pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS, components, demos, blocks, faq, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } = ssr;
 const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
-const base = "/cozy-ui/";
+const base = "/";
 // The AI agent install prompt: one source, shared with the docs pages and the READMEs.
 const agentPrompt = readFileSync(join(root, "src/docs/agent-prompt.md"), "utf8").trim();
 

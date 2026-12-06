@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Docs and live demos
-    url: https://0xtrou.github.io/cozy-ui/
+    url: https://cozy-ui.solo.engineer/
     about: Check the docs, install guide and examples first.

@@ -13,7 +13,7 @@ mkdirSync(out, { recursive: true });
 
 const port = 4179;
 const server = await preview({ preview: { port, strictPort: true }, logLevel: "error" });
-const url = `http://localhost:${port}/cozy-ui/`;
+const url = `http://localhost:${port}/`;
 const browser = await chromium.launch();
 try {
   for (const width of [390, 1280]) {

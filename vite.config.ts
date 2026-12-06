@@ -3,9 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
-// Served from GitHub Pages at https://0xtrou.github.io/cozy-ui/
+// Served from GitHub Pages at https://cozy-ui.solo.engineer/
 export default defineConfig(({ mode }) => ({
-  base: mode === "single" ? "./" : "/cozy-ui/",
+  base: mode === "single" ? "./" : "/",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   build:

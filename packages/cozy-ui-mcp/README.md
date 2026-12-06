@@ -2,7 +2,7 @@
 
 [![0xtrou/cozy-ui MCP server](https://glama.ai/mcp/servers/0xtrou/cozy-ui/badges/score.svg)](https://glama.ai/mcp/servers/0xtrou/cozy-ui)
 
-An [MCP](https://modelcontextprotocol.io) server for **[Cozy UI](https://0xtrou.github.io/cozy-ui/)**. It gives AI assistants the
+An [MCP](https://modelcontextprotocol.io) server for **[Cozy UI](https://cozy-ui.solo.engineer/)**. It gives AI assistants the
 component docs, install commands, design tokens and palettes, offline and matched to the published version.
 
 ## What it serves

@@ -7,7 +7,7 @@
     "source": "github",
     "subfolder": "packages/cozy-ui-mcp"
   },
-  "websiteUrl": "https://0xtrou.github.io/cozy-ui/docs/mcp/",
+  "websiteUrl": "https://cozy-ui.solo.engineer/docs/mcp/",
   "version": "0.1.7",
   "packages": [
     {

@@ -8,7 +8,7 @@ Paste this prompt into Claude Code, Cursor or GitHub Copilot. The agent detects 
 
 <!-- agent-prompt:start -->
 ```text
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://0xtrou.github.io/cozy-ui/ (plain text: https://0xtrou.github.io/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://cozy-ui.solo.engineer/ (plain text: https://cozy-ui.solo.engineer/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -24,7 +24,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 3. Install.
    - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://0xtrou.github.io/cozy-ui/r/{name}.json" }
+       "registries": { "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json" }
      Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
@@ -62,36 +62,36 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 ```
 <!-- agent-prompt:end -->
 
-Docs and live demos: **https://0xtrou.github.io/cozy-ui/**
+Docs and live demos: **https://cozy-ui.solo.engineer/**
 
 | You are | Start here |
 |---|---|
 | A React team | `npm install @0xtrou/cozy-ui` (below) |
-| On shadcn/ui and want to own the code | [shadcn registry](https://0xtrou.github.io/cozy-ui/docs/installation/#shadcn) |
-| On Vue, Svelte or plain HTML | [CSS only](https://0xtrou.github.io/cozy-ui/docs/installation/#css): `cozy.css` from this package |
+| On shadcn/ui and want to own the code | [shadcn registry](https://cozy-ui.solo.engineer/docs/installation/#shadcn) |
+| On Vue, Svelte or plain HTML | [CSS only](https://cozy-ui.solo.engineer/docs/installation/#css): `cozy.css` from this package |
 | Using an AI coding assistant | [The agent prompt](#install-with-an-ai-agent) and [`@0xtrou/cozy-ui-mcp`](https://www.npmjs.com/package/@0xtrou/cozy-ui-mcp) |
 | A designer | `@0xtrou/cozy-ui/tokens.json` |
 
-**Liquid glass:** add `data-material="glass"` to the page or a section. [Materials](https://0xtrou.github.io/cozy-ui/docs/materials/)
+**Liquid glass:** add `data-material="glass"` to the page or a section. [Materials](https://cozy-ui.solo.engineer/docs/materials/)
 
 ## Built-in game kit
 
-Cozy UI ships ready-made game screens, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Build game UI guide](https://0xtrou.github.io/cozy-ui/docs/game-ui/).
+Cozy UI ships ready-made game screens, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Build game UI guide](https://cozy-ui.solo.engineer/docs/game-ui/).
 
 | Component | What it gives you |
 | --- | --- |
-| [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar with drag and drop (mouse, touch, keyboard), stacking and merging, locked slots, tabs, search and sort |
-| [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info/) | Item details and tooltips with rarity, stats, compare against equipped gear and action buttons |
-| [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
-| [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book with silhouettes until found, progress, filters and a big view |
-| [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus `CardHand` and `CardGrid` |
-| [Currency Bar](https://0xtrou.github.io/cozy-ui/docs/components/currency-bar/) | HUD wallet with animated amounts, floating deltas, caps, a get-more button and a "not enough" shake |
-| [Shop](https://0xtrou.github.io/cozy-ui/docs/components/shop/) | In-game store with tabs, deals and countdowns, discounts, stock, owned items and real-money currency packs |
-| [Purchase Dialog](https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, busy, success and error (your game charges) |
-| [Perk Picker](https://0xtrou.github.io/cozy-ui/docs/components/perk-picker/) | Pick one perk on level-up, with rarity, reroll, skip and confirm |
-| [Skill Tree](https://0xtrou.github.io/cozy-ui/docs/components/skill-tree/) | Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom |
-| [Buff Bar](https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/) | Buffs and debuffs with countdown rings, stacks and tooltips |
-| [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
+| [Inventory](https://cozy-ui.solo.engineer/docs/components/inventory/) | Bag, chest or hotbar with drag and drop (mouse, touch, keyboard), stacking and merging, locked slots, tabs, search and sort |
+| [Item Info](https://cozy-ui.solo.engineer/docs/components/item-info/) | Item details and tooltips with rarity, stats, compare against equipped gear and action buttons |
+| [Character Info](https://cozy-ui.solo.engineer/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
+| [Gallery](https://cozy-ui.solo.engineer/docs/components/gallery/) | Collection book with silhouettes until found, progress, filters and a big view |
+| [Item Card](https://cozy-ui.solo.engineer/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus `CardHand` and `CardGrid` |
+| [Currency Bar](https://cozy-ui.solo.engineer/docs/components/currency-bar/) | HUD wallet with animated amounts, floating deltas, caps, a get-more button and a "not enough" shake |
+| [Shop](https://cozy-ui.solo.engineer/docs/components/shop/) | In-game store with tabs, deals and countdowns, discounts, stock, owned items and real-money currency packs |
+| [Purchase Dialog](https://cozy-ui.solo.engineer/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, busy, success and error (your game charges) |
+| [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one perk on level-up, with rarity, reroll, skip and confirm |
+| [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom |
+| [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Buffs and debuffs with countdown rings, stacks and tooltips |
+| [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
 
 ```tsx
 import { Inventory, ItemCard, GameMap, MiniMap, Shop } from "@0xtrou/cozy-ui"
@@ -103,7 +103,7 @@ import { Inventory, ItemCard, GameMap, MiniMap, Shop } from "@0xtrou/cozy-ui"
 <GameMap {...world} search onMarkerSelect={(place) => travel(place)} />
 ```
 
-See them together in the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/), [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) and [Village Shop](https://0xtrou.github.io/cozy-ui/blocks/village-shop/) blocks.
+See them together in the [Character Screen](https://cozy-ui.solo.engineer/blocks/character-screen/), [Village HUD](https://cozy-ui.solo.engineer/blocks/village-hud/) and [Village Shop](https://cozy-ui.solo.engineer/blocks/village-shop/) blocks.
 
 ## Install
 
@@ -139,7 +139,7 @@ body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-
 
 **Using Tailwind CSS v4 already?** Import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css` (it leaves out the precompiled utilities) and let Tailwind scan the package: `@source "../node_modules/@0xtrou/cozy-ui/dist";`.
 
-**Prefer to own the code?** Copy the components into your project with the shadcn CLI instead: see [Installation](https://0xtrou.github.io/cozy-ui/docs/installation/).
+**Prefer to own the code?** Copy the components into your project with the shadcn CLI instead: see [Installation](https://cozy-ui.solo.engineer/docs/installation/).
 
 ## Palettes
 
