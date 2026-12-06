@@ -317,6 +317,89 @@ const columns: ColumnDef<Plot>[] = [
     examples: [{ id: "separator-demo" }],
     usage: `import { Separator } from "@/components/ui/separator"`,
   },
+  {
+    slug: "inventory", title: "Inventory", file: "inventory", extraFiles: ["game-core", "item-info", "tooltip", "button"], dependencies: ["radix-ui"],
+    description: "A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled.",
+    examples: [
+      { id: "inventory-demo", description: "Controlled bag with 24 slots (the last 6 locked), tabs, search and sort. The selected slot drives an `ItemInfo` next to it. Drag a stack of rice seeds onto the other stack to merge them." },
+      { id: "inventory-hotbar", title: "Hotbar", description: "Eight slots, no header. `corner` shows the hotkey, `meter` draws durability or cooldown. Enter or double-click calls `onActivate`." },
+    ],
+    usage: `import { Inventory, type InventorySlots } from "@/components/ui/inventory"\n\nconst [items, setItems] = useState<InventorySlots>(bag)\n<Inventory items={items} onItemsChange={(next) => setItems(next)} slots={24} />`,
+    props: [
+      { name: "items / defaultItems", type: "(GameItem | null)[]", default: "", description: "Slot contents in order; null is empty. Use items + onItemsChange for controlled, defaultItems for uncontrolled." },
+      { name: "onItemsChange", type: "(items, change) => void", default: "", description: "New slots after a move, merge or sort. change is { type: \"move\" | \"merge\" | \"sort\", from?, to?, moved?, sortId? }." },
+      { name: "slots", type: "number", default: "items.length", description: "Total slots; pads with empty ones." },
+      { name: "lockedFrom", type: "number", default: "", description: "Slots from this index on are locked (bag upgrades)." },
+      { name: "columns / slotSize", type: "number", default: "fill / 64", description: "Fixed column count and tile size in px." },
+      { name: "selected / defaultSelected / onSelect", type: "number | null", default: "", description: "Selected slot index, controlled or not." },
+      { name: "onActivate", type: "(item, index) => void", default: "", description: "Double-click or Enter: use, equip or eat." },
+      { name: "canMove", type: "(from, to, items) => boolean", default: "", description: "Return false to refuse a move, e.g. quest items or a full slot type." },
+      { name: "movable / stacking", type: "boolean", default: "true", description: "Turn off moving, or merging of stacks with the same stackKey (or name) up to maxStack." },
+      { name: "categories", type: "{ id, label, icon?, match? }[]", default: "", description: "Filter tabs. Items match on item.category unless you pass match. Moving pauses while filtered." },
+      { name: "search / sorts", type: "boolean | string / { id, label, compare }[]", default: "", description: "A search box, and sort buttons that reorder the bag." },
+      { name: "tooltip / formatValue / rarities", type: "boolean / fn / Record", default: "true", description: "Item tooltips, how values print, and custom rarity labels and colours." },
+      { name: "title / showCapacity / headerEnd / placeholder / emptyText", type: "ReactNode", default: "", description: "Header, used/total count, extra controls, empty-slot content and the no-match text." },
+    ],
+    notes: [
+      "Keyboard: arrows move between slots, Space picks an item up and drops it, Escape cancels, Enter calls onActivate. Moves are announced to screen readers.",
+      "GameItem: { id, name, icon, quantity, maxStack, stackKey, rarity, category, type, description, stats, value, level, meter, corner, locked, disabled, tags, data }. Put anything your game needs in data.",
+      "applyMove(items, from, to, stacking) is exported, so a server or game loop can apply the same rules.",
+    ],
+  },
+  {
+    slug: "item-info", title: "Item Info", file: "item-info", extraFiles: ["game-core", "tooltip", "button"], dependencies: ["radix-ui"],
+    description: "The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel.",
+    examples: [
+      { id: "item-info-demo", description: "`compareTo` shows green and red deltas per stat. Actions carry their own handler and keyboard hint." },
+      { id: "item-info-tooltip", title: "Tooltip", description: "Wrap any trigger, usually an `ItemSlot`, in `ItemTooltip`. It opens on hover and on keyboard focus." },
+    ],
+    usage: `import { ItemInfo, ItemTooltip } from "@/components/ui/item-info"\n\n<ItemInfo item={item} actions={[{ id: "use", label: "Use", onSelect: use }]} />`,
+    props: [
+      { name: "item", type: "GameItem", default: "", description: "The item to show." },
+      { name: "compareTo", type: "GameItem | null", default: "", description: "Shows a delta for each stat with a numeric amount; better: \"lower\" flips the colour." },
+      { name: "actions", type: "{ id, label, onSelect?, variant?, disabled?, shortcut? }[]", default: "", description: "Buttons in the footer." },
+      { name: "variant", type: '"card" | "compact" | "panel"', default: '"card"', description: "Card is 340px wide, compact suits tooltips, panel fills its container." },
+      { name: "formatValue", type: "(value, item) => ReactNode", default: "\"{value} coins\"", description: "How the value prints; return null to hide it." },
+      { name: "renderStats / children", type: "fn / ReactNode", default: "", description: "Replace the stats list, or add lore, set bonuses or requirements under it." },
+    ],
+  },
+  {
+    slug: "character-info", title: "Character Info", file: "character-info", extraFiles: ["game-core", "item-info", "tooltip", "button"], dependencies: ["radix-ui"],
+    description: "A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list.",
+    examples: [
+      { id: "character-info-demo", description: "Equipment slots show item tooltips and call `onEquipmentSelect`. Locked slots are dashed." },
+      { id: "character-info-party", title: "Compact party", description: "`variant=\"compact\"` keeps portrait, name, level and bars." },
+    ],
+    usage: `import { CharacterInfo } from "@/components/ui/character-info"\n\n<CharacterInfo character={{ name: "Mai", level: 12, bars: [{ id: "hp", label: "Health", value: 82, max: 100 }] }} />`,
+    props: [
+      { name: "character", type: "Character", default: "", description: "{ name, title?, portrait?, level?, xp?, rarity?, bars?, attributes?, status?, equipment?, description? }." },
+      { name: "variant", type: '"full" | "compact"', default: '"full"', description: "Compact shows portrait, name, title, XP and bars only." },
+      { name: "onEquipmentSelect / selectedEquipment", type: "(slot) => void / string", default: "", description: "Click on an equipment slot, and highlight one (e.g. where a selected item would go)." },
+      { name: "bars[].tone", type: '"success" | "info" | "reward" | "primary" | "danger" | CSS colour', default: '"success"', description: "Bar colour." },
+      { name: "attributes[].bonus", type: "number", default: "", description: "Shown as +n in green or -n in red next to the value." },
+      { name: "actions / children / renderPortrait", type: "ReactNode / fn", default: "", description: "Buttons under the card, extra sections, or your own portrait (a sprite, a 3D canvas)." },
+      { name: "slotSize / tooltip / rarities", type: "number / boolean / Record", default: "56 / true", description: "Equipment tile size, item tooltips and custom rarities." },
+    ],
+  },
+  {
+    slug: "gallery", title: "Gallery", file: "gallery", extraFiles: ["game-core", "dialog", "button"], dependencies: ["radix-ui"],
+    description: "A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next.",
+    examples: [
+      { id: "gallery-demo", description: "Group tabs, search over found entries and a found/total bar. Arrow keys move between cards; in the big view, Prev and Next skip locked entries." },
+      { id: "gallery-characters", title: "Characters", description: "Generic over your data: `renderDetail` shows a `CharacterInfo` for each villager." },
+    ],
+    usage: `import { Gallery } from "@/components/ui/gallery"\n\n<Gallery entries={[{ id: "carp", name: "River carp", image: <Fish />, rarity: "rare" }]} />`,
+    props: [
+      { name: "entries", type: "GalleryEntry<T>[]", default: "", description: "{ id, name, label?, image?, rarity?, group?, unlocked?, caption?, description?, badge?, data? }." },
+      { name: "groups / search", type: "{ id, label }[] / boolean | string", default: "", description: "Filter tabs and a search box (matches found entries)." },
+      { name: "showProgress / progressLabel", type: "boolean / ReactNode", default: 'true / "Found"', description: "The found/total bar." },
+      { name: "cardSize", type: "number", default: "132", description: "Minimum card width in px; cards grow to fill the row." },
+      { name: "cardHeight / artScale", type: "number", default: "row height / 0.74", description: "Fixed card height in px (by default every card in a row matches the tallest), and art size as a share of the card width." },
+      { name: "lockedName / openLocked", type: "ReactNode / boolean", default: '"???" / false', description: "Name for locked entries, and whether they open." },
+      { name: "openId / onOpenChange", type: "string | null", default: "", description: "Control which entry is open." },
+      { name: "renderCard / renderDetail / detailActions", type: "(entry) => ReactNode", default: "", description: "Your own card inside, big-view body and buttons." },
+    ],
+  },
 ];
 
 export const demos = [
@@ -325,7 +408,7 @@ export const demos = [
   { slug: "bop-the-mole", title: "Bop the Mole", example: "demo-mole", description: "Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog." },
 ];
 
-export const blocks = [{ slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet." }];
+export const blocks = [{ slug: "character-screen", title: "Character Screen", example: "block-character-screen", description: "A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab." }, { slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet." }];
 
 export const SITE = {
   name: "Cozy UI",
@@ -333,7 +416,7 @@ export const SITE = {
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
-    "Cozy UI is an open-source (MIT) set of 30 chunky, toy-like React components for shadcn/ui: buttons you can press, five palettes, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+    "Cozy UI is an open-source (MIT) set of 34 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
 };
 
 export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
@@ -365,8 +448,9 @@ export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
   ["Data display", ["table", "data-table", "badge", "avatar"]],
   ["Navigation", ["breadcrumb", "pagination"]],
+  ["Game", ["inventory", "item-info", "character-info", "gallery"]],
 ];
-export const NEW_COMPONENTS = ["calendar", "dropdown-menu"];
+export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

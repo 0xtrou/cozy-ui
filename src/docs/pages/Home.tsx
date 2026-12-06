@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -14,20 +14,23 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { CharacterInfo } from "@/components/ui/character-info";
+import { Inventory, type InventorySlots } from "@/components/ui/inventory";
+import { BAG, PARTY } from "../examples/game-data";
 import { components, demos, example, REGISTRY_NAMESPACE, SITE } from "../content";
 import { AgentPrompt } from "../site/AgentPrompt";
 import { CodeBlock } from "../site/CodeBlock";
 import { BrandCta } from "../site/BrandCta";
-import { Link } from "../site/router";
+import { Link, withBase } from "../site/router";
 import { plots, statusTone, type Plot } from "../examples/data-table-plots";
 
 export const faq: { q: string; a: string }[] = [
-  { q: "What is Cozy UI?", a: "Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships 30 components, five palettes and a motion system." },
+  { q: "What is Cozy UI?", a: "Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships " + components.length + " components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system." },
   { q: "How do I install Cozy UI?", a: `Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or add the registry to components.json ("${REGISTRY_NAMESPACE}": "${SITE.url}/r/{name}.json"), then run npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.` },
   { q: "Does it work with Next.js, Vite and Remix?", a: "Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind." },
   { q: "Is there a dark mode?", a: "Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette." },
   { q: "Is it accessible?", a: "Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },
-  { q: "Can I use the design in a game engine?", a: "The tokens and class names are designed to map to Unity UI Toolkit (USS). The docs list what carries over and what needs sprites or code." },
+  { q: "Is it made for games?", a: "Yes. Besides the app components it has game UI: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, and a collection gallery. They take plain data and emit events, so any game state works. Tokens and class names also map to Unity UI Toolkit (USS)." },
 ];
 
 function MiniTable() {
@@ -42,6 +45,55 @@ function MiniTable() {
   );
 }
 
+/** The launch video: muted autoplay loop with a sound toggle; a still poster under reduced motion. */
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.play().then(() => setPlaying(true)).catch(() => {});
+  }, []);
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) { v.play(); setPlaying(true); } else { v.pause(); setPlaying(false); }
+  };
+  return (
+    <figure className="home-video">
+      <video
+        ref={ref}
+        className="home-video__media"
+        src={withBase("/media/cozy-ui-tour.mp4")}
+        poster={withBase("/media/cozy-ui-tour.jpg")}
+        width={1280}
+        height={720}
+        muted={muted}
+        loop
+        playsInline
+        preload="metadata"
+        onClick={toggle}
+        aria-label="A 37-second tour of Cozy UI: pressing buttons, switching palettes, Liquid Glass, the calendar and menu search"
+      />
+      <div className="home-video__bar">
+        <Button size="sm" variant="secondary" onClick={toggle}>{playing ? "Pause" : "Play"}</Button>
+        <Button size="sm" variant="secondary" onClick={() => { setMuted((m) => !m); if (ref.current?.paused) toggle(); }} aria-pressed={!muted}>{muted ? "Sound on" : "Sound off"}</Button>
+      </div>
+    </figure>
+  );
+}
+
+function GameTeaser() {
+  const [bag, setBag] = useState<InventorySlots>(() => BAG.slice(0, 12));
+  return (
+    <div className="home-teaser">
+      <CharacterInfo character={PARTY[0]} variant="compact" />
+      <Inventory label="Backpack preview" items={bag} onItemsChange={(next) => setBag(next)} columns={4} slotSize={56} />
+    </div>
+  );
+}
+
 export function Home() {
   const hud = example("block-village-hud");
   const Hud = hud.Component;
@@ -49,23 +101,48 @@ export function Home() {
     <TooltipProvider>
     <div className="home">
       <section className="home-hero">
-        <Link to="/docs/materials" className="home-pill">
-          <Badge variant="primary">New</Badge> Liquid glass, Calendar and menu search →
-        </Link>
-        <h1 className="home-title">Cozy components you can press.</h1>
-        <p className="home-lead">
-          {components.length} chunky, toy-like components for shadcn/ui. A plastic face, a solid wall and a soft shadow, springy
-          motion and five palettes. Open source, MIT, copied into your project with the shadcn CLI.
-        </p>
-        <AgentPrompt className="home-install" maxHeight={200} />
-        <div className="home-cta">
-          <Button asChild size="lg"><Link to="/docs/installation">Get started</Link></Button>
-          <Button asChild size="lg" variant="outline"><Link to="/docs/components/button">Browse components</Link></Button>
+        <div className="home-hero__copy">
+          <Link to="/docs/components/inventory" className="home-pill">
+            <Badge variant="primary">New</Badge> Game UI: inventory, character sheet, gallery →
+          </Link>
+          <h1 className="home-title">Cozy components you can press.</h1>
+          <p className="home-lead">
+            Chunky 3D React components for shadcn/ui. Every button, card and inventory slot has a face, a wall and a little
+            squash, so your app or your game feels like a toy people want to touch.
+          </p>
+          <div className="home-cta">
+            <Button asChild size="lg"><Link to="/docs/installation">Get started</Link></Button>
+            <Button asChild size="lg" variant="outline"><a href="#install-with-ai">Install with AI</a></Button>
+          </div>
+          <p className="home-meta">Free and MIT · {components.length} components · 5 palettes · Liquid Glass · React 18 and 19</p>
         </div>
-        <CodeBlock className="home-install" code={`npm install @0xtrou/cozy-ui\n# or copy the source with the shadcn CLI\nnpx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button`} />
+        <HeroVideo />
       </section>
 
+      <section className="home-points" aria-label="Why Cozy UI">
+        {[
+          ["Feels physical", "Hover lifts, a press squashes into the wall, rewards bounce. Motion stops for people who ask for less."],
+          ["Ready for games", "Inventory with drag and drop, item info, character sheet and gallery. Plain data in, events out."],
+          ["Your brand, fast", "Five palettes, Liquid Glass and design tokens. Every text pair passes WCAG AA."],
+          ["Install your way", "npm, the shadcn registry, plain CSS for any stack, or one prompt for your AI agent."],
+        ].map(([t, d]) => (
+          <div key={t} className="home-point"><h2 className="home-point__title">{t}</h2><p className="home-point__text">{d}</p></div>
+        ))}
+      </section>
+
+      <section className="home-band" aria-labelledby="games">
+        <div className="home-band__copy">
+          <h2 id="games" className="home-h2">Game UI that drops straight in.</h2>
+          <p className="home-p">Drag items between slots, merge stacks, lock bag space, compare gear and fill a collection book. The components hold no game logic: pass your data, listen to events, keep your own state, server or ECS.</p>
+          <div className="home-cta">
+            <Button asChild variant="reward"><Link to="/blocks/character-screen">Open the character screen</Link></Button>
+            <Button asChild variant="outline"><Link to="/docs/unity">Port it to Unity</Link></Button>
+          </div>
+        </div>
+        <div className="home-band__demo"><GameTeaser /></div>
+      </section>
       <section className="home-grid" aria-label="Examples">
+        <h2 className="home-h2 home-cell--wide">Everything an app needs, too.</h2>
         <div className="home-cell home-cell--wide"><Hud /></div>
         <Card className="home-cell">
           <CardHeader><CardTitle>Settings</CardTitle><CardDescription>Switches, slider and select.</CardDescription></CardHeader>
@@ -108,9 +185,16 @@ export function Home() {
         </Card>
       </section>
 
+      <section className="home-install-band" id="install-with-ai" aria-labelledby="install-title">
+        <h2 id="install-title" className="home-h2">Install it in one prompt.</h2>
+        <p className="home-p">Paste this into Claude Code, Cursor or Copilot. Your agent picks npm, the shadcn registry or plain CSS, wires the imports and checks the build. Prefer doing it yourself? It is one command.</p>
+        <AgentPrompt className="home-install" maxHeight={220} />
+        <CodeBlock className="home-install" code={`npm install @0xtrou/cozy-ui\n# or copy the source with the shadcn CLI\nnpx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button`} />
+      </section>
+
       <section className="home-demos" aria-labelledby="demos">
-        <h2 id="demos" className="doc-h2">Play the demos</h2>
-        <p className="doc-p">Three small games built only from Cozy UI components. Each one shows its full source.</p>
+        <h2 id="demos" className="home-h2">Play before you install.</h2>
+        <p className="home-p">Three small games built only from Cozy UI components, each with its full source.</p>
         <div className="doc-features">
           {demos.map((d) => (
             <Link key={d.slug} to={`/demos/${d.slug}`} className="cz-card cz-card--interactive no-underline" style={{ color: "inherit" }}>
@@ -123,7 +207,7 @@ export function Home() {
       </section>
 
       <section className="home-faq" aria-labelledby="faq">
-        <h2 id="faq" className="doc-h2">Questions</h2>
+        <h2 id="faq" className="home-h2">Questions</h2>
         <Accordion type="multiple" defaultValue={["q0"]}>
           {faq.map((f, i) => (
             <AccordionItem key={f.q} value={`q${i}`}>

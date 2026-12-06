@@ -44,4 +44,14 @@ for (const [name, p] of Object.entries(palettes)) {
   });
   console.log(`\n${name} (glass)\n${rows.join("\n")}`);
 }
+// Game rarity badges: --cz-text on a 24% rarity tint of the surface (src/styles/components.css).
+for (const [name, p] of Object.entries(palettes)) {
+  const c = p.colors;
+  const rar = { common: mix(c["text-muted"], c.surface, 0.55), uncommon: c.success, rare: c.info, epic: "#8e5bd0", legendary: c.reward };
+  const rows = Object.entries(rar).map(([k, col]) => {
+    const r = ratio(c.text, mix(col, c.surface, 0.24)); if (r < 4.5) bad++;
+    return `${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  text on ${k} rarity badge`;
+  });
+  console.log(`\n${name} (rarity)\n${rows.join("\n")}`);
+}
 process.exit(bad ? 1 : 0);

@@ -200,6 +200,38 @@
     .cz-calendar__cell[data-in-range], .cz-calendar__cell[data-range-start], .cz-calendar__cell[data-range-end] { background: color-mix(in srgb, var(--cz-reward) 22%, transparent); }
     .cz-breadcrumb__link:hover { background: var(--cz-glass-fill); border-radius: var(--cz-radius-full); }
     .cz-dt__select-bar { background: color-mix(in srgb, var(--cz-reward) 24%, transparent); }
+
+    /* ---------- Game components ---------- */
+    .cz-inventory, .cz-character, .cz-gallery, .cz-iteminfo:not([data-variant="compact"]) {
+      border-width: 0;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3), 0 2px 6px rgb(0 0 0 / 0.06);
+    }
+    .cz-iteminfo { box-shadow: var(--cz-glass-rim), inset 0 4px 0 color-mix(in srgb, var(--rarity, transparent) 60%, transparent), 0 18px 36px -16px rgb(0 0 0 / 0.3); }
+    .cz-iteminfo[data-variant="compact"] { border-width: 0; background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent); -webkit-backdrop-filter: var(--cz-glass-board-filter); backdrop-filter: var(--cz-glass-board-filter); }
+    .cz-slot {
+      border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 55%, transparent);
+      border-radius: calc(var(--cz-radius-md) + 4px);
+      background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--rarity, transparent) 26%, transparent), transparent 70%), var(--cz-glass-fill);
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+      box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.08);
+    }
+    .cz-slot[data-selected] { border-color: var(--cz-reward); box-shadow: var(--cz-glass-rim), 0 0 0 3px color-mix(in srgb, var(--cz-reward) 55%, transparent), var(--cz-glass-float); }
+    .cz-gallery__card:where(:not([data-locked])) {
+      border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 50%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--rarity, var(--cz-surface)) 12%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-inventory__tabs { border-radius: var(--cz-radius-full); background: color-mix(in srgb, var(--cz-surface-sunken) 45%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.1); }
+    .cz-inventory__tab[aria-selected="true"], .cz-inventory__sort { border-color: transparent; border-radius: var(--cz-radius-full); background: var(--cz-glass-sheen), var(--cz-glass-fill-hover); box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25); }
+    .cz-statbar__track { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 46%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.12); }
+    .cz-character__portrait { border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 60%, transparent); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-character__attr, .cz-iteminfo__stats, .cz-inventory__cap { background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); box-shadow: var(--cz-glass-rim); }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */
