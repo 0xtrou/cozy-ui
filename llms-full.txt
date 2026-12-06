@@ -1,6 +1,6 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+Cozy UI is an open-source (MIT) set of 42 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
 
 Registry: https://0xtrou.github.io/cozy-ui/r/{name}.json (namespace @cozy). License: MIT.
 
@@ -88,7 +88,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 ## Introduction
 
-Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 36 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
+Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 42 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
 
 ### What you get
 
@@ -637,7 +637,7 @@ Docs: https://0xtrou.github.io/cozy-ui/docs/tokens/
 
 ## Build game UI
 
-Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards, a world map and a minimap. They hold no game rules. You pass plain data, they draw it and tell you what the player did, so they fit any game state: React state, a store, a server or an ECS.
+Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards, a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs. They hold no game rules. You pass plain data, they draw it and tell you what the player did, so they fit any game state: React state, a store, a server or an ECS.
 
 ### What is in the kit
 
@@ -648,9 +648,15 @@ Cozy UI ships ready-made game screens: inventory, item details, character sheet,
 | [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
 | [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery/) | Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous. | `entries``onOpenChange` |
 | [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder. | `card``onSelect``owned` |
+| [Currency Bar](https://0xtrou.github.io/cozy-ui/docs/components/currency-bar/) | HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a "not enough" shake. | `wallet``onAdd``highlight` |
+| [Shop](https://0xtrou.github.io/cozy-ui/docs/components/shop/) | In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs. | `items``wallet``onBuy` |
+| [Purchase Dialog](https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges. | `item``wallet``onConfirm` |
+| [Perk Picker](https://0xtrou.github.io/cozy-ui/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
+| [Skill Tree](https://0xtrou.github.io/cozy-ui/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
+| [Buff Bar](https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
 | [Game Map and MiniMap](https://0xtrou.github.io/cozy-ui/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
 
-Two full screens show them together: the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map).
+Two full screens show them together: the [Character Screen](https://0xtrou.github.io/cozy-ui/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://0xtrou.github.io/cozy-ui/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://0xtrou.github.io/cozy-ui/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
 
 ### Install
 
@@ -674,7 +680,7 @@ Or copy the source into your project with the shadcn CLI and change anything:
 Terminal:
 
 ```bash
-npx shadcn@latest add @cozy/cozy-theme @cozy/inventory @cozy/item-info @cozy/character-info @cozy/gallery @cozy/item-card @cozy/game-map
+npx shadcn@latest add @cozy/cozy-theme @cozy/inventory @cozy/item-info @cozy/character-info @cozy/gallery @cozy/item-card @cozy/game-map @cozy/currency-bar @cozy/shop @cozy/purchase-dialog @cozy/perk-picker @cozy/skill-tree @cozy/buff-bar
 ```
 
 ### Data in, events out
@@ -747,6 +753,47 @@ useRegionChange(world.regions, world.player, (r) => r && toast(`Entering ${r.nam
 <GameMap {...world} search scale={{ perUnit: 0.5, unit: "m" }}
   onWaypointChange={setWaypoint}
   markerActions={(m) => <Button onClick={() => travel(m.id)}>Travel</Button>} />
+```
+
+### Shop and payments
+
+Cozy UI draws the store; it never charges anyone. In-game prices use your currencies (`{ currency: "coin", amount: 120 }`); real-money prices are strings your store SDK already formatted (`{ real: "$4.99" }`). Call the App Store or Google Play in-app purchase API (required for digital goods in mobile apps) or Stripe on the web from `onConfirm`, and return its Promise: the dialog shows busy, then success or the error with a retry.
+
+Store.tsx:
+
+```tsx
+import { CurrencyBar, Shop, PurchaseDialog, spend } from "@0xtrou/cozy-ui"
+
+<Shop items={stock} wallet={wallet} categories={tabs} onBuy={setPicked} onSelect={setPicked}
+  headerEnd={<CurrencyBar wallet={wallet} onAdd={() => setTab("gems")} highlight={short} />} />
+
+<PurchaseDialog
+  open={!!picked} onOpenChange={(o) => !o && setPicked(null)}
+  item={picked} wallet={wallet} maxQuantity={10}
+  realMoneyNote="Charged by the App Store"
+  onGetMore={(currency) => { setPicked(null); setTab("gems"); setShort(currency) }}
+  onConfirm={(item, qty) => item.data.iap
+    ? store.purchase(item.data.sku)                    // your IAP / Stripe call, returns a Promise
+    : game.buy(item.id, qty)}                          // or spend(wallet, price) for in-game coins
+/>
+```
+
+### Perks, skills and buffs
+
+The game keeps the rules: which perks are offered, how many points the player has, when a buff ends. The components show them and report choices. Skill points are yours to count; `spentPoints(ranks, nodes)` and `canLearn(...)` help on the server too.
+
+LevelUp.tsx:
+
+```tsx
+import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
+
+<PerkPicker perks={offer} rerolls={rerolls} onReroll={reroll} onConfirm={(perk) => game.takePerk(perk.id)} />
+
+<SkillTree nodes={tree} ranks={ranks} onRanksChange={(next, change) => game.learn(change.id, change.to)}
+  points={level * 2 - spentPoints(ranks, tree)} level={level} allowRefund />
+
+<BuffBar buffs={effects.map((e) => ({ id: e.id, name: e.name, icon: e.icon, endsAt: e.endsAt }))}
+  onExpire={(b) => game.removeEffect(b.id)} />
 ```
 
 ### Rarities, elements and look
@@ -882,7 +929,7 @@ Docs: https://0xtrou.github.io/cozy-ui/docs/unity/
 
 ### What is Cozy UI?
 
-Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships 36 components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system.
+Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships 42 components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system.
 
 ### How do I install Cozy UI?
 
@@ -4587,7 +4634,7 @@ function Inventory({
             ))}
           </div>
         ) : null}
-        <div ref={gridRef} role="group" aria-label={name} aria-describedby={`${baseId}-help`} className="cz-inventory__grid" onKeyDown={onKeyDown} data-dragging={drag ? true : undefined}>
+        <div ref={gridRef} role="group" aria-label={name} aria-describedby={`${baseId}-help`} className="cz-inventory__grid" data-cols={columns ? "" : undefined} onKeyDown={onKeyDown} data-dragging={drag ? true : undefined}>
           {visible.length === 0 && <div className="cz-inventory__empty">{emptyText}</div>}
           {visible.map(({ item, index }, pos) => {
             const locked = isLocked(index);
@@ -6711,4 +6758,3063 @@ function MiniMap<T = unknown>({
 
 export { GameMap, MiniMap };
 export type { GameMapProps, MiniMapProps };
+```
+
+## Currency Bar
+
+The HUD wallet: one chip per currency with its icon and amount. When an amount changes it counts up or down and a small "+120" or "−60" floats off the chip. Chips can show a cap with a fill bar (energy), a "+" button, a clickable state, and a shake with a red face for "not enough coins". Screen readers hear one polite message per change, not every frame. The game owns the wallet; this only draws it.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/currency-bar/
+
+Install: `npx shadcn@latest add @cozy/currency-bar`
+
+### Usage
+
+```tsx
+import { CurrencyBar } from "@/components/ui/currency-bar"
+
+const [wallet, setWallet] = useState({ coin: 1250, gem: 40, energy: 35 })
+
+<CurrencyBar
+  wallet={wallet}
+  caps={{ energy: 60 }}
+  onAdd={(id) => openShop(id)}
+  highlight={notEnough ? "coin" : null}
+  onHighlightEnd={() => setNotEnough(false)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| wallet | `Wallet` | – | How much of each currency the player has, keyed by currency id: `{ coin: 1250, gem: 40 }`. Required. |
+| currencies | `Record<string, Currency>` | `DEFAULT_CURRENCIES` | Currency definitions `{ label, icon?, color? }` by id. `icon` is a node or an image URL; `color` tints the cap bar. |
+| show | `string[]` | `keys of wallet` | Which currencies to show and in what order. Default: the keys of `wallet` that exist in `currencies`. |
+| onAdd / addable | `(id) => void / string[]` | – | With `onAdd` every chip gets a "+" button (accessible name "Get more Coins"); `addable` limits it to some ids. |
+| caps | `Record<string, number>` | – | Upper limit per currency, e.g. `{ energy: 60 }`. Shows "35 / 60" and a thin fill bar. |
+| highlight / onHighlightEnd | `string \| null / (id) => void` | `null` | The chip shakes and turns red once each time `highlight` changes to a currency id. Set it back to null in `onHighlightEnd` so the same id can fire again. Under reduced motion it only turns red. |
+| compact | `boolean` | `false` | Short numbers: 12500 shows as "12.5K" (from 10,000 up). |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | Chip size. |
+| orientation | `"horizontal" \| "vertical"` | `"horizontal"` | Chips in a row (wrapping) or a column. |
+| onCurrencySelect | `(id) => void` | – | Makes each chip a button, e.g. to open the shop at that currency. |
+| labels | `Partial<CurrencyBarLabels>` | `English` | Strings with `{currency}`, `{value}`, `{max}`, `{delta}` placeholders: label, add, amount, amountOfMax, gained, lost. |
+
+The number counts for about 0.65 s and jumps straight to the new value under `prefers-reduced-motion`; the delta then stays still for a moment instead of rising.
+
+Screen readers read a static text per chip ("Coins: 1,250", "Energy: 35 of 60") and get one announcement after changes settle ("Coins up 120, now 1,370"). Rapid changes are merged into one net announcement.
+
+Each chip is a plain group; it becomes a button only when `onCurrencySelect` is set. The "+" button has a 40 px touch target.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { CurrencyBar } from "@/components/ui/currency-bar";
+import { CURRENCIES, START_WALLET } from "./economy-data";
+
+export default function Demo() {
+  const [wallet, setWallet] = React.useState(START_WALLET);
+  const [highlight, setHighlight] = React.useState<string | null>(null);
+  const add = (id: string, n: number) => setWallet((w) => ({ ...w, [id]: Math.max(0, w[id] + n) }));
+
+  return (
+    <div className="flex w-full flex-col items-center gap-8">
+      <CurrencyBar
+        wallet={wallet}
+        currencies={CURRENCIES}
+        caps={{ energy: 60 }}
+        onAdd={(id) => toast(`Open the ${CURRENCIES[id].label} shop`)}
+        addable={["coin", "gem"]}
+        highlight={highlight}
+        onHighlightEnd={() => setHighlight(null)}
+      />
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button variant="reward" size="sm" onClick={() => add("coin", 120)}>Earn 120 coins</Button>
+        <Button variant="outline" size="sm" onClick={() => add("coin", -60)}>Spend 60 coins</Button>
+        <Button variant="secondary" size="sm" onClick={() => add("gem", 5)}>Find 5 gems</Button>
+        <Button variant="outline" size="sm" onClick={() => add("energy", -10)}>Use 10 energy</Button>
+        <Button variant="destructive" size="sm" onClick={() => { setHighlight("coin"); toast("Not enough coins"); }}>Buy something too expensive</Button>
+      </div>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/currency-bar.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { DEFAULT_CURRENCIES, formatAmount, type Currency, type Wallet } from "./economy-core";
+import { GameIcon } from "./game-core";
+
+/* The HUD wallet: one chip per currency with its icon and amount. Amounts
+   count up and down, a small delta floats off the chip, and screen readers
+   get one polite announcement per change (not one per frame). The game owns
+   the wallet; this only draws it. */
+
+/** Strings used by CurrencyBar. `{currency}`, `{value}`, `{max}` and `{delta}` are replaced. */
+export type CurrencyBarLabels = {
+  /** Accessible name of the whole bar. Default "Wallet". */
+  label: string;
+  /** Name of the "+" button. Default "Get more {currency}". */
+  add: string;
+  /** Screen reader text of a chip. Default "{currency}: {value}". */
+  amount: string;
+  /** Screen reader text of a chip with a cap. Default "{currency}: {value} of {max}". */
+  amountOfMax: string;
+  /** Announced when an amount goes up. Default "{currency} up {delta}, now {value}". */
+  gained: string;
+  /** Announced when an amount goes down. Default "{currency} down {delta}, now {value}". */
+  lost: string;
+};
+
+const DEFAULT_LABELS: CurrencyBarLabels = {
+  label: "Wallet",
+  add: "Get more {currency}",
+  amount: "{currency}: {value}",
+  amountOfMax: "{currency}: {value} of {max}",
+  gained: "{currency} up {delta}, now {value}",
+  lost: "{currency} down {delta}, now {value}",
+};
+
+const fill = (tpl: string, vars: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+
+type CurrencyBarProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** How much of each currency the player has: `{ coin: 1250, gem: 40 }`. */
+  wallet: Wallet;
+  /** Currency definitions by id (label, icon, color). Default `DEFAULT_CURRENCIES` (coin, gem). */
+  currencies?: Record<string, Currency>;
+  /** Which currencies to show, in this order. Default: the keys of `wallet` that exist in `currencies`. */
+  show?: string[];
+  /** Shows a "+" button on each chip (or those in `addable`). Gets the currency id. */
+  onAdd?: (currencyId: string) => void;
+  /** Currency ids that get the "+" button. Default: all shown, when `onAdd` is set. */
+  addable?: string[];
+  /** Upper limit per currency, e.g. `{ energy: 60 }`. Shows "35 / 60" and a thin fill bar. */
+  caps?: Record<string, number>;
+  /** Shakes this chip and turns it red, once each time it changes to a currency id (e.g. "not enough coins"). Set it back to null in `onHighlightEnd` so the same id can fire again. Default null. */
+  highlight?: string | null;
+  /** Called with the currency id when the highlight animation is over. */
+  onHighlightEnd?: (currencyId: string) => void;
+  /** Short amounts: 12500 shows as "12.5K". Default false. */
+  compact?: boolean;
+  /** Chip size. Default "md". */
+  size?: "sm" | "md" | "lg";
+  /** Lay chips out in a row or a column. Default "horizontal". */
+  orientation?: "horizontal" | "vertical";
+  /** Makes each chip a button (e.g. to open the shop on that currency). Gets the currency id. */
+  onCurrencySelect?: (currencyId: string) => void;
+  /** Override any built-in string (for translation). */
+  labels?: Partial<CurrencyBarLabels>;
+};
+
+function useReducedMotion() {
+  const [reduced, setReduced] = React.useState(false);
+  React.useEffect(() => {
+    const m = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!m) return;
+    const sync = () => setReduced(m.matches);
+    sync();
+    m.addEventListener("change", sync);
+    return () => m.removeEventListener("change", sync);
+  }, []);
+  return reduced;
+}
+
+/** Eases the shown number toward `target`; jumps straight there when `instant`. */
+function useCountTo(target: number, instant: boolean, duration = 650) {
+  const [shown, setShown] = React.useState(target);
+  const current = React.useRef(target);
+  React.useEffect(() => {
+    if (instant) {
+      current.current = target;
+      setShown(target);
+      return;
+    }
+    const from = current.current;
+    if (from === target) return;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      current.current = p >= 1 ? target : from + (target - from) * eased;
+      setShown(Math.round(current.current));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, instant, duration]);
+  return shown;
+}
+
+type Delta = { key: number; amount: number };
+
+type ChipProps = {
+  id: string;
+  currency: Currency;
+  value: number;
+  cap?: number;
+  compact: boolean;
+  alert: number | null;
+  instant: boolean;
+  canAdd: boolean;
+  onAdd?: (id: string) => void;
+  onSelect?: (id: string) => void;
+  labels: CurrencyBarLabels;
+};
+
+function Chip({ id, currency, value, cap, compact, alert, instant, canAdd, onAdd, onSelect, labels }: ChipProps) {
+  const shown = useCountTo(value, instant);
+  const [deltas, setDeltas] = React.useState<Delta[]>([]);
+  const [announcement, setAnnouncement] = React.useState("");
+  const prev = React.useRef(value);
+  const pending = React.useRef(0);
+  const seq = React.useRef(0);
+  const timers = React.useRef<number[]>([]);
+  const announceTimer = React.useRef<number>(0);
+
+  React.useEffect(() => {
+    const diff = value - prev.current;
+    prev.current = value;
+    if (diff === 0) return;
+    const key = ++seq.current;
+    setDeltas((d) => [...d.slice(-2), { key, amount: diff }]);
+    timers.current.push(window.setTimeout(() => setDeltas((d) => d.filter((x) => x.key !== key)), 1400));
+    // one announcement after the changes settle, with the net change
+    pending.current += diff;
+    window.clearTimeout(announceTimer.current);
+    announceTimer.current = window.setTimeout(() => {
+      const net = pending.current;
+      pending.current = 0;
+      if (net === 0) return;
+      setAnnouncement(fill(net > 0 ? labels.gained : labels.lost, { currency: currency.label, delta: formatAmount(Math.abs(net)), value: formatAmount(value) }));
+    }, 500);
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useEffect(() => () => {
+    timers.current.forEach(window.clearTimeout);
+    window.clearTimeout(announceTimer.current);
+  }, []);
+
+  const text = cap != null
+    ? fill(labels.amountOfMax, { currency: currency.label, value: formatAmount(value), max: formatAmount(cap) })
+    : fill(labels.amount, { currency: currency.label, value: formatAmount(value) });
+
+  const body = (
+    <>
+      <span className="cz-currency__icon" aria-hidden><GameIcon icon={currency.icon} alt="" /></span>
+      <span className="cz-currency__text" aria-hidden>
+        <span className="cz-currency__line">
+          <span className="cz-currency__value">{formatAmount(shown, compact)}</span>
+          {cap != null && <span className="cz-currency__max">/ {formatAmount(cap, compact)}</span>}
+        </span>
+        {cap != null && (
+          <span className="cz-currency__cap"><span className="cz-currency__cap-fill" style={{ width: `${cap > 0 ? Math.max(0, Math.min(1, shown / cap)) * 100 : 0}%` }} /></span>
+        )}
+      </span>
+      <span className="cz-sr-only">{text}</span>
+    </>
+  );
+
+  return (
+    <div
+      data-slot="currency-bar-chip"
+      data-currency={id}
+      data-alert={alert ?? undefined}
+      data-full={cap != null && value >= cap ? "" : undefined}
+      data-addable={canAdd || undefined}
+      className="cz-currency"
+      style={currency.color ? ({ "--cur": currency.color } as React.CSSProperties) : undefined}
+    >
+      {onSelect ? (
+        <button type="button" className="cz-currency__main" onClick={() => onSelect(id)}>{body}</button>
+      ) : (
+        <div className="cz-currency__main">{body}</div>
+      )}
+      {canAdd && (
+        <button type="button" className="cz-currency__add" aria-label={fill(labels.add, { currency: currency.label })} onClick={() => onAdd?.(id)}>
+          <svg viewBox="0 0 16 16" aria-hidden><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+        </button>
+      )}
+      <span className="cz-currency__deltas" aria-hidden>
+        {deltas.map((d) => (
+          <span key={d.key} className="cz-currency__delta" data-sign={d.amount > 0 ? "up" : "down"}>
+            {d.amount > 0 ? "+" : "−"}{formatAmount(Math.abs(d.amount), compact)}
+          </span>
+        ))}
+      </span>
+      <span className="cz-sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
+    </div>
+  );
+}
+
+/** The HUD wallet: a chip per currency with animated amounts, floating deltas, optional caps, "+" buttons and a "not enough" shake. */
+function CurrencyBar({
+  wallet, currencies = DEFAULT_CURRENCIES, show, onAdd, addable, caps, highlight = null, onHighlightEnd,
+  compact = false, size = "md", orientation = "horizontal", onCurrencySelect, labels: labelsProp, className, ...props
+}: CurrencyBarProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const reduced = useReducedMotion();
+  const ids = show ?? Object.keys(wallet).filter((k) => k in currencies);
+
+  // `n` flips between 0 and 1 so the shake restarts when the same chip is hit twice
+  const [alert, setAlert] = React.useState<{ id: string; n: number } | null>(null);
+  const endRef = React.useRef(onHighlightEnd);
+  endRef.current = onHighlightEnd;
+  const alertTimer = React.useRef(0);
+  const reducedRef = React.useRef(reduced);
+  reducedRef.current = reduced;
+  React.useEffect(() => {
+    if (!highlight) return;
+    window.clearTimeout(alertTimer.current);
+    setAlert((a) => ({ id: highlight, n: a ? 1 - a.n : 0 }));
+    alertTimer.current = window.setTimeout(() => {
+      setAlert(null);
+      endRef.current?.(highlight);
+    }, reducedRef.current ? 900 : 700);
+  }, [highlight]);
+  React.useEffect(() => () => window.clearTimeout(alertTimer.current), []);
+
+  return (
+    <div role="group" aria-label={labels.label} data-slot="currency-bar" data-size={size} data-orientation={orientation} className={cn("cz-currency-bar", className)} {...props}>
+      {ids.map((id) => (
+        <Chip
+          key={id}
+          id={id}
+          currency={currencies[id] ?? { label: id }}
+          value={wallet[id] ?? 0}
+          cap={caps?.[id]}
+          compact={compact}
+          alert={alert?.id === id ? alert.n : null}
+          instant={reduced}
+          canAdd={!!onAdd && (!addable || addable.includes(id))}
+          onAdd={onAdd}
+          onSelect={onCurrencySelect}
+          labels={labels}
+        />
+      ))}
+    </div>
+  );
+}
+
+export { CurrencyBar };
+export type { CurrencyBarProps };
+```
+
+## Purchase Dialog
+
+The confirm step of any purchase. It shows the item, a quantity stepper for bundles, the total, and "Balance 1,250 → 1,130" for each in-game currency. If the wallet falls short, Buy is disabled and the dialog says "Need 70 more Coins" with an optional Get more button. onConfirm can return a Promise: the button spins, then a success view pops up (or the error appears with a retry). Free items say Claim; real-money prices are shown as given.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog/
+
+Install: `npx shadcn@latest add @cozy/purchase-dialog`
+
+### Usage
+
+```tsx
+import { PurchaseDialog } from "@/components/ui/purchase-dialog"
+
+<PurchaseDialog
+  open={open}
+  onOpenChange={setOpen}
+  item={{ id: "rice", name: "Rice seeds", icon: <Grain />, price: { currency: "coin", amount: 20 }, quantity: 10 }}
+  wallet={wallet}
+  maxQuantity={5}
+  onConfirm={async (item, qty) => { await api.buy(item.id, qty) }}
+  onGetMore={(currency, missing) => openCoinShop(missing)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| open / defaultOpen / onOpenChange | `boolean / boolean / (open) => void` | `false` | Open state. It never asks to close while a purchase is pending. |
+| item | `PurchaseItem<T>` | – | { id, name, label?, icon?, description?, price, rarity?, quantity?, data? }. `price` is a Price or a list of Prices. `quantity` is the units per purchase (a bundle of 10 shows "×10"). `label` is the plain-text name used in the success message. |
+| wallet / currencies | `Wallet / Record<string, Currency>` | `none / DEFAULT_CURRENCIES` | With a wallet the dialog shows balances and blocks Buy when it cannot pay. Without one it never blocks. |
+| maxQuantity / quantity / defaultQuantity / onQuantityChange | `number / number / number / (n) => void` | `1 / 1` | The stepper shows when maxQuantity is above 1. Quantity is the number of purchases, not units. Shift+click steps by 10, and so does holding a button on touch. Real-money prices always buy 1. |
+| onConfirm | `(item, quantity) => void \| Promise` | – | Called when the player confirms. Return a Promise for the busy state, then success; a rejection shows its message and a Try again button. Return nothing to go straight to success. Charge the player here: the component charges nothing. |
+| status / error | `"idle" \| "pending" \| "success" \| "error" / ReactNode` | `from onConfirm` | Drive the state yourself, e.g. from a server response. |
+| onDone | `() => void` | – | Called when the success view closes. |
+| onGetMore | `(currencyId, missing) => void` | – | Shows a "Get more Coins" button next to each missing amount. |
+| realMoneyNote | `ReactNode` | – | Shown under the total for real-money prices, e.g. "Charged by the App Store". |
+| renderDetails / trigger / rarities | `fn / ReactNode / Record<string, RarityConfig>` | – | Content under the item, an element that opens the dialog, and your own rarity set. |
+| labels | `Partial<PurchaseDialogLabels>` | `English` | title, claimTitle, description, confirm, claim, cancel, retry, quantity, decrease, increase, units, total, free, balance, need, getMore, pending, successTitle, success, claimed, close, error. Placeholders: {quantity} {name} {amount} {currency} {units}. |
+
+PurchaseDialog never charges anything. A price like `{ real: "$4.99" }` is only text: call your store SDK (App Store, Google Play, Stripe) from `onConfirm`, and reject the Promise if it fails.
+
+While pending, the close button, Escape, outside click and Cancel are disabled so a payment cannot be abandoned half way. The success view is an `aria-live` region; errors use `role="alert"`.
+
+The dialog opens fresh (idle, default quantity) each time. Validate the purchase again on your server: the wallet check here is only for the button.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { CurrencyBar } from "@/components/ui/currency-bar";
+import { PurchaseDialog, type PurchaseItem } from "@/components/ui/purchase-dialog";
+import { isCurrencyPrice } from "@/components/ui/economy-core";
+import { CURRENCIES, SHOP_ITEMS, START_WALLET, type ShopData } from "./economy-data";
+
+export default function Demo() {
+  const [wallet, setWallet] = React.useState(START_WALLET);
+  const [item, setItem] = React.useState<PurchaseItem<ShopData>>(SHOP_ITEMS[0]);
+  const [open, setOpen] = React.useState(false);
+  const show = (it: PurchaseItem<ShopData>) => { setItem(it); setOpen(true); };
+
+  // Your game charges here (or calls the store SDK for real money), then returns a Promise.
+  const confirm = (it: PurchaseItem<ShopData>, qty: number) =>
+    new Promise<void>((resolve) => setTimeout(() => {
+      setWallet((w) => {
+        const next = { ...w };
+        for (const p of Array.isArray(it.price) ? it.price : [it.price]) if (isCurrencyPrice(p)) next[p.currency] -= p.amount * qty;
+        for (const [id, n] of Object.entries(it.data?.grant ?? {})) next[id] = (next[id] ?? 0) + n * qty;
+        return next;
+      });
+      resolve();
+    }, 800));
+
+  return (
+    <div className="flex w-full flex-col items-center gap-6">
+      <CurrencyBar wallet={wallet} currencies={CURRENCIES} />
+      <div className="flex flex-wrap justify-center gap-3">
+        {SHOP_ITEMS.map((it) => (
+          <Button key={it.id} variant="outline" size="sm" onClick={() => show(it)}>{it.label ?? (typeof it.name === "string" ? it.name : it.id)}</Button>
+        ))}
+      </div>
+      <PurchaseDialog
+        open={open}
+        onOpenChange={setOpen}
+        item={item}
+        wallet={wallet}
+        currencies={CURRENCIES}
+        maxQuantity={item.quantity ? 5 : 1}
+        onConfirm={confirm}
+        onGetMore={(id, missing) => { setWallet((w) => ({ ...w, [id]: w[id] + missing })); toast(`Added ${missing} ${CURRENCIES[id].label} (pretend you bought them)`); }}
+        realMoneyNote="Charged by the App Store. This demo charges nothing."
+      />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/purchase-dialog.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog";
+import {
+  DEFAULT_CURRENCIES, canAfford, formatAmount, isCurrencyPrice, isRealPrice, PriceTag,
+  type Currency, type Price, type Wallet,
+} from "./economy-core";
+import { GameIcon, RarityBadge, rarityStyle, type Rarity, type RarityConfig } from "./game-core";
+
+/* The confirm step of any purchase. Shows the item, a quantity stepper, the
+   total, the balance before and after, and what is missing when the wallet
+   falls short. onConfirm may return a Promise: the dialog shows a busy state,
+   then a success view, or the error with a retry. It never charges anything
+   itself: real-money prices are shown as text and your game calls its store
+   or payment SDK from onConfirm. */
+
+/** Something that can be bought. */
+export type PurchaseItem<T = unknown> = {
+  /** Stable id. */
+  id: string;
+  /** Display name. */
+  name: React.ReactNode;
+  /** Plain-text name for the success message and screen readers. Falls back to `name` when it is a string, else `id`. */
+  label?: string;
+  /** A React node (SVG, sprite) or an image URL. */
+  icon?: React.ReactNode;
+  /** Short text under the name. */
+  description?: React.ReactNode;
+  /** The price, a list of prices (e.g. 50 coins + 2 gems), `{ real: "$4.99" }` or `"free"`. */
+  price: Price | Price[];
+  /** Rarity edge and badge. */
+  rarity?: Rarity;
+  /** Units you get per purchase, e.g. 10 for a bundle of 10 seeds. Shown as "×10". Default 1. */
+  quantity?: number;
+  /** Your own object; comes back in `onConfirm`. */
+  data?: T;
+};
+
+/** Where the purchase is. "idle" shows the question, "pending" a busy button, "success" the result, "error" the message and a retry. */
+export type PurchaseStatus = "idle" | "pending" | "success" | "error";
+
+/** Strings used by PurchaseDialog. `{quantity}`, `{name}`, `{amount}`, `{currency}` and `{units}` are replaced. */
+export type PurchaseDialogLabels = {
+  /** Dialog title. Default "Buy item?". */
+  title: string;
+  /** Dialog title for free items. Default "Claim item?". */
+  claimTitle: string;
+  /** Screen reader description when the item has none. Default "Check the price, then confirm.". */
+  description: string;
+  /** Confirm button. Default "Buy". */
+  confirm: string;
+  /** Confirm button for free items. Default "Claim". */
+  claim: string;
+  /** Cancel button. Default "Cancel". */
+  cancel: string;
+  /** Confirm button after an error. Default "Try again". */
+  retry: string;
+  /** Quantity row label. Default "Quantity". */
+  quantity: string;
+  /** Stepper button names. Default "Fewer" and "More". */
+  decrease: string;
+  increase: string;
+  /** Pill on bundles. Default "×{units}". */
+  units: string;
+  /** Total row label. Default "Total". */
+  total: string;
+  /** Free price. Default "Free". */
+  free: string;
+  /** Before the wallet amount, e.g. "Balance 1,250 → 1,130". Default "Balance". */
+  balance: string;
+  /** Shortfall text. Default "Need {amount} more {currency}". */
+  need: string;
+  /** The Get more button. Default "Get more". */
+  getMore: string;
+  /** Busy text for screen readers. Default "Processing…". */
+  pending: string;
+  /** Title of the success view. Default "Done!". */
+  successTitle: string;
+  /** Success message. Default "Bought {quantity}× {name}". */
+  success: string;
+  /** Success message for free items. Default "Claimed {quantity}× {name}". */
+  claimed: string;
+  /** Close button of the success view. Default "Close". */
+  close: string;
+  /** Shown when onConfirm rejects without a message. Default "Something went wrong. Please try again.". */
+  error: string;
+};
+
+const DEFAULT_LABELS: PurchaseDialogLabels = {
+  title: "Buy item?",
+  claimTitle: "Claim item?",
+  description: "Check the price, then confirm.",
+  confirm: "Buy",
+  claim: "Claim",
+  cancel: "Cancel",
+  retry: "Try again",
+  quantity: "Quantity",
+  decrease: "Fewer",
+  increase: "More",
+  units: "×{units}",
+  total: "Total",
+  free: "Free",
+  balance: "Balance",
+  need: "Need {amount} more {currency}",
+  getMore: "Get more",
+  pending: "Processing…",
+  successTitle: "Done!",
+  success: "Bought {quantity}× {name}",
+  claimed: "Claimed {quantity}× {name}",
+  close: "Close",
+  error: "Something went wrong. Please try again.",
+};
+
+const fill = (tpl: string, vars: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+
+type PurchaseDialogProps<T = unknown> = {
+  /** Open state. Controlled. */
+  open?: boolean;
+  /** Initial open state when uncontrolled. Default false. */
+  defaultOpen?: boolean;
+  /** Called when the dialog asks to open or close. It never asks to close while a purchase is pending. */
+  onOpenChange?: (open: boolean) => void;
+  /** What is being bought. */
+  item: PurchaseItem<T>;
+  /** What the player has. Enables balances and the "not enough" state. Without it the dialog cannot tell and never blocks the button. */
+  wallet?: Wallet;
+  /** Currency definitions by id. Default `DEFAULT_CURRENCIES`. */
+  currencies?: Record<string, Currency>;
+  /** Most purchases at once; the stepper shows when above 1. Ignored (1) for real-money prices. Default 1. */
+  maxQuantity?: number;
+  /** Purchases chosen (not units). Controlled. */
+  quantity?: number;
+  /** Initial quantity when uncontrolled. Default 1. */
+  defaultQuantity?: number;
+  /** Called when the stepper changes. */
+  onQuantityChange?: (quantity: number) => void;
+  /** Called on confirm with the item and the number of purchases. Return a Promise to show busy, then success or error (a rejected Error's message is shown). Nothing is charged by this component: do it here. */
+  onConfirm?: (item: PurchaseItem<T>, quantity: number) => void | Promise<unknown>;
+  /** Drive the state yourself: "idle", "pending", "success" or "error". Default: follows the Promise from `onConfirm`. */
+  status?: PurchaseStatus;
+  /** Message for the "error" state. Default: the rejection message. */
+  error?: React.ReactNode;
+  /** Called when the success view closes (Close button, X, Escape or outside click). */
+  onDone?: () => void;
+  /** Shows a "Get more" button next to each missing amount. Gets the currency id and how much is missing. */
+  onGetMore?: (currencyId: string, missing: number) => void;
+  /** Shown under the total for real-money prices, e.g. "Charged by the App Store". */
+  realMoneyNote?: React.ReactNode;
+  /** Extra content under the item, e.g. stats or a comparison. */
+  renderDetails?: (item: PurchaseItem<T>) => React.ReactNode;
+  /** Optional element that opens the dialog (rendered with `asChild`). */
+  trigger?: React.ReactNode;
+  /** Rarity colours and names. Default `DEFAULT_RARITIES`. */
+  rarities?: Record<string, RarityConfig>;
+  /** Override any built-in string (for translation). */
+  labels?: Partial<PurchaseDialogLabels>;
+  className?: string;
+};
+
+function useControllable<V>(value: V | undefined, defaultValue: V, onChange?: (v: V) => void) {
+  const [inner, setInner] = React.useState(defaultValue);
+  const controlled = value !== undefined;
+  const current = controlled ? (value as V) : inner;
+  const set = React.useCallback((next: V) => {
+    if (!controlled) setInner(next);
+    onChange?.(next);
+  }, [controlled, onChange]);
+  return [current, set] as const;
+}
+
+const scalePrice = (p: Price, q: number): Price => {
+  if (!isCurrencyPrice(p)) return p;
+  return { ...p, amount: p.amount * q, was: p.was != null ? p.was * q : undefined };
+};
+
+function itemText(item: PurchaseItem<unknown>) {
+  return item.label ?? (typeof item.name === "string" ? item.name : item.id);
+}
+
+/** The confirm step of a purchase: item, quantity, total, balance before and after, "need more", busy, success and error states. Charges nothing itself. */
+function PurchaseDialog<T = unknown>({
+  open: openProp, defaultOpen = false, onOpenChange, item, wallet, currencies = DEFAULT_CURRENCIES,
+  maxQuantity = 1, quantity: quantityProp, defaultQuantity = 1, onQuantityChange, onConfirm,
+  status: statusProp, error: errorProp, onDone, onGetMore, realMoneyNote, renderDetails, trigger, rarities, labels: labelsProp, className,
+}: PurchaseDialogProps<T>) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const [open, setOpenState] = useControllable(openProp, defaultOpen, onOpenChange);
+  const prices = Array.isArray(item.price) ? item.price : [item.price];
+  const hasReal = prices.some(isRealPrice);
+  const allFree = prices.every((p) => p === "free");
+  const max = hasReal ? 1 : Math.max(1, Math.floor(maxQuantity));
+  const clamp = (n: number) => Math.min(max, Math.max(1, Math.round(n) || 1));
+  const [qRaw, setQ] = useControllable(quantityProp, defaultQuantity, onQuantityChange);
+  const quantity = clamp(qRaw);
+
+  const [innerStatus, setInnerStatus] = React.useState<PurchaseStatus>("idle");
+  const [innerError, setInnerError] = React.useState<React.ReactNode>(null);
+  const status = statusProp ?? innerStatus;
+  const errorNode = errorProp ?? innerError;
+  const alive = React.useRef(true);
+  const run = React.useRef(0);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  // start every opening from a clean idle state
+  const wasOpen = React.useRef(open);
+  React.useEffect(() => {
+    if (open && !wasOpen.current) {
+      run.current++;
+      setInnerStatus("idle");
+      setInnerError(null);
+      if (quantityProp === undefined) setQ(clamp(defaultQuantity));
+    }
+    wasOpen.current = open;
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // totals
+  const totals = prices.map((p) => scalePrice(p, quantity));
+  const need: Record<string, number> = {};
+  for (const p of totals) if (isCurrencyPrice(p)) need[p.currency] = (need[p.currency] ?? 0) + p.amount;
+  const currencyIds = Object.keys(need);
+  const covered = wallet ? canAfford(totals, wallet) : true;
+  const busy = status === "pending";
+  const done = status === "success";
+  const free = allFree;
+  const units = (item.quantity ?? 1) > 1 ? item.quantity : undefined;
+  const name = itemText(item as PurchaseItem<unknown>);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next && busy) return;
+    if (!next && done) onDone?.();
+    setOpenState(next);
+  };
+
+  const confirm = async () => {
+    if (!covered || busy) return;
+    const my = ++run.current;
+    let result: void | Promise<unknown>;
+    try {
+      result = onConfirm?.(item, quantity);
+    } catch (e) {
+      setInnerError(e instanceof Error && e.message ? e.message : labels.error);
+      setInnerStatus("error");
+      return;
+    }
+    if (result && typeof (result as Promise<unknown>).then === "function") {
+      setInnerStatus("pending");
+      try {
+        await result;
+        if (alive.current && run.current === my) setInnerStatus("success");
+      } catch (e) {
+        if (alive.current && run.current === my) {
+          setInnerError(e instanceof Error && e.message ? e.message : labels.error);
+          setInnerStatus("error");
+        }
+      }
+    } else {
+      setInnerStatus("success");
+    }
+  };
+
+  const step = (dir: 1 | -1, e: React.MouseEvent) => setQ(clamp(quantity + dir * (e.shiftKey ? 10 : 1)));
+  const longPress = useLongPress((dir) => setQ(clamp(quantity + dir * 10)));
+
+  const title = done ? labels.successTitle : free ? labels.claimTitle : labels.title;
+  const successText = fill(free ? labels.claimed : labels.success, { quantity, name });
+  const confirmLabel = status === "error" ? labels.retry : free ? labels.claim : labels.confirm;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent
+        data-slot="purchase-dialog"
+        data-status={status}
+        showCloseButton={!busy}
+        className={cn("cz-purchase", className)}
+        onInteractOutside={(e) => { if (busy) e.preventDefault(); }}
+        onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }}
+      >
+        <div className="cz-purchase__head">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className={cn(!item.description && "cz-sr-only")}>{item.description ?? labels.description}</DialogDescription>
+        </div>
+
+        <div className="cz-purchase__live" aria-live="polite" aria-atomic="true">
+          {done && (
+            <div className="cz-purchase__success">
+              <span className="cz-purchase__pop" style={rarityStyle(item.rarity, rarities)}><GameIcon icon={item.icon} alt="" /></span>
+              <p className="cz-purchase__success-text">{successText}</p>
+            </div>
+          )}
+        </div>
+
+        {!done && (
+          <>
+            <div className="cz-purchase__item" style={rarityStyle(item.rarity, rarities)} data-rarity={item.rarity}>
+              <span className="cz-purchase__icon"><GameIcon icon={item.icon} alt="" /></span>
+              <span className="cz-purchase__info">
+                <span className="cz-purchase__name">{item.name}{units && <span className="cz-purchase__units">{fill(labels.units, { units })}</span>}</span>
+                {item.rarity && <RarityBadge rarity={item.rarity} rarities={rarities} />}
+              </span>
+            </div>
+
+            {renderDetails?.(item)}
+
+            {max > 1 && (
+              <div className="cz-purchase__row" role="group" aria-label={labels.quantity}>
+                <span className="cz-purchase__row-label" aria-hidden>{labels.quantity}</span>
+                <span className="cz-purchase__stepper">
+                  <Button variant="outline" size="icon-sm" aria-label={labels.decrease} disabled={busy || quantity <= 1} onClick={(e) => step(-1, e)} {...longPress(-1)}>
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden><path d="M3 8h10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+                  </Button>
+                  <output className="cz-purchase__qty" aria-live="polite">{quantity}</output>
+                  <Button variant="outline" size="icon-sm" aria-label={labels.increase} disabled={busy || quantity >= max} onClick={(e) => step(1, e)} {...longPress(1)}>
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+                  </Button>
+                </span>
+              </div>
+            )}
+
+            <div className="cz-purchase__row cz-purchase__total" data-free={free || undefined}>
+              <span className="cz-purchase__row-label">{labels.total}</span>
+              <span className="cz-purchase__prices">
+                {free ? <span className="cz-purchase__free">{labels.free}</span> : totals.filter((p) => p !== "free").map((p, i) => (
+                  <PriceTag key={i} price={p} currencies={currencies} wallet={wallet} size="lg" />
+                ))}
+              </span>
+            </div>
+            {hasReal && realMoneyNote != null && <p className="cz-purchase__note">{realMoneyNote}</p>}
+
+            {wallet && currencyIds.length > 0 && (
+              <ul className="cz-purchase__balances">
+                {currencyIds.map((id) => {
+                  const cur = currencies[id] ?? { label: id };
+                  const have = wallet[id] ?? 0;
+                  const lacking = need[id] - have;
+                  return (
+                    <li key={id} className="cz-purchase__balance" data-short={lacking > 0 || undefined}>
+                      <span className="cz-purchase__cur">
+                        <span className="cz-purchase__cur-icon" aria-hidden><GameIcon icon={cur.icon} alt="" /></span>
+                        {cur.label}
+                      </span>
+                      <span className="cz-purchase__amounts">
+                        {labels.balance} <b>{formatAmount(have)}</b>
+                        {lacking <= 0 && <> <span aria-hidden>{"→"}</span><span className="cz-sr-only"> to </span> <b data-after>{formatAmount(have - need[id])}</b></>}
+                      </span>
+                      {lacking > 0 && (
+                        <span className="cz-purchase__need">
+                          <span role="status">{fill(labels.need, { amount: formatAmount(lacking), currency: cur.label })}</span>
+                          {onGetMore && (
+                            <Button variant="reward" size="sm" aria-label={`${labels.getMore} ${cur.label}`} onClick={() => onGetMore(id, lacking)}>{labels.getMore}</Button>
+                          )}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {status === "error" && (
+              <p className="cz-purchase__error" role="alert">{errorNode ?? labels.error}</p>
+            )}
+          </>
+        )}
+
+        <div className="cz-purchase__actions">
+          {done ? (
+            <Button variant="success" onClick={() => handleOpenChange(false)}>{labels.close}</Button>
+          ) : (
+            <>
+              <Button variant="outline" disabled={busy} onClick={() => handleOpenChange(false)}>{labels.cancel}</Button>
+              <Button variant={free ? "reward" : "success"} loading={busy} disabled={!covered} onClick={confirm}>
+                {confirmLabel}
+                {busy && <span className="cz-sr-only"> {labels.pending}</span>}
+              </Button>
+            </>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Holding a stepper button for 500 ms steps by 10 once (click is then ignored). */
+function useLongPress(onLong: (dir: 1 | -1) => void) {
+  const timer = React.useRef(0);
+  const fired = React.useRef(false);
+  const cb = React.useRef(onLong);
+  cb.current = onLong;
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (dir: 1 | -1) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse") return; // mouse users have Shift+click
+      fired.current = false;
+      timer.current = window.setTimeout(() => { fired.current = true; cb.current(dir); }, 500);
+    },
+    onPointerUp: () => window.clearTimeout(timer.current),
+    onPointerLeave: () => window.clearTimeout(timer.current),
+    onPointerCancel: () => window.clearTimeout(timer.current),
+    onClickCapture: (e: React.MouseEvent) => { if (fired.current) { fired.current = false; e.stopPropagation(); e.preventDefault(); } },
+    onContextMenu: (e: React.MouseEvent) => { if (fired.current) e.preventDefault(); },
+  });
+}
+
+export { PurchaseDialog };
+export type { PurchaseDialogProps };
+```
+
+## Shop
+
+An in-game store grid: category tabs, a featured deal row with countdowns, discounts, low stock, sold-out and owned states, a wallet check that greys out what the player cannot afford, and currency packs for real money. It only draws the shop. Your game keeps the wallet and the stock, and charges the player from the `onBuy` event.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/shop/
+
+Install: `npx shadcn@latest add @cozy/shop`
+
+### Usage
+
+```tsx
+import { Shop } from "@/components/ui/shop"
+import { spend } from "@/components/ui/economy-core"
+
+const [wallet, setWallet] = useState({ coin: 1250, gem: 40 })
+
+<Shop
+  title="General store"
+  wallet={wallet}
+  items={[
+    { id: "rice", name: "Rice seeds", icon: <Grain />, price: { currency: "coin", amount: 20 } },
+    { id: "moon", name: "Moon gem", icon: <Gem />, price: { currency: "gem", amount: 25 }, rarity: "legendary", stock: 3 },
+  ]}
+  onBuy={(item) => setWallet((w) => spend(w, item.price) ?? w)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| items | `ShopItem<T>[]` | – | { id, name, label?, icon?, description?, price, rarity?, category?, badge?, discount?, stock?, soldOut?, owned?, limit?, endsAt?, featured?, kind?, amount?, bonus?, tag?, disabled?, data? }. `price` is a `Price` or an array of prices that are all paid. `icon` is a React node or an image URL. |
+| wallet | `Wallet` | – | What the player has. Items the wallet cannot cover get a red price and a disabled Buy button (the card stays selectable). Without it nothing is greyed out. |
+| currencies | `Record<string, Currency>` | `DEFAULT_CURRENCIES` | Names and icons of your currencies (coins and gems by default). |
+| categories | `{ id, label, icon? }[]` | – | Tabs. An "All" tab is added first. Items match by `category`. |
+| category / defaultCategory / onCategoryChange | `string / string / (id) => void` | `"all"` | Control the open tab. Use "all" for the first tab. |
+| allLabel | `ReactNode` | `"All"` | Text of the first tab. |
+| onBuy | `(item) => void` | – | Buy was pressed. Only called for items that can be bought (not sold out, owned, disabled or too expensive). Takes the money in your game. |
+| onSelect | `(item) => void` | – | The card body was clicked or Enter was pressed on it, e.g. to open details. Works for every item. If you do not set it, clicking the card buys. |
+| title / headerEnd | `ReactNode` | – | Header text and a slot at its end, e.g. a `CurrencyBar`. |
+| refreshAt | `number` | – | Epoch ms of the next stock refresh. The header shows "New stock in 3h 12m" until then. |
+| item.endsAt | `number` | – | Epoch ms when a deal ends. The card counts down and hides the countdown once the time has passed. |
+| cardSize / columns | `number` | `168 / auto` | Minimum card width in px (cards grow to fill the row), or a fixed column count (it falls back to `cardSize` on narrow containers). Cards in a row share one height. |
+| lowStock | `number` | `5` | Shows "3 left" when `stock` is at or below this. |
+| sort | `(a, b) => number` | `items order` | Sort function for the featured row and the grid. |
+| renderItem | `(item, state) => ReactNode` | – | Replace the inside of the card body. `state` is { soldOut, owned, affordable, canBuy, lowStock, featured }. Keep it non-interactive; the price and Buy button stay. |
+| labels | `Partial<ShopLabels>` | `English` | buy, soldOut, owned, all, free, left(n), newStockIn(time), endsIn(time), bonus(bonus), discount(percent), notEnough. |
+| emptyText / rarities / label | `ReactNode / Record<string, RarityConfig> / string` | `"Nothing for sale right now"` | Empty message, your own rarity set, and the accessible name of the list (defaults to the title). |
+
+The Buy button reads "Buy" with the price shown above it. Real-money prices and free items put the price (or "Free") on the button instead, so a pack always says what it will charge.
+
+Cards use a roving tabindex: Tab enters the grid once, arrow keys, Home and End move between cards, Enter buys or selects. Sold-out and owned cards say so to screen readers. Announcing a purchase (toast, aria-live) is up to your game.
+
+Cozy UI never charges real money. For `{ real: "$4.99" }` items, call your store SDK (App Store, Google Play, Stripe) from `onBuy`.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { CurrencyBar } from "@/components/ui/currency-bar";
+import { spend, type Wallet } from "@/components/ui/economy-core";
+import { Shop, type ShopItem } from "@/components/ui/shop";
+import { STORE_CATEGORIES, storeItems, type StoreData } from "./shop-data";
+
+export default function Demo() {
+  const [items, setItems] = React.useState<ShopItem<StoreData>[]>(() => storeItems(Date.now()));
+  const [wallet, setWallet] = React.useState<Wallet>({ coin: 1250, gem: 40 });
+  const [refreshAt] = React.useState(() => Date.now() + 3 * 3_600_000 + 12 * 60_000);
+
+  const buy = (item: ShopItem<StoreData>) => {
+    const next = spend(wallet, item.price);
+    if (!next) return;
+    setWallet(next);
+    setItems((all) => all.map((i) => (i.id !== item.id ? i : { ...i, owned: i.data?.once ? true : i.owned, stock: i.stock != null ? i.stock - 1 : i.stock })));
+    toast.success(`Bought ${item.label ?? String(item.name)}`);
+  };
+
+  return (
+    <Shop
+      title="Village general store"
+      items={items}
+      wallet={wallet}
+      categories={STORE_CATEGORIES}
+      refreshAt={refreshAt}
+      onBuy={buy}
+      headerEnd={
+        <div className="flex flex-wrap items-center gap-3">
+          <CurrencyBar wallet={wallet} size="sm" />
+          <Button size="sm" variant="outline" onClick={() => setWallet((w) => ({ ...w, coin: (w.coin ?? 0) + 500 }))}>+500 coins</Button>
+        </div>
+      }
+    />
+  );
+}
+```
+
+### Source (components/ui/shop.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { canAfford, formatAmount, isRealPrice, priceLabel, PriceTag, DEFAULT_CURRENCIES, type Currency, type Price, type Wallet } from "./economy-core";
+import { formatDuration, GameIcon, RarityBadge, rarityStyle, useNow, type Rarity, type RarityConfig } from "./game-core";
+
+/* An in-game store: a grid of item cards with category tabs, featured deals,
+   countdowns, discounts, sold-out / owned states and currency packs. It only
+   draws the shop. The game owns the wallet and stock, and charges the player
+   (or real money) from the `onBuy` event. */
+
+export type ShopItem<T = unknown> = {
+  /** Stable id. */
+  id: string;
+  /** Display name. */
+  name: React.ReactNode;
+  /** Plain-text name for accessible labels. Defaults to `name` when it is a string, else the id. */
+  label?: string;
+  /** A React node (SVG, sprite) or an image URL. */
+  icon?: React.ReactNode;
+  /** Short text under the name (two lines are shown, the rest is cut). */
+  description?: React.ReactNode;
+  /** What it costs: one price, or several that are all paid, e.g. `[{ currency: "coin", amount: 50 }, { currency: "gem", amount: 2 }]`. Use `{ real: "$4.99" }` for real money and "free" for gifts. */
+  price: Price | Price[];
+  /** Tints the card and shows a rarity badge. */
+  rarity?: Rarity;
+  /** Category id; matches an entry of `categories`. Items without one only show in the "All" tab. */
+  category?: string;
+  /** A small corner tag, e.g. "New". */
+  badge?: React.ReactNode;
+  /** Percent off, shown as "-20%". The price itself comes from `price` (use `was` there to strike out the old price). */
+  discount?: number;
+  /** Units left. 0 means sold out; a small number shows "3 left" (see `lowStock`). */
+  stock?: number;
+  /** Marks the item as sold out regardless of `stock`. */
+  soldOut?: boolean;
+  /** For one-time items the player already has. Shows "Owned" and blocks buying. */
+  owned?: boolean;
+  /** Purchase limit as text, e.g. "1 per day". */
+  limit?: string;
+  /** When a deal ends (epoch ms). The card shows a live countdown until then; the countdown is hidden once the time has passed. */
+  endsAt?: number;
+  /** Shows the item as a wide card in a row above the grid. */
+  featured?: boolean;
+  /** "pack" draws a currency pack (big amount, bonus ribbon, price button). Default "item". */
+  kind?: "item" | "pack";
+  /** Packs: how much the pack gives, shown big as "×500". */
+  amount?: number;
+  /** Packs: the bonus, shown on a ribbon, e.g. "+20%". */
+  bonus?: React.ReactNode;
+  /** A ribbon across the top of the card, e.g. "Best value". */
+  tag?: React.ReactNode;
+  /** Blocks buying (the card stays selectable and dimmed), e.g. while a level requirement is not met. */
+  disabled?: boolean;
+  /** Anything your game needs; passed back in callbacks. */
+  data?: T;
+};
+
+export type ShopCategory = {
+  /** Stable id, matches `ShopItem.category`. */
+  id: string;
+  /** Tab text. */
+  label: React.ReactNode;
+  /** A React node or an image URL shown before the label. */
+  icon?: React.ReactNode;
+};
+
+/** What `renderItem` gets to know about the card. */
+export type ShopItemState = {
+  /** The item is sold out (`soldOut` or `stock` is 0). */
+  soldOut: boolean;
+  /** The item is owned. */
+  owned: boolean;
+  /** The wallet covers the price (true when no wallet is given). */
+  affordable: boolean;
+  /** Not sold out, not owned, not disabled, and affordable. */
+  canBuy: boolean;
+  /** Stock is at or under `lowStock`. */
+  lowStock: boolean;
+  /** The card is in the featured row. */
+  featured: boolean;
+};
+
+/** Every built-in string. Pass only the ones you change. */
+export type ShopLabels = {
+  /** Default "Buy". */
+  buy: string;
+  /** Default "Sold out". */
+  soldOut: string;
+  /** Default "Owned". */
+  owned: string;
+  /** Default "All". */
+  all: string;
+  /** Text on the buy button for free items. Default "Free". */
+  free: string;
+  /** Stock text. Default `${n} left`. */
+  left: (n: number) => string;
+  /** Header text; `time` is like "3h 12m". Default `New stock in ${time}`. */
+  newStockIn: (time: string) => string;
+  /** Deal countdown text. Default `Ends in ${time}`. */
+  endsIn: (time: string) => string;
+  /** Ribbon text for a pack bonus. Default `${bonus} bonus`. */
+  bonus: (bonus: React.ReactNode) => React.ReactNode;
+  /** Screen reader text for the discount. Default `${n}% off`. */
+  discount: (percent: number) => string;
+  /** Screen reader text when the wallet is short. Default "not enough". */
+  notEnough: string;
+};
+
+const DEFAULT_LABELS: ShopLabels = {
+  buy: "Buy",
+  soldOut: "Sold out",
+  owned: "Owned",
+  all: "All",
+  free: "Free",
+  left: (n) => `${n} left`,
+  newStockIn: (t) => `New stock in ${t}`,
+  endsIn: (t) => `Ends in ${t}`,
+  bonus: (b) => <>{b} bonus</>,
+  discount: (n) => `${n}% off`,
+  notEnough: "not enough",
+};
+
+type ShopProps<T> = Omit<React.ComponentProps<"div">, "children" | "title" | "onSelect"> & {
+  /** What is for sale. */
+  items: ShopItem<T>[];
+  /** What the player has, e.g. `{ coin: 1250, gem: 40 }`. With it, items the player cannot pay for show a red price and a disabled Buy button. Without it, nothing is greyed out. */
+  wallet?: Wallet;
+  /** Names and icons of your currencies. Default coins and gems. */
+  currencies?: Record<string, Currency>;
+  /** Category tabs. Items match by `category`. An "All" tab is added in front. */
+  categories?: ShopCategory[];
+  /** Text of the first tab. Default "All". */
+  allLabel?: React.ReactNode;
+  /** Controlled category id ("all" for the first tab). */
+  category?: string;
+  /** Starting category when uncontrolled. Default "all". */
+  defaultCategory?: string;
+  /** Called with the new category id when a tab is chosen. */
+  onCategoryChange?: (id: string) => void;
+  /** The Buy button was pressed (or Enter, or a card click when `onSelect` is not set). Only fires for items that can be bought. */
+  onBuy?: (item: ShopItem<T>) => void;
+  /** The card body was clicked or Enter was pressed on it, e.g. to open details. Also works for sold-out and unaffordable items. */
+  onSelect?: (item: ShopItem<T>) => void;
+  /** Shop title. */
+  title?: React.ReactNode;
+  /** When the stock refreshes (epoch ms). The header shows "New stock in 3h 12m" until then. */
+  refreshAt?: number;
+  /** A slot at the end of the header, e.g. a `CurrencyBar`. */
+  headerEnd?: React.ReactNode;
+  /** Shown when no item matches. Default "Nothing for sale right now". */
+  emptyText?: React.ReactNode;
+  /** Minimum card width in px; cards grow to fill the row. Default 168. */
+  cardSize?: number;
+  /** A fixed number of columns instead of fitting as many as `cardSize` allows. */
+  columns?: number;
+  /** Shows "N left" when stock is at or below this number. Default 5. */
+  lowStock?: number;
+  /** Sort the items (the featured row and the grid each keep this order). Default: the order of `items`. */
+  sort?: (a: ShopItem<T>, b: ShopItem<T>) => number;
+  /** Your own rarity set. */
+  rarities?: Record<string, RarityConfig>;
+  /** Replace what is inside a card's clickable body (art, name, text). Keep it non-interactive; the price and Buy button stay. */
+  renderItem?: (item: ShopItem<T>, state: ShopItemState) => React.ReactNode;
+  /** Replace built-in strings (localisation). */
+  labels?: Partial<ShopLabels>;
+  /** Accessible name of the item list. Defaults to the title, else "Shop". */
+  label?: string;
+};
+
+const plain = (i: ShopItem<unknown>) => i.label ?? (typeof i.name === "string" ? i.name : i.id);
+
+const ClockIcon = () => (
+  <svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 4.5V8l2.2 1.5" />
+  </svg>
+);
+
+/** Text that counts down to `endsAt` on its own (only this node re-renders). Renders nothing once the time has passed. */
+function Countdown({ endsAt, format, className }: { endsAt: number; format: (time: string) => React.ReactNode; className?: string }) {
+  const now = useNow(1000, true);
+  const left = endsAt - now;
+  if (left <= 0) return null;
+  return <span className={className}><ClockIcon /> <span>{format(formatDuration(left, "short"))}</span></span>;
+}
+
+function Shop<T = unknown>({
+  items, wallet, currencies = DEFAULT_CURRENCIES, categories, allLabel, category: categoryProp, defaultCategory = "all", onCategoryChange,
+  onBuy, onSelect, title, refreshAt, headerEnd, emptyText = "Nothing for sale right now", cardSize = 168, columns, lowStock = 5, sort,
+  rarities, renderItem, labels: labelsProp, label, className, style, ...props
+}: ShopProps<T>) {
+  const L = { ...DEFAULT_LABELS, ...labelsProp };
+  const uid = React.useId();
+  const [catInner, setCatInner] = React.useState(defaultCategory);
+  const category = categoryProp !== undefined ? categoryProp : catInner;
+  const [focus, setFocus] = React.useState(0);
+  const [cols, setCols] = React.useState({ main: 3, featured: 2 });
+  const mainRef = React.useRef<HTMLDivElement>(null);
+  const featRef = React.useRef<HTMLDivElement>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  const setCategory = (id: string) => {
+    if (categoryProp === undefined) setCatInner(id);
+    setFocus(0);
+    onCategoryChange?.(id);
+  };
+
+  const shown = items.filter((i) => category === "all" || i.category === category);
+  const ordered = sort ? [...shown].sort(sort) : shown;
+  const featured = ordered.filter((i) => i.featured);
+  const regular = ordered.filter((i) => !i.featured);
+  const all = [...featured, ...regular];
+  const nf = featured.length;
+
+  React.useEffect(() => {
+    const count = (el: HTMLElement | null, fallback: number) => (el ? Math.max(1, getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length) : fallback);
+    const measure = () => setCols((c) => {
+      const next = { main: count(mainRef.current, c.main), featured: count(featRef.current, c.featured) };
+      return next.main === c.main && next.featured === c.featured ? c : next;
+    });
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const el of [mainRef.current, featRef.current]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [nf, regular.length, columns, cardSize]);
+
+  const focusPos = (p: number) => {
+    const n = Math.max(0, Math.min(all.length - 1, p));
+    setFocus(n);
+    rootRef.current?.querySelector<HTMLElement>(`[data-pos="${n}"]`)?.focus();
+  };
+  const onGridKeyDown = (e: React.KeyboardEvent) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || all.length === 0) return;
+    const cur = Math.min(focus, all.length - 1);
+    let next: number | null = null;
+    if (e.key === "ArrowLeft") next = cur - 1;
+    else if (e.key === "ArrowRight") next = cur + 1;
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const dir = e.key === "ArrowDown" ? 1 : -1;
+      if (cur < nf) {
+        // in the featured row
+        if (dir === 1) next = cur + cols.featured < nf ? cur + cols.featured : regular.length > 0 ? nf + Math.min(cur % cols.featured, regular.length - 1) : cur;
+        else next = cur - cols.featured >= 0 ? cur - cols.featured : cur;
+      } else {
+        const i = cur - nf;
+        const t = i + dir * cols.main;
+        if (t < 0) next = nf > 0 ? Math.min(i, nf - 1) : cur;
+        else next = nf + Math.min(t, regular.length - 1);
+      }
+    } else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = all.length - 1;
+    if (next == null) return;
+    e.preventDefault();
+    focusPos(next);
+  };
+
+  const tabs: ShopCategory[] = categories?.length ? [{ id: "all", label: allLabel ?? L.all }, ...categories] : [];
+  const onTabKeyDown = (e: React.KeyboardEvent) => {
+    const i = Math.max(0, tabs.findIndex((t) => t.id === category));
+    const map: Record<string, number> = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    const n = (map[e.key] + tabs.length) % tabs.length;
+    setCategory(tabs[n].id);
+    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>(`[data-tab="${tabs[n].id}"]`)?.focus());
+  };
+
+  const name = label ?? (typeof title === "string" ? title : "Shop");
+
+  const renderCard = (item: ShopItem<T>, pos: number, isFeatured: boolean) => {
+    const plist = Array.isArray(item.price) ? item.price : [item.price];
+    const real = plist.find(isRealPrice);
+    const isFree = plist.every((p) => p === "free");
+    const soldOut = !!item.soldOut || item.stock === 0;
+    const owned = !!item.owned;
+    const affordable = wallet === undefined || canAfford(item.price, wallet);
+    const canBuy = !soldOut && !owned && !item.disabled && affordable;
+    const low = item.stock != null && item.stock > 0 && item.stock <= lowStock;
+    const isPack = item.kind === "pack";
+    const state: ShopItemState = { soldOut, owned, affordable, canBuy, lowStock: low, featured: isFeatured };
+    const n = plain(item);
+    const priceText = plist.map((p) => priceLabel(p, currencies)).join(" + ");
+    const roving = pos === Math.min(focus, all.length - 1) ? 0 : -1;
+    const buyHere = () => { if (canBuy) onBuy?.(item); };
+    const onBody = () => { if (onSelect) onSelect(item); else buyHere(); };
+    const buttonText = real ? real.real : isFree ? L.free : L.buy;
+    const off = item.discount != null && item.discount > 0;
+
+    return (
+      <div role="listitem" key={item.id} className="cz-shop__cell">
+        <div
+          className="cz-shop__item"
+          data-featured={isFeatured || undefined}
+          data-kind={isPack ? "pack" : "item"}
+          data-sold-out={soldOut || undefined}
+          data-owned={owned || undefined}
+          data-short={!affordable || undefined}
+          data-disabled={item.disabled || undefined}
+          data-rarity={item.rarity}
+          data-has-tag={item.tag != null || undefined}
+          style={rarityStyle(item.rarity, rarities)}
+        >
+          <button type="button" className="cz-shop__body" data-pos={pos} tabIndex={roving} onFocus={() => setFocus(pos)} onClick={onBody}>
+            {renderItem ? renderItem(item, state) : (
+              <>
+                <span className="cz-shop__art"><GameIcon icon={item.icon} alt="" /></span>
+                <span className="cz-shop__text">
+                  {isPack && item.amount != null && <span className="cz-shop__amount">×{formatAmount(item.amount)}</span>}
+                  <span className="cz-shop__name">{item.name}</span>
+                  {item.description != null && <span className="cz-shop__desc">{item.description}</span>}
+                  {!isPack && item.rarity && <RarityBadge rarity={item.rarity} rarities={rarities} className="cz-shop__rarity" />}
+                  {(low || item.limit || item.endsAt != null) && (
+                    <span className="cz-shop__meta">
+                      {low && <span className="cz-shop__stock">{L.left(item.stock as number)}</span>}
+                      {item.limit && <span className="cz-shop__limit">{item.limit}</span>}
+                      {item.endsAt != null && <Countdown endsAt={item.endsAt} format={L.endsIn} className="cz-shop__deal" />}
+                    </span>
+                  )}
+                </span>
+              </>
+            )}
+            {(soldOut || owned) && <span className="cz-sr-only">, {soldOut ? L.soldOut : L.owned}</span>}
+            {off && <span className="cz-sr-only">, {L.discount(item.discount as number)}</span>}
+            {item.badge != null && <span className="cz-shop__badge">{item.badge}</span>}
+            {(off || item.bonus != null) && (
+              <span className="cz-shop__flags">
+                {off && <span className="cz-shop__discount" aria-hidden>-{item.discount}%</span>}
+                {item.bonus != null && <span className="cz-shop__bonus">{L.bonus(item.bonus)}</span>}
+              </span>
+            )}
+          </button>
+          {item.tag != null && <span className="cz-shop__ribbon">{item.tag}</span>}
+          <div className="cz-shop__foot">
+            {soldOut ? (
+              <span className="cz-shop__state" data-state="sold-out">{L.soldOut}</span>
+            ) : owned ? (
+              <span className="cz-shop__state" data-state="owned">
+                <svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+                {L.owned}
+              </span>
+            ) : (
+              <>
+                {!real && !isFree && (
+                  <span className="cz-shop__price" aria-hidden>
+                    {plist.map((p, i) => <PriceTag key={i} price={p} currencies={currencies} wallet={wallet} freeLabel={L.free} />)}
+                  </span>
+                )}
+                <Button
+                  size="sm"
+                  variant={real ? "reward" : "success"}
+                  className="cz-shop__buy"
+                  disabled={!canBuy}
+                  tabIndex={roving}
+                  aria-label={`${L.buy} ${n}, ${priceText}${!affordable ? `, ${L.notEnough}` : ""}`}
+                  onClick={buyHere}
+                >
+                  {real?.was != null && <s className="cz-shop__was">{real.was}</s>}
+                  {buttonText}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const gridStyle = columns ? ({ "--cols": columns } as React.CSSProperties) : undefined;
+  const panelProps = tabs.length ? { role: "tabpanel", id: `${uid}-panel`, "aria-labelledby": `${uid}-tab-${category}` } : {};
+
+  return (
+    <div ref={rootRef} data-slot="shop" className={cn("cz-shop", className)} style={{ "--card": `${cardSize}px`, ...style } as React.CSSProperties} {...props}>
+      {(title != null || refreshAt != null || headerEnd != null) && (
+        <div className="cz-shop__head">
+          {title != null && <div className="cz-shop__title">{title}</div>}
+          {refreshAt != null && <Countdown endsAt={refreshAt} format={L.newStockIn} className="cz-shop__refresh" />}
+          {headerEnd != null && <div className="cz-shop__head-end">{headerEnd}</div>}
+        </div>
+      )}
+      {tabs.length > 0 && (
+        <div className="cz-shop__tabs" role="tablist" aria-label={`${name} categories`} onKeyDown={onTabKeyDown}>
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`${uid}-tab-${t.id}`}
+              data-tab={t.id}
+              aria-selected={category === t.id}
+              aria-controls={`${uid}-panel`}
+              tabIndex={category === t.id ? 0 : -1}
+              className="cz-shop__tab"
+              onClick={() => setCategory(t.id)}
+            >
+              {t.icon != null && <span className="cz-shop__tab-icon"><GameIcon icon={t.icon} alt="" /></span>}
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="cz-shop__panel" {...panelProps} onKeyDown={onGridKeyDown}>
+        {nf > 0 && (
+          <div ref={featRef} role="list" aria-label={`${name}, featured`} className="cz-shop__featured">
+            {featured.map((it, i) => renderCard(it, i, true))}
+          </div>
+        )}
+        {regular.length > 0 && (
+          <div ref={mainRef} role="list" aria-label={name} className="cz-shop__grid" data-fixed={columns ? "" : undefined} style={gridStyle}>
+            {regular.map((it, i) => renderCard(it, nf + i, false))}
+          </div>
+        )}
+        {all.length === 0 && <div className="cz-shop__empty">{emptyText}</div>}
+      </div>
+    </div>
+  );
+}
+
+export { Shop, DEFAULT_LABELS as DEFAULT_SHOP_LABELS };
+export type { ShopProps };
+```
+
+## Perk Picker
+
+A "Level up! Pick one" screen: a few perk cards pop in, the player chooses one and confirms. Rarity colours the card edge, upgrades show "Lv 2 → 3" or "New", and the game can offer rerolls and a skip. Cards are a row on wide containers and a vertical list on narrow ones. Controlled or uncontrolled, with radiogroup keyboard support.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/perk-picker/
+
+Install: `npx shadcn@latest add @cozy/perk-picker`
+
+### Usage
+
+```tsx
+import { PerkPicker, type Perk } from "@/components/ui/perk-picker"
+
+const perks: Perk[] = [
+  { id: "paddy", name: "Wider paddy", icon: <PaddyIcon />, rarity: "common", level: 1, maxLevel: 5, description: "Every plot grows bigger." },
+  { id: "net", name: "Lucky net", icon: "/icons/net.png", rarity: "rare", description: "Golden carp swim by." },
+]
+
+<PerkPicker
+  title="Level up!"
+  perks={perks}
+  rerolls={2}
+  onReroll={() => setPerks(drawPerks())}
+  onSkip={() => addCoins(50)}
+  skipLabel="Skip, +50 coins"
+  onConfirm={(perk) => applyPerk(perk.id)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| perks | `Perk<T>[]` | – | { id, name, label?, icon?, description?, rarity?, tags?, level?, maxLevel?, stats?, locked?, data? }. `icon` is a React node or an image URL. A new array with different ids replays the reveal. |
+| value / defaultValue / onValueChange | `string \| null / (id, perk) => void` | `null` | The chosen perk id. Arrow keys, click and tap change it. |
+| onConfirm / confirmLabel | `(perk) => void / ReactNode` | `"Take it"` | Setting onConfirm shows the confirm button. Double-click and Enter on a card confirm too. |
+| title / subtitle | `ReactNode` | `"Pick a perk"` | Heading and the line under it. |
+| rerolls / onReroll | `number / () => void` | – | Shows "Reroll (2)"; disabled at 0. The game decides the new perks and passes a new `perks` array. |
+| onSkip / skipLabel | `() => void / ReactNode` | `"Skip"` | A secondary way out, e.g. "Skip, +50 coins". |
+| variant | `"cards" \| "list"` | `auto` | Auto uses cards when the container is at least 560px wide and a list below that. |
+| renderPerk | `(perk, { selected, locked, index }) => ReactNode` | – | Replace the inside of a card; frame, selection and keyboard stay. |
+| rarities | `Record<string, { label, color }>` | `DEFAULT_RARITIES` | Your own rarity names and colours. |
+| labels | `Partial<PerkPickerLabels>` | `English` | title, new, upgrade ("Lv {from} → {to}"), max, confirm, reroll, skip, chosen ("{name} chosen"), locked, empty. |
+
+Keyboard: the cards are a radio group. Arrow keys, Home and End move and select, Space selects, Enter selects and confirms. The choice is announced through a polite live region.
+
+The picker holds no rules. After a reroll or a confirm, pass a new `perks` array; an uncontrolled choice that is no longer offered is cleared.
+
+Reduced motion removes the staggered pop-in.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { toast } from "sonner";
+import { PerkPicker } from "@/components/ui/perk-picker";
+import { FIRST_THREE, draw } from "./perks-data";
+
+export default function Demo() {
+  const [perks, setPerks] = React.useState(FIRST_THREE);
+  const [rerolls, setRerolls] = React.useState(2);
+  return (
+    <PerkPicker
+      title="Level up!"
+      subtitle="Pick one perk for your village."
+      perks={perks}
+      rerolls={rerolls}
+      onReroll={() => { setRerolls((r) => r - 1); setPerks(draw(3, perks.map((p) => p.id))); }}
+      onSkip={() => toast("Skipped, +50 coins")}
+      skipLabel="Skip, +50 coins"
+      onConfirm={(perk) => { toast.success(`Picked ${typeof perk.name === "string" ? perk.name : perk.id}`); setPerks(draw(3)); setRerolls(2); }}
+    />
+  );
+}
+```
+
+### Source (components/ui/perk-picker.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { GameIcon, RarityBadge, rarityStyle, type ItemStat, type Rarity, type RarityConfig } from "./game-core";
+
+/* "Level up! Pick one": a reveal of a few perk cards, one is chosen and
+   confirmed. The game owns the offers and the rules; this only shows them. */
+
+/** One perk offered to the player. */
+export type Perk<T = unknown> = {
+  /** Stable id. Used for `value` and returned in callbacks. */
+  id: string;
+  /** Display name. */
+  name: React.ReactNode;
+  /** Plain-text name for aria. Falls back to `name` when it is a string, else the id. */
+  label?: string;
+  /** A React node (SVG, sprite, <img>) or an image URL. */
+  icon?: React.ReactNode;
+  /** What the perk does. */
+  description?: React.ReactNode;
+  /** Colours the card edge and shows a badge. */
+  rarity?: Rarity;
+  /** Small chips, e.g. "Farming". */
+  tags?: string[];
+  /** Level the player has now. 0 or missing shows "New"; with `level` the card says "Lv 2 → 3". */
+  level?: number;
+  /** Highest level. A perk at its max shows "Max". Setting it (or `level`) turns the level line on. */
+  maxLevel?: number;
+  /** Stat lines, e.g. `{ label: "Yield", value: "+10%" }`. */
+  stats?: ItemStat[];
+  /** The perk cannot be picked. A string is shown as the reason. */
+  locked?: boolean | string;
+  /** Your own object; passed back in every callback. */
+  data?: T;
+};
+
+/** What `renderPerk` is told about a card. */
+export type PerkState = {
+  /** This card is the chosen one. */
+  selected: boolean;
+  /** This card cannot be picked. */
+  locked: boolean;
+  /** Position in `perks`, from 0. */
+  index: number;
+};
+
+/** Every built-in string. `{name}`, `{from}`, `{to}` and `{count}` are replaced. */
+export type PerkPickerLabels = {
+  /** Default "Pick a perk". */
+  title: string;
+  /** Level line of a perk the player does not have. Default "New". */
+  new: string;
+  /** Level line of an upgrade. Default "Lv {from} → {to}". */
+  upgrade: string;
+  /** Level line of a perk at max level. Default "Max". */
+  max: string;
+  /** Default "Take it". */
+  confirm: string;
+  /** Default "Reroll". The remaining count is added as "Reroll (2)". */
+  reroll: string;
+  /** Default "Skip". */
+  skip: string;
+  /** Spoken when a card is chosen. Default "{name} chosen". */
+  chosen: string;
+  /** Shown on a locked card without a reason. Default "Locked". */
+  locked: string;
+  /** Shown when `perks` is empty. Default "No perks to offer." */
+  empty: string;
+};
+
+const DEFAULT_LABELS: PerkPickerLabels = {
+  title: "Pick a perk", new: "New", upgrade: "Lv {from} → {to}", max: "Max", confirm: "Take it",
+  reroll: "Reroll", skip: "Skip", chosen: "{name} chosen", locked: "Locked", empty: "No perks to offer.",
+};
+
+const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const plainName = (p: Perk<any>) => p.label ?? (typeof p.name === "string" ? p.name : p.id);
+const isLocked = (p: Perk<any>) => !!p.locked;
+
+type PerkPickerProps<T = unknown> = Omit<React.ComponentProps<"div">, "title" | "defaultValue" | "onChange"> & {
+  /** The offers. A new array with different ids replays the reveal (use it after a reroll). */
+  perks: Perk<T>[];
+  /** Chosen perk id (controlled). */
+  value?: string | null;
+  /** Initially chosen perk id (uncontrolled). Default none. */
+  defaultValue?: string | null;
+  /** Called when the choice changes, with the id (null when it is cleared). */
+  onValueChange?: (id: string | null, perk: Perk<T> | null) => void;
+  /** Called to confirm the chosen perk: Confirm button, double-click, or Enter on a card. Setting it shows the Confirm button. */
+  onConfirm?: (perk: Perk<T>) => void;
+  /** Confirm button text. Default "Take it". */
+  confirmLabel?: React.ReactNode;
+  /** Heading. Default "Pick a perk". */
+  title?: React.ReactNode;
+  /** Line under the heading. */
+  subtitle?: React.ReactNode;
+  /** Rerolls left. Shows "Reroll (2)"; disabled at 0. Without it the button shows only when `onReroll` is set. */
+  rerolls?: number;
+  /** Called by the Reroll button. The game should pass a new `perks` array. Setting it shows the button. */
+  onReroll?: () => void;
+  /** Called by the Skip button (e.g. take coins instead). Setting it shows the button. */
+  onSkip?: () => void;
+  /** Skip button text, e.g. "Skip, +50 coins". Default "Skip". */
+  skipLabel?: React.ReactNode;
+  /** "cards" forces a row of tall cards, "list" forces a vertical list. Default: cards when the container is wide, list when narrow. */
+  variant?: "cards" | "list";
+  /** Your own rarity colours and names. Default DEFAULT_RARITIES. */
+  rarities?: Record<string, RarityConfig>;
+  /** Replaces the inside of a card (icon, name, text). The frame, selection and keyboard stay. */
+  renderPerk?: (perk: Perk<T>, state: PerkState) => React.ReactNode;
+  /** Override built-in text for translation. */
+  labels?: Partial<PerkPickerLabels>;
+};
+
+function CheckMark() {
+  return (
+    <span className="cz-perks__check" aria-hidden>
+      <svg viewBox="0 0 24 24"><path d="m5.5 12.8 4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
+/** Choose one perk out of a few offers: reveal, select, optional reroll, skip and confirm. */
+function PerkPicker<T = unknown>({
+  perks, value, defaultValue = null, onValueChange, onConfirm, confirmLabel, title, subtitle, rerolls, onReroll, onSkip, skipLabel,
+  variant, rarities, renderPerk, labels: labelsProp, className, ...props
+}: PerkPickerProps<T>) {
+  const L = { ...DEFAULT_LABELS, ...labelsProp };
+  const uid = React.useId();
+  const [inner, setInner] = React.useState<string | null>(defaultValue);
+  const controlled = value !== undefined;
+  const selectedId = controlled ? value : inner;
+  const selected = perks.find((p) => p.id === selectedId) ?? null;
+  const [announce, setAnnounce] = React.useState("");
+  const cardRefs = React.useRef(new Map<string, HTMLElement>());
+  const revealKey = perks.map((p) => p.id).join("\u0001");
+
+  // A new offer set drops a choice that is no longer on the table.
+  React.useEffect(() => {
+    if (!controlled && inner != null && !perks.some((p) => p.id === inner)) setInner(null);
+  }, [revealKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const select = (perk: Perk<T>) => {
+    if (isLocked(perk) || perk.id === selectedId) return;
+    if (!controlled) setInner(perk.id);
+    onValueChange?.(perk.id, perk);
+    setAnnounce(fill(L.chosen, { name: plainName(perk) }));
+  };
+  const confirm = (perk: Perk<T> | null) => { if (perk && !isLocked(perk)) onConfirm?.(perk); };
+
+  const enabled = perks.filter((p) => !isLocked(p));
+  const tabStop = selected && !isLocked(selected) ? selected.id : enabled[0]?.id;
+
+  const move = (from: Perk<T>, step: 1 | -1 | "first" | "last") => {
+    if (!enabled.length) return;
+    const at = enabled.findIndex((p) => p.id === from.id);
+    const next = step === "first" ? enabled[0] : step === "last" ? enabled[enabled.length - 1] : enabled[(at + step + enabled.length) % enabled.length];
+    select(next);
+    cardRefs.current.get(next.id)?.focus();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent, perk: Perk<T>) => {
+    if (e.target !== e.currentTarget) return;
+    switch (e.key) {
+      case "ArrowRight": case "ArrowDown": e.preventDefault(); move(perk, 1); break;
+      case "ArrowLeft": case "ArrowUp": e.preventDefault(); move(perk, -1); break;
+      case "Home": e.preventDefault(); move(perk, "first"); break;
+      case "End": e.preventDefault(); move(perk, "last"); break;
+      case " ": e.preventDefault(); select(perk); break;
+      case "Enter": e.preventDefault(); if (!isLocked(perk)) { select(perk); confirm(perk); } break;
+    }
+  };
+
+  const levelText = (p: Perk<T>) => {
+    if (p.level == null && p.maxLevel == null) return null;
+    const lv = p.level ?? 0;
+    if (p.maxLevel != null && lv >= p.maxLevel) return L.max;
+    return lv <= 0 ? L.new : fill(L.upgrade, { from: lv, to: lv + 1 });
+  };
+
+  const showReroll = onReroll != null || rerolls != null;
+  const showFooter = showReroll || onSkip || onConfirm;
+  const titleId = `${uid}-title`;
+
+  return (
+    <div
+      data-slot="perk-picker"
+      data-variant={variant}
+      className={cn("cz-perks", className)}
+      {...props}
+    >
+      <div className="cz-perks__head">
+        <h3 className="cz-perks__title" id={titleId}>{title ?? L.title}</h3>
+        {subtitle != null && <p className="cz-perks__subtitle">{subtitle}</p>}
+      </div>
+
+      {perks.length === 0 ? (
+        <p className="cz-perks__empty">{L.empty}</p>
+      ) : (
+        <div key={revealKey} className="cz-perks__cards" role="radiogroup" aria-labelledby={titleId} data-count={perks.length} style={{ "--n": Math.min(perks.length, 4) } as React.CSSProperties}>
+          {perks.map((perk, index) => {
+            const locked = isLocked(perk);
+            const isSel = perk.id === selectedId && !locked;
+            const lvl = levelText(perk);
+            const reason = typeof perk.locked === "string" ? perk.locked : L.locked;
+            return (
+              <div
+                key={perk.id}
+                ref={(el) => { if (el) cardRefs.current.set(perk.id, el); else cardRefs.current.delete(perk.id); }}
+                role="radio"
+                aria-checked={isSel}
+                aria-disabled={locked || undefined}
+                tabIndex={perk.id === tabStop ? 0 : -1}
+                aria-label={`${plainName(perk)}${lvl ? `, ${lvl}` : ""}${locked ? `, ${reason}` : ""}`}
+                data-slot="perk-card"
+                data-perk={perk.id}
+                data-selected={isSel || undefined}
+                data-locked={locked || undefined}
+                data-rarity={perk.rarity}
+                className="cz-perks__card"
+                style={{ "--i": index, ...rarityStyle(perk.rarity, rarities) } as React.CSSProperties}
+                onClick={() => select(perk)}
+                onDoubleClick={() => { if (!locked) { select(perk); confirm(perk); } }}
+                onKeyDown={(e) => onKeyDown(e, perk)}
+              >
+                <CheckMark />
+                {renderPerk ? renderPerk(perk, { selected: isSel, locked, index }) : (
+                  <>
+                    {perk.icon != null && <span className="cz-perks__icon"><GameIcon icon={perk.icon} alt="" /></span>}
+                    <span className="cz-perks__body">
+                      {(perk.rarity || lvl) && (
+                        <span className="cz-perks__meta">
+                          <RarityBadge rarity={perk.rarity} rarities={rarities} />
+                          {lvl && <span className="cz-perks__level" data-new={lvl === L.new || undefined}>{lvl}</span>}
+                        </span>
+                      )}
+                      <span className="cz-perks__name">{perk.name}</span>
+                      {perk.description != null && <span className="cz-perks__desc">{perk.description}</span>}
+                      {perk.stats && perk.stats.length > 0 && (
+                        <span className="cz-perks__stats">
+                          {perk.stats.map((s, i) => <span key={i} className="cz-perks__stat"><span>{s.label}</span><b>{s.value}</b></span>)}
+                        </span>
+                      )}
+                      {perk.tags && perk.tags.length > 0 && (
+                        <span className="cz-perks__tags">{perk.tags.map((t) => <span key={t} className="cz-perks__tag">{t}</span>)}</span>
+                      )}
+                      {locked && <span className="cz-perks__lock">{reason}</span>}
+                    </span>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {showFooter && (
+        <div className="cz-perks__foot">
+          {onSkip && <Button type="button" variant="outline" className="cz-perks__skip" onClick={onSkip}>{skipLabel ?? L.skip}</Button>}
+          {showReroll && (
+            <Button type="button" variant="secondary" className="cz-perks__reroll" disabled={rerolls != null && rerolls <= 0} onClick={onReroll}>
+              {L.reroll}{rerolls != null ? ` (${rerolls})` : ""}
+            </Button>
+          )}
+          {onConfirm && (
+            <Button type="button" variant="reward" className="cz-perks__confirm" disabled={!selected || isLocked(selected)} onClick={() => confirm(selected)}>
+              {confirmLabel ?? L.confirm}
+            </Button>
+          )}
+        </div>
+      )}
+      <div className="cz-sr-only" aria-live="polite" role="status">{announce}</div>
+    </div>
+  );
+}
+
+export { PerkPicker };
+export type { PerkPickerProps };
+```
+
+## Buff Bar
+
+Active effects on the HUD. Each buff or debuff is a round icon with a countdown ring, a short time label ("4:32", "2h"), a stacks badge and a tooltip with the name, description, source and time left. Debuffs use the danger colour, and under 10 seconds an icon gently blinks. Timers use absolute end times.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/buff-bar/
+
+Install: `npx shadcn@latest add @cozy/buff-bar`
+
+### Usage
+
+```tsx
+import { BuffBar, type Buff } from "@/components/ui/buff-bar"
+
+const buffs: Buff[] = [
+  { id: "fed", name: "Well fed", icon: <BowlIcon />, endsAt: Date.now() + 120_000, duration: 120_000, source: "Rice dumplings" },
+  { id: "rain", name: "Rainy day", kind: "debuff", endsAt: Date.now() + 45_000, duration: 45_000 },
+  { id: "fest", name: "Festival spirit", stacks: 3 },
+]
+
+<BuffBar buffs={buffs} onExpire={(b) => removeBuff(b.id)} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| buffs | `Buff<T>[]` | – | { id, name, label?, icon?, description?, kind?, stacks?, endsAt?, duration?, source?, data? }. No endsAt means permanent. `icon` is a React node or an image URL. |
+| onExpire | `(buff) => void` | – | Called once when a timer reaches 0. Remove the buff from `buffs`; until then it is hidden. |
+| onSelect | `(buff) => void` | – | Makes the icons buttons. |
+| max | `number` | `all` | Icons shown; the rest go into a "+n" chip with a tooltip list. |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | 40, 52 or 64 px icons. |
+| orientation | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the row. |
+| sort | `"time" \| "none"` | `"time"` | "time": debuffs first, then the soonest to end, permanent last. "none" keeps your order. |
+| emptyText | `ReactNode` | – | Shown when empty. Without it the component renders nothing. |
+| labels | `Partial<BuffBarLabels>` | `English` | bar, timeLeft ("{time} left"), permanent, debuff, source, more ("{count} more effects"). |
+
+Without `duration` the ring starts full when the buff is first shown and empties until `endsAt`.
+
+Tooltips open on hover and keyboard focus; a tap opens and closes them on touch screens. The component has its own TooltipProvider.
+
+Reduced motion stops the blink and the ring transition.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { BuffBar, type Buff } from "@/components/ui/buff-bar";
+import { Button } from "@/components/ui/button";
+import { Grain, Sun } from "../art";
+import { Lantern, Teapot } from "../art/game";
+
+const art = (A: typeof Grain) => <A width="100%" height="100%" />;
+const start = (): Buff[] => {
+  const now = Date.now();
+  return [
+    { id: "fed", name: "Well fed", icon: art(Grain), description: "Crops grow 10% faster.", source: "Rice dumplings", endsAt: now + 120_000, duration: 120_000 },
+    { id: "rain", name: "Rainy day", icon: art(Sun), kind: "debuff", description: "Rice cannot dry on the road.", endsAt: now + 45_000, duration: 45_000 },
+    { id: "fest", name: "Festival spirit", icon: art(Lantern), stacks: 3, description: "Neighbours cheer you on.", source: "Lantern night" },
+    { id: "tea", name: "Tea break", icon: art(Teapot), description: "A short rest restores energy.", source: "Jade teapot", endsAt: now + 12_000, duration: 12_000 },
+  ];
+};
+
+export default function Demo() {
+  const [buffs, setBuffs] = React.useState<Buff[]>(start);
+  const [log, setLog] = React.useState("");
+  const add = () => setBuffs((list) => {
+    const n = Date.now();
+    return [...list.filter((b) => b.id !== "tea"), { id: "tea", name: "Tea break", icon: art(Teapot), description: "A short rest restores energy.", source: "Jade teapot", endsAt: n + 30_000, duration: 30_000 }];
+  });
+  return (
+    <div className="grid w-full gap-4">
+      <BuffBar
+        buffs={buffs}
+        onExpire={(b) => { setBuffs((list) => list.filter((x) => x.id !== b.id)); setLog(`${typeof b.name === "string" ? b.name : b.id} wore off`); }}
+        onSelect={(b) => setLog(`Selected ${typeof b.name === "string" ? b.name : b.id}`)}
+        emptyText="No active effects."
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={add}>Add Tea break (30 s)</Button>
+        <Button size="sm" variant="secondary" onClick={() => setBuffs(start())}>Refresh all</Button>
+      </div>
+      <p className="text-sm text-[var(--cz-text-muted)]" aria-live="polite">{log || "Hover or focus an icon for details."}</p>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/buff-bar.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { GameIcon, formatDuration, useNow } from "./game-core";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+
+/* Active effects on the HUD: round icons with a countdown ring, a time label,
+   a stacks badge and a tooltip. The game owns the list and removes expired
+   buffs in `onExpire`; this only shows them. */
+
+/** One active effect. */
+export type Buff<T = unknown> = {
+  /** Stable id. */
+  id: string;
+  /** Display name. */
+  name: React.ReactNode;
+  /** Plain-text name for aria. Falls back to `name` when it is a string, else the id. */
+  label?: string;
+  /** A React node (SVG, sprite, <img>) or an image URL. Without one the first letter of the name is shown. */
+  icon?: React.ReactNode;
+  /** What it does, shown in the tooltip. */
+  description?: React.ReactNode;
+  /** "buff" (default) or "debuff". Debuffs use the danger colour and sort first. */
+  kind?: "buff" | "debuff";
+  /** Stack count. A badge shows from 2 up. */
+  stacks?: number;
+  /** When it ends, in epoch ms (Date.now() scale). Missing means permanent. */
+  endsAt?: number;
+  /** Total length in ms, for the ring. Without it the ring starts full when the buff is first shown. */
+  duration?: number;
+  /** Where it comes from, shown in the tooltip, e.g. "Jade teapot". */
+  source?: React.ReactNode;
+  /** Your own object; passed back in every callback. */
+  data?: T;
+};
+
+/** Every built-in string. `{time}` and `{count}` are replaced. */
+export type BuffBarLabels = {
+  /** Accessible name of the bar. Default "Active effects". */
+  bar: string;
+  /** Tooltip line. Default "{time} left". */
+  timeLeft: string;
+  /** Tooltip line for a buff without `endsAt`. Default "Permanent". */
+  permanent: string;
+  /** Tag on debuffs in the tooltip. Default "Debuff". */
+  debuff: string;
+  /** Prefix before `source`. Default "From". */
+  source: string;
+  /** Accessible name of the overflow chip. Default "{count} more effects". */
+  more: string;
+};
+
+const DEFAULT_LABELS: BuffBarLabels = {
+  bar: "Active effects", timeLeft: "{time} left", permanent: "Permanent", debuff: "Debuff", source: "From", more: "{count} more effects",
+};
+const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const plainName = (b: Buff<any>) => b.label ?? (typeof b.name === "string" ? b.name : b.id);
+
+/** Short label for the icon: "0:45", "4:32", "2h", "3d". */
+function compactTime(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  if (s >= 86400) return `${Math.floor(s / 86400)}d`;
+  if (s >= 3600) return `${Math.floor(s / 3600)}h`;
+  return formatDuration(ms, "clock");
+}
+
+type BuffBarProps<T = unknown> = Omit<React.ComponentProps<"div">, "children" | "onSelect"> & {
+  /** The active effects. Remove expired ones in `onExpire`. */
+  buffs: Buff<T>[];
+  /** Called once when a buff's timer reaches 0. The game should remove it from `buffs`; until then it is hidden. */
+  onExpire?: (buff: Buff<T>) => void;
+  /** Makes the icons buttons. Called with the buff that was clicked, tapped or activated with Enter or Space. */
+  onSelect?: (buff: Buff<T>) => void;
+  /** Most icons shown; the rest go into a "+3" chip with a tooltip list. Default all. */
+  max?: number;
+  /** Icon size: sm 40px, md 52px, lg 64px. Default "md". */
+  size?: "sm" | "md" | "lg";
+  /** Default "horizontal". */
+  orientation?: "horizontal" | "vertical";
+  /** "time": debuffs first, then the soonest to end, permanent last. "none": keep the order of `buffs`. Default "time". */
+  sort?: "time" | "none";
+  /** Shown when `buffs` is empty. Default: render nothing. */
+  emptyText?: React.ReactNode;
+  /** Override built-in text for translation. */
+  labels?: Partial<BuffBarLabels>;
+};
+
+/** A tooltip that also opens on a tap (Radix opens on hover and keyboard focus only). A tap keeps it open until the next tap elsewhere. */
+function Tip({ content, children }: { content: React.ReactNode; children: React.ReactElement }) {
+  const [open, setOpen] = React.useState(false);
+  const wasOpen = React.useRef(false);
+  const touch = React.useRef(false);
+  const pinned = React.useRef(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!open) { pinned.current = false; return; }
+    const away = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (!pinned.current || trigger.current?.contains(t) || t?.closest?.("[data-slot=tooltip-content]")) return;
+      pinned.current = false;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [open]);
+  return (
+    <Tooltip open={open} onOpenChange={(next) => { if (!next && pinned.current) return; setOpen(next); }}>
+      <TooltipTrigger
+        ref={trigger}
+        asChild
+        onPointerDownCapture={(e: React.PointerEvent) => { touch.current = e.pointerType === "touch"; wasOpen.current = open; }}
+        onClick={() => {
+          if (!touch.current) return;
+          touch.current = false;
+          pinned.current = !wasOpen.current;
+          setOpen(!wasOpen.current);
+        }}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent className="cz-buffs__tip" collisionPadding={8} onEscapeKeyDown={() => { pinned.current = false; setOpen(false); }}>{content}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function Ring({ fraction }: { fraction: number }) {
+  return (
+    <svg className="cz-buffs__ring" viewBox="0 0 40 40" aria-hidden>
+      <circle className="cz-buffs__track" cx="20" cy="20" r="17" pathLength="100" />
+      <circle className="cz-buffs__arc" cx="20" cy="20" r="17" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - 100 * Math.max(0, Math.min(1, fraction))} />
+    </svg>
+  );
+}
+
+/** HUD row of active buffs and debuffs with countdown rings, stacks and tooltips. */
+function BuffBar<T = unknown>({
+  buffs, onExpire, onSelect, max, size = "md", orientation = "horizontal", sort = "time", emptyText, labels: labelsProp, className, ...props
+}: BuffBarProps<T>) {
+  const L = { ...DEFAULT_LABELS, ...labelsProp };
+  const timed = buffs.some((b) => b.endsAt != null);
+  const now = useNow(500, timed);
+
+  // First-seen remaining time, the ring's total when `duration` is missing.
+  const totals = React.useRef(new Map<string, number>());
+  for (const b of buffs) {
+    if (b.endsAt == null) continue;
+    const key = `${b.id}:${b.endsAt}`;
+    if (!totals.current.has(key)) totals.current.set(key, Math.max(1, b.endsAt - now));
+  }
+
+  // onExpire fires once per buff and end time.
+  const fired = React.useRef(new Set<string>());
+  const onExpireRef = React.useRef(onExpire);
+  onExpireRef.current = onExpire;
+  React.useEffect(() => {
+    const live = new Set<string>();
+    for (const b of buffs) {
+      if (b.endsAt == null) continue;
+      const key = `${b.id}:${b.endsAt}`;
+      live.add(key);
+      if (b.endsAt <= now && !fired.current.has(key)) { fired.current.add(key); onExpireRef.current?.(b); }
+    }
+    for (const k of fired.current) if (!live.has(k)) fired.current.delete(k);
+    for (const k of totals.current.keys()) if (!live.has(k)) totals.current.delete(k);
+  }, [buffs, now]);
+
+  const alive = buffs.filter((b) => b.endsAt == null || b.endsAt > now);
+  const end = (b: Buff<T>) => b.endsAt ?? Infinity;
+  const sorted = sort === "none" ? alive : alive.map((b, i) => ({ b, i })).sort((x, y) => {
+    const dx = x.b.kind === "debuff" ? 0 : 1, dy = y.b.kind === "debuff" ? 0 : 1;
+    if (dx !== dy) return dx - dy;
+    const ex = end(x.b), ey = end(y.b);
+    return ex === ey ? x.i - y.i : ex < ey ? -1 : 1;
+  }).map((o) => o.b);
+
+  if (sorted.length === 0) {
+    return emptyText != null ? <div data-slot="buff-bar" data-empty className={cn("cz-buffs cz-buffs__empty", className)} {...props}>{emptyText}</div> : null;
+  }
+
+  const shown = max != null && max >= 0 && sorted.length > max ? sorted.slice(0, max) : sorted;
+  const hidden = sorted.slice(shown.length);
+
+  const tipBody = (b: Buff<T>) => {
+    const left = b.endsAt != null ? b.endsAt - now : null;
+    return (
+      <div className="cz-buffs__tipbody">
+        <div className="cz-buffs__tiphead">
+          <strong>{b.name}</strong>
+          {b.stacks != null && b.stacks > 1 && <span>×{b.stacks}</span>}
+          {b.kind === "debuff" && <em>{L.debuff}</em>}
+        </div>
+        {b.description != null && <div>{b.description}</div>}
+        {b.source != null && <div className="cz-buffs__tipmeta">{L.source} {b.source}</div>}
+        <div className="cz-buffs__tipmeta">{left != null ? fill(L.timeLeft, { time: formatDuration(left, "short") }) : L.permanent}</div>
+      </div>
+    );
+  };
+
+  return (
+    <TooltipProvider delayDuration={150}>
+      <div
+        data-slot="buff-bar"
+        data-size={size}
+        data-orientation={orientation}
+        role="list"
+        aria-label={L.bar}
+        className={cn("cz-buffs", className)}
+        {...props}
+      >
+        {shown.map((b) => {
+          const left = b.endsAt != null ? Math.max(0, b.endsAt - now) : null;
+          const total = b.duration ?? totals.current.get(`${b.id}:${b.endsAt}`) ?? 1;
+          const fraction = left == null ? 1 : left / Math.max(1, total);
+          const urgent = left != null && left < 10000;
+          const name = plainName(b);
+          const aria = `${name}${b.stacks && b.stacks > 1 ? `, ×${b.stacks}` : ""}${b.kind === "debuff" ? `, ${L.debuff}` : ""}, ${left != null ? fill(L.timeLeft, { time: formatDuration(left, "short") }) : L.permanent}`;
+          const Tag = onSelect ? "button" : "span";
+          return (
+            <div role="listitem" key={b.id} className="cz-buffs__slot">
+              <Tip content={tipBody(b)}>
+                <Tag
+                  {...(onSelect ? { type: "button" as const, onClick: () => onSelect(b) } : { role: "img" })}
+                  tabIndex={0}
+                  aria-label={aria}
+                  data-slot="buff"
+                  data-kind={b.kind === "debuff" ? "debuff" : "buff"}
+                  data-urgent={urgent || undefined}
+                  data-permanent={left == null || undefined}
+                  className="cz-buffs__buff"
+                >
+                  <Ring fraction={fraction} />
+                  <span className="cz-buffs__icon" aria-hidden>
+                    {b.icon != null ? <GameIcon icon={b.icon} alt="" /> : <span className="cz-buffs__letter">{name.charAt(0).toUpperCase()}</span>}
+                  </span>
+                  {b.kind === "debuff" && <span className="cz-buffs__mark" aria-hidden>−</span>}
+                  {b.stacks != null && b.stacks > 1 && <span className="cz-buffs__stacks" aria-hidden>×{b.stacks}</span>}
+                  {left != null && <span className="cz-buffs__time" aria-hidden>{compactTime(left)}</span>}
+                </Tag>
+              </Tip>
+            </div>
+          );
+        })}
+        {hidden.length > 0 && (
+          <div role="listitem" className="cz-buffs__slot">
+            <Tip
+              content={
+                <div className="cz-buffs__more">
+                  {hidden.map((b) => (
+                    <div key={b.id} className="cz-buffs__row" data-kind={b.kind === "debuff" ? "debuff" : "buff"}>
+                      <span className="cz-buffs__rowicon" aria-hidden>{b.icon != null ? <GameIcon icon={b.icon} alt="" /> : plainName(b).charAt(0).toUpperCase()}</span>
+                      <span className="cz-buffs__rowname">{b.name}{b.stacks != null && b.stacks > 1 ? ` ×${b.stacks}` : ""}</span>
+                      <span className="cz-buffs__rowtime">{b.endsAt != null ? formatDuration(b.endsAt - now, "short") : "∞"}</span>
+                    </div>
+                  ))}
+                </div>
+              }
+            >
+              <button type="button" tabIndex={0} data-slot="buff-overflow" className="cz-buffs__buff cz-buffs__chip" aria-label={fill(L.more, { count: hidden.length })}>
+                +{hidden.length}
+              </button>
+            </Tip>
+          </div>
+        )}
+      </div>
+    </TooltipProvider>
+  );
+}
+
+export { BuffBar };
+export type { BuffBarProps };
+```
+
+## Skill Tree
+
+A talent tree: skills on a grid, lines for prerequisites, points to spend. Nodes show their state at a glance (locked with a padlock, available with a soft glow, learned in the branch colour, maxed with a gold ring), multi-rank nodes show "2/3", and picking a node opens its details in a side panel (a bottom sheet on phones). Your game owns the ranks and the point balance; the tree tells you what changed. Big trees scale to the box and can be dragged and zoomed.
+
+Docs: https://0xtrou.github.io/cozy-ui/docs/components/skill-tree/
+
+Install: `npx shadcn@latest add @cozy/skill-tree`
+
+### Usage
+
+```tsx
+import { SkillTree, canLearn, canRefund, spentPoints, type SkillNode } from "@/components/ui/skill-tree"
+
+const nodes: SkillNode[] = [
+  { id: "till", name: "Tilling", x: 1, y: 0, maxRank: 3, branch: "fields", rankText: (r) => `+${r * 10}% speed` },
+  { id: "irrigation", name: "Irrigation", x: 0, y: 1, requires: ["till"], kind: "notable", branch: "fields" },
+]
+
+const [ranks, setRanks] = useState({})
+const points = totalPoints - spentPoints(ranks, nodes)
+
+<SkillTree
+  nodes={nodes}
+  branches={{ fields: { label: "Fields", color: "#8DB84A" } }}
+  ranks={ranks}
+  onRanksChange={(next, change) => setRanks(next)}
+  points={points}
+  allowRefund
+  onReset={() => setRanks({})}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| nodes | `SkillNode<T>[]` | – | { id, name, label?, icon?, description?, x, y, requires?, requiresAny?, maxRank?, cost?, kind?, branch?, rankText?, requiresLevel?, data? }. x and y are grid cells (column, row); the tree is cropped to the cells in use. |
+| requires / requiresAny | `string[]` | – | Node ids. `requires`: all must be learned (rank 1 or more). `requiresAny`: at least one. Both can be used on one node. |
+| maxRank / cost | `number / number \| number[]` | `1 / 1` | Ranks, and points per rank: one number, or one entry per rank (the last repeats), e.g. [1, 1, 2]. |
+| kind | `"small" \| "notable" \| "keystone"` | `"small"` | Circle, rounded square, big diamond. |
+| rankText | `(rank) => ReactNode` | – | Effect at a rank. The details show it for the current and the next rank. |
+| branches / legend | `Record<string, { label, color?, icon? }> / boolean` | `- / true` | Colours by `node.branch` (default: a palette colour per branch). The legend shows when branches are given. |
+| ranks / defaultRanks / onRanksChange | `Record<string, number>` | `{}` | Ranks per node id. `onRanksChange(next, { id, from, to, node })` fires after each learn or refund; in controlled mode apply `next`. |
+| points | `number` | `unlimited` | Points the player can spend. Learning is disabled when the next rank costs more. The tree does not subtract: use `total - spentPoints(ranks, nodes)`. A number shows the counter. |
+| level | `number` | – | Player level for `requiresLevel` (no level means no check). |
+| allowRefund | `boolean` | `false` | Adds a Refund button to the details. Blocked while a learned node depends on the node. |
+| onReset | `() => void \| boolean` | – | Shows a Reset all button (disabled with nothing learned); the game decides the cost. Uncontrolled ranks are cleared too, unless you return false. |
+| selected / defaultSelected / onSelect | `string \| null / (node \| null) => void` | `none` | Selected node id and callback with the node (null when closed). |
+| cellSize / height | `number / number \| string` | `88 / 480` | Pixels between cells at zoom 1, and the box height. The tree scales down to the box width, but not below 80%. |
+| pannable | `boolean` | `true` | Drag to pan and zoom (buttons, Ctrl or ⌘ + wheel) when the tree is bigger than the box. False scales the whole tree to fit. |
+| renderNode / renderDetails | `(node, state) => ReactNode` | – | Replace a node's icon area or the whole details panel. `state` has status, rank, maxRank, cost, learnable, refundable, learn() and refund(). |
+| labels | `Partial<SkillTreeLabels>` | `English` | Every built-in text, including the aria-live announcements and "{name}", "{rank}", "{max}" placeholders. |
+| canLearn(node, ranks, nodes, { points, level }) | `{ ok, reason? }` | – | Pure helper. reason is "maxed", "requires", "level" or "points" (checked in that order). |
+| canRefund(node, ranks, nodes) / spentPoints(ranks, nodes) | `boolean / number` | – | Pure helpers. canRefund is false when it is the last rank and a learned node needs it. |
+
+State: each node is locked (prerequisites or level missing), available (rank 0 and unlocked), learned (some ranks) or maxed. It is exposed as `data-state`; `data-learnable` marks nodes that can be learned right now (they pulse, except under reduced motion).
+
+Keyboard: arrow keys move to the nearest node in that direction, Space selects, Enter selects and learns, Escape closes the details. Learning, refunding and why a learn was blocked are announced through an aria-live region.
+
+Pan and zoom never take over the page: a plain wheel scrolls the page, Ctrl or ⌘ + wheel zooms. On touch, drags pan only along the axes where the tree overflows, so the page can still scroll.
+
+### Example
+
+```tsx
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { SkillTree, spentPoints } from "@/components/ui/skill-tree";
+import { FARMER_BRANCHES, FARMER_NODES, TOTAL_POINTS_START } from "./skill-tree-data";
+
+export default function SkillTreeDemo() {
+  const [ranks, setRanks] = useState<Record<string, number>>({ till: 1 });
+  const [total, setTotal] = useState(TOTAL_POINTS_START);
+  const [level, setLevel] = useState(2);
+  const points = total - spentPoints(ranks, FARMER_NODES);
+
+  return (
+    <div className="grid w-full gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="reward" size="sm" onClick={() => setTotal((t) => t + 1)}>+1 point</Button>
+        <Button variant="secondary" size="sm" onClick={() => setLevel((l) => l + 1)}>Level up</Button>
+        <span className="text-sm" style={{ color: "var(--cz-text-muted)" }}>Farmer level {level}</span>
+      </div>
+      <SkillTree
+        nodes={FARMER_NODES}
+        branches={FARMER_BRANCHES}
+        ranks={ranks}
+        onRanksChange={(next, change) => {
+          setRanks(next);
+          if (change.to === change.from + 1 && change.node.kind === "keystone") toast("Cloud Festival unlocked!");
+        }}
+        points={points}
+        level={level}
+        allowRefund
+        onReset={() => setRanks({})}
+      />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/skill-tree.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { GameIcon } from "@/components/ui/game-core";
+
+/* Skill tree: a talent tree on a grid. Nodes are learned with points the game hands out,
+   lines show prerequisites. Data in, events out: the game owns ranks and points, or lets the
+   tree keep the ranks itself. Wide boxes get a side panel for details, narrow ones a bottom sheet. */
+
+export type SkillNodeKind = "small" | "notable" | "keystone";
+
+export type SkillBranch = {
+  /** Plain-text name, shown in the legend and the details. */
+  label: string;
+  /** Any CSS colour for the nodes and lines of this branch. Default: a palette colour per branch, in order. */
+  color?: string;
+  /** Small icon for the legend. */
+  icon?: React.ReactNode;
+};
+
+export type SkillNode<T = unknown> = {
+  /** Stable id. Other nodes name it in `requires`. */
+  id: string;
+  /** Display name. */
+  name: React.ReactNode;
+  /** Plain-text name for aria and announcements. Falls back to `name` when it is a string, else the id. */
+  label?: string;
+  /** A React node (SVG, sprite) or an image URL. Default: a star. */
+  icon?: React.ReactNode;
+  /** Longer text in the details. */
+  description?: React.ReactNode;
+  /** Grid column. Whole numbers; the tree is cropped to the cells in use. */
+  x: number;
+  /** Grid row, 0 at the top. */
+  y: number;
+  /** Ids that must ALL be learned (rank 1 or more) first. */
+  requires?: string[];
+  /** Ids of which AT LEAST ONE must be learned first. */
+  requiresAny?: string[];
+  /** Number of ranks. Default 1. */
+  maxRank?: number;
+  /** Points per rank: one number for every rank, or one entry per rank (the last repeats). Default 1. */
+  cost?: number | number[];
+  /** Size and shape: small circle, notable rounded square, keystone diamond. Default "small". */
+  kind?: SkillNodeKind;
+  /** Key into `branches`, for the colour. */
+  branch?: string;
+  /** Effect at a rank, e.g. `(rank) => \`+${rank * 10}% yield\``. Shown as "Now" and "Next rank". */
+  rankText?: (rank: number) => React.ReactNode;
+  /** Player level needed to learn the first rank (checked against the `level` prop). */
+  requiresLevel?: number;
+  /** Your own object; comes back in callbacks. */
+  data?: T;
+};
+
+export type SkillNodeStatus = "locked" | "available" | "learned" | "maxed";
+export type SkillBlockReason = "maxed" | "points" | "requires" | "level";
+export type CanLearnResult = {
+  /** True when the next rank can be learned now. */
+  ok: boolean;
+  /** Why not. Checked in this order: maxed, requires, level, points. */
+  reason?: SkillBlockReason;
+};
+
+export type SkillTreeChange<T = unknown> = {
+  /** Id of the node whose rank changed. */
+  id: string;
+  /** Rank before. */
+  from: number;
+  /** Rank after: one more than `from` when learning, one less when refunding. */
+  to: number;
+  /** The node itself. */
+  node: SkillNode<T>;
+};
+
+/** What the tree knows about one node; passed to `renderNode` and `renderDetails`. */
+export type SkillNodeState = {
+  /** locked: prerequisites or level missing. available: rank 0 and unlocked. learned: some ranks. maxed: all ranks. */
+  status: SkillNodeStatus;
+  /** Current rank. */
+  rank: number;
+  /** Highest rank. */
+  maxRank: number;
+  /** This node is the selected one. */
+  selected: boolean;
+  /** Points the next rank costs; undefined when maxed. */
+  cost?: number;
+  /** Result of `canLearn` for the next rank. */
+  learnable: CanLearnResult;
+  /** `allowRefund` is on and `canRefund` says yes. */
+  refundable: boolean;
+  /** The branch of the node, if any. */
+  branch?: SkillBranch;
+  /** Learn the next rank (announces why when `learnable.ok` is false). */
+  learn: () => void;
+  /** Give one rank back (does nothing when `refundable` is false). */
+  refund: () => void;
+};
+
+/** Texts of the tree. `{name}`, `{rank}`, `{max}` and `{n}` are filled in. */
+export type SkillTreeLabels = Partial<{
+  /** Header counter. Default "Points". */
+  points: string;
+  /** Default "point". */
+  pointOne: string;
+  /** Default "points". */
+  pointMany: string;
+  /** Default "Learn". */
+  learn: string;
+  /** Learn button for a node that already has a rank. Default "Rank up". */
+  rankUp: string;
+  /** Default "Maxed". */
+  maxed: string;
+  /** Default "Refund". */
+  refund: string;
+  /** Default "Reset all". */
+  resetAll: string;
+  /** Default "Locked". */
+  statusLocked: string;
+  /** Default "Available". */
+  statusAvailable: string;
+  /** Default "Learned". */
+  statusLearned: string;
+  /** Default "Maxed". */
+  statusMaxed: string;
+  /** Details heading for the current rank's effect. Default "Now". */
+  now: string;
+  /** Default "Next rank". */
+  nextRank: string;
+  /** Default "Cost". */
+  cost: string;
+  /** Default "Requires". */
+  requires: string;
+  /** Default "One of". */
+  requiresAny: string;
+  /** Default "Level {n}". */
+  level: string;
+  /** Spoken after a met requirement. Default "done". */
+  reqMet: string;
+  /** Spoken after a missing requirement. Default "missing". */
+  reqMissing: string;
+  /** Default "Notable". */
+  kindNotable: string;
+  /** Default "Keystone". */
+  kindKeystone: string;
+  /** Default "Already at the highest rank." */
+  reasonMaxed: string;
+  /** Default "Not enough points." */
+  reasonPoints: string;
+  /** Default "Learn the requirements first." */
+  reasonRequires: string;
+  /** Default "Needs level {n}." */
+  reasonLevel: string;
+  /** aria-live text. Default "Learned {name}, rank {rank} of {max}". */
+  announceLearned: string;
+  /** aria-live text. Default "Refunded {name}, rank {rank} of {max}". */
+  announceRefunded: string;
+  /** Empty side panel text. Default "Select a skill to see what it does." */
+  selectHint: string;
+  /** Default "Close". */
+  close: string;
+  /** Default "Zoom in". */
+  zoomIn: string;
+  /** Default "Zoom out". */
+  zoomOut: string;
+  /** Default "Fit to view". */
+  fit: string;
+  /** Default "Branches". */
+  legend: string;
+  /** Accessible name of the side panel. Default "Skill details". */
+  details: string;
+  /** Shown when `nodes` is empty. Default "No skills yet." */
+  empty: string;
+}>;
+
+const DEFAULT_LABELS: Required<SkillTreeLabels> = {
+  points: "Points", pointOne: "point", pointMany: "points",
+  learn: "Learn", rankUp: "Rank up", maxed: "Maxed", refund: "Refund", resetAll: "Reset all",
+  statusLocked: "Locked", statusAvailable: "Available", statusLearned: "Learned", statusMaxed: "Maxed",
+  now: "Now", nextRank: "Next rank", cost: "Cost", requires: "Requires", requiresAny: "One of", level: "Level {n}",
+  reqMet: "done", reqMissing: "missing", kindNotable: "Notable", kindKeystone: "Keystone",
+  reasonMaxed: "Already at the highest rank.", reasonPoints: "Not enough points.", reasonRequires: "Learn the requirements first.", reasonLevel: "Needs level {n}.",
+  announceLearned: "Learned {name}, rank {rank} of {max}", announceRefunded: "Refunded {name}, rank {rank} of {max}",
+  selectHint: "Select a skill to see what it does.", close: "Close", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit to view",
+  legend: "Branches", details: "Skill details", empty: "No skills yet.",
+};
+
+/* ---------- pure helpers ---------- */
+
+/** Highest rank of a node (default 1). */
+export function maxRankOf(node: Pick<SkillNode, "maxRank">): number {
+  return Math.max(1, Math.floor(node.maxRank ?? 1));
+}
+
+/** Points the next rank costs when the node is at rank `from` (`from` 0 gives the cost of rank 1). */
+export function rankCost(node: Pick<SkillNode, "cost">, from: number): number {
+  const c = node.cost;
+  if (c == null) return 1;
+  if (Array.isArray(c)) return c.length ? c[Math.min(from, c.length - 1)] : 1;
+  return c;
+}
+
+/** Whether the prerequisites (`requires` and `requiresAny`) of a node are met. */
+export function prerequisitesMet(node: SkillNode<any>, ranks: Record<string, number>): boolean {
+  const all = (node.requires ?? []).every((id) => (ranks[id] ?? 0) >= 1);
+  const any = !node.requiresAny?.length || node.requiresAny.some((id) => (ranks[id] ?? 0) >= 1);
+  return all && any;
+}
+
+/** Can the next rank of `node` be learned? `points` undefined means unlimited; `level` undefined skips the level check. */
+export function canLearn(
+  node: SkillNode<any>,
+  ranks: Record<string, number>,
+  _nodes: SkillNode<any>[],
+  opts: { points?: number; level?: number } = {},
+): CanLearnResult {
+  const rank = ranks[node.id] ?? 0;
+  if (rank >= maxRankOf(node)) return { ok: false, reason: "maxed" };
+  if (!prerequisitesMet(node, ranks)) return { ok: false, reason: "requires" };
+  if (node.requiresLevel != null && opts.level != null && opts.level < node.requiresLevel) return { ok: false, reason: "level" };
+  if (opts.points != null && opts.points < rankCost(node, rank)) return { ok: false, reason: "points" };
+  return { ok: true };
+}
+
+/** Can one rank of `node` be given back? False when it is the last rank and another learned node depends on it. */
+export function canRefund(node: SkillNode<any>, ranks: Record<string, number>, nodes: SkillNode<any>[]): boolean {
+  const rank = ranks[node.id] ?? 0;
+  if (rank <= 0) return false;
+  if (rank > 1) return true;
+  return !nodes.some((d) => {
+    if (d.id === node.id || (ranks[d.id] ?? 0) < 1) return false;
+    if (d.requires?.includes(node.id)) return true;
+    if (d.requiresAny?.includes(node.id)) return !d.requiresAny.some((id) => id !== node.id && (ranks[id] ?? 0) >= 1);
+    return false;
+  });
+}
+
+/** Total points spent on the learned ranks. */
+export function spentPoints(ranks: Record<string, number>, nodes: SkillNode<any>[]): number {
+  let sum = 0;
+  for (const n of nodes) {
+    const r = Math.min(ranks[n.id] ?? 0, maxRankOf(n));
+    for (let i = 0; i < r; i++) sum += rankCost(n, i);
+  }
+  return sum;
+}
+
+/* ---------- internals ---------- */
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+const BRANCH_COLORS = ["var(--cz-primary)", "var(--cz-success)", "var(--cz-info)", "var(--cz-secondary)"];
+const WIDE_AT = 720;
+const MIN_FIT = 0.8;
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 2.5;
+const EDGE_PAD = 24;
+const DRAG_START = 6;
+
+const nodeText = (n: SkillNode<any>) => n.label ?? (typeof n.name === "string" ? n.name : n.id);
+const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+const sizeFactor = (k?: SkillNodeKind) => (k === "keystone" ? 0.86 : k === "notable" ? 0.68 : 0.58);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const clampAxis = (p: number, content: number, view: number) => (content <= view ? (view - content) / 2 : clamp(p, view - content - EDGE_PAD, EDGE_PAD));
+
+function Glyph({ d, size = 18 }: { d: string; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+const LockIcon = () => (
+  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2.5 0h5V8a2.5 2.5 0 0 0-5 0v2Z" /></svg>
+);
+const StarIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden fill="currentColor" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z" /></svg>
+);
+
+function useControlled<V>(value: V | undefined, defaultValue: V): [V, (v: V) => void, boolean] {
+  const [inner, setInner] = React.useState(defaultValue);
+  const controlled = value !== undefined;
+  return [controlled ? (value as V) : inner, setInner, controlled];
+}
+
+export type SkillTreeProps<T = unknown> = Omit<React.ComponentProps<"div">, "onSelect" | "children" | "defaultValue"> & {
+  /** The skills. Positions are grid cells; the tree is sized to the cells in use. */
+  nodes: SkillNode<T>[];
+  /** Branch names and colours, keyed by `node.branch`. Also fills the legend. */
+  branches?: Record<string, SkillBranch>;
+  /** Show the branch legend above the tree. Default true when `branches` is given. */
+  legend?: boolean;
+  /** Ranks per node id (controlled). Missing ids are rank 0. */
+  ranks?: Record<string, number>;
+  /** Initial ranks when uncontrolled. Default none. */
+  defaultRanks?: Record<string, number>;
+  /** Called after a rank went up or down, with the whole next map. In controlled mode apply it to `ranks`. */
+  onRanksChange?: (next: Record<string, number>, change: SkillTreeChange<T>) => void;
+  /** Points available to spend. The tree never lets learning go below 0 but does not subtract them: derive it as `total - spentPoints(ranks, nodes)`. Default undefined: unlimited, and no counter is shown. */
+  points?: number;
+  /** Player level for `requiresLevel`. Default undefined: the level check is skipped. */
+  level?: number;
+  /** Show a Refund button in the details (blocked while another learned node needs the node). Default false. */
+  allowRefund?: boolean;
+  /** Shows a "Reset all" button (disabled with nothing learned). The game decides what it costs. In uncontrolled mode the ranks are cleared too, unless this returns false. */
+  onReset?: () => void | boolean;
+  /** Selected node id (controlled); null for none. */
+  selected?: string | null;
+  /** Initially selected id when uncontrolled. Default none. */
+  defaultSelected?: string | null;
+  /** Called when the selection changes; null when the details close. */
+  onSelect?: (node: SkillNode<T> | null) => void;
+  /** Pixels between grid cells at zoom 1. Default 88. */
+  cellSize?: number;
+  /** Height of the box, a number of px or any CSS length. Default 480. */
+  height?: number | string;
+  /** Drag to pan and zoom (buttons, Ctrl/⌘ + wheel) when the tree is larger than the box. When false the tree is scaled down to fit entirely. Default true. */
+  pannable?: boolean;
+  /** Replace the inside of a node (the icon area). The badges, padlock and ring stay. */
+  renderNode?: (node: SkillNode<T>, state: SkillNodeState) => React.ReactNode;
+  /** Replace the whole content of the details panel. */
+  renderDetails?: (node: SkillNode<T>, state: SkillNodeState) => React.ReactNode;
+  /** Replace built-in texts, for localisation. */
+  labels?: SkillTreeLabels;
+  /** Accessible name of the tree. Default "Skill tree". */
+  label?: string;
+};
+
+/** A talent tree: nodes on a grid with prerequisite lines, points to spend, details panel, pan and zoom. */
+function SkillTree<T = unknown>({
+  nodes, branches, legend, ranks: ranksProp, defaultRanks, onRanksChange, points, level, allowRefund = false, onReset,
+  selected: selectedProp, defaultSelected = null, onSelect, cellSize = 88, height = 480, pannable = true,
+  renderNode, renderDetails, labels: labelsProp, label = "Skill tree", className, style, onKeyDown, ...props
+}: SkillTreeProps<T>) {
+  const L = { ...DEFAULT_LABELS, ...labelsProp };
+  const uid = React.useId();
+  const titleId = `${uid}-title`;
+  const [ranks, setRanksInner, ranksControlled] = useControlled<Record<string, number>>(ranksProp, defaultRanks ?? {});
+  const [selId, setSelInner, selControlled] = useControlled<string | null>(selectedProp, defaultSelected);
+  const [live, setLive] = React.useState("");
+  const [focusId, setFocusId] = React.useState<string | null>(null);
+  const [wide, setWide] = React.useState(false);
+  const [box, setBox] = React.useState({ w: 0, h: 0 });
+  const [zoom, setZoom] = React.useState(1);
+  const [pan, setPan] = React.useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = React.useState(false);
+  const [sheetDy, setSheetDy] = React.useState(0);
+
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const stageRef = React.useRef<HTMLDivElement>(null);
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+  const nodeRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const drag = React.useRef<{ id: number; sx: number; sy: number; px: number; py: number; active: boolean } | null>(null);
+  const sheetDrag = React.useRef<{ y: number; dy: number } | null>(null);
+  const swallowClick = React.useRef(false);
+  const liveFlip = React.useRef(false);
+
+  const byId = React.useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  const branchKeys = React.useMemo(() => Object.keys(branches ?? {}), [branches]);
+  const colorOf = (n: SkillNode<any>) => {
+    if (!n.branch) return BRANCH_COLORS[0];
+    const i = branchKeys.indexOf(n.branch);
+    return branches?.[n.branch]?.color ?? BRANCH_COLORS[(i < 0 ? 0 : i) % BRANCH_COLORS.length];
+  };
+
+  // grid bounds -> world size in px
+  const cell = Math.max(40, cellSize);
+  const bounds = React.useMemo(() => {
+    if (!nodes.length) return { minX: 0, minY: 0, cols: 1, rows: 1 };
+    const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    return { minX, minY, cols: Math.max(...xs) - minX + 1, rows: Math.max(...ys) - minY + 1 };
+  }, [nodes]);
+  const W = bounds.cols * cell, H = bounds.rows * cell;
+  const centre = (n: SkillNode<any>) => ({ x: (n.x - bounds.minX + 0.5) * cell, y: (n.y - bounds.minY + 0.5) * cell });
+
+  // measure the box and the root
+  useIsoLayoutEffect(() => {
+    const st = stageRef.current, root = rootRef.current;
+    if (!st || !root) return;
+    const measure = () => { setBox({ w: st.clientWidth, h: st.clientHeight }); setWide(root.clientWidth >= WIDE_AT); };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(st); ro.observe(root);
+    return () => ro.disconnect();
+  }, []);
+
+  // scale and position (always clamped, so a resize can never leave the tree out of reach)
+  const base = box.w <= 0 ? 1 : pannable ? clamp(box.w / W, MIN_FIT, 1) : Math.min(1, box.w / W, box.h > 0 ? box.h / H : 1);
+  const z = pannable ? zoom : 1;
+  const s = base * z;
+  const pos = { x: clampAxis(pan.x, W * s, box.w), y: clampAxis(pan.y, H * s, box.h) };
+  const canX = pannable && W * s > box.w + 0.5, canY = pannable && H * s > box.h + 0.5;
+  const canPan = canX || canY;
+  const touchAction = canX && canY ? "none" : canX ? "pan-y" : canY ? "pan-x" : "auto";
+
+  const view = React.useRef({ s, pos, z, box });
+  view.current = { s, pos, z, box };
+
+  const setZoomAt = (factor: number, cx = view.current.box.w / 2, cy = view.current.box.h / 2) => {
+    const v = view.current;
+    const nz = clamp(v.z * factor, MIN_ZOOM, MAX_ZOOM);
+    if (nz === v.z) return;
+    const ns = (v.s / v.z) * nz;
+    const wx = (cx - v.pos.x) / v.s, wy = (cy - v.pos.y) / v.s;
+    setZoom(nz);
+    setPan({ x: cx - wx * ns, y: cy - wy * ns });
+  };
+  const fit = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+
+  // Ctrl/⌘ + wheel zooms; a plain wheel is left to the page
+  React.useEffect(() => {
+    const st = stageRef.current;
+    if (!st || !pannable) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const r = st.getBoundingClientRect();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      setZoomAt(Math.exp(-dy * 0.002), e.clientX - r.left, e.clientY - r.top);
+    };
+    st.addEventListener("wheel", onWheel, { passive: false });
+    return () => st.removeEventListener("wheel", onWheel);
+  }, [pannable]);
+
+  // nodes -> states
+  const stateOf = (n: SkillNode<T>): SkillNodeState => {
+    const max = maxRankOf(n);
+    const rank = Math.min(ranks[n.id] ?? 0, max);
+    const learnable = canLearn(n, ranks, nodes, { points, level });
+    const open = prerequisitesMet(n, ranks) && !(n.requiresLevel != null && level != null && level < n.requiresLevel);
+    const status: SkillNodeStatus = rank >= max ? "maxed" : rank > 0 ? "learned" : open ? "available" : "locked";
+    return {
+      status, rank, maxRank: max, selected: selId === n.id, cost: rank >= max ? undefined : rankCost(n, rank), learnable,
+      refundable: allowRefund && canRefund(n, ranks, nodes), branch: n.branch ? branches?.[n.branch] : undefined,
+      learn: () => doLearn(n), refund: () => doRefund(n),
+    };
+  };
+
+  const announce = (text: string) => { liveFlip.current = !liveFlip.current; setLive(text + (liveFlip.current ? "" : " ")); };
+  const setRank = (n: SkillNode<T>, from: number, to: number) => {
+    const next = { ...ranks, [n.id]: to };
+    if (to <= 0) delete next[n.id];
+    if (!ranksControlled) setRanksInner(next);
+    onRanksChange?.(next, { id: n.id, from, to, node: n });
+  };
+  const reasonText = (n: SkillNode<T>, reason?: SkillBlockReason) => {
+    switch (reason) {
+      case "maxed": return L.reasonMaxed;
+      case "points": return L.reasonPoints;
+      case "level": return fmt(L.reasonLevel, { n: n.requiresLevel ?? "" });
+      case "requires": return L.reasonRequires;
+      default: return "";
+    }
+  };
+  function doLearn(n: SkillNode<T>) {
+    const res = canLearn(n, ranks, nodes, { points, level });
+    if (!res.ok) { announce(`${nodeText(n)}: ${reasonText(n, res.reason)}`); return; }
+    const from = Math.min(ranks[n.id] ?? 0, maxRankOf(n));
+    setRank(n, from, from + 1);
+    announce(fmt(L.announceLearned, { name: nodeText(n), rank: from + 1, max: maxRankOf(n) }));
+  }
+  function doRefund(n: SkillNode<T>) {
+    if (!allowRefund || !canRefund(n, ranks, nodes)) return;
+    const from = ranks[n.id] ?? 0;
+    setRank(n, from, from - 1);
+    announce(fmt(L.announceRefunded, { name: nodeText(n), rank: from - 1, max: maxRankOf(n) }));
+  }
+
+  const selNode = selId ? byId.get(selId) ?? null : null;
+  const select = (n: SkillNode<T> | null) => {
+    if ((n?.id ?? null) === (selNode?.id ?? null)) return;
+    if (!selControlled) setSelInner(n?.id ?? null);
+    onSelect?.(n);
+  };
+
+  // keep a node inside the visible part of the box
+  const reveal = (id: string, bottomInset = 0) => {
+    const n = byId.get(id);
+    const v = view.current;
+    if (!n || !canPan || v.box.w <= 0 || v.box.h <= 0) return;
+    const c = centre(n);
+    const r = (cell * sizeFactor(n.kind) / 2) * v.s + 12;
+    const cx = v.pos.x + c.x * v.s, cy = v.pos.y + c.y * v.s;
+    let { x, y } = v.pos;
+    if (canX) {
+      if (cx - r < 0) x -= cx - r;
+      else if (cx + r > v.box.w) x -= cx + r - v.box.w;
+    }
+    if (canY) {
+      const bottom = v.box.h - bottomInset;
+      if (cy - r < 0) y -= cy - r;
+      else if (cy + r + 26 > bottom) y -= cy + r + 26 - bottom;
+    }
+    if (x !== v.pos.x || y !== v.pos.y) setPan({ x, y });
+  };
+  useIsoLayoutEffect(() => {
+    if (selId) reveal(selId, sheetRef.current?.offsetHeight ?? 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selId, wide]);
+
+  // keyboard
+  const first = React.useMemo(() => [...nodes].sort((a, b) => a.y - b.y || a.x - b.x)[0], [nodes]);
+  const tabId = (focusId && byId.has(focusId) ? focusId : null) ?? selNode?.id ?? first?.id;
+  const focusNode = (id: string) => { setFocusId(id); nodeRefs.current.get(id)?.focus(); };
+  const onNodeKey = (e: React.KeyboardEvent, n: SkillNode<T>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      select(n);
+      doLearn(n);
+      return;
+    }
+    const dir = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[] | undefined>)[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    let best: SkillNode<T> | null = null, bestScore = Infinity;
+    for (const o of nodes) {
+      if (o === n) continue;
+      const dx = o.x - n.x, dy = o.y - n.y;
+      const along = dx * dir[0] + dy * dir[1];
+      if (along <= 0) continue;
+      const perp = Math.abs(dx * dir[1] + dy * dir[0]);
+      const score = along + perp * 2;
+      if (score < bestScore) { bestScore = score; best = o; }
+    }
+    if (best) focusNode(best.id);
+  };
+  const onRootKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
+    if (e.key === "Escape" && selNode) {
+      e.stopPropagation();
+      const id = selNode.id;
+      select(null);
+      requestAnimationFrame(() => nodeRefs.current.get(id)?.focus());
+    }
+  };
+
+  // pointer pan (mouse, touch, pen): starts after a few px so clicks on nodes still work
+  const onPointerDown = (e: React.PointerEvent) => {
+    swallowClick.current = false;
+    if (!canPan || drag.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: pos.x, py: pos.y, active: false };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.active) {
+      if (Math.hypot(dx, dy) < DRAG_START) return;
+      d.active = true;
+      setDragging(true);
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+    setPan({ x: canX ? d.px + dx : pos.x, y: canY ? d.py + dy : pos.y });
+  };
+  const endPointer = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (d.active) {
+      swallowClick.current = true;
+      setTimeout(() => { swallowClick.current = false; }, 0);
+      setPan(view.current.pos);
+    }
+    drag.current = null;
+    setDragging(false);
+  };
+
+  const showLegend = (legend ?? true) && branchKeys.length > 0;
+  const spent = spentPoints(ranks, nodes);
+  const word = (n: number) => (n === 1 ? L.pointOne : L.pointMany);
+  const statusWord = (st: SkillNodeStatus) => ({ locked: L.statusLocked, available: L.statusAvailable, learned: L.statusLearned, maxed: L.statusMaxed })[st];
+
+  // edges: lit ones last, so they sit on top
+  const edges = (() => {
+    const out: { key: string; x1: number; y1: number; x2: number; y2: number; on: boolean; any: boolean; color: string }[] = [];
+    for (const n of nodes) {
+      const to = centre(n);
+      const add = (pid: string, any: boolean) => {
+        const p = byId.get(pid);
+        if (!p) return;
+        const from = centre(p);
+        out.push({ key: `${pid}>${n.id}`, x1: from.x, y1: from.y, x2: to.x, y2: to.y, on: (ranks[pid] ?? 0) >= 1, any, color: colorOf(p.branch ? p : n) });
+      };
+      n.requires?.forEach((id) => add(id, false));
+      n.requiresAny?.forEach((id) => add(id, true));
+    }
+    return out.sort((a, b) => Number(a.on) - Number(b.on));
+  })();
+
+  /* ---------- details ---------- */
+  const reqItem = (id: string) => {
+    const r = byId.get(id);
+    const met = (ranks[id] ?? 0) >= 1;
+    return (
+      <li key={id} className="cz-skill__req" data-met={met || undefined}>
+        <span className="cz-skill__req-mark" aria-hidden>{met ? "✓" : "•"}</span>
+        <span>{r ? r.name : id}</span>
+        <span className="cz-skill__sr"> ({met ? L.reqMet : L.reqMissing})</span>
+      </li>
+    );
+  };
+  const detailsBody = (n: SkillNode<T>) => {
+    const st = stateOf(n);
+    if (renderDetails) return renderDetails(n, st);
+    const color = colorOf(n);
+    const maxed = st.status === "maxed";
+    const levelMet = n.requiresLevel == null || level == null || level >= n.requiresLevel;
+    const hint = !st.learnable.ok && !maxed ? reasonText(n, st.learnable.reason) : "";
+    const metaBits = [n.kind === "keystone" ? L.kindKeystone : n.kind === "notable" ? L.kindNotable : null, n.branch ? branches?.[n.branch]?.label : null].filter(Boolean);
+    const nowText = st.rank > 0 ? n.rankText?.(st.rank) : null;
+    const nextText = !maxed ? n.rankText?.(st.rank + 1) : null;
+    return (
+      <>
+        <div className="cz-skill__head">
+          <span className="cz-skill__tile" style={{ "--sk": color } as React.CSSProperties}>{n.icon != null ? <GameIcon icon={n.icon} alt="" /> : <StarIcon />}</span>
+          <div className="cz-skill__title">
+            <h3 id={titleId}>{n.name}</h3>
+            <small>{[...metaBits, statusWord(st.status)].join(" · ")}</small>
+          </div>
+        </div>
+        {st.maxRank > 1 && (
+          <div className="cz-skill__rank" style={{ "--sk": color } as React.CSSProperties}>
+            <span className="cz-skill__pips" aria-hidden>{Array.from({ length: st.maxRank }, (_, i) => <i key={i} data-on={i < st.rank || undefined} />)}</span>
+            <span>{st.rank} / {st.maxRank}</span>
+          </div>
+        )}
+        <div className="cz-skill__actions">
+          <Button variant={maxed ? "secondary" : "success"} size="sm" disabled={!st.learnable.ok} onClick={() => doLearn(n)}>
+            {maxed ? L.maxed : st.rank > 0 ? L.rankUp : L.learn}
+            {!maxed && st.cost != null && <span className="cz-skill__btn-cost">{st.cost}</span>}
+          </Button>
+          {allowRefund && (
+            <Button variant="outline" size="sm" disabled={!st.refundable} onClick={() => doRefund(n)}>{L.refund}</Button>
+          )}
+        </div>
+        {hint && <p className="cz-skill__hint">{hint}</p>}
+        {n.description != null && <div className="cz-skill__desc">{n.description}</div>}
+        {(nowText != null || nextText != null) && (
+          <dl className="cz-skill__effects">
+            {nowText != null && <div><dt>{L.now}</dt><dd>{nowText}</dd></div>}
+            {nextText != null && <div data-next><dt>{L.nextRank}</dt><dd>{nextText}</dd></div>}
+          </dl>
+        )}
+        {st.cost != null && (
+          <div className="cz-skill__row"><span>{L.cost}</span><strong>{st.cost} {word(st.cost)}</strong></div>
+        )}
+        {(n.requires?.length || n.requiresAny?.length || n.requiresLevel != null) && (
+          <div className="cz-skill__reqs">
+            <span className="cz-skill__reqs-title">{L.requires}</span>
+            <ul>
+              {n.requiresLevel != null && (
+                <li className="cz-skill__req" data-met={levelMet || undefined}>
+                  <span className="cz-skill__req-mark" aria-hidden>{levelMet ? "✓" : "•"}</span>
+                  <span>{fmt(L.level, { n: n.requiresLevel })}</span>
+                  <span className="cz-skill__sr"> ({levelMet ? L.reqMet : L.reqMissing})</span>
+                </li>
+              )}
+              {n.requires?.map(reqItem)}
+            </ul>
+            {!!n.requiresAny?.length && (
+              <>
+                <span className="cz-skill__reqs-title">{L.requiresAny}</span>
+                <ul>{n.requiresAny.map(reqItem)}</ul>
+              </>
+            )}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const empty = !nodes.length;
+  // narrow boxes: a bottom sheet over the tree when it can be panned out of the way, else the details sit below the box
+  const sheetOpen = !wide && !!selNode && canPan;
+  const stacked = !wide && !!selNode && !canPan;
+
+  return (
+    <div
+      ref={rootRef}
+      data-slot="skill-tree"
+      data-layout={wide ? "wide" : "narrow"}
+      role="group"
+      aria-label={label}
+      className={cn("cz-skill", className)}
+      style={{ "--sk-h": typeof height === "number" ? `${height}px` : height, ...style } as React.CSSProperties}
+      onKeyDown={onRootKey}
+      {...props}
+    >
+      {(points != null || showLegend || onReset) && (
+        <div className="cz-skill__bar">
+          {points != null && (
+            <div className="cz-skill__points" data-empty={points <= 0 || undefined}>
+              <span>{L.points}</span>
+              <strong>{points}</strong>
+            </div>
+          )}
+          {showLegend && (
+            <ul className="cz-skill__legend" aria-label={L.legend}>
+              {branchKeys.map((k, i) => {
+                const b = branches![k];
+                return (
+                  <li key={k} style={{ "--sk": b.color ?? BRANCH_COLORS[i % BRANCH_COLORS.length] } as React.CSSProperties}>
+                    <span className="cz-skill__dot" aria-hidden>{b.icon}</span>
+                    {b.label}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {onReset && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="cz-skill__reset"
+              disabled={spent <= 0}
+              onClick={() => {
+                if (onReset() === false) return;
+                if (!ranksControlled) setRanksInner({});
+              }}
+            >
+              {L.resetAll}
+            </Button>
+          )}
+        </div>
+      )}
+      <div className="cz-skill__body">
+        <div ref={stageRef} className="cz-skill__stage">
+          <div
+            className="cz-skill__viewport"
+            data-pannable={canPan || undefined}
+            data-dragging={dragging || undefined}
+            style={{ touchAction }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endPointer}
+            onPointerCancel={endPointer}
+            onClickCapture={(e) => { if (swallowClick.current) { e.stopPropagation(); e.preventDefault(); swallowClick.current = false; } }}
+            onClick={(e) => { const t = e.target as HTMLElement; if (t === e.currentTarget || t.classList.contains("cz-skill__world") || t.closest(".cz-skill__edges")) select(null); }}
+          >
+            {empty ? (
+              <p className="cz-skill__empty">{L.empty}</p>
+            ) : (
+              <div
+                className="cz-skill__world"
+                style={{ width: W, height: H, transform: `translate(${pos.x}px, ${pos.y}px) scale(${s})`, "--s": s, "--cell": `${cell}px` } as React.CSSProperties}
+              >
+                <svg className="cz-skill__edges" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
+                  <g className="cz-skill__edge-walls">
+                    {edges.map((e) => <line key={e.key} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />)}
+                  </g>
+                  <g>
+                    {edges.map((e) => (
+                      <line key={e.key} className="cz-skill__edge" data-on={e.on || undefined} data-any={e.any || undefined} style={{ "--sk": e.color } as React.CSSProperties} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />
+                    ))}
+                  </g>
+                </svg>
+                {nodes.map((n) => {
+                  const st = stateOf(n);
+                  const c = centre(n);
+                  const px = Math.round(cell * sizeFactor(n.kind));
+                  const nm = nodeText(n);
+                  return (
+                    <button
+                      key={n.id}
+                      ref={(el) => { if (el) nodeRefs.current.set(n.id, el); else nodeRefs.current.delete(n.id); }}
+                      type="button"
+                      data-slot="skill-node"
+                      data-id={n.id}
+                      data-state={st.status}
+                      data-kind={n.kind ?? "small"}
+                      data-selected={st.selected || undefined}
+                      data-learnable={st.learnable.ok || undefined}
+                      data-rank={st.rank}
+                      data-branch={n.branch}
+                      aria-label={`${nm}, rank ${st.rank} of ${st.maxRank}, ${statusWord(st.status).toLowerCase()}`}
+                      aria-pressed={st.selected}
+                      tabIndex={n.id === tabId ? 0 : -1}
+                      className="cz-skill__node"
+                      style={{ left: c.x, top: c.y, "--sz": `${px}px`, "--sk": colorOf(n) } as React.CSSProperties}
+                      onClick={() => select(n)}
+                      onDoubleClick={() => { select(n); doLearn(n); }}
+                      onKeyDown={(e) => onNodeKey(e, n)}
+                      onFocus={() => { setFocusId(n.id); reveal(n.id, sheetOpen ? sheetRef.current?.offsetHeight ?? 0 : 0); }}
+                    >
+                      <span className="cz-skill__face">
+                        <span className="cz-skill__icon">
+                          {renderNode ? renderNode(n, st) : n.icon != null ? <GameIcon icon={n.icon} alt="" /> : <StarIcon />}
+                        </span>
+                      </span>
+                      {st.maxRank > 1 && st.status !== "locked" && <span className="cz-skill__badge" aria-hidden>{st.rank}/{st.maxRank}</span>}
+                      {st.status === "locked" && <span className="cz-skill__lock" aria-hidden><LockIcon /></span>}
+                      <span className="cz-skill__name" aria-hidden>{n.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          {pannable && !empty && (
+            <div className="cz-skill__zoom" role="group" aria-label="Zoom">
+              <button type="button" aria-label={L.zoomIn} disabled={z >= MAX_ZOOM} onClick={() => setZoomAt(1.25)}><Glyph d="M12 5v14M5 12h14" /></button>
+              <button type="button" aria-label={L.zoomOut} disabled={z <= MIN_ZOOM} onClick={() => setZoomAt(0.8)}><Glyph d="M5 12h14" /></button>
+              <button type="button" aria-label={L.fit} disabled={zoom === 1 && pan.x === 0 && pan.y === 0} onClick={fit}><Glyph d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" size={16} /></button>
+            </div>
+          )}
+          {sheetOpen && selNode && (
+            <div
+              ref={sheetRef}
+              className="cz-skill__panel cz-skill__sheet"
+              role="region"
+              aria-labelledby={titleId}
+              data-slot="skill-details"
+              style={sheetDy ? { translate: `0 ${sheetDy}px`, transition: "none" } : undefined}
+            >
+              <div
+                className="cz-skill__handle"
+                aria-hidden
+                onPointerDown={(e) => { sheetDrag.current = { y: e.clientY, dy: 0 }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+                onPointerMove={(e) => { if (sheetDrag.current) { sheetDrag.current.dy = Math.max(0, e.clientY - sheetDrag.current.y); setSheetDy(sheetDrag.current.dy); } }}
+                onPointerUp={() => { const d = sheetDrag.current?.dy ?? 0; sheetDrag.current = null; setSheetDy(0); if (d > 70) select(null); }}
+                onPointerCancel={() => { sheetDrag.current = null; setSheetDy(0); }}
+              ><span /></div>
+              <button type="button" className="cz-skill__close" aria-label={L.close} onClick={() => select(null)}>×</button>
+              {detailsBody(selNode)}
+            </div>
+          )}
+        </div>
+        {stacked && selNode && (
+          <div className="cz-skill__panel cz-skill__stack" role="region" aria-labelledby={titleId} data-slot="skill-details">
+            <button type="button" className="cz-skill__close" aria-label={L.close} onClick={() => select(null)}>×</button>
+            {detailsBody(selNode)}
+          </div>
+        )}
+        {wide && (
+          <aside className="cz-skill__panel cz-skill__side" data-slot="skill-details" data-empty={!selNode || undefined} role="region" aria-label={selNode ? undefined : L.details} aria-labelledby={selNode ? titleId : undefined}>
+            {selNode ? (
+              <>
+                <button type="button" className="cz-skill__close" aria-label={L.close} onClick={() => select(null)}>×</button>
+                {detailsBody(selNode)}
+              </>
+            ) : (
+              <p className="cz-skill__placeholder">{L.selectHint}</p>
+            )}
+          </aside>
+        )}
+      </div>
+      <div className="cz-skill__sr" role="status" aria-live="polite" aria-atomic="true">{live}</div>
+    </div>
+  );
+}
+
+export { SkillTree };
 ```

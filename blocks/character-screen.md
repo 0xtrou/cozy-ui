@@ -1,6 +1,6 @@
 # Character Screen
 
-A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab. Tap Harvest, then pick a card.
+A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab.
 
 ## Source
 

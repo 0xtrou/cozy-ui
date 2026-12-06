@@ -345,7 +345,7 @@ function Inventory({
             ))}
           </div>
         ) : null}
-        <div ref={gridRef} role="group" aria-label={name} aria-describedby={`${baseId}-help`} className="cz-inventory__grid" onKeyDown={onKeyDown} data-dragging={drag ? true : undefined}>
+        <div ref={gridRef} role="group" aria-label={name} aria-describedby={`${baseId}-help`} className="cz-inventory__grid" data-cols={columns ? "" : undefined} onKeyDown={onKeyDown} data-dragging={drag ? true : undefined}>
           {visible.length === 0 && <div className="cz-inventory__empty">{emptyText}</div>}
           {visible.map(({ item, index }, pos) => {
             const locked = isLocked(index);

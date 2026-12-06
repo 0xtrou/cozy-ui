@@ -1,6 +1,6 @@
 # Cozy UI
 
-> Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+> Cozy UI is an open-source (MIT) set of 42 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
 
 Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/0xtrou/cozy-ui
 
@@ -84,6 +84,30 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 ## Components
 
+### Game kit: Items
+
+- [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory.md): A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled. Exports: `Inventory`, `applyMove`.
+- [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info.md): The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel. Exports: `ItemInfo`, `ItemTooltip`.
+- [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card.md): Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder. Exports: `ItemCard`, `CardHand`, `CardGrid`, `DEFAULT_ELEMENTS`.
+- [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery.md): A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next. Exports: `Gallery`.
+
+### Game kit: Characters and progression
+
+- [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info.md): A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list. Exports: `CharacterInfo`.
+- [Perk Picker](https://0xtrou.github.io/cozy-ui/docs/components/perk-picker.md): A "Level up! Pick one" screen: a few perk cards pop in, the player chooses one and confirms. Rarity colours the card edge, upgrades show "Lv 2 → 3" or "New", and the game can offer rerolls and a skip. Cards are a row on wide containers and a vertical list on narrow ones. Controlled or uncontrolled, with radiogroup keyboard support. Exports: `PerkPicker`.
+- [Skill Tree](https://0xtrou.github.io/cozy-ui/docs/components/skill-tree.md): A talent tree: skills on a grid, lines for prerequisites, points to spend. Nodes show their state at a glance (locked with a padlock, available with a soft glow, learned in the branch colour, maxed with a gold ring), multi-rank nodes show "2/3", and picking a node opens its details in a side panel (a bottom sheet on phones). Your game owns the ranks and the point balance; the tree tells you what changed. Big trees scale to the box and can be dragged and zoomed. Exports: `SkillTree`.
+- [Buff Bar](https://0xtrou.github.io/cozy-ui/docs/components/buff-bar.md): Active effects on the HUD. Each buff or debuff is a round icon with a countdown ring, a short time label ("4:32", "2h"), a stacks badge and a tooltip with the name, description, source and time left. Debuffs use the danger colour, and under 10 seconds an icon gently blinks. Timers use absolute end times. Exports: `BuffBar`.
+
+### Game kit: World
+
+- [Game Map](https://0xtrou.github.io/cozy-ui/docs/components/game-map.md): A world map and a HUD minimap that share one set of data, laid out like a maps app: small pins whose labels make room for each other, numbered clusters when zoomed out, a place panel (side panel on wide maps, bottom sheet on phones), filter chips, search, "find me", zoom and a scale bar. Regions can sit under clouds until discovered. Everything is in your game's own units, so markers come straight from game state. Exports: `GameMap`, `MiniMap`.
+
+### Game kit: Economy
+
+- [Currency Bar](https://0xtrou.github.io/cozy-ui/docs/components/currency-bar.md): The HUD wallet: one chip per currency with its icon and amount. When an amount changes it counts up or down and a small "+120" or "−60" floats off the chip. Chips can show a cap with a fill bar (energy), a "+" button, a clickable state, and a shake with a red face for "not enough coins". Screen readers hear one polite message per change, not every frame. The game owns the wallet; this only draws it. Exports: `CurrencyBar`.
+- [Shop](https://0xtrou.github.io/cozy-ui/docs/components/shop.md): An in-game store grid: category tabs, a featured deal row with countdowns, discounts, low stock, sold-out and owned states, a wallet check that greys out what the player cannot afford, and currency packs for real money. It only draws the shop. Your game keeps the wallet and the stock, and charges the player from the `onBuy` event. Exports: `Shop`, `DEFAULT_LABELS as DEFAULT_SHOP_LABELS`.
+- [Purchase Dialog](https://0xtrou.github.io/cozy-ui/docs/components/purchase-dialog.md): The confirm step of any purchase. It shows the item, a quantity stepper for bundles, the total, and "Balance 1,250 → 1,130" for each in-game currency. If the wallet falls short, Buy is disabled and the dialog says "Need 70 more Coins" with an optional Get more button. onConfirm can return a Promise: the button spins, then a success view pops up (or the error appears with a retry). Free items say Claim; real-money prices are shown as given. Exports: `PurchaseDialog`.
+
 ### Forms
 
 - [Button](https://0xtrou.github.io/cozy-ui/docs/components/button.md): A chunky pressable block. It lifts on hover and sinks into its own wall when pressed. Exports: `Button`.
@@ -132,15 +156,6 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Breadcrumb](https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb.md): Where you are, and the way back. Used on detail screens opened from a table. Exports: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`.
 - [Pagination](https://0xtrou.github.io/cozy-ui/docs/components/pagination.md): Page links as small blocks; the current page is the raised primary one. Exports: `Pagination`, `PaginationContent`, `PaginationLink`, `PaginationItem`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
 
-### Game
-
-- [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory.md): A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled. Exports: `Inventory`, `applyMove`.
-- [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info.md): The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel. Exports: `ItemInfo`, `ItemTooltip`.
-- [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info.md): A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list. Exports: `CharacterInfo`.
-- [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery.md): A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next. Exports: `Gallery`.
-- [Item Card](https://0xtrou.github.io/cozy-ui/docs/components/item-card.md): Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder. Exports: `ItemCard`, `CardHand`, `CardGrid`, `DEFAULT_ELEMENTS`.
-- [Game Map](https://0xtrou.github.io/cozy-ui/docs/components/game-map.md): A world map and a HUD minimap that share one set of data, laid out like a maps app: small pins whose labels make room for each other, numbered clusters when zoomed out, a place panel (side panel on wide maps, bottom sheet on phones), filter chips, search, "find me", zoom and a scale bar. Regions can sit under clouds until discovered. Everything is in your game's own units, so markers come straight from game state. Exports: `GameMap`, `MiniMap`.
-
 ## Optional
 
 - [Full text for LLMs](https://0xtrou.github.io/cozy-ui/llms-full.txt): every component with install command, usage, props, an example and source.
@@ -148,5 +163,6 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Tiny Farm (demo game)](https://0xtrou.github.io/cozy-ui/demos/tiny-farm.md): A small idle farming game built only from Cozy UI: plant, wait, harvest, buy upgrades in a sheet and pick a reward card when you level up.
 - [Memory Match (demo game)](https://0xtrou.github.io/cozy-ui/demos/memory-match.md): Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars.
 - [Bop the Mole (demo game)](https://0xtrou.github.io/cozy-ui/demos/bop-the-mole.md): Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog.
+- [Village Shop (block)](https://0xtrou.github.io/cozy-ui/blocks/village-shop.md): An in-game store from Cozy UI parts: a wallet with animated amounts, shelves with tabs, deals, stock and gem packs, and a purchase dialog with quantity, balances and "get more" when the player is short.
 - [Character Screen (block)](https://0xtrou.github.io/cozy-ui/blocks/character-screen.md): A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab.
-- [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet.
+- [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet. Tap Harvest, then pick a card.
