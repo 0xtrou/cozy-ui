@@ -1,0 +1,1 @@
+import{t as e}from"./character-info-D17i8Ldx.js";import{PARTY as t}from"./game-data-qV2c6XRe.js";import{q as n}from"./index-DNJG0M5g.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`flex w-full flex-wrap items-stretch justify-center gap-3`,children:t.map(t=>(0,r.jsx)(e,{character:t,variant:`compact`},String(t.name)))})}export{i as default};

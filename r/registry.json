@@ -611,6 +611,110 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "game-core",
+      "type": "registry:ui",
+      "title": "Game core",
+      "description": "Item and rarity types, ItemSlot, RarityBadge and StatBar shared by the game components.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/game-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "item-info",
+      "type": "registry:ui",
+      "title": "Item Info",
+      "description": "Item details with rarity, stats and compare deltas, value and actions; ItemTooltip for hover.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/item-info.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "type": "registry:ui",
+      "title": "Inventory",
+      "description": "Item slot grid with drag and drop, keyboard moving, stacking, locked slots, tabs, search, sort and tooltips.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/item-info",
+        "@cozy/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/inventory.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "character-info",
+      "type": "registry:ui",
+      "title": "Character Info",
+      "description": "Character sheet with portrait, level, bars, attributes, status and equipment slots.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/item-info",
+        "@cozy/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/character-info.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gallery",
+      "type": "registry:ui",
+      "title": "Gallery",
+      "description": "Collection book with locked silhouettes, progress, filters and a big view with previous and next.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/gallery.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

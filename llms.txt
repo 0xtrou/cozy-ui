@@ -1,6 +1,6 @@
 # Cozy UI
 
-> Cozy UI is an open-source (MIT) set of 30 chunky, toy-like React components for shadcn/ui: buttons you can press, five palettes, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+> Cozy UI is an open-source (MIT) set of 34 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
 
 Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/0xtrou/cozy-ui
 
@@ -131,6 +131,13 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Breadcrumb](https://0xtrou.github.io/cozy-ui/docs/components/breadcrumb.md): Where you are, and the way back. Used on detail screens opened from a table. Exports: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`.
 - [Pagination](https://0xtrou.github.io/cozy-ui/docs/components/pagination.md): Page links as small blocks; the current page is the raised primary one. Exports: `Pagination`, `PaginationContent`, `PaginationLink`, `PaginationItem`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
 
+### Game
+
+- [Inventory](https://0xtrou.github.io/cozy-ui/docs/components/inventory.md): A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled. Exports: `Inventory`, `applyMove`.
+- [Item Info](https://0xtrou.github.io/cozy-ui/docs/components/item-info.md): The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel. Exports: `ItemInfo`, `ItemTooltip`.
+- [Character Info](https://0xtrou.github.io/cozy-ui/docs/components/character-info.md): A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list. Exports: `CharacterInfo`.
+- [Gallery](https://0xtrou.github.io/cozy-ui/docs/components/gallery.md): A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next. Exports: `Gallery`.
+
 ## Optional
 
 - [Full text for LLMs](https://0xtrou.github.io/cozy-ui/llms-full.txt): every component with install command, usage, props, an example and source.
@@ -138,4 +145,5 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 - [Tiny Farm (demo game)](https://0xtrou.github.io/cozy-ui/demos/tiny-farm.md): A small idle farming game built only from Cozy UI: plant, wait, harvest, buy upgrades in a sheet and pick a reward card when you level up.
 - [Memory Match (demo game)](https://0xtrou.github.io/cozy-ui/demos/memory-match.md): Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars.
 - [Bop the Mole (demo game)](https://0xtrou.github.io/cozy-ui/demos/bop-the-mole.md): Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog.
+- [Character Screen (block)](https://0xtrou.github.io/cozy-ui/blocks/character-screen.md): A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab.
 - [Village HUD (block)](https://0xtrou.github.io/cozy-ui/blocks/village-hud.md): A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet.
