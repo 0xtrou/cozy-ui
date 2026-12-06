@@ -1,6 +1,6 @@
 # @0xtrou/cozy-ui
 
-**Cozy 3D components for React.** Chunky, toy-like controls you can press: a plastic face, a solid wall and a soft shadow, springy motion and five palettes. 35 components on Radix UI, including a full Data Table and game UI (Inventory, Item Info, Character Info, Gallery, Item Card). Works with or without Tailwind.
+**Cozy 3D components for React.** Chunky, toy-like controls you can press: a plastic face, a solid wall and a soft shadow, springy motion and five palettes. 36 components on Radix UI, including a full Data Table and game UI (Inventory, Item Info, Character Info, Gallery, Item Card, Game Map). Works with or without Tailwind.
 
 ## Install with an AI agent
 

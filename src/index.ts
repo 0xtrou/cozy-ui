@@ -15,6 +15,7 @@ export * from "./components/ui/dialog";
 export * from "./components/ui/dropdown-menu";
 export * from "./components/ui/gallery";
 export * from "./components/ui/item-card";
+export * from "./components/ui/game-map";
 export * from "./components/ui/game-core";
 export * from "./components/ui/glyphs";
 export * from "./components/ui/input";

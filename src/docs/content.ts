@@ -425,6 +425,34 @@ const columns: ColumnDef<Plot>[] = [
       { name: "CardGrid", type: "{ cards, size?, selectedId?, onSelect?, ownedIds?, cardProps? }", default: "", description: "A responsive binder grid; cards not in ownedIds show as silhouettes." },
     ],
   },
+  {
+    slug: "game-map", title: "Game Map", file: "game-map", extraFiles: ["game-core"], dependencies: [],
+    description: "A world map and a HUD minimap that share one set of data: pins, regions, clouds over places not yet found, dashed quest routes and the player. Drag, scroll, pinch or use the keyboard to move; click a pin for a popup. Everything is in your game's own units, so markers come straight from game state.",
+    examples: [
+      { id: "game-map-demo", description: "Search, a legend that filters kinds, popups with your own buttons (Travel moves the player) and regions that come out from under the clouds when explored." },
+      { id: "minimap-demo", title: "MiniMap", description: "The minimap follows the player. Tracked places out of range show as arrows on the rim. `rotate` turns the map so the player faces up; click a minimap to open the full map." },
+    ],
+    usage: `import { GameMap, MiniMap } from "@/components/ui/game-map"\n\nconst world = {\n  mapWidth: 1200, mapHeight: 800, background: "/maps/village.png",\n  markers: [{ id: "market", x: 746, y: 466, label: "Market", kind: "shop", tracked: true }],\n  regions: [{ id: "hill", name: "Temple hill", points: [[880, 0], [1200, 0], [1200, 280]], discovered: false }],\n  kinds: { shop: { label: "Shops", icon: <CoinIcon />, color: "#7FC4E0" } },\n  player: { x: 520, y: 300, heading: 90 },\n}\n\n<MiniMap {...world} onOpen={() => setOpen(true)} />\n<GameMap {...world} search height={480} onMarkerSelect={(m) => console.log(m)} />`,
+    props: [
+      { name: "mapWidth / mapHeight", type: "number", default: "", description: "Map size in your units. x runs 0..mapWidth to the right, y 0..mapHeight down." },
+      { name: "background", type: "ReactNode | string", default: "", description: "An image URL, or an SVG, canvas or tile grid drawn at mapWidth × mapHeight." },
+      { name: "markers", type: "MapMarker<T>[]", default: "", description: "{ id, x, y, label, kind?, icon?, color?, description?, labelZoom?, tracked?, alert?, hidden?, data? }. Markers inside regions under clouds are hidden." },
+      { name: "regions", type: "MapRegion[]", default: "", description: "{ id, name, points, color?, discovered?, labelAt? }. `discovered: false` covers the region with clouds." },
+      { name: "paths / player / kinds", type: "MapPath[] / MapPlayer / Record<string, MapKind>", default: "", description: "Routes { points, color?, dashed?, width? }, the player { x, y, heading?, icon?, label? } and marker kinds { label, icon?, color? } for the legend." },
+      { name: "GameMap: height", type: "number | string", default: "420", description: "Box height; width fills the container." },
+      { name: "GameMap: view / defaultView / onViewChange", type: "{ x, y, zoom }", default: "player, fill", description: "Control the centre and zoom. Zoom 1 = one map unit per px." },
+      { name: "GameMap: minZoom / maxZoom / labelZoom / focusZoom", type: "number", default: "fill / 4 / 1.4×fill / 2×fill", description: "Zoom limits (by default the map just fills the box), when labels appear, and the zoom used when flying to a place." },
+      { name: "GameMap: selectedId / onMarkerSelect", type: "string | null / (marker | null) => void", default: "", description: "The open pin. Escape or a click on the map closes it." },
+      { name: "GameMap: renderMarker / renderPopup / markerActions", type: "fn", default: "", description: "Your own pin, popup body, or buttons in the default popup." },
+      { name: "GameMap: search / legend / controls / followPlayer", type: "boolean", default: "false / true / true / false", description: "Place search, the kind filter, zoom and find-me buttons, and keeping the player centred." },
+      { name: "GameMap: hiddenKinds / onHiddenKindsChange", type: "string[]", default: "[]", description: "Control the legend filter." },
+      { name: "MiniMap: size / shape", type: 'number / "circle" | "square"', default: '168 / "circle"', description: "Box size in px and shape." },
+      { name: "MiniMap: zoom / defaultZoom / onZoomChange", type: "number", default: "1", description: "Zoom level, with + and − buttons (zoomControls)." },
+      { name: "MiniMap: rotate / compass / showRegion", type: "boolean", default: "false / true / true", description: "Heading-up map, the north marker, and the name of the region you are in." },
+      { name: "MiniMap: center / onOpen / children", type: "[x, y] / () => void / ReactNode", default: "player", description: "Centre (defaults to the player), click to open the full map, and overlays like a clock." },
+      { name: "regionAt(regions, x, y)", type: "function", default: "", description: "The region that contains a point, e.g. to show \"Entering the Rice paddies\"." },
+    ],
+  },
 ];
 
 export const demos = [
@@ -433,7 +461,7 @@ export const demos = [
   { slug: "bop-the-mole", title: "Bop the Mole", example: "demo-mole", description: "Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog." },
 ];
 
-export const blocks = [{ slug: "character-screen", title: "Character Screen", example: "block-character-screen", description: "A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab." }, { slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a floating harvest button and a pick-one-of-three level-up sheet." }];
+export const blocks = [{ slug: "character-screen", title: "Character Screen", example: "block-character-screen", description: "A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab." }, { slug: "village-hud", title: "Village HUD", example: "block-village-hud", description: "A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet." }];
 
 export const SITE = {
   name: "Cozy UI",
@@ -441,7 +469,7 @@ export const SITE = {
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
-    "Cozy UI is an open-source (MIT) set of 35 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+    "Cozy UI is an open-source (MIT) set of 36 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, an inventory with drag and drop, a character sheet, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
 };
 
 export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
@@ -473,9 +501,9 @@ export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
   ["Data display", ["table", "data-table", "badge", "avatar"]],
   ["Navigation", ["breadcrumb", "pagination"]],
-  ["Game", ["inventory", "item-info", "character-info", "gallery", "item-card"]],
+  ["Game", ["inventory", "item-info", "character-info", "gallery", "item-card", "game-map"]],
 ];
-export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery", "item-card"];
+export const NEW_COMPONENTS = ["inventory", "item-info", "character-info", "gallery", "item-card", "game-map"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
