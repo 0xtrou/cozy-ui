@@ -176,6 +176,10 @@ claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp
 
 Other clients (Cursor, VS Code, Claude Desktop): `"cozy-ui": { "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }` under `mcpServers`. Also works with [mcpfs](https://github.com/openai/mcpfs). Plain text: [`llms.txt`](https://0xtrou.github.io/cozy-ui/llms.txt) and [`llms-full.txt`](https://0xtrou.github.io/cozy-ui/llms-full.txt). [MCP server](https://0xtrou.github.io/cozy-ui/docs/mcp/)
 
+[![0xtrou/cozy-ui MCP server](https://glama.ai/mcp/servers/0xtrou/cozy-ui/badges/score.svg)](https://glama.ai/mcp/servers/0xtrou/cozy-ui)
+
+Try it before installing: the [Glama listing](https://glama.ai/mcp/servers/0xtrou/cozy-ui) shows the server's tools and quality score, and you can call them online with the [MCP Inspector](https://glama.ai/mcp/inspector).
+
 **Use the same look in a Unity game.** Tokens become USS variables; class names stay. [Unity UI Toolkit](https://0xtrou.github.io/cozy-ui/docs/unity/)
 
 ## Examples
