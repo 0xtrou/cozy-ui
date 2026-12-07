@@ -1,1 +1,0 @@
-import{$ as e,c as t,q as n,tt as r}from"./index-D_ks9R17.js";var i=r(e(),1),a=n();function o(){let[e,n]=(0,i.useState)(!1);return(0,a.jsx)(t,{variant:`success`,loading:e,onClick:()=>{n(!0),setTimeout(()=>n(!1),1600)},children:e?`Threshing…`:`Thresh rice`})}export{o as default};

@@ -961,7 +961,7 @@ Components are built on Radix UI primitives with keyboard support and ARIA. Ever
 
 ### Is it made for games?
 
-Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, and a HUD minimap. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS).
+Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, a HUD minimap, a shop, perks and a skill tree, and (new in 0.7) a quest log, achievements, daily rewards, farm plots, growth timers, a day clock, dialogue, a reward chest, a pause menu, crafting, delivery orders and a leaderboard. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS).
 
 ## Button
 
