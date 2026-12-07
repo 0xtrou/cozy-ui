@@ -1,4 +1,4 @@
-// Cloudflare Worker that serves the docs at https://frameworks.solo.engineer/cozy-ui/ by proxying
+// Cloudflare Worker that serves the docs at https://framework.solo.engineer/cozy-ui/ by proxying
 // GitHub Pages (https://0xtrou.github.io/cozy-ui/). The site itself deploys from CI (.github/workflows/pages.yml);
 // this Worker only changes when worker/index.js does. Deploy by hand: npm run deploy
 // (with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID set).
@@ -7,7 +7,7 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // One route: a pattern without a wildcard ("…/cozy-ui") would not match "/cozy-ui?query".
-  "routes": [{ "pattern": "frameworks.solo.engineer/cozy-ui*", "zone_name": "solo.engineer" }],
+  "routes": [{ "pattern": "framework.solo.engineer/cozy-ui*", "zone_name": "solo.engineer" }],
   "workers_dev": false,
   "preview_urls": false
 }

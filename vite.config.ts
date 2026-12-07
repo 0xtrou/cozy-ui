@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
 // GitHub Pages serves dist/ at https://0xtrou.github.io/cozy-ui/; the cozy-ui-docs Worker proxies it at
-// https://frameworks.solo.engineer/cozy-ui/. Both paths start with /cozy-ui/, the base.
+// https://framework.solo.engineer/cozy-ui/. Both paths start with /cozy-ui/, the base.
 export default defineConfig(({ mode }) => ({
   base: mode === "single" ? "./" : "/cozy-ui/",
   plugins: [react(), tailwindcss()],

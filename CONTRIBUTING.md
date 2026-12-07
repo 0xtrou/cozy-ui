@@ -52,7 +52,7 @@ pnpm build:package  # the npm package in packages/cozy-ui/dist
 
 Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
 
-The site deploys to GitHub Pages from `main` (`.github/workflows/pages.yml`) and is served at https://frameworks.solo.engineer/cozy-ui/ through the `cozy-ui-docs` Cloudflare Worker (`worker/index.js`, `wrangler.jsonc`), a small proxy to https://0xtrou.github.io/cozy-ui/. The Worker only needs a deploy when it changes: `npm run deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (`pnpm deploy` alone is a pnpm built-in).
+The site deploys to GitHub Pages from `main` (`.github/workflows/pages.yml`) and is served at https://framework.solo.engineer/cozy-ui/ through the `cozy-ui-docs` Cloudflare Worker (`worker/index.js`, `wrangler.jsonc`), a small proxy to https://0xtrou.github.io/cozy-ui/. The Worker only needs a deploy when it changes: `npm run deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (`pnpm deploy` alone is a pnpm built-in).
 
 ## Adding a component
 
