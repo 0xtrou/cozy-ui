@@ -39,6 +39,7 @@ import { AgentPrompt } from "../site/AgentPrompt";
 import { CodeBlock } from "../site/CodeBlock";
 import { BrandCta } from "../site/BrandCta";
 import { Link, withBase } from "../site/router";
+import { NewGameKit } from "./HomeNewKit";
 import { plots, statusTone, type Plot } from "../examples/data-table-plots";
 
 export const faq: { q: string; a: string }[] = [
@@ -47,7 +48,7 @@ export const faq: { q: string; a: string }[] = [
   { q: "Does it work with Next.js, Vite and Remix?", a: "Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind." },
   { q: "Is there a dark mode?", a: "Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette." },
   { q: "Is it accessible?", a: "Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },
-  { q: "Is it made for games?", a: "Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, and a HUD minimap. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS)." },
+  { q: "Is it made for games?", a: "Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, a HUD minimap, a shop, perks and a skill tree, and (new in 0.7) a quest log, achievements, daily rewards, farm plots, growth timers, a day clock, dialogue, a reward chest, a pause menu, crafting, delivery orders and a leaderboard. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS)." },
 ];
 
 function MiniTable() {
@@ -193,7 +194,7 @@ export function Home() {
       <section className="home-hero">
         <div className="home-hero__copy">
           <Link to="/docs/game-ui" className="home-pill">
-            <Badge variant="primary">New</Badge> Game kit: cards, world map, minimap →
+            <Badge variant="primary">New</Badge> 0.7: quests, farming, crafting, dialogue →
           </Link>
           <h1 className="home-title">Cozy components you can press.</h1>
           <p className="home-lead">
@@ -214,6 +215,7 @@ export function Home() {
       </section>
 
       <GameKit />
+      <NewGameKit />
 
       <section className="home-points" aria-label="Why Cozy UI">
         {[
