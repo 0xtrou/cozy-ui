@@ -37,7 +37,9 @@
     "leaderboard",
     "dialogue-box",
     "reward-reveal",
-    "game-menu"
+    "game-menu",
+    "farming",
+    "day-night-cycle"
   ],
   "type": "module",
   "sideEffects": [

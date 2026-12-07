@@ -15,6 +15,9 @@ import { doc as leaderboardDoc } from "./entries/leaderboard";
 import { doc as dialogue_boxDoc } from "./entries/dialogue-box";
 import { doc as reward_revealDoc } from "./entries/reward-reveal";
 import { doc as game_menuDoc } from "./entries/game-menu";
+import { doc as plot_gridDoc } from "./entries/plot-grid";
+import { doc as growth_timerDoc } from "./entries/growth-timer";
+import { doc as day_clockDoc } from "./entries/day-clock";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
@@ -468,9 +471,9 @@ const columns: ColumnDef<Plot>[] = [
       { name: "regionAt / useRegionChange", type: "function / hook", default: "", description: "The region that contains a point, and a hook that calls you when the player moves into another region (e.g. to show \"Entering the Rice paddies\")." },
     ],
   },
-  currency_barDoc, purchase_dialogDoc, shopDoc, perk_pickerDoc, buff_barDoc, skill_treeDoc,
   craftingDoc, order_boardDoc, leaderboardDoc,
   dialogue_boxDoc, reward_revealDoc, game_menuDoc,
+  currency_barDoc, purchase_dialogDoc, shopDoc, perk_pickerDoc, buff_barDoc, skill_treeDoc, plot_gridDoc, growth_timerDoc, day_clockDoc,
 ];
 
 export const demos = [
@@ -530,6 +533,7 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["Story and screens", ["dialogue-box", "reward-reveal", "game-menu"]],
   ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
   ["Social", ["leaderboard"]],
+  ["Farm and time", ["plot-grid", "growth-timer", "day-clock"]],
 ];
 export const GAME_COMPONENTS = GAME_SECTIONS.flatMap(([, slugs]) => slugs);
 
@@ -551,7 +555,7 @@ export const NAV: NavGroup[] = [
   { title: "Components", sections: COMPONENT_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })) },
   { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
 ];
-export const NEW_COMPONENTS = ["currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu"];
+export const NEW_COMPONENTS = ["currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
