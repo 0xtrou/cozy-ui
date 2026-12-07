@@ -2,7 +2,7 @@
 
 A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/inventory/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/inventory/
 
 Install: `npx shadcn@latest add @cozy/inventory`
 

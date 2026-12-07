@@ -2,7 +2,7 @@
 
 A marble that rolls along a sunken groove and squashes as it lands.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/switch/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/switch/
 
 Install: `npx shadcn@latest add @cozy/switch`
 

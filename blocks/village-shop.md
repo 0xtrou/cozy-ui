@@ -89,4 +89,4 @@ export default function VillageShop() {
 }
 ```
 
-Docs: https://frameworks.solo.engineer/cozy-ui/blocks/village-shop/
+Docs: https://framework.solo.engineer/cozy-ui/blocks/village-shop/

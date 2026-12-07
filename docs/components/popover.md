@@ -2,7 +2,7 @@
 
 A small board that pops out of its trigger.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/popover/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/popover/
 
 Install: `npx shadcn@latest add @cozy/popover`
 

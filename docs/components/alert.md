@@ -2,7 +2,7 @@
 
 An inline notice board with a glyph, a title and a line of detail.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/alert/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/alert/
 
 Install: `npx shadcn@latest add @cozy/alert`
 

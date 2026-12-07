@@ -2,7 +2,7 @@
 
 A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/character-info/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/character-info/
 
 Install: `npx shadcn@latest add @cozy/character-info`
 

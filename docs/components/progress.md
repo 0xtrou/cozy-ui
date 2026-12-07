@@ -2,7 +2,7 @@
 
 A rounded tube that fills with a springy ease and rolling stripes. It glints when full.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/progress/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/progress/
 
 Install: `npx shadcn@latest add @cozy/progress`
 

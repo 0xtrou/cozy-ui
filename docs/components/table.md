@@ -2,7 +2,7 @@
 
 A plain, semantic table on a board: grey sentence-case headers, no header band, no zebra rows, numbers right-aligned.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/table/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/table/
 
 Install: `npx shadcn@latest add @cozy/table`
 

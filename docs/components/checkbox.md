@@ -2,7 +2,7 @@
 
 Ticks with a little jelly wobble and a stamped check mark.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/checkbox/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/checkbox/
 
 Install: `npx shadcn@latest add @cozy/checkbox`
 

@@ -2,7 +2,7 @@
 
 A grid of achievement badges. Unlocked badges are bright with a rarity ring; locked ones are dimmed with a progress bar; hidden ones show "???" until unlocked. The header counts unlocked badges and points and has an All / Unlocked / Locked filter. Selecting a badge shows its details. `achievementToast` celebrates an unlock with a toast and a popping badge.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/achievements/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/achievements/
 
 Install: `npx shadcn@latest add @cozy/achievements`
 

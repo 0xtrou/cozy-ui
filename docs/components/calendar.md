@@ -2,7 +2,7 @@
 
 A board of date tiles. Pick one day or a range; marked days get a dot. Full keyboard support and no date library.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/calendar/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/calendar/
 
 Install: `npx shadcn@latest add @cozy/calendar`
 

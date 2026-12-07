@@ -2,7 +2,7 @@
 
 A field of tiles for farming and building games: locked, empty, tilled, planted, growing, ready and withered plots. Growing plots show the current stage icon and a small progress ring, watered soil turns dark and wet, ripe crops bounce and harvesting pops. The game passes the active tool; a click calls `onTileAction`, dragging across plots paints, and items dragged from an Inventory land on a plot with `onDropItem`. Arrow keys move between plots.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/plot-grid/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/plot-grid/
 
 Install: `npx shadcn@latest add @cozy/plot-grid`
 

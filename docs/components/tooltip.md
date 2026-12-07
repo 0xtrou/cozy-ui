@@ -2,7 +2,7 @@
 
 A little hanging tag that swings into place.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/tooltip/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/tooltip/
 
 Install: `npx shadcn@latest add @cozy/tooltip`
 

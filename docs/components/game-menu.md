@@ -2,7 +2,7 @@
 
 The pause menu: big buttons for Resume, Settings, Save and Quit over a dimmed, blurred game, and a settings screen built from plain data (sliders, switches, selects and segmented choices). Sections become tabs on wide screens and a single list on phones. Destructive items can ask first.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/game-menu/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/game-menu/
 
 Install: `npx shadcn@latest add @cozy/game-menu`
 

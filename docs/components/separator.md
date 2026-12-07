@@ -2,7 +2,7 @@
 
 A carved groove between groups, horizontal or vertical.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/separator/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/separator/
 
 Install: `npx shadcn@latest add @cozy/separator`
 

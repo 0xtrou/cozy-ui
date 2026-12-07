@@ -58,6 +58,6 @@ fusermount3 -u -- /tmp/cozy
 | `search_docs` | `query, limit?` | Full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt |
 | `get_install_command` | `components[], method? (npm \| shadcn)` | The exact install command and import |
 
-Prefer plain text? The same content is at [llms.txt](https://frameworks.solo.engineer/cozy-ui/llms.txt) and [llms-full.txt](https://frameworks.solo.engineer/cozy-ui/llms-full.txt).
+Prefer plain text? The same content is at [llms.txt](https://framework.solo.engineer/cozy-ui/llms.txt) and [llms-full.txt](https://framework.solo.engineer/cozy-ui/llms-full.txt).
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/mcp/
+Docs: https://framework.solo.engineer/cozy-ui/docs/mcp/

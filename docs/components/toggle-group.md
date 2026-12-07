@@ -2,7 +2,7 @@
 
 A tray of keys: pressed keys stay pressed. Single or multiple choice, plus a standalone Toggle.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/toggle-group/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/toggle-group/
 
 Install: `npx shadcn@latest add @cozy/toggle-group`
 

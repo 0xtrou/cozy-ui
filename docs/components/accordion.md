@@ -2,7 +2,7 @@
 
 Stacked boards; the open one unfolds and its chevron flips with a bounce.
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/accordion/
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/accordion/
 
 Install: `npx shadcn@latest add @cozy/accordion`
 

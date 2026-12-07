@@ -312,4 +312,4 @@ Dark. An evening lit by an oil lamp: deep indigo, warm amber.
 - `--cz-tooltip`: #F3E7C9
 - `--cz-tooltip-text`: #1B1828
 
-Docs: https://frameworks.solo.engineer/cozy-ui/docs/palettes/
+Docs: https://framework.solo.engineer/cozy-ui/docs/palettes/
