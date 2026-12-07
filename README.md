@@ -123,6 +123,9 @@ Cozy UI ships ready-made game screens, not just buttons. They take plain data, e
 | [Plot Grid](https://cozy-ui.solo.engineer/docs/components/plot-grid/) | Farm plots with tools, paint by dragging, growth stages, progress rings and drops from the inventory |
 | [Growth Timer](https://cozy-ui.solo.engineer/docs/components/growth-timer/) | Countdown ring, bar or chip for crops and crafting, with a paid speed-up |
 | [Day Clock](https://cozy-ui.solo.engineer/docs/components/day-clock/) | Time HUD with a sky dial, sun and moon, season and weather, plus a season calendar |
+| [Quest Log](https://cozy-ui.solo.engineer/docs/components/quest-log/) | Quest journal with tabs, objectives, rewards, time left, claim, track and abandon, plus a HUD QuestTracker |
+| [Achievements](https://cozy-ui.solo.engineer/docs/components/achievements/) | Badge grid with locked, hidden and unlocked states, progress, points, filter and an unlock toast |
+| [Daily Reward](https://cozy-ui.solo.engineer/docs/components/daily-reward/) | Login calendar with claimed, today, missed and upcoming days, streak and countdown; inline or in a dialog |
 | [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
 
 ```tsx

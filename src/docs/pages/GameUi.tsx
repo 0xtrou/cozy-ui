@@ -23,6 +23,9 @@ const kit: [slug: string, name: string, what: string, wire: string][] = [
   ["plot-grid", "Plot Grid", "Farm plots: tools, paint by dragging, growth stages with progress rings, drops from the inventory, keyboard.", "tiles, tool, onTileAction"],
   ["growth-timer", "Growth Timer", "Countdown as a ring, bar or chip for crops and crafting, with a done pop and a paid speed-up.", "startedAt, endsAt, onComplete"],
   ["day-clock", "Day Clock", "Time HUD: a sky dial with sun and moon, season and weather, a chip variant and a season calendar.", "minutes, day, season, weather"],
+  ["quest-log", "Quest Log", "Quest journal: Active and Completed tabs, objectives with progress, rewards, time left, claim, track and abandon. Plus a HUD QuestTracker.", "quests, onClaim, onTrack"],
+  ["achievements", "Achievements", "Badge grid: locked with progress, hidden as ???, unlocked with rarity, points, a filter and an unlock toast.", "achievements, onSelect"],
+  ["daily-reward", "Daily Reward", "Login calendar with claimed, today, missed and upcoming days, a streak and a countdown to the next reward. Inline or in a dialog.", "days, claimedDays, onClaim"],
   ["game-map", "Game Map and MiniMap", "World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows.", "markers, regions, player, onMarkerSelect"],
 ];
 
@@ -58,7 +61,7 @@ export function GameUi() {
       <CodeBlock title="Terminal" code={`npm install @0xtrou/cozy-ui`} />
       <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/styles.css"\nimport { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
       <p className="doc-p mt-4">Or copy the source into your project with the shadcn CLI and change anything:</p>
-      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
+      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock", "quest-log", "achievements", "daily-reward"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
 
       <h2 className="doc-h2" id="data">Data in, events out</h2>
       <p className="doc-p">

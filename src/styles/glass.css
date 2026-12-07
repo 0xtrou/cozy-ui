@@ -506,6 +506,84 @@
     .cz-cal__day[data-selected] { box-shadow: var(--cz-glass-rim), 0 0 0 3px var(--cz-ring); }
     .cz-cal__list { background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.12); }
     .cz-cal__item { background: color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent); box-shadow: var(--cz-glass-rim); }
+
+    /* ---------- Quest Log (v0.7): glass quest cards, a frosted details board, a floating tracker ---------- */
+    .cz-quests__row:where(:not([data-status="claimed"], [data-status="failed"])) {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-quests__row[data-selected]:where(:not([data-status="claimed"], [data-status="failed"])) { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 28%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); }
+    .cz-quests__row:is([data-status="claimed"], [data-status="failed"]) { border-color: transparent; background: color-mix(in srgb, var(--cz-surface-sunken) 70%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-quests__detail:where(:not([data-empty])), .cz-qtrack {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3);
+    }
+    .cz-qtrack { box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-quests__detail[data-empty] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 55%, transparent); }
+    .cz-quests__giver, .cz-quests__tag, .cz-rwd { border-color: transparent; box-shadow: var(--cz-glass-rim); }
+    .cz-quests__tag[data-status="complete"], .cz-qtrack__ready { border-color: transparent; background: color-mix(in srgb, var(--cz-reward) var(--cz-glass-tint), transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-quests__tag[data-status="failed"] { background: color-mix(in srgb, var(--cz-danger) var(--cz-glass-tint), transparent); }
+    .cz-rwd { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-sunken) 60%, transparent); }
+    .cz-rwd[data-layout="stack"] { background: none; box-shadow: none; }
+    .cz-quests__bar, .cz-ach__meter, .cz-ach__prog { border-color: color-mix(in srgb, var(--cz-outline) 45%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 55%, transparent); box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.14); }
+    .cz-quests__check { border-color: color-mix(in srgb, var(--cz-outline) 55%, transparent); }
+    .cz-quests__back:hover { background: var(--cz-glass-fill-hover); }
+
+    /* ---------- Achievements (v0.7): glass medals on frosted tiles ---------- */
+    .cz-ach__badge[data-state="unlocked"] {
+      border-color: color-mix(in srgb, var(--rarity, rgb(255 255 255)) 55%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--rarity, var(--cz-surface)) 10%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-ach__badge[data-state="unlocked"][data-selected] { box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--rarity, var(--cz-reward)) 70%, transparent), 0 16px 30px -12px rgb(0 0 0 / 0.35); }
+    .cz-ach__badge[data-state="locked"] { border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 65%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-ach__badge[data-state="locked"][data-selected] { box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--cz-text-muted) 55%, transparent); }
+    .cz-ach__medal, .cz-ach-toast__medal {
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--rarity, var(--cz-reward)) 32%, color-mix(in srgb, var(--cz-surface-top) 55%, transparent));
+      box-shadow: var(--cz-glass-rim), 0 4px 10px -3px rgb(0 0 0 / 0.3);
+    }
+    .cz-ach__badge[data-state="locked"] .cz-ach__medal { border-color: color-mix(in srgb, var(--cz-text-muted) 45%, transparent); background: color-mix(in srgb, var(--cz-surface) 40%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-ach__detail:where(:not([data-empty])) {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-ach__detail[data-empty] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 55%, transparent); }
+    .cz-ach__pts { border-color: transparent; background: color-mix(in srgb, var(--cz-reward) var(--cz-glass-tint), transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-ach__meter > span { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55); }
+
+    /* ---------- Daily Reward (v0.7): a glass board, tinted glass for today ---------- */
+    .cz-daily:where(:not([data-bare])) {
+      border-color: transparent;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3);
+    }
+    .cz-daily__streak, .cz-daily__pill, .cz-daily__done { border-color: transparent; box-shadow: var(--cz-glass-rim); }
+    .cz-daily__streak { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 32%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); }
+    .cz-daily__pill { background: color-mix(in srgb, var(--cz-reward) var(--cz-glass-tint), transparent); }
+    .cz-daily__tile:where(:not([data-state="claimed"], [data-state="missed"])) {
+      border-color: color-mix(in srgb, var(--cz-outline) 20%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-daily__tile[data-big]:where(:not([data-state="claimed"], [data-state="missed"])) { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 18%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)); }
+    .cz-daily__tile[data-state="today"] { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 40%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)); border-color: color-mix(in srgb, var(--cz-reward) 70%, transparent); box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--cz-reward) 55%, transparent), 0 14px 26px -12px rgb(0 0 0 / 0.35); }
+    .cz-daily__tile[data-state="claimed"] { border-color: transparent; background: color-mix(in srgb, var(--cz-surface-sunken) 65%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-daily__tile[data-state="missed"] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */

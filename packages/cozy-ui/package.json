@@ -39,7 +39,10 @@
     "reward-reveal",
     "game-menu",
     "farming",
-    "day-night-cycle"
+    "day-night-cycle",
+    "quest-log",
+    "achievements",
+    "daily-reward"
   ],
   "type": "module",
   "sideEffects": [

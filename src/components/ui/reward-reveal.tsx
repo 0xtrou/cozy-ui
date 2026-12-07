@@ -11,7 +11,7 @@ import { GameIcon, rarityLabel, rarityStyle, type Rarity, type RarityConfig } fr
    reports the claim. */
 
 /** One thing the player received. */
-export type Reward<T = unknown> = {
+export type RevealReward<T = unknown> = {
   /** Stable id. */
   id: string;
   /** A React node (SVG, sprite, <img>) or an image URL. */
@@ -39,7 +39,7 @@ export type RewardRevealLabels = {
 
 const DEFAULT_LABELS: RewardRevealLabels = { rewards: "Rewards", received: "You received {items}.", claim: "Claim", none: "No rewards." };
 
-function rewardText<T>(r: Reward<T>, rarities?: Record<string, RarityConfig>) {
+function rewardText<T>(r: RevealReward<T>, rarities?: Record<string, RarityConfig>) {
   const rl = r.rarity ? rarityLabel(r.rarity, rarities) : undefined;
   return `${r.amount != null && r.amount > 1 ? `${r.amount} × ` : ""}${r.name}${rl ? ` (${rl})` : ""}`;
 }
@@ -95,7 +95,7 @@ type RewardRevealProps<T = unknown> = {
   level?: React.ReactNode;
   /** Replaces the built-in hero. */
   hero?: React.ReactNode;
-  rewards: Reward<T>[];
+  rewards: RevealReward<T>[];
   /** Custom rarity colours and names, as for the item components. */
   rarities?: Record<string, RarityConfig>;
   /** Called by the primary button. Close the modal (and give the rewards) here. */
