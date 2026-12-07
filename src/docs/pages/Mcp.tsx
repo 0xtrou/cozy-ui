@@ -35,9 +35,10 @@ export function Mcp() {
       <p className="doc-p">
         <a href="https://github.com/openai/mcpfs" rel="noopener">mcpfs</a> mounts MCP servers as a read-only folder, so agents and
         scripts can use <code className="doc-inline">ls</code>, <code className="doc-inline">cat</code> and{" "}
-        <code className="doc-inline">grep</code> on the docs, and run tools as commands.
+        <code className="doc-inline">grep</code> on the docs, and run tools as commands. Use <code className="doc-inline">tools/search_docs</code> for full-text search;
+        the mount's own <code className="doc-inline">search</code> only matches file names and descriptions.
       </p>
-      <CodeBlock code={`npm install -g @0xtrou/cozy-ui-mcp\nmkdir -p /tmp/cozy\nmcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp\n\nls /tmp/cozy/resources/cozy-ui/components\ncat /tmp/cozy/resources/cozy-ui/components/sheet.md\n/tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm\n/tmp/cozy/search 'sticky header'\n\nfusermount3 -u -- /tmp/cozy`} />
+      <CodeBlock code={`npm install -g @0xtrou/cozy-ui-mcp\nmkdir -p /tmp/cozy\nmcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp\n\nls /tmp/cozy/resources/cozy-ui/components   # button.md, quest-log.md, …\nls /tmp/cozy/resources/cozy-ui/guides       # materials.md, game-ui.md, …\ncat /tmp/cozy/resources/cozy-ui/components/sheet.md\n\n/tmp/cozy/tools/search_docs --query 'farming game plots' --limit 3   # full-text\n/tmp/cozy/tools/get_guide --name materials\n/tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm\n/tmp/cozy/search quest   # mcpfs: file names and descriptions only\n\nfusermount3 -u -- /tmp/cozy`} />
 
       <h2 className="doc-h2">Resources</h2>
       <div className="doc-table-wrap">

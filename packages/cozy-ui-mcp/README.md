@@ -55,10 +55,14 @@ npm install -g @0xtrou/cozy-ui-mcp
 mkdir -p /tmp/cozy
 mcpfs-fusefs mount stdio:// /tmp/cozy -- cozy-ui-mcp
 
-ls /tmp/cozy/resources/cozy-ui/components        # button.md, data-table.md, …
+ls /tmp/cozy/resources/cozy-ui/components        # button.md, quest-log.md, …
+ls /tmp/cozy/resources/cozy-ui/guides            # materials.md, game-ui.md, …
 cat /tmp/cozy/resources/cozy-ui/components/sheet.md
+
+/tmp/cozy/tools/search_docs --query 'farming game plots' --limit 3   # full-text
+/tmp/cozy/tools/get_guide --name materials
 /tmp/cozy/tools/get_install_command --components '["button","sheet"]' --method npm
-/tmp/cozy/search 'sticky header'
+/tmp/cozy/search quest   # mcpfs: file names and descriptions only
 
 fusermount3 -u -- /tmp/cozy
 ```
