@@ -2,7 +2,7 @@
 
 Round token with a wall. Tilts on hover.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/avatar/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/avatar/
 
 Install: `npx shadcn@latest add @cozy/avatar`
 

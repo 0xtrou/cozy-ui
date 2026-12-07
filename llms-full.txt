@@ -2,7 +2,7 @@
 
 Cozy UI is an open-source (MIT) set of 54 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.
 
-Registry: https://cozy-ui.solo.engineer/r/{name}.json (namespace @cozy). License: MIT.
+Registry: https://frameworks.solo.engineer/cozy-ui/r/{name}.json (namespace @cozy). License: MIT.
 
 ## Installation
 
@@ -15,7 +15,7 @@ Registry: https://cozy-ui.solo.engineer/r/{name}.json (namespace @cozy). License
 ### shadcn registry (shadcn/ui with Tailwind CSS v4; the source is copied into your repo)
 
 1. `npx shadcn@latest init` if there is no components.json.
-2. In components.json: `{ "registries": { "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json" } }`.
+2. In components.json: `{ "registries": { "@cozy": "https://frameworks.solo.engineer/cozy-ui/r/{name}.json" } }`.
 3. `npx shadcn@latest add @cozy/cozy-theme` and `npm install @fontsource/nunito`.
 4. In the global CSS file (for example app/globals.css) after the shadcn variables: `@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";` (cozy-theme writes styles/cozy.css; use the relative path to it).
 5. Add components: `npx shadcn@latest add @cozy/button`.
@@ -31,7 +31,7 @@ Give the page the kit's look: `body { background: var(--cz-page); color: var(--c
 ### Agent install prompt
 
 ~~~~text
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://cozy-ui.solo.engineer/ (plain text: https://cozy-ui.solo.engineer/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://frameworks.solo.engineer/cozy-ui/ (plain text: https://frameworks.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -47,7 +47,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 3. Install.
    - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json" }
+       "registries": { "@cozy": "https://frameworks.solo.engineer/cozy-ui/r/{name}.json" }
      Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
@@ -105,11 +105,11 @@ Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. The
 - **Tokens** in one JSON file become CSS variables: base sizes, depth, motion, and colour roles per palette.
 - **Skins** are plain classes (`cz-button`, `cz-card`) in one stylesheet, `cozy.css`. Tailwind is optional.
 - **Components** are shadcn/ui components with the same API, pointed at those classes.
-- The class names map one-to-one to [Unity UI Toolkit (USS)](https://cozy-ui.solo.engineer/docs/unity/), for games that share the look.
+- The class names map one-to-one to [Unity UI Toolkit (USS)](https://frameworks.solo.engineer/cozy-ui/docs/unity/), for games that share the look.
 
 Cozy UI is open source under the MIT license: use it in any project, commercial or not.
 
-Docs: https://cozy-ui.solo.engineer/docs/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/
 
 ## Palettes
 
@@ -425,7 +425,7 @@ Dark. An evening lit by an oil lamp: deep indigo, warm amber.
 - `--cz-tooltip`: #F3E7C9
 - `--cz-tooltip-text`: #1B1828
 
-Docs: https://cozy-ui.solo.engineer/docs/palettes/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/palettes/
 
 ## Materials
 
@@ -479,7 +479,7 @@ Lower values make the glass clearer but can drop text contrast; run your colours
 
 - ## Customize it for your brand Your colours, type, material and the components your product needs, tuned and contrast-checked.: [DM @_solo_engineer on X](https://x.com/_solo_engineer)
 
-Docs: https://cozy-ui.solo.engineer/docs/materials/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/materials/
 
 ## Motion
 
@@ -539,11 +539,11 @@ Keyframes animate the individual `translate`, `scale` and `rotate` properties, s
 }
 ```
 
-Docs: https://cozy-ui.solo.engineer/docs/motion/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/motion/
 
 ## Tokens
 
-One JSON file, `tokens.json`, is the source. A script writes the CSS variables; the same file can feed other platforms. Colour roles are listed on [Palettes](https://cozy-ui.solo.engineer/docs/palettes/).
+One JSON file, `tokens.json`, is the source. A script writes the CSS variables; the same file can feed other platforms. Colour roles are listed on [Palettes](https://frameworks.solo.engineer/cozy-ui/docs/palettes/).
 
 ### Radius
 
@@ -633,7 +633,7 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-motion-ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | toy-like overshoot; USS: ease-out-back |
 | `--cz-motion-ease-spring` | `cubic-bezier(0.5, 1.8, 0.4, 0.8)` | stronger overshoot for pops |
 
-Docs: https://cozy-ui.solo.engineer/docs/tokens/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/tokens/
 
 ## Build game UI
 
@@ -643,32 +643,32 @@ Cozy UI ships ready-made game screens: inventory, item details, character sheet,
 
 | Component | What it does | Wire it with |
 |---|---|---|
-| [Inventory](https://cozy-ui.solo.engineer/docs/components/inventory/) | Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort. | `items``onItemsChange(next``change)` |
-| [Item Info](https://cozy-ui.solo.engineer/docs/components/item-info/) | Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons. | `item``compareTo``actions` |
-| [Character Info](https://cozy-ui.solo.engineer/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
-| [Gallery](https://cozy-ui.solo.engineer/docs/components/gallery/) | Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous. | `entries``onOpenChange` |
-| [Item Card](https://cozy-ui.solo.engineer/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder. | `card``onSelect``owned` |
-| [Currency Bar](https://cozy-ui.solo.engineer/docs/components/currency-bar/) | HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a "not enough" shake. | `wallet``onAdd``highlight` |
-| [Shop](https://cozy-ui.solo.engineer/docs/components/shop/) | In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs. | `items``wallet``onBuy` |
-| [Purchase Dialog](https://cozy-ui.solo.engineer/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges. | `item``wallet``onConfirm` |
-| [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
-| [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
-| [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
-| [Crafting](https://cozy-ui.solo.engineer/docs/components/crafting/) | Recipe book and workbench: category tabs, search, ingredients with have / need, a quantity stepper and a craft queue. | `recipes``have``onCraft` |
-| [Order Board](https://cozy-ui.solo.engineer/docs/components/order-board/) | Delivery orders pinned like notes: items have / need, rewards, countdowns, a stamp when delivered. | `orders``have``onDeliver` |
-| [Leaderboard](https://cozy-ui.solo.engineer/docs/components/leaderboard/) | Ranking with a podium, rows, rank changes, period tabs and the current player pinned. | `entries``currentPlayerId``onSelect` |
-| [Dialogue Box](https://cozy-ui.solo.engineer/docs/components/dialogue-box/) | NPC conversation: typewriter text, speaker plate and portrait, numbered choices. | `line``onAdvance``onChoose` |
-| [Reward Reveal](https://cozy-ui.solo.engineer/docs/components/reward-reveal/) | Celebration modal: chest or level-up hero, rewards that pop in with a rarity glow, claim and claim x2. | `rewards``onClaim` |
-| [Game Menu](https://cozy-ui.solo.engineer/docs/components/game-menu/) | Pause menu with a settings screen built from data: sliders, switches, selects, segmented. | `items``settings``values``onAction` |
-| [Plot Grid](https://cozy-ui.solo.engineer/docs/components/plot-grid/) | Farm plots: tools, paint by dragging, growth stages with progress rings, drops from the inventory, keyboard. | `tiles``tool``onTileAction` |
-| [Growth Timer](https://cozy-ui.solo.engineer/docs/components/growth-timer/) | Countdown as a ring, bar or chip for crops and crafting, with a done pop and a paid speed-up. | `startedAt``endsAt``onComplete` |
-| [Day Clock](https://cozy-ui.solo.engineer/docs/components/day-clock/) | Time HUD: a sky dial with sun and moon, season and weather, a chip variant and a season calendar. | `minutes``day``season``weather` |
-| [Quest Log](https://cozy-ui.solo.engineer/docs/components/quest-log/) | Quest journal: Active and Completed tabs, objectives with progress, rewards, time left, claim, track and abandon. Plus a HUD QuestTracker. | `quests``onClaim``onTrack` |
-| [Achievements](https://cozy-ui.solo.engineer/docs/components/achievements/) | Badge grid: locked with progress, hidden as ???, unlocked with rarity, points, a filter and an unlock toast. | `achievements``onSelect` |
-| [Daily Reward](https://cozy-ui.solo.engineer/docs/components/daily-reward/) | Login calendar with claimed, today, missed and upcoming days, a streak and a countdown to the next reward. Inline or in a dialog. | `days``claimedDays``onClaim` |
-| [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
+| [Inventory](https://frameworks.solo.engineer/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort. | `items``onItemsChange(next``change)` |
+| [Item Info](https://frameworks.solo.engineer/cozy-ui/docs/components/item-info/) | Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons. | `item``compareTo``actions` |
+| [Character Info](https://frameworks.solo.engineer/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
+| [Gallery](https://frameworks.solo.engineer/cozy-ui/docs/components/gallery/) | Collection book for items, creatures or friends: silhouettes until found, progress, filters, a big view with next and previous. | `entries``onOpenChange` |
+| [Item Card](https://frameworks.solo.engineer/cozy-ui/docs/components/item-card/) | Collectible cards with rarity frames, elements, abilities, foil, 3D tilt and flip. CardHand fans a hand; CardGrid is a binder. | `card``onSelect``owned` |
+| [Currency Bar](https://frameworks.solo.engineer/cozy-ui/docs/components/currency-bar/) | HUD wallet: animated amounts, floating +/- deltas, caps like 35 / 60, a get-more button and a "not enough" shake. | `wallet``onAdd``highlight` |
+| [Shop](https://frameworks.solo.engineer/cozy-ui/docs/components/shop/) | In-game store: category tabs, featured deals with countdowns, discounts, stock, owned items and real-money currency packs. | `items``wallet``onBuy` |
+| [Purchase Dialog](https://frameworks.solo.engineer/cozy-ui/docs/components/purchase-dialog/) | The confirm step: quantity, total, balance before and after, get more, then busy, success or error. Your game charges. | `item``wallet``onConfirm` |
+| [Perk Picker](https://frameworks.solo.engineer/cozy-ui/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
+| [Skill Tree](https://frameworks.solo.engineer/cozy-ui/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
+| [Buff Bar](https://frameworks.solo.engineer/cozy-ui/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
+| [Crafting](https://frameworks.solo.engineer/cozy-ui/docs/components/crafting/) | Recipe book and workbench: category tabs, search, ingredients with have / need, a quantity stepper and a craft queue. | `recipes``have``onCraft` |
+| [Order Board](https://frameworks.solo.engineer/cozy-ui/docs/components/order-board/) | Delivery orders pinned like notes: items have / need, rewards, countdowns, a stamp when delivered. | `orders``have``onDeliver` |
+| [Leaderboard](https://frameworks.solo.engineer/cozy-ui/docs/components/leaderboard/) | Ranking with a podium, rows, rank changes, period tabs and the current player pinned. | `entries``currentPlayerId``onSelect` |
+| [Dialogue Box](https://frameworks.solo.engineer/cozy-ui/docs/components/dialogue-box/) | NPC conversation: typewriter text, speaker plate and portrait, numbered choices. | `line``onAdvance``onChoose` |
+| [Reward Reveal](https://frameworks.solo.engineer/cozy-ui/docs/components/reward-reveal/) | Celebration modal: chest or level-up hero, rewards that pop in with a rarity glow, claim and claim x2. | `rewards``onClaim` |
+| [Game Menu](https://frameworks.solo.engineer/cozy-ui/docs/components/game-menu/) | Pause menu with a settings screen built from data: sliders, switches, selects, segmented. | `items``settings``values``onAction` |
+| [Plot Grid](https://frameworks.solo.engineer/cozy-ui/docs/components/plot-grid/) | Farm plots: tools, paint by dragging, growth stages with progress rings, drops from the inventory, keyboard. | `tiles``tool``onTileAction` |
+| [Growth Timer](https://frameworks.solo.engineer/cozy-ui/docs/components/growth-timer/) | Countdown as a ring, bar or chip for crops and crafting, with a done pop and a paid speed-up. | `startedAt``endsAt``onComplete` |
+| [Day Clock](https://frameworks.solo.engineer/cozy-ui/docs/components/day-clock/) | Time HUD: a sky dial with sun and moon, season and weather, a chip variant and a season calendar. | `minutes``day``season``weather` |
+| [Quest Log](https://frameworks.solo.engineer/cozy-ui/docs/components/quest-log/) | Quest journal: Active and Completed tabs, objectives with progress, rewards, time left, claim, track and abandon. Plus a HUD QuestTracker. | `quests``onClaim``onTrack` |
+| [Achievements](https://frameworks.solo.engineer/cozy-ui/docs/components/achievements/) | Badge grid: locked with progress, hidden as ???, unlocked with rarity, points, a filter and an unlock toast. | `achievements``onSelect` |
+| [Daily Reward](https://frameworks.solo.engineer/cozy-ui/docs/components/daily-reward/) | Login calendar with claimed, today, missed and upcoming days, a streak and a countdown to the next reward. Inline or in a dialog. | `days``claimedDays``onClaim` |
+| [Game Map and MiniMap](https://frameworks.solo.engineer/cozy-ui/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
 
-Two full screens show them together: the [Character Screen](https://cozy-ui.solo.engineer/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://cozy-ui.solo.engineer/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://cozy-ui.solo.engineer/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
+Two full screens show them together: the [Character Screen](https://frameworks.solo.engineer/cozy-ui/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://frameworks.solo.engineer/cozy-ui/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://frameworks.solo.engineer/cozy-ui/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
 
 ### Install
 
@@ -813,7 +813,7 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 - Rarity colours come from the palette (`--cz-rarity-common` … `--cz-rarity-legendary`). Pass `rarities` to use your own names and colours.
 - Card elements come from `DEFAULT_ELEMENTS`; pass `elements` with your own set.
 - Every `render*` prop (renderCard, renderDetail, renderArt, renderMarker, renderDetails…) swaps one part and keeps the rest.
-- All five [palettes](https://cozy-ui.solo.engineer/docs/palettes/) and the [glass material](https://cozy-ui.solo.engineer/docs/materials/) apply to the game components too.
+- All five [palettes](https://frameworks.solo.engineer/cozy-ui/docs/palettes/) and the [glass material](https://frameworks.solo.engineer/cozy-ui/docs/materials/) apply to the game components too.
 
 ### Input and accessibility
 
@@ -823,9 +823,9 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 
 ### Game engines
 
-For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://cozy-ui.solo.engineer/docs/unity/).
+For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://frameworks.solo.engineer/cozy-ui/docs/unity/).
 
-Docs: https://cozy-ui.solo.engineer/docs/game-ui/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/game-ui/
 
 ## MCP server
 
@@ -887,9 +887,9 @@ fusermount3 -u -- /tmp/cozy
 | `search_docs` | `query, limit?` | Full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt |
 | `get_install_command` | `components[], method? (npm \| shadcn)` | The exact install command and import |
 
-Prefer plain text? The same content is at [llms.txt](https://cozy-ui.solo.engineer/llms.txt) and [llms-full.txt](https://cozy-ui.solo.engineer/llms-full.txt).
+Prefer plain text? The same content is at [llms.txt](https://frameworks.solo.engineer/cozy-ui/llms.txt) and [llms-full.txt](https://frameworks.solo.engineer/cozy-ui/llms-full.txt).
 
-Docs: https://cozy-ui.solo.engineer/docs/mcp/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/mcp/
 
 ## Unity UI Toolkit
 
@@ -937,7 +937,7 @@ Button.uss:
 
 Tip: the 9-slice sprites can be captured from this site with a headless browser, one per variant and state, so the game and the web stay identical.
 
-Docs: https://cozy-ui.solo.engineer/docs/unity/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/unity/
 
 ## FAQ
 
@@ -947,7 +947,7 @@ Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chu
 
 ### How do I install Cozy UI?
 
-Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or add the registry to components.json ("@cozy": "https://cozy-ui.solo.engineer/r/{name}.json"), then run npx shadcn@latest add @cozy/cozy-theme @cozy/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.
+Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or add the registry to components.json ("@cozy": "https://frameworks.solo.engineer/cozy-ui/r/{name}.json"), then run npx shadcn@latest add @cozy/cozy-theme @cozy/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.
 
 ### Does it work with Next.js, Vite and Remix?
 
@@ -969,7 +969,7 @@ Yes. It has a built-in game kit: an inventory with drag and drop and stacking, i
 
 A chunky pressable block. It lifts on hover and sinks into its own wall when pressed.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/button/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/button/
 
 Install: `npx shadcn@latest add @cozy/button`
 
@@ -1075,7 +1075,7 @@ export { Button, buttonVariants };
 
 A text field carved into the surface: the opposite of a button, it sinks in.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/input/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/input/
 
 Install: `npx shadcn@latest add @cozy/input`
 
@@ -1116,7 +1116,7 @@ export { Input };
 
 Multi-line version of Input with the same sunken well.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/textarea/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/textarea/
 
 Install: `npx shadcn@latest add @cozy/textarea`
 
@@ -1161,7 +1161,7 @@ export { Textarea };
 
 Accessible label that also lays out an inline control and its text.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/label/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/label/
 
 Install: `npx shadcn@latest add @cozy/label`
 
@@ -1206,7 +1206,7 @@ export { Label };
 
 Ticks with a little jelly wobble and a stamped check mark.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/checkbox/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/checkbox/
 
 Install: `npx shadcn@latest add @cozy/checkbox`
 
@@ -1260,7 +1260,7 @@ export { Checkbox };
 
 A marble that rolls along a sunken groove and squashes as it lands.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/switch/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/switch/
 
 Install: `npx shadcn@latest add @cozy/switch`
 
@@ -1313,7 +1313,7 @@ export { Switch };
 
 Groove and marble thumbs. Supports one value or a range.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/slider/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/slider/
 
 Install: `npx shadcn@latest add @cozy/slider`
 
@@ -1401,7 +1401,7 @@ export { Slider };
 
 A thick paper board with a wall and a soft contact shadow.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/card/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/card/
 
 Install: `npx shadcn@latest add @cozy/card`
 
@@ -1482,7 +1482,7 @@ export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, C
 
 A sunken tray with one raised tile that slides, with a bounce, to the active tab.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/tabs/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/tabs/
 
 Install: `npx shadcn@latest add @cozy/tabs`
 
@@ -1574,7 +1574,7 @@ export { Tabs, TabsList, TabsTrigger, TabsContent };
 
 Small raised chips for status and counts.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/badge/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/badge/
 
 Install: `npx shadcn@latest add @cozy/badge`
 
@@ -1657,7 +1657,7 @@ export { Badge, badgeVariants };
 
 A rounded tube that fills with a springy ease and rolling stripes. It glints when full.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/progress/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/progress/
 
 Install: `npx shadcn@latest add @cozy/progress`
 
@@ -1733,7 +1733,7 @@ export { Progress };
 
 Round token with a wall. Tilts on hover.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/avatar/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/avatar/
 
 Install: `npx shadcn@latest add @cozy/avatar`
 
@@ -1797,7 +1797,7 @@ export { Avatar, AvatarImage, AvatarFallback };
 
 A little hanging tag that swings into place.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/tooltip/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/tooltip/
 
 Install: `npx shadcn@latest add @cozy/tooltip`
 
@@ -1860,7 +1860,7 @@ export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
 
 A framed board that bounces in over a warm dimmed backdrop, and drops away on close.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/dialog/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/dialog/
 
 Install: `npx shadcn@latest add @cozy/dialog`
 
@@ -1978,7 +1978,7 @@ export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 
 Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, never red.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/toast/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/toast/
 
 Install: `npx shadcn@latest add @cozy/sonner`
 
@@ -2054,7 +2054,7 @@ export { Toaster };
 
 A plain, semantic table on a board: grey sentence-case headers, no header band, no zebra rows, numbers right-aligned.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/table/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/table/
 
 Install: `npx shadcn@latest add @cozy/table`
 
@@ -2170,7 +2170,7 @@ export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableC
 
 A full list screen on TanStack Table: frozen ID and action columns, sticky header, sort on every column, search and faceted filters, selection with bulk actions, paging, column choice, URL state and honest loading, empty and error states.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/data-table/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/data-table/
 
 Install: `npx shadcn@latest add @cozy/data-table`
 
@@ -2891,7 +2891,7 @@ export function DataTable<T>({
 
 A framed board that slides in from an edge with a springy settle. Use it for create and edit forms; the bottom sheet suits phones.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/sheet/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/sheet/
 
 Install: `npx shadcn@latest add @cozy/sheet`
 
@@ -3013,7 +3013,7 @@ export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter
 
 A board of date tiles. Pick one day or a range; marked days get a dot. Full keyboard support and no date library.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/calendar/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/calendar/
 
 Install: `npx shadcn@latest add @cozy/calendar`
 
@@ -3251,7 +3251,7 @@ export { Calendar };
 
 A raised trigger that presses in while open, and a floating board of options. The highlighted option lifts.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/select/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/select/
 
 Install: `npx shadcn@latest add @cozy/select`
 
@@ -3362,7 +3362,7 @@ export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSepa
 
 Actions and options on a floating board: items, labels, separators, shortcuts, checkbox and radio items, and an optional full-text search.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/dropdown-menu/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/dropdown-menu/
 
 Install: `npx shadcn@latest add @cozy/dropdown-menu`
 
@@ -3604,7 +3604,7 @@ export {
 
 A small board that pops out of its trigger.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/popover/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/popover/
 
 Install: `npx shadcn@latest add @cozy/popover`
 
@@ -3677,7 +3677,7 @@ export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };
 
 Stacked boards; the open one unfolds and its chevron flips with a bounce.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/accordion/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/accordion/
 
 Install: `npx shadcn@latest add @cozy/accordion`
 
@@ -3751,7 +3751,7 @@ export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
 
 Marbles dropped into sunken cups. Works as plain rows or as choice cards.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/radio-group/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/radio-group/
 
 Install: `npx shadcn@latest add @cozy/radio-group`
 
@@ -3805,7 +3805,7 @@ export { RadioGroup, RadioGroupItem };
 
 A tray of keys: pressed keys stay pressed. Single or multiple choice, plus a standalone Toggle.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/toggle-group/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/toggle-group/
 
 Install: `npx shadcn@latest add @cozy/toggle-group`
 
@@ -3865,7 +3865,7 @@ export { Toggle, ToggleGroup, ToggleGroupItem };
 
 An inline notice board with a glyph, a title and a line of detail.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/alert/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/alert/
 
 Install: `npx shadcn@latest add @cozy/alert`
 
@@ -3930,7 +3930,7 @@ export { Alert, AlertTitle, AlertDescription };
 
 Sunken clay placeholders with a slow sheen. Size them like the real content so nothing jumps.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/skeleton/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/skeleton/
 
 Install: `npx shadcn@latest add @cozy/skeleton`
 
@@ -3977,7 +3977,7 @@ export { Skeleton };
 
 Page links as small blocks; the current page is the raised primary one.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/pagination/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/pagination/
 
 Install: `npx shadcn@latest add @cozy/pagination`
 
@@ -4077,7 +4077,7 @@ export { Pagination, PaginationContent, PaginationLink, PaginationItem, Paginati
 
 Where you are, and the way back. Used on detail screens opened from a table.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/breadcrumb/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/breadcrumb/
 
 Install: `npx shadcn@latest add @cozy/breadcrumb`
 
@@ -4256,7 +4256,7 @@ export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbP
 
 A carved groove between groups, horizontal or vertical.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/separator/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/separator/
 
 Install: `npx shadcn@latest add @cozy/separator`
 
@@ -4305,7 +4305,7 @@ export { Separator };
 
 A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/inventory/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/inventory/
 
 Install: `npx shadcn@latest add @cozy/inventory`
 
@@ -4710,7 +4710,7 @@ export type { InventoryProps };
 
 The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/item-info/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/item-info/
 
 Install: `npx shadcn@latest add @cozy/item-info`
 
@@ -4877,7 +4877,7 @@ export type { ItemInfoProps, ItemTooltipProps };
 
 A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/character-info/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/character-info/
 
 Install: `npx shadcn@latest add @cozy/character-info`
 
@@ -5059,7 +5059,7 @@ export type { CharacterInfoProps };
 
 A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/gallery/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/gallery/
 
 Install: `npx shadcn@latest add @cozy/gallery`
 
@@ -5323,7 +5323,7 @@ export type { GalleryProps };
 
 Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/item-card/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/item-card/
 
 Install: `npx shadcn@latest add @cozy/item-card`
 
@@ -5660,7 +5660,7 @@ export type { ItemCardProps, CardHandProps, CardGridProps };
 
 A world map and a HUD minimap that share one set of data, laid out like a maps app: small pins whose labels make room for each other, numbered clusters when zoomed out, a place panel (side panel on wide maps, bottom sheet on phones), filter chips, search, "find me", zoom and a scale bar. Regions can sit under clouds until discovered. Everything is in your game's own units, so markers come straight from game state.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/game-map/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/game-map/
 
 Install: `npx shadcn@latest add @cozy/game-map`
 
@@ -6785,7 +6785,7 @@ export type { GameMapProps, MiniMapProps };
 
 The HUD wallet: one chip per currency with its icon and amount. When an amount changes it counts up or down and a small "+120" or "−60" floats off the chip. Chips can show a cap with a fill bar (energy), a "+" button, a clickable state, and a shake with a red face for "not enough coins". Screen readers hear one polite message per change, not every frame. The game owns the wallet; this only draws it.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/currency-bar/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/currency-bar/
 
 Install: `npx shadcn@latest add @cozy/currency-bar`
 
@@ -7131,7 +7131,7 @@ export type { CurrencyBarProps };
 
 The confirm step of any purchase. It shows the item, a quantity stepper for bundles, the total, and "Balance 1,250 → 1,130" for each in-game currency. If the wallet falls short, Buy is disabled and the dialog says "Need 70 more Coins" with an optional Get more button. onConfirm can return a Promise: the button spins, then a success view pops up (or the error appears with a retry). Free items say Claim; real-money prices are shown as given.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/purchase-dialog/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/purchase-dialog/
 
 Install: `npx shadcn@latest add @cozy/purchase-dialog`
 
@@ -7642,7 +7642,7 @@ export type { PurchaseDialogProps };
 
 An in-game store grid: category tabs, a featured deal row with countdowns, discounts, low stock, sold-out and owned states, a wallet check that greys out what the player cannot afford, and currency packs for real money. It only draws the shop. Your game keeps the wallet and the stock, and charges the player from the `onBuy` event.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/shop/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/shop/
 
 Install: `npx shadcn@latest add @cozy/shop`
 
@@ -8165,7 +8165,7 @@ export type { ShopProps };
 
 A "Level up! Pick one" screen: a few perk cards pop in, the player chooses one and confirms. Rarity colours the card edge, upgrades show "Lv 2 → 3" or "New", and the game can offer rerolls and a skip. Cards are a row on wide containers and a vertical list on narrow ones. Controlled or uncontrolled, with radiogroup keyboard support.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/perk-picker/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/perk-picker/
 
 Install: `npx shadcn@latest add @cozy/perk-picker`
 
@@ -8524,7 +8524,7 @@ export type { PerkPickerProps };
 
 Active effects on the HUD. Each buff or debuff is a round icon with a countdown ring, a short time label ("4:32", "2h"), a stacks badge and a tooltip with the name, description, source and time left. Debuffs use the danger colour, and under 10 seconds an icon gently blinks. Timers use absolute end times.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/buff-bar/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/buff-bar/
 
 Install: `npx shadcn@latest add @cozy/buff-bar`
 
@@ -8885,7 +8885,7 @@ export type { BuffBarProps };
 
 A talent tree: skills on a grid, lines for prerequisites, points to spend. Nodes show their state at a glance (locked with a padlock, available with a soft glow, learned in the branch colour, maxed with a gold ring), multi-rank nodes show "2/3", and picking a node opens its details in a side panel (a bottom sheet on phones). Your game owns the ranks and the point balance; the tree tells you what changed. Big trees scale to the box and can be dragged and zoomed.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/skill-tree/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/skill-tree/
 
 Install: `npx shadcn@latest add @cozy/skill-tree`
 
@@ -9844,7 +9844,7 @@ export { SkillTree };
 
 A recipe book with a workbench. The list has category tabs and search and marks what can be made now; the selected recipe shows its ingredients as slots with have / need (missing in red), the output, the time, a quantity stepper capped at the most the player can make, and a Craft button. An optional queue lists running jobs with progress bars and a Collect button. Stacks into one column on phones.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/crafting/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/crafting/
 
 Install: `npx shadcn@latest add @cozy/crafting`
 
@@ -10283,7 +10283,7 @@ export type { CraftingProps };
 
 A board of delivery orders pinned like paper notes. Each note shows who asked, the items they need with have / need (missing in red), the reward in currencies and items, and the time left (it turns urgent and blinks under a threshold). Deliver is enabled only when everything is in stock. Delivered orders get a stamp. An optional header counts down to the next batch of orders.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/order-board/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/order-board/
 
 Install: `npx shadcn@latest add @cozy/order-board`
 
@@ -10609,7 +10609,7 @@ export type { OrderBoardProps };
 
 A ranking with a podium for the top three, rows for the rest, rank changes, and the current player highlighted. When the player's row is out of view (or not in the list at all) it is pinned to the bottom. Period tabs, skeleton rows while loading and a load more button are built in.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/leaderboard/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/leaderboard/
 
 Install: `npx shadcn@latest add @cozy/leaderboard`
 
@@ -10960,7 +10960,7 @@ export type { LeaderboardProps };
 
 An NPC conversation box. The game owns the script and passes one `line` at a time; the box types it out, shows a name plate and portrait, then waits. The first click, Enter or Space finishes the line, the next one calls `onAdvance`. Choices appear after the text and are picked by click, tap or the number keys 1 to 9.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/dialogue-box/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/dialogue-box/
 
 Install: `npx shadcn@latest add @cozy/dialogue-box`
 
@@ -11345,7 +11345,7 @@ export type { DialogueBoxProps };
 
 A celebration modal for chests, level-ups and quest rewards. A hero animation sits on top (a chest that pops open, a level badge, or sparkles), then the rewards pop in one by one with a rarity glow. Claim is the primary button, with an optional second one such as "Claim ×2".
 
-Docs: https://cozy-ui.solo.engineer/docs/components/reward-reveal/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/reward-reveal/
 
 Install: `npx shadcn@latest add @cozy/reward-reveal`
 
@@ -11634,7 +11634,7 @@ export type { RewardRevealProps };
 
 The pause menu: big buttons for Resume, Settings, Save and Quit over a dimmed, blurred game, and a settings screen built from plain data (sliders, switches, selects and segmented choices). Sections become tabs on wide screens and a single list on phones. Destructive items can ask first.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/game-menu/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/game-menu/
 
 Install: `npx shadcn@latest add @cozy/game-menu`
 
@@ -12071,7 +12071,7 @@ export type { GameMenuProps };
 
 A field of tiles for farming and building games: locked, empty, tilled, planted, growing, ready and withered plots. Growing plots show the current stage icon and a small progress ring, watered soil turns dark and wet, ripe crops bounce and harvesting pops. The game passes the active tool; a click calls `onTileAction`, dragging across plots paints, and items dragged from an Inventory land on a plot with `onDropItem`. Arrow keys move between plots.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/plot-grid/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/plot-grid/
 
 Install: `npx shadcn@latest add @cozy/plot-grid`
 
@@ -12606,7 +12606,7 @@ export type { PlotGridProps };
 
 A countdown for anything that takes time: crops, crafting, cooking, building. It shows progress between `startedAt` and `endsAt` as a ring, a bar or a chip, updates live, says "Ready!" with a small pop when done and can offer a paid speed-up. Times are absolute epoch ms, like BuffBar.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/growth-timer/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/growth-timer/
 
 Install: `npx shadcn@latest add @cozy/growth-timer`
 
@@ -12884,7 +12884,7 @@ export type { GrowthTimerProps };
 
 In-game time HUD. The game passes the time of day in minutes, the day, season and weather; the dial draws a sky that shifts colour from dawn to night, with the sun and moon crossing an arc, stars, clouds, rain, snow and lightning, over hills tinted by season. A chip variant fits a busy HUD. SeasonCalendar is the matching month grid for festivals and birthdays. Nothing here advances time: your game owns it.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/day-clock/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/day-clock/
 
 Install: `npx shadcn@latest add @cozy/day-clock`
 
@@ -13431,7 +13431,7 @@ export type { DayClockProps, SeasonCalendarProps };
 
 A quest journal. A list with Active and Completed tabs (with counts) next to a details panel: objectives with progress, rewards (currencies and items), time left and who gave the quest. Buttons to claim finished quests, track them for the HUD and abandon active ones (with a confirm). On a phone the details replace the list with a back button. `QuestTracker` is the compact HUD companion that lists the tracked quests and their objectives. The game owns every quest and its status.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/quest-log/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/quest-log/
 
 Install: `npx shadcn@latest add @cozy/quest-log`
 
@@ -13952,7 +13952,7 @@ export type { QuestLogProps, QuestTrackerProps };
 
 A grid of achievement badges. Unlocked badges are bright with a rarity ring; locked ones are dimmed with a progress bar; hidden ones show "???" until unlocked. The header counts unlocked badges and points and has an All / Unlocked / Locked filter. Selecting a badge shows its details. `achievementToast` celebrates an unlock with a toast and a popping badge.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/achievements/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/achievements/
 
 Install: `npx shadcn@latest add @cozy/achievements`
 
@@ -14294,7 +14294,7 @@ export type { AchievementsProps, AchievementToastLabels, AchievementToastOptions
 
 A login calendar of N days (7 by default in the examples). Each tile is claimed, today (claimable, gently bouncing), missed or upcoming, and the last day is a bigger tile. A streak chip and a live countdown to the next reward. Use it as an inline board or inside a Dialog. The game owns the clock and the rules; the component reports the claim.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/daily-reward/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/daily-reward/
 
 Install: `npx shadcn@latest add @cozy/daily-reward`
 

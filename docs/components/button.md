@@ -2,7 +2,7 @@
 
 A chunky pressable block. It lifts on hover and sinks into its own wall when pressed.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/button/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/button/
 
 Install: `npx shadcn@latest add @cozy/button`
 

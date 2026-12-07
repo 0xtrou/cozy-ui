@@ -2,7 +2,7 @@
 
 A framed board that slides in from an edge with a springy settle. Use it for create and edit forms; the bottom sheet suits phones.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/sheet/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/sheet/
 
 Install: `npx shadcn@latest add @cozy/sheet`
 

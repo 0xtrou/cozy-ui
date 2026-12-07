@@ -2,7 +2,7 @@
 
 Actions and options on a floating board: items, labels, separators, shortcuts, checkbox and radio items, and an optional full-text search.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/dropdown-menu/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/dropdown-menu/
 
 Install: `npx shadcn@latest add @cozy/dropdown-menu`
 

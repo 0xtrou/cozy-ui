@@ -2,7 +2,7 @@
 
 Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, never red.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/toast/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/toast/
 
 Install: `npx shadcn@latest add @cozy/sonner`
 

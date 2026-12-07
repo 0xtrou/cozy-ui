@@ -2,7 +2,7 @@
 
 Small raised chips for status and counts.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/badge/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/badge/
 
 Install: `npx shadcn@latest add @cozy/badge`
 

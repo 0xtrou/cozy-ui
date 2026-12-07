@@ -2,7 +2,7 @@
 
 A "Level up! Pick one" screen: a few perk cards pop in, the player chooses one and confirms. Rarity colours the card edge, upgrades show "Lv 2 → 3" or "New", and the game can offer rerolls and a skip. Cards are a row on wide containers and a vertical list on narrow ones. Controlled or uncontrolled, with radiogroup keyboard support.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/perk-picker/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/perk-picker/
 
 Install: `npx shadcn@latest add @cozy/perk-picker`
 

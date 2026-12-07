@@ -2,7 +2,7 @@
 
 Accessible label that also lays out an inline control and its text.
 
-Docs: https://cozy-ui.solo.engineer/docs/components/label/
+Docs: https://frameworks.solo.engineer/cozy-ui/docs/components/label/
 
 Install: `npx shadcn@latest add @cozy/label`
 
