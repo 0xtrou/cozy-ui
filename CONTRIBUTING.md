@@ -52,7 +52,7 @@ pnpm build:package  # the npm package in packages/cozy-ui/dist
 
 Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
 
-The site deploys to GitHub Pages from `main` (`.github/workflows/pages.yml`) and is served at https://framework.solo.engineer/cozy-ui/ through the `cozy-ui-docs` Cloudflare Worker (`worker/index.js`, `wrangler.jsonc`), a small proxy to https://0xtrou.github.io/cozy-ui/. The Worker only needs a deploy when it changes: `npm run deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (`pnpm deploy` alone is a pnpm built-in).
+The docs deploy by hand, never on push. The workflow `.github/workflows/pages.yml` runs only on `workflow_dispatch`: after your PR is merged, trigger it with `gh api -X POST repos/0xtrou/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main` (or `npm run deploy`, which does the same and waits for the run). It publishes `dist/` to the `gh-pages` branch, served at https://0xtrou.github.io/cozy-ui/ and proxied at https://framework.solo.engineer/cozy-ui/ by a Vercel rewrite in the `solo-framework` project. `npm run deploy:check` diffs the live setup against `deploy/production.json`.
 
 ## Adding a component
 
