@@ -17,7 +17,6 @@ export default {
       method: request.method,
       headers: pick(request.headers, ["accept", "accept-encoding", "if-none-match", "if-modified-since", "range", "user-agent"]),
       redirect: "manual",
-      cf: { cacheEverything: true },
     });
 
     const headers = new Headers(upstream.headers);
