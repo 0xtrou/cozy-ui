@@ -358,3 +358,5 @@ export type { PerkPickerProps };
 ```
 
 npm: `import { PerkPicker } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { Perk, PerkState } from "@0xtrou/cozy-ui"`

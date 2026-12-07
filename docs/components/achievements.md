@@ -341,3 +341,5 @@ export type { AchievementsProps, AchievementToastLabels, AchievementToastOptions
 ```
 
 npm: `import { Achievements, achievementToast } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { Achievement } from "@0xtrou/cozy-ui"`

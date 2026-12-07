@@ -546,3 +546,5 @@ export type { DayClockProps, SeasonCalendarProps };
 ```
 
 npm: `import { DayClock, SeasonCalendar, SeasonIcon, WeatherIcon } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { Season, Weather, CalendarEvent } from "@0xtrou/cozy-ui"`

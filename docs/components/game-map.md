@@ -1123,4 +1123,6 @@ export { GameMap, MiniMap };
 export type { GameMapProps, MiniMapProps };
 ```
 
-npm: `import { GameMap, MiniMap } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { GameMap, MiniMap, regionAt, useRegionChange } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { MapPoint, MapKind, MapMarker, MapRegion, MapPath, MapPlayer, MapView } from "@0xtrou/cozy-ui"`

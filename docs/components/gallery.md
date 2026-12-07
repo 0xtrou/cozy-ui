@@ -263,3 +263,5 @@ export type { GalleryProps };
 ```
 
 npm: `import { Gallery } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { GalleryEntry, GalleryGroup } from "@0xtrou/cozy-ui"`

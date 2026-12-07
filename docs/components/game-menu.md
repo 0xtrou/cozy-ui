@@ -436,3 +436,5 @@ export type { GameMenuProps };
 ```
 
 npm: `import { GameMenu } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { GameMenuItem, GameSettingOption, GameSetting } from "@0xtrou/cozy-ui"`

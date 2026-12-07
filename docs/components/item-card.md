@@ -336,3 +336,5 @@ export type { ItemCardProps, CardHandProps, CardGridProps };
 ```
 
 npm: `import { ItemCard, CardHand, CardGrid, DEFAULT_ELEMENTS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { CardAbility, CardData, ElementConfig } from "@0xtrou/cozy-ui"`

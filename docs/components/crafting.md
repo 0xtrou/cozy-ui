@@ -437,4 +437,6 @@ export { Crafting, DEFAULT_LABELS as DEFAULT_CRAFTING_LABELS };
 export type { CraftingProps };
 ```
 
-npm: `import { Crafting, DEFAULT_LABELS as DEFAULT_CRAFTING_LABELS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Crafting, DEFAULT_LABELS as DEFAULT_CRAFTING_LABELS, maxCraftable } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { RecipeIngredient, Recipe, CraftJob } from "@0xtrou/cozy-ui"`

@@ -533,4 +533,6 @@ export { PlotGrid };
 export type { PlotGridProps };
 ```
 
-npm: `import { PlotGrid } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { PlotGrid, plotProgress } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { PlotState, PlotCrop, PlotTile } from "@0xtrou/cozy-ui"`

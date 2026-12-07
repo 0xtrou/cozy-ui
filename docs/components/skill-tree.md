@@ -957,4 +957,6 @@ function SkillTree<T = unknown>({
 export { SkillTree };
 ```
 
-npm: `import { SkillTree } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { SkillTree, maxRankOf, rankCost, prerequisitesMet, canLearn, canRefund, spentPoints } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+
+Types: `import type { SkillNodeKind, SkillBranch, SkillNode, SkillNodeStatus, SkillBlockReason, CanLearnResult, SkillTreeChange, SkillNodeState } from "@0xtrou/cozy-ui"`

@@ -1,6 +1,6 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) set of 42 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.
+Cozy UI is an open-source (MIT) set of 54 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.
 
 Registry: https://cozy-ui.solo.engineer/r/{name}.json (namespace @cozy). License: MIT.
 
@@ -637,7 +637,7 @@ Docs: https://cozy-ui.solo.engineer/docs/tokens/
 
 ## Build game UI
 
-Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards, a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs. They hold no game rules. You pass plain data, they draw it and tell you what the player did, so they fit any game state: React state, a store, a server or an ECS.
+Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards, a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs, a quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard. They hold no game rules. You pass plain data, they draw it and tell you what the player did, so they fit any game state: React state, a store, a server or an ECS.
 
 ### What is in the kit
 
@@ -874,15 +874,17 @@ fusermount3 -u -- /tmp/cozy
 | `cozy-ui://install.md` | npm and shadcn CLI install steps |
 | `cozy-ui://palettes.md` | The five palettes and their colour roles |
 | `cozy-ui://tokens.json` | All design tokens |
+| `cozy-ui://guides/<slug>.md` | One per guide: installation, palettes, materials (Liquid Glass), motion, tokens, game UI, Unity, MCP |
 | `cozy-ui://components/<slug>.md` | One per component: description, install, usage, props, example and source |
 
 ### Tools
 
 | Tool | Input | Returns |
 |---|---|---|
-| `list_components` | `–` | Every component with a one-line description |
+| `list_components` | `–` | Every component grouped by section (game kit first), with a one-line description and its exports |
 | `get_component` | `name` | The full docs of one component |
-| `search_docs` | `query, limit?` | Best matches with excerpts |
+| `get_guide` | `name` | One guide, e.g. materials, game-ui, installation |
+| `search_docs` | `query, limit?` | Full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt |
 | `get_install_command` | `components[], method? (npm \| shadcn)` | The exact install command and import |
 
 Prefer plain text? The same content is at [llms.txt](https://cozy-ui.solo.engineer/llms.txt) and [llms-full.txt](https://cozy-ui.solo.engineer/llms-full.txt).
