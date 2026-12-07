@@ -891,6 +891,62 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "plot-grid",
+      "type": "registry:ui",
+      "title": "Plot Grid",
+      "description": "Field of farming tiles with tools, painting, growth stages, progress rings and drag and drop from an inventory.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/plot-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "growth-timer",
+      "type": "registry:ui",
+      "title": "Growth Timer",
+      "description": "Countdown as a ring, bar or chip with a done state and an optional paid speed-up.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/growth-timer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "day-clock",
+      "type": "registry:ui",
+      "title": "Day Clock",
+      "description": "In-game time HUD with a sky dial, sun and moon, season and weather, plus a season calendar.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/day-clock.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
