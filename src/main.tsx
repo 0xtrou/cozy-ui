@@ -13,3 +13,6 @@ const app = (
 // Pages are prerendered for search engines; hydrate when markup is present.
 if (root.hasChildNodes()) hydrateRoot(root, app);
 else createRoot(root).render(app);
+
+// Analytics (docs site only), in its own chunk so it never delays the first paint or hydration.
+void import("@/docs/analytics").then((m) => m.initAnalytics());
