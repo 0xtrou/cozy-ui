@@ -891,6 +891,95 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "reward-core",
+      "type": "registry:ui",
+      "title": "Reward Core",
+      "description": "Shared reward types and chips (currency amounts and items) for quests and daily rewards.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/reward-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "quest-log",
+      "type": "registry:ui",
+      "title": "Quest Log",
+      "description": "Quest journal with Active and Completed tabs, a details panel (objectives, rewards, time left, giver), claim, track and abandon, plus a HUD QuestTracker.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/reward-core",
+        "@cozy/button",
+        "@cozy/tabs",
+        "@cozy/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/quest-log.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "achievements",
+      "type": "registry:ui",
+      "title": "Achievements",
+      "description": "Badge grid with locked, hidden and unlocked states, progress, points, filter and details, plus an unlock toast helper.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/toggle-group",
+        "@cozy/sonner"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/achievements.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui",
+        "sonner"
+      ]
+    },
+    {
+      "name": "daily-reward",
+      "type": "registry:ui",
+      "title": "Daily Reward",
+      "description": "Login calendar with claimed, today, missed and upcoming days, a streak and a live countdown. Works inline or in a Dialog.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/reward-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/daily-reward.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
     }
   ]
 }
