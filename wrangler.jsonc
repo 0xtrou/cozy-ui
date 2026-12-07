@@ -1,17 +1,11 @@
-// Cloudflare Worker that serves the docs at https://frameworks.solo.engineer/cozy-ui/.
-// Static assets only: `pnpm build` writes the site to dist/cozy-ui/, so /cozy-ui/<path> maps to a file.
-// The routes take /cozy-ui and /cozy-ui/* on frameworks.solo.engineer; the host index Worker owns the rest.
-// Deploy by hand (there is no CI deploy): pnpm build && npm run deploy, with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID set.
+// Cloudflare Worker that serves the docs at https://frameworks.solo.engineer/cozy-ui/ by proxying
+// GitHub Pages (https://0xtrou.github.io/cozy-ui/). The site itself deploys from CI (.github/workflows/pages.yml);
+// this Worker only changes when worker/index.js does. Deploy by hand: npm run deploy
+// (with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID set).
 {
   "name": "cozy-ui-docs",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    // /cozy-ui -> /cozy-ui/, /cozy-ui/docs -> /cozy-ui/docs/ (each page is <path>/index.html).
-    "html_handling": "auto-trailing-slash",
-    // Unknown paths get the nearest 404.html (dist/cozy-ui/404.html) with status 404.
-    "not_found_handling": "404-page"
-  },
   "routes": [
     { "pattern": "frameworks.solo.engineer/cozy-ui", "zone_name": "solo.engineer" },
     { "pattern": "frameworks.solo.engineer/cozy-ui/*", "zone_name": "solo.engineer" }

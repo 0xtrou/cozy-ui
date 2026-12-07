@@ -11,6 +11,7 @@ Built on Radix UI and Tailwind CSS v4.</p>
 
 <p align="center">
   <a href="https://frameworks.solo.engineer/cozy-ui/"><img alt="Docs" src="https://img.shields.io/badge/docs-frameworks.solo.engineer%2Fcozy--ui-C65A3A?style=flat-square" /></a>
+  <a href="https://github.com/0xtrou/cozy-ui/actions/workflows/pages.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/0xtrou/cozy-ui/pages.yml?branch=main&style=flat-square&label=deploy" /></a>
   <a href="https://www.npmjs.com/package/@0xtrou/cozy-ui"><img alt="npm" src="https://img.shields.io/npm/v/@0xtrou/cozy-ui?style=flat-square&color=C65A3A&label=npm" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-4F7330?style=flat-square" /></a>
   <a href="https://github.com/0xtrou/cozy-ui/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/0xtrou/cozy-ui?style=flat-square&color=E2A93A" /></a>
@@ -327,7 +328,7 @@ Need Cozy UI in your own colours, type and material, or components your product 
 
 Bug reports, component ideas and pull requests are welcome. Setup, project layout, component rules and releases: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The docs site is a Cloudflare Worker (`wrangler.jsonc`) at https://frameworks.solo.engineer/cozy-ui/. Deploys are manual, not from CI: `pnpm build && npm run deploy`.
+The docs site deploys to GitHub Pages from `main` and is served at https://frameworks.solo.engineer/cozy-ui/ through a small Cloudflare Worker proxy (`worker/index.js`, deployed by hand with `npm run deploy`).
 
 ## License
 

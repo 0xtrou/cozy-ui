@@ -1,0 +1,36 @@
+name: Deploy docs to GitHub Pages
+
+# Builds the docs (prerendered pages + shadcn registry, Vite base /cozy-ui/) and publishes dist/ to the
+# gh-pages branch. GitHub Pages serves it at https://0xtrou.github.io/cozy-ui/ (no custom domain), and the
+# `cozy-ui-docs` Cloudflare Worker (worker/index.js) proxies https://frameworks.solo.engineer/cozy-ui/ to it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm contrast
+      - run: pnpm test
+      - run: pnpm build
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          commit_message: "docs: deploy ${{ github.sha }}"

@@ -44,7 +44,7 @@ Run the same check locally: `PR_TITLE="fix(slider): …" pnpm check-pr path/to/d
 ```bash
 pnpm install
 pnpm dev        # docs at http://localhost:5173/cozy-ui/
-pnpm build      # tokens, registry, type check, static site with prerendered pages in dist/cozy-ui/
+pnpm build      # tokens, registry, type check, static site with prerendered pages in dist/
 pnpm contrast   # WCAG AA check for every palette
 pnpm test       # PR template checks
 pnpm build:package  # the npm package in packages/cozy-ui/dist
@@ -52,7 +52,7 @@ pnpm build:package  # the npm package in packages/cozy-ui/dist
 
 Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
 
-The site is a Cloudflare Worker with static assets (`wrangler.jsonc`, worker `cozy-ui-docs`), served at https://frameworks.solo.engineer/cozy-ui/. Deploys are manual; CI only builds and checks. A maintainer runs `pnpm build && npm run deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (`pnpm deploy` alone is a pnpm built-in, so use `npm run deploy` or `pnpm run deploy`).
+The site deploys to GitHub Pages from `main` (`.github/workflows/pages.yml`) and is served at https://frameworks.solo.engineer/cozy-ui/ through the `cozy-ui-docs` Cloudflare Worker (`worker/index.js`, `wrangler.jsonc`), a small proxy to https://0xtrou.github.io/cozy-ui/. The Worker only needs a deploy when it changes: `npm run deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (`pnpm deploy` alone is a pnpm built-in).
 
 ## Adding a component
 
