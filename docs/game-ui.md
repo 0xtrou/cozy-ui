@@ -17,6 +17,18 @@ Cozy UI ships ready-made game screens: inventory, item details, character sheet,
 | [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one of a few perks on level-up, with rarity, reroll, skip and confirm. | `perks``onConfirm``onReroll` |
 | [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel. | `nodes``ranks``onRanksChange``points` |
 | [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Active buffs and debuffs with countdown rings, stacks and tooltips. | `buffs``onExpire` |
+| [Crafting](https://cozy-ui.solo.engineer/docs/components/crafting/) | Recipe book and workbench: category tabs, search, ingredients with have / need, a quantity stepper and a craft queue. | `recipes``have``onCraft` |
+| [Order Board](https://cozy-ui.solo.engineer/docs/components/order-board/) | Delivery orders pinned like notes: items have / need, rewards, countdowns, a stamp when delivered. | `orders``have``onDeliver` |
+| [Leaderboard](https://cozy-ui.solo.engineer/docs/components/leaderboard/) | Ranking with a podium, rows, rank changes, period tabs and the current player pinned. | `entries``currentPlayerId``onSelect` |
+| [Dialogue Box](https://cozy-ui.solo.engineer/docs/components/dialogue-box/) | NPC conversation: typewriter text, speaker plate and portrait, numbered choices. | `line``onAdvance``onChoose` |
+| [Reward Reveal](https://cozy-ui.solo.engineer/docs/components/reward-reveal/) | Celebration modal: chest or level-up hero, rewards that pop in with a rarity glow, claim and claim x2. | `rewards``onClaim` |
+| [Game Menu](https://cozy-ui.solo.engineer/docs/components/game-menu/) | Pause menu with a settings screen built from data: sliders, switches, selects, segmented. | `items``settings``values``onAction` |
+| [Plot Grid](https://cozy-ui.solo.engineer/docs/components/plot-grid/) | Farm plots: tools, paint by dragging, growth stages with progress rings, drops from the inventory, keyboard. | `tiles``tool``onTileAction` |
+| [Growth Timer](https://cozy-ui.solo.engineer/docs/components/growth-timer/) | Countdown as a ring, bar or chip for crops and crafting, with a done pop and a paid speed-up. | `startedAt``endsAt``onComplete` |
+| [Day Clock](https://cozy-ui.solo.engineer/docs/components/day-clock/) | Time HUD: a sky dial with sun and moon, season and weather, a chip variant and a season calendar. | `minutes``day``season``weather` |
+| [Quest Log](https://cozy-ui.solo.engineer/docs/components/quest-log/) | Quest journal: Active and Completed tabs, objectives with progress, rewards, time left, claim, track and abandon. Plus a HUD QuestTracker. | `quests``onClaim``onTrack` |
+| [Achievements](https://cozy-ui.solo.engineer/docs/components/achievements/) | Badge grid: locked with progress, hidden as ???, unlocked with rarity, points, a filter and an unlock toast. | `achievements``onSelect` |
+| [Daily Reward](https://cozy-ui.solo.engineer/docs/components/daily-reward/) | Login calendar with claimed, today, missed and upcoming days, a streak and a countdown to the next reward. Inline or in a dialog. | `days``claimedDays``onClaim` |
 | [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
 
 Two full screens show them together: the [Character Screen](https://cozy-ui.solo.engineer/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://cozy-ui.solo.engineer/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://cozy-ui.solo.engineer/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
@@ -43,7 +55,7 @@ Or copy the source into your project with the shadcn CLI and change anything:
 Terminal:
 
 ```bash
-npx shadcn@latest add @cozy/cozy-theme @cozy/inventory @cozy/item-info @cozy/character-info @cozy/gallery @cozy/item-card @cozy/game-map @cozy/currency-bar @cozy/shop @cozy/purchase-dialog @cozy/perk-picker @cozy/skill-tree @cozy/buff-bar
+npx shadcn@latest add @cozy/cozy-theme @cozy/inventory @cozy/item-info @cozy/character-info @cozy/gallery @cozy/item-card @cozy/game-map @cozy/currency-bar @cozy/shop @cozy/purchase-dialog @cozy/perk-picker @cozy/skill-tree @cozy/buff-bar @cozy/crafting @cozy/order-board @cozy/leaderboard @cozy/dialogue-box @cozy/reward-reveal @cozy/game-menu @cozy/plot-grid @cozy/growth-timer @cozy/day-clock @cozy/quest-log @cozy/achievements @cozy/daily-reward
 ```
 
 ## Data in, events out

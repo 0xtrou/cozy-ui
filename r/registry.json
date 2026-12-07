@@ -891,6 +891,287 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "crafting",
+      "type": "registry:ui",
+      "title": "Crafting",
+      "description": "Recipe book and workbench with category tabs, search, have / need ingredients, a quantity stepper and a craft queue.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/input"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/crafting.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "order-board",
+      "type": "registry:ui",
+      "title": "Order Board",
+      "description": "Delivery orders pinned like notes with have / need items, rewards, countdowns and a delivered stamp.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/order-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "type": "registry:ui",
+      "title": "Leaderboard",
+      "description": "Ranking with a podium, rank changes, period tabs, skeleton rows and the current player pinned.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/leaderboard.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "dialogue-box",
+      "type": "registry:ui",
+      "title": "Dialogue Box",
+      "description": "NPC conversation box with typewriter text, speaker plate, portraits and numbered choices.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dialogue-box.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "name": "reward-reveal",
+      "type": "registry:ui",
+      "title": "Reward Reveal",
+      "description": "Celebration modal with a chest or level-up hero and staggered, rarity-glowing rewards.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/dialog",
+        "@cozy/button",
+        "@cozy/glyphs"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/reward-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "game-menu",
+      "type": "registry:ui",
+      "title": "Game Menu",
+      "description": "Pause menu with a data-driven settings screen: sliders, switches, selects and segmented choices.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/dialog",
+        "@cozy/button",
+        "@cozy/glyphs",
+        "@cozy/slider",
+        "@cozy/switch",
+        "@cozy/select",
+        "@cozy/tabs",
+        "@cozy/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/game-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "plot-grid",
+      "type": "registry:ui",
+      "title": "Plot Grid",
+      "description": "Field of farming tiles with tools, painting, growth stages, progress rings and drag and drop from an inventory.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/plot-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "growth-timer",
+      "type": "registry:ui",
+      "title": "Growth Timer",
+      "description": "Countdown as a ring, bar or chip with a done state and an optional paid speed-up.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/growth-timer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "day-clock",
+      "type": "registry:ui",
+      "title": "Day Clock",
+      "description": "In-game time HUD with a sky dial, sun and moon, season and weather, plus a season calendar.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/day-clock.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reward-core",
+      "type": "registry:ui",
+      "title": "Reward Core",
+      "description": "Shared reward types and chips (currency amounts and items) for quests and daily rewards.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/reward-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "quest-log",
+      "type": "registry:ui",
+      "title": "Quest Log",
+      "description": "Quest journal with Active and Completed tabs, a details panel (objectives, rewards, time left, giver), claim, track and abandon, plus a HUD QuestTracker.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/reward-core",
+        "@cozy/button",
+        "@cozy/tabs",
+        "@cozy/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/quest-log.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "achievements",
+      "type": "registry:ui",
+      "title": "Achievements",
+      "description": "Badge grid with locked, hidden and unlocked states, progress, points, filter and details, plus an unlock toast helper.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/toggle-group",
+        "@cozy/sonner"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/achievements.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui",
+        "sonner"
+      ]
+    },
+    {
+      "name": "daily-reward",
+      "type": "registry:ui",
+      "title": "Daily Reward",
+      "description": "Login calendar with claimed, today, missed and upcoming days, a streak and a live countdown. Works inline or in a Dialog.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/reward-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/daily-reward.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
     }
   ]
 }

@@ -1,0 +1,290 @@
+# Reward Reveal
+
+A celebration modal for chests, level-ups and quest rewards. A hero animation sits on top (a chest that pops open, a level badge, or sparkles), then the rewards pop in one by one with a rarity glow. Claim is the primary button, with an optional second one such as "Claim ×2".
+
+Docs: https://cozy-ui.solo.engineer/docs/components/reward-reveal/
+
+Install: `npx shadcn@latest add @cozy/reward-reveal`
+
+### Usage
+
+```tsx
+import { RewardReveal, type RevealReward } from "@/components/ui/reward-reveal"
+
+const rewards: RevealReward[] = [
+  { id: "coin", name: "Coins", amount: 250, icon: <CoinIcon />, rarity: "common" },
+  { id: "gem", name: "Moon gem", icon: <GemIcon />, rarity: "legendary" },
+]
+
+<RewardReveal
+  open={open}
+  onOpenChange={setOpen}
+  variant="chest"
+  title="Festival chest"
+  subtitle="Neighbours left you a few gifts."
+  rewards={rewards}
+  onClaim={() => { game.give(rewards); setOpen(false) }}
+  secondaryAction={{ label: "Claim ×2", onClick: watchAdThenDouble }}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| open / onOpenChange | `boolean / (open) => void` | – | Controlled, like Dialog. Escape and the overlay call `onOpenChange(false)`. |
+| variant | `"chest" \| "level-up" \| "generic"` | `"generic"` | The hero animation. |
+| title / subtitle | `ReactNode` | – | Heading and a line under it. |
+| level | `ReactNode` | – | The new level, shown inside the level-up badge. |
+| hero | `ReactNode` | – | Replaces the built-in hero with your own art. |
+| rewards | `RevealReward<T>[]` | – | { id, icon?, name, amount?, rarity?, data? }. `icon` is a React node or an image URL. `amount` shows "×n" above 1. |
+| rarities | `Record<string, RarityConfig>` | – | Your own rarity names and colours, as for Item Card. |
+| onClaim | `() => void` | – | The primary button. Give the rewards and close the modal here. |
+| secondaryAction | `{ label, onClick, disabled? }` | – | A second button next to Claim. |
+| stagger | `number` | `140` | Milliseconds between rewards. |
+| showCloseButton | `boolean` | `false` | A corner close button. By default the player picks Claim. |
+| labels | `Partial<RewardRevealLabels>` | `English` | rewards, received ("You received {items}."), claim, none. |
+
+Built on the Cozy Dialog parts (Radix Dialog): focus is trapped, Escape closes, and focus lands on Claim so Enter collects.
+
+Screen readers hear "You received 250 × Coins (Common), ..." in a live region when the modal opens.
+
+Reduced motion shows everything at once: no stagger, no bounce, no spinning rays, and the chest is already open.
+
+The component never gives anything. `onClaim` is your cue to update the game state.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { RewardReveal, type RevealReward } from "@/components/ui/reward-reveal";
+import { Button } from "@/components/ui/button";
+import { Coin, Grain, Pumpkin } from "../art";
+import { Gem, Teapot } from "../art/game";
+
+const art = (A: typeof Coin) => <A width="100%" height="100%" />;
+
+const REWARDS: RevealReward[] = [
+  { id: "coin", name: "Coins", amount: 250, icon: art(Coin), rarity: "common" },
+  { id: "rice", name: "Rice seeds", amount: 12, icon: art(Grain), rarity: "uncommon" },
+  { id: "pumpkin", name: "Giant pumpkin", icon: art(Pumpkin), rarity: "rare" },
+  { id: "teapot", name: "Jade teapot", icon: art(Teapot), rarity: "epic" },
+  { id: "gem", name: "Moon gem", icon: art(Gem), rarity: "legendary" },
+];
+
+export default function Demo() {
+  const [open, setOpen] = React.useState(false);
+  const [log, setLog] = React.useState("");
+  return (
+    <div className="grid w-full gap-3">
+      <div><Button onClick={() => setOpen(true)}>Open the festival chest</Button></div>
+      <p className="text-sm text-[var(--cz-text-muted)]" aria-live="polite">{log || "Opens a chest and pops the rewards in one by one."}</p>
+      <RewardReveal
+        open={open}
+        onOpenChange={setOpen}
+        variant="chest"
+        title="Festival chest"
+        subtitle="Neighbours left you a few gifts."
+        rewards={REWARDS}
+        onClaim={() => { setOpen(false); setLog(`Claimed ${REWARDS.length} rewards`); }}
+      />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/reward-reveal.tsx)
+
+```tsx
+import * as React from "react";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { Dialog, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "./dialog";
+import { CloseGlyph } from "./glyphs";
+import { GameIcon, rarityLabel, rarityStyle, type Rarity, type RarityConfig } from "./game-core";
+
+/* A celebration modal: a chest or level-up hero, then the rewards pop in one by
+   one with a rarity glow. The game decides what was won; this shows it and
+   reports the claim. */
+
+/** One thing the player received. */
+export type RevealReward<T = unknown> = {
+  /** Stable id. */
+  id: string;
+  /** A React node (SVG, sprite, <img>) or an image URL. */
+  icon?: React.ReactNode;
+  name: string;
+  /** How many. Shown as "×3" when above 1. */
+  amount?: number;
+  /** Colours the glow and edge. common, uncommon, rare, epic, legendary, or your own key in `rarities`. */
+  rarity?: Rarity;
+  /** Your own object. */
+  data?: T;
+};
+
+/** Every built-in string. `{items}` is replaced. */
+export type RewardRevealLabels = {
+  /** Accessible name of the reward list. Default "Rewards". */
+  rewards: string;
+  /** Read out when the rewards appear. Default "You received {items}." */
+  received: string;
+  /** Primary button. Default "Claim". */
+  claim: string;
+  /** Read out when there are no rewards. Default "No rewards." */
+  none: string;
+};
+
+const DEFAULT_LABELS: RewardRevealLabels = { rewards: "Rewards", received: "You received {items}.", claim: "Claim", none: "No rewards." };
+
+function rewardText<T>(r: RevealReward<T>, rarities?: Record<string, RarityConfig>) {
+  const rl = r.rarity ? rarityLabel(r.rarity, rarities) : undefined;
+  return `${r.amount != null && r.amount > 1 ? `${r.amount} × ` : ""}${r.name}${rl ? ` (${rl})` : ""}`;
+}
+
+function Chest() {
+  return (
+    <svg className="cz-reward__chest" viewBox="0 0 140 120" aria-hidden>
+      <ellipse cx="70" cy="110" rx="52" ry="7" fill="rgb(0 0 0 / 0.2)" />
+      {/* back of the open chest and the glow inside */}
+      <ellipse className="cz-reward__chest-glow" cx="70" cy="56" rx="46" ry="15" fill="var(--cz-reward)" />
+      <rect x="22" y="58" width="96" height="48" rx="9" fill="#a8683a" stroke="var(--cz-outline)" strokeWidth="4" />
+      <path d="M26 78h88" stroke="var(--cz-outline)" strokeWidth="3" opacity="0.35" />
+      <rect x="22" y="58" width="96" height="14" rx="6" fill="#c98750" stroke="var(--cz-outline)" strokeWidth="4" />
+      <rect x="58" y="62" width="24" height="26" rx="6" fill="var(--cz-reward)" stroke="var(--cz-outline)" strokeWidth="4" />
+      <circle cx="70" cy="74" r="4" fill="var(--cz-outline)" />
+      {/* lid, hinged at the back */}
+      <g className="cz-reward__lid">
+        <path d="M22 58V42a48 26 0 0 1 96 0v16z" fill="#c98750" stroke="var(--cz-outline)" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M30 40a42 20 0 0 1 80 0" fill="none" stroke="rgb(255 255 255 / 0.4)" strokeWidth="4" strokeLinecap="round" />
+        <rect x="58" y="50" width="24" height="12" rx="4" fill="var(--cz-reward)" stroke="var(--cz-outline)" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+function Star({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6 6 20.9l1.3-6.7-5-4.7 6.8-.8z" fill="var(--cz-reward)" stroke="var(--cz-outline)" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LevelUp({ level }: { level?: React.ReactNode }) {
+  return (
+    <div className="cz-reward__badge" aria-hidden>
+      <Star className="cz-reward__badge-star" />
+      {level != null ? <span className="cz-reward__badge-level">{level}</span> : (
+        <svg className="cz-reward__badge-arrow" viewBox="0 0 24 24"><path d="M12 5l7 8h-4.5v6h-5v-6H5z" fill="var(--cz-outline)" /></svg>
+      )}
+    </div>
+  );
+}
+
+type RewardRevealProps<T = unknown> = {
+  open: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Hero at the top: a chest that opens, a level badge, or just sparkles. Default "generic". */
+  variant?: "chest" | "level-up" | "generic";
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  /** The new level, shown inside the level-up badge. */
+  level?: React.ReactNode;
+  /** Replaces the built-in hero. */
+  hero?: React.ReactNode;
+  rewards: RevealReward<T>[];
+  /** Custom rarity colours and names, as for the item components. */
+  rarities?: Record<string, RarityConfig>;
+  /** Called by the primary button. Close the modal (and give the rewards) here. */
+  onClaim?: () => void;
+  /** A second button next to Claim, e.g. "Claim ×2" after watching an ad. */
+  secondaryAction?: { label: React.ReactNode; onClick: () => void; disabled?: boolean };
+  /** Delay between rewards in ms. Default 140. Reduced motion shows them all at once. */
+  stagger?: number;
+  /** Show the corner close button. Escape and the overlay always call `onOpenChange(false)`. Default false: the player picks Claim. */
+  showCloseButton?: boolean;
+  className?: string;
+  /** Override built-in text for translation. */
+  labels?: Partial<RewardRevealLabels>;
+};
+
+/** Celebration modal with a chest or level-up hero and staggered, rarity-glowing rewards. */
+function RewardReveal<T = unknown>({
+  open, onOpenChange, variant = "generic", title, subtitle, level, hero, rewards, rarities, onClaim, secondaryAction, stagger = 140, showCloseButton = false, className, labels: labelsProp,
+}: RewardRevealProps<T>) {
+  const L = { ...DEFAULT_LABELS, ...labelsProp };
+  const claimRef = React.useRef<HTMLButtonElement>(null);
+
+  // A live region that exists before its text, so screen readers announce the rewards.
+  const [said, setSaid] = React.useState("");
+  const summary = rewards.length ? L.received.replace("{items}", rewards.map((r) => rewardText(r, rarities)).join(", ")) : L.none;
+  React.useEffect(() => {
+    if (!open) { setSaid(""); return; }
+    const id = setTimeout(() => setSaid(summary), 250);
+    return () => clearTimeout(id);
+  }, [open, summary]);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogPortal>
+        <DialogOverlay className="cz-reward__overlay" />
+        <DialogPrimitive.Content
+          data-slot="reward-reveal"
+          data-variant={variant}
+          tabIndex={-1}
+          className={cn("cz-dialog cz-reward", className)}
+          style={{ "--stagger": `${stagger}ms` } as React.CSSProperties}
+          onOpenAutoFocus={(e) => { e.preventDefault(); claimRef.current?.focus({ preventScroll: true }); }}
+        >
+          <div className="cz-reward__hero" aria-hidden>
+            <div className="cz-reward__rays" />
+            {hero ?? (variant === "chest" ? <Chest /> : variant === "level-up" ? <LevelUp level={level} /> : <Star className="cz-reward__bigstar" />)}
+            <Star className="cz-reward__spark cz-reward__spark--a" />
+            <Star className="cz-reward__spark cz-reward__spark--b" />
+            <Star className="cz-reward__spark cz-reward__spark--c" />
+          </div>
+          <div className="cz-reward__head">
+            <DialogTitle className="cz-reward__title">{title}</DialogTitle>
+            {subtitle != null ? <DialogDescription className="cz-reward__subtitle">{subtitle}</DialogDescription> : <DialogDescription className="cz-sr-only">{summary}</DialogDescription>}
+          </div>
+          <ul className="cz-reward__list" aria-label={L.rewards} data-count={rewards.length}>
+            {rewards.map((r, i) => (
+              <li
+                key={r.id}
+                className="cz-reward__item"
+                data-rarity={r.rarity}
+                style={{ ...rarityStyle(r.rarity, rarities), "--i": i } as React.CSSProperties}
+              >
+                <span className="cz-reward__icon" aria-hidden><GameIcon icon={r.icon} alt="" /></span>
+                {r.amount != null && r.amount > 1 && <span className="cz-reward__amount" aria-hidden>×{r.amount}</span>}
+                <span className="cz-reward__name">{r.name}</span>
+                {r.rarity && <span className="cz-reward__rarity" aria-hidden>{rarityLabel(r.rarity, rarities)}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="cz-sr-only" role="status">{said}</p>
+          <div className="cz-reward__actions">
+            <Button ref={claimRef} size="lg" variant="reward" className="cz-reward__claim" onClick={() => onClaim?.()}>{L.claim}</Button>
+            {secondaryAction && (
+              <Button size="lg" variant="secondary" disabled={secondaryAction.disabled} onClick={secondaryAction.onClick}>{secondaryAction.label}</Button>
+            )}
+          </div>
+          {showCloseButton && (
+            <DialogPrimitive.Close asChild>
+              <Button variant="outline" size="icon-sm" className="cz-dialog__close" aria-label="Close">
+                <CloseGlyph />
+              </Button>
+            </DialogPrimitive.Close>
+          )}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
+  );
+}
+
+export { RewardReveal };
+export type { RewardRevealProps };
+```
+
+npm: `import { RewardReveal } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).

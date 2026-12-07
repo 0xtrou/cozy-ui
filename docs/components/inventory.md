@@ -269,6 +269,10 @@ function Inventory({
   };
 
   // pointer drag and drop (mouse, pen, touch)
+  // Other components (PlotGrid) can accept a dragged item: the bag announces "cz-item-drag", "cz-item-drop" (released outside the bag) and "cz-item-dragend" on window with detail { item, x, y }.
+  const announceDrag = (type: string, item: GameItem | null, x: number, y: number) => {
+    if (item) window.dispatchEvent(new CustomEvent(type, { detail: { item, x, y } }));
+  };
   const slotAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-inv-index]");
     if (!el || !gridRef.current?.contains(el)) return null;
@@ -285,6 +289,7 @@ function Inventory({
       if (!drag && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
       e.preventDefault();
       setDrag({ from: d.index, x: e.clientX, y: e.clientY, over: slotAt(e.clientX, e.clientY) });
+      announceDrag("cz-item-drag", items[d.index], e.clientX, e.clientY);
     };
     const up = (e: PointerEvent) => {
       const d = down.current;
@@ -293,10 +298,12 @@ function Inventory({
       if (drag) {
         const to = slotAt(e.clientX, e.clientY);
         if (to != null) { doMove(drag.from, to); select(to); }
+        else announceDrag("cz-item-drop", items[drag.from], e.clientX, e.clientY);
+        announceDrag("cz-item-dragend", items[drag.from], e.clientX, e.clientY);
         setDrag(null);
       }
     };
-    const cancel = () => { down.current = null; setDrag(null); };
+    const cancel = () => { down.current = null; if (drag) announceDrag("cz-item-dragend", items[drag.from], 0, 0); setDrag(null); };
     window.addEventListener("pointermove", move, { passive: false });
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
