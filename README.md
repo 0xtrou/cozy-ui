@@ -328,7 +328,7 @@ Need Cozy UI in your own colours, type and material, or components your product 
 
 Bug reports, component ideas and pull requests are welcome. Setup, project layout, component rules and releases: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The docs site deploys to GitHub Pages from `main` and is served at https://framework.solo.engineer/cozy-ui/ through a small Cloudflare Worker proxy (`worker/index.js`, deployed by hand with `npm run deploy`).
+The docs site is built by `.github/workflows/pages.yml` and published to GitHub Pages (`gh-pages` branch, https://0xtrou.github.io/cozy-ui/). It is served at https://framework.solo.engineer/cozy-ui/ through a Vercel rewrite in the `solo-framework` project (github.com/0xtrou/solo.engineer). Nothing deploys on push: after merging to `main`, deploy by hand with `npm run deploy` (or `gh api -X POST repos/0xtrou/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main`) and verify with `npm run deploy:check`. Everything is declared in `deploy/production.json`.
 
 ## License
 
