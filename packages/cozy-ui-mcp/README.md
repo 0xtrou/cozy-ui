@@ -15,15 +15,17 @@ component docs, install commands, design tokens and palettes, offline and matche
 | `cozy-ui://install.md` | npm and shadcn CLI install steps |
 | `cozy-ui://palettes.md` | The five palettes and their colour roles |
 | `cozy-ui://tokens.json` | All design tokens |
+| `cozy-ui://guides/<slug>.md` | One per guide: installation, palettes, materials (Liquid Glass), motion, tokens, game UI, Unity, MCP |
 | `cozy-ui://components/<slug>.md` | One per component: description, install, usage, props, example, source |
 
 **Tools**
 
 | Tool | Input | Returns |
 |---|---|---|
-| `list_components` | – | every component with a one-line description |
+| `list_components` | – | every component grouped by section (game kit first), with a one-line description and its exports |
 | `get_component` | `name` | the full docs of one component |
-| `search_docs` | `query`, `limit?` | best matches with excerpts |
+| `get_guide` | `name` | one guide, e.g. `materials`, `game-ui`, `installation` |
+| `search_docs` | `query`, `limit?` | full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt |
 | `get_install_command` | `components[]`, `method?` (`npm` or `shadcn`) | the exact install command and import |
 
 ## Use it

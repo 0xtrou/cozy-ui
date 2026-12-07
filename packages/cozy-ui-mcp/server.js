@@ -3,8 +3,9 @@
 // so it works offline and always matches the published version.
 //
 // Resources (mcpfs: resources/…): cozy-ui://overview.md, cozy-ui://install.md, cozy-ui://palettes.md,
-//   cozy-ui://tokens.json and one cozy-ui://components/<slug>.md per component.
-// Tools (mcpfs: tools/…): list_components, get_component, search_docs, get_install_command.
+//   cozy-ui://tokens.json, one cozy-ui://guides/<slug>.md per guide (materials, motion, game UI, …)
+//   and one cozy-ui://components/<slug>.md per component.
+// Tools (mcpfs: tools/…): list_components, get_component, get_guide, search_docs, get_install_command.
 import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -29,15 +30,36 @@ md("cozy-ui://install.md", "install", "Install Cozy UI", "npm package and shadcn
 md("cozy-ui://palettes.md", "palettes", "Palettes", "The five colour palettes and their roles.", data.palettes);
 server.registerResource("tokens", "cozy-ui://tokens.json", { title: "Design tokens", description: "Base tokens and palette colour roles (tokens.json).", mimeType: "application/json" },
   async (u) => ({ contents: [{ uri: u.href, mimeType: "application/json", text: JSON.stringify(data.tokens, null, 2) }] }));
+for (const g of data.guides ?? []) {
+  md(`cozy-ui://guides/${g.slug}.md`, `guide-${g.slug}`, g.title, g.description, g.markdown);
+}
 for (const c of data.components) {
   md(`cozy-ui://components/${c.slug}.md`, `component-${c.slug}`, c.title, c.description, c.markdown);
 }
 
 server.registerTool("list_components", {
   title: "List components",
-  description: "Lists every Cozy UI component with a one-line description.",
+  description: "Lists every Cozy UI component, grouped by section (game kit sections first), with a one-line description and its exports.",
   inputSchema: {},
-}, async () => text(data.components.map((c) => `- ${c.title} (${c.slug}): ${c.description}`).join("\n")));
+}, async () => {
+  const groups = new Map();
+  for (const c of data.components) {
+    const g = c.section ?? "Components";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(`- ${c.title} (${c.slug}): ${c.description}${c.exports?.length ? ` Exports: ${c.exports.join(", ")}.` : ""}`);
+  }
+  return text([...groups].map(([g, lines]) => `## ${g}\n${lines.join("\n")}`).join("\n\n"));
+});
+
+server.registerTool("get_guide", {
+  title: "Get a guide",
+  description: `A docs guide as Markdown. Guides: ${(data.guides ?? []).map((g) => `${g.slug} (${g.title})`).join(", ")}.`,
+  inputSchema: { name: z.string().describe("Guide slug or title, e.g. \"materials\", \"game-ui\", \"installation\"") },
+}, async ({ name }) => {
+  const key = String(name).toLowerCase().trim();
+  const g = (data.guides ?? []).find((x) => x.slug === key.replace(/\s+/g, "-") || x.title.toLowerCase() === key);
+  return text(g ? g.markdown : `No guide named "${name}". Available: ${(data.guides ?? []).map((x) => x.slug).join(", ")}`);
+});
 
 server.registerTool("get_component", {
   title: "Get a component",
@@ -48,32 +70,95 @@ server.registerTool("get_component", {
   return c ? text(c.markdown) : text(`No component named "${name}". Available: ${data.components.map((x) => x.slug).join(", ")}`);
 });
 
+// ---- Full-text search: BM25 over heading-sized chunks of every document.
+const STOP = new Set("a an and are as at be by can do does for from has have how i if in into is it its me my of on or our so that the their them then there these this to use using want was we what when where which who why will with you your".split(" "));
+const stem = (w) => (w.length <= 3 ? w : w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.endsWith("ing") && w.length > 5 ? w.slice(0, -3) : w.endsWith("ed") && w.length > 4 ? w.slice(0, -2) : w.endsWith("es") && /(ch|sh|x|s)es$/.test(w) ? w.slice(0, -2) : w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+const tokenize = (s) => {
+  const raw = String(s).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return raw.filter((w) => !STOP.has(w)).map(stem);
+};
+const chunks = [];
+const addDoc = (uri, title, body, { weight = 1, summary = "" } = {}) => {
+  // Split on Markdown headings, keep fenced code with its section.
+  const parts = [];
+  let head = title, buf = [], fenced = false;
+  for (const line of String(body).split("\n")) {
+    if (/^(```|~~~~)/.test(line)) fenced = !fenced;
+    const h = !fenced && line.match(/^#{1,4} (.+)/);
+    if (h) { if (buf.join("").trim()) parts.push([head, buf.join("\n")]); head = h[1].trim(); buf = []; } else buf.push(line);
+  }
+  if (buf.join("").trim()) parts.push([head, buf.join("\n")]);
+  for (const [heading, text] of parts) {
+    const isCode = /^source\b/i.test(heading) || /^example\b/i.test(heading);
+    const body = tokenize(text);
+    chunks.push({ uri, title, heading, text, weight: weight * (isCode ? 0.35 : 1), tf: counts(body), len: body.length, head: counts(tokenize(`${title} ${heading} ${summary}`)) });
+  }
+};
+const counts = (toks) => { const m = new Map(); for (const t of toks) m.set(t, (m.get(t) ?? 0) + 1); return m; };
+for (const c of data.components) addDoc(`cozy-ui://components/${c.slug}.md`, c.title, c.markdown, { summary: `${c.slug} ${c.section ?? ""} ${c.description}` });
+for (const g of data.guides ?? []) addDoc(`cozy-ui://guides/${g.slug}.md`, g.title, g.markdown, { summary: g.description });
+addDoc("cozy-ui://install.md", "Install", data.install);
+addDoc("cozy-ui://palettes.md", "Palettes", data.palettes);
+addDoc("cozy-ui://overview.md", "Overview", data.overview, { weight: 0.5 });
+const avgLen = chunks.reduce((s, c) => s + c.len, 0) / chunks.length;
+const df = new Map();
+for (const c of chunks) for (const t of new Set([...c.tf.keys(), ...c.head.keys()])) df.set(t, (df.get(t) ?? 0) + 1);
+const idf = (t) => Math.log(1 + (chunks.length - (df.get(t) ?? 0) + 0.5) / ((df.get(t) ?? 0) + 0.5));
+const bm25 = (tf, len, k1 = 1.2, b = 0.75) => (tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * len) / avgLen));
+
+function search(query, limit) {
+  const terms = [...new Set(tokenize(query))];
+  if (!terms.length) return [];
+  const phrase = String(query).toLowerCase().trim();
+  const byDoc = new Map();
+  for (const c of chunks) {
+    let score = 0, matched = 0;
+    for (const t of terms) {
+      const tf = c.tf.get(t) ?? 0, h = c.head.get(t) ?? 0;
+      if (!tf && !h) continue;
+      matched++;
+      score += idf(t) * (bm25(tf, c.len) + 2.5 * Math.min(h, 2));
+    }
+    if (!matched) continue;
+    score *= c.weight * (0.4 + 0.6 * (matched / terms.length)) ** 2; // reward chunks that cover more of the query
+    if (terms.length > 1 && c.text.toLowerCase().includes(phrase)) score *= 1.5;
+    const d = byDoc.get(c.uri) ?? { uri: c.uri, title: c.title, score: 0, best: null, hits: [] };
+    d.hits.push(score);
+    if (!d.best || score > d.best.score) d.best = { score, chunk: c };
+    byDoc.set(c.uri, d);
+  }
+  const docs = [...byDoc.values()].map((d) => {
+    const rest = d.hits.sort((a, b) => b - a).slice(1, 4).reduce((s, x) => s + x, 0);
+    return { ...d, score: d.best.score + 0.2 * rest };
+  }).sort((a, b) => b.score - a.score).slice(0, limit);
+  return docs.map((d) => ({ ...d, excerpt: excerpt(d.best.chunk.text, terms) }));
+}
+function excerpt(body, terms) {
+  const flat = body.replace(/\s+/g, " ").trim();
+  const words = flat.split(" ");
+  let bestAt = 0, best = -1;
+  for (let i = 0; i < words.length; i++) {
+    const win = new Set(tokenize(words.slice(i, i + 40).join(" ")));
+    const n = terms.filter((t) => win.has(t)).length;
+    if (n > best) { best = n; bestAt = i; }
+    if (n === terms.length) break;
+  }
+  const from = Math.max(0, bestAt - 6);
+  return `${from > 0 ? "…" : ""}${words.slice(from, from + 55).join(" ")}${from + 55 < words.length ? "…" : ""}`;
+}
+
 server.registerTool("search_docs", {
   title: "Search the docs",
-  description: "Searches component docs, install steps and palette docs. Returns the best matches with a short excerpt.",
+  description: "Full-text search (BM25) over every component page (description, usage, props, notes, example, source), the guides (installation, palettes, materials and Liquid Glass, motion, tokens, game UI, Unity, MCP) and the overview. Returns the best documents with the matching section and an excerpt; open one with get_component or the resource URI.",
   inputSchema: {
-    query: z.string().describe("Words to look for, e.g. \"sticky header\" or \"dark palette\""),
+    query: z.string().describe("Words or a phrase, e.g. \"farming game plots\", \"pause menu settings\", \"onTileAction\" or \"dark palette\""),
     limit: z.number().int().min(1).max(20).optional().describe("Maximum results (default 5)"),
   },
 }, async ({ query, limit = 5 }) => {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const docs = [
-    ...data.components.map((c) => ({ id: `cozy-ui://components/${c.slug}.md`, title: c.title, body: c.markdown })),
-    { id: "cozy-ui://install.md", title: "Install", body: data.install },
-    { id: "cozy-ui://palettes.md", title: "Palettes", body: data.palettes },
-    { id: "cozy-ui://overview.md", title: "Overview", body: data.overview },
-  ];
-  const scored = docs
-    .map((d) => {
-      const hay = `${d.title}\n${d.body}`.toLowerCase();
-      const score = words.reduce((s, w) => s + (hay.split(w).length - 1) + (d.title.toLowerCase().includes(w) ? 10 : 0), 0);
-      const at = Math.max(0, hay.indexOf(words[0] ?? ""));
-      return { ...d, score, excerpt: d.body.slice(Math.max(0, at - 80), at + 220).replace(/\s+/g, " ").trim() };
-    })
-    .filter((d) => d.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-  return text(scored.length ? scored.map((d) => `## ${d.title}\n${d.id}\n…${d.excerpt}…`).join("\n\n") : `No results for "${query}".`);
+  const results = search(query, limit);
+  return text(results.length
+    ? results.map((r) => `## ${r.title} › ${r.best.chunk.heading}\n${r.uri}\n${r.excerpt}`).join("\n\n")
+    : `No results for "${query}". Try fewer or different words, or list_components.`);
 });
 
 server.registerTool("get_install_command", {

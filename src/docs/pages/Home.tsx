@@ -138,7 +138,7 @@ function GameKit() {
       <div className="home-kit__head">
         <p className="home-kit__eyebrow">Game kit</p>
         <h2 id="kit" className="home-h2">Your game's UI, already built.</h2>
-        <p className="home-p">Inventory, character sheet, cards, a world map, a shop, perks and a skill tree, in the same cozy style. Feed them your items, cards and places; they handle drag and drop, layout, touch, keyboard and screen readers, and tell you what the player did. No game logic inside, so they fit React state, a store, a server or an ECS.</p>
+        <p className="home-p">Inventory, character sheet, cards, a world map, a shop, perks and a skill tree, in the same cozy style (and more below: quests, farming, crafting, dialogue). Feed them your items, cards and places; they handle drag and drop, layout, touch, keyboard and screen readers, and tell you what the player did. No game logic inside, so they fit React state, a store, a server or an ECS.</p>
         <div className="home-cta">
           <Button asChild variant="reward"><Link to="/docs/game-ui">Build game UI guide</Link></Button>
           <Button asChild variant="outline"><Link to="/blocks/character-screen">Open a full screen</Link></Button>

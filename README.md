@@ -6,7 +6,7 @@
 
 <p align="center"><b>Cozy 3D components for shadcn/ui.</b><br />
 Chunky, toy-like React components you can press: a plastic face, a solid wall and a soft shadow,<br />
-springy motion and five palettes, plus a built-in game kit: inventory, cards, world map, shop, perks and skill tree.<br />
+springy motion and five palettes, plus a built-in game kit: inventory, cards, world map, shop, skill tree, quests, farming, crafting, dialogue and more.<br />
 Built on Radix UI and Tailwind CSS v4.</p>
 
 <p align="center">
@@ -308,7 +308,7 @@ Play them in the browser; the source is one file each.
 
 ## Components
 
-42 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
+54 components with shadcn APIs, on Radix UI. Each page has live previews, props and source.
 
 | Group | Components |
 |---|---|

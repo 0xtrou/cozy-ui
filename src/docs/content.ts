@@ -495,7 +495,7 @@ export const SITE = {
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
-    "Cozy UI is an open-source (MIT) set of 42 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with the shadcn CLI.",
+    `Cozy UI is an open-source (MIT) set of ${components.length} chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.`,
 };
 
 export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
@@ -512,7 +512,7 @@ export const pages: Page[] = [
   gs("materials", "Materials", "Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette."),
   gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
   gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
-  gs("game-ui", "Build game UI", "Ready-made game screens: inventory, item info, character sheet, collection book, collectible cards, a world map and a minimap. Plain data in, events out, for any game state."),
+  gs("game-ui", "Build game UI", "Ready-made game screens: inventory, item info, character sheet, collection book, collectible cards, a world map and minimap, a shop, perks, a skill tree, quests, achievements, daily rewards, farm plots, a day clock, dialogue, a pause menu, crafting, orders and a leaderboard. Plain data in, events out, for any game state."),
   gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
   ...components.map((c) => ({ slug: c.slug, title: c.title, group: "Components" as const, description: c.description, path: `/docs/components/${c.slug}` })),

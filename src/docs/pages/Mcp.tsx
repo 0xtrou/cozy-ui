@@ -5,12 +5,14 @@ const resources: [string, string][] = [
   ["cozy-ui://install.md", "npm and shadcn CLI install steps"],
   ["cozy-ui://palettes.md", "The five palettes and their colour roles"],
   ["cozy-ui://tokens.json", "All design tokens"],
+  ["cozy-ui://guides/<slug>.md", "One per guide: installation, palettes, materials (Liquid Glass), motion, tokens, game UI, Unity, MCP"],
   ["cozy-ui://components/<slug>.md", "One per component: description, install, usage, props, example and source"],
 ];
 const tools: [string, string, string][] = [
-  ["list_components", "–", "Every component with a one-line description"],
+  ["list_components", "–", "Every component grouped by section (game kit first), with a one-line description and its exports"],
   ["get_component", "name", "The full docs of one component"],
-  ["search_docs", "query, limit?", "Best matches with excerpts"],
+  ["get_guide", "name", "One guide, e.g. materials, game-ui, installation"],
+  ["search_docs", "query, limit?", "Full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt"],
   ["get_install_command", "components[], method? (npm | shadcn)", "The exact install command and import"],
 ];
 

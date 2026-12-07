@@ -202,7 +202,11 @@ ${agentPrompt}
 `);
 full.push(`## FAQ\n\n${faq.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}\n`);
 const mcpComponents = [];
-const exportsBySlug = new Map(); // slug -> exported names, for llms.txt
+const exportsBySlug = new Map(); // slug -> exported names and types, for llms.txt
+const sectionBySlug = new Map([
+  ...GAME_SECTIONS.flatMap(([section, slugs]) => slugs.map((slug) => [slug, `Game kit: ${section}`])),
+  ...COMPONENT_SECTIONS.flatMap(([section, slugs]) => slugs.map((slug) => [slug, section])),
+]);
 for (const c of components) {
   const parts = [`## ${c.title}\n\n${c.description}\n\nDocs: ${url(`/docs/components/${c.slug}`)}\n\nInstall: \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/${c.file}\``];
   parts.push(`### Usage\n\n\`\`\`tsx\n${c.usage}\n\`\`\``);
@@ -212,16 +216,21 @@ for (const c of components) {
   parts.push(`### Source (components/ui/${c.file}.tsx)\n\n\`\`\`tsx\n${await loadUiSource(c.file)}\n\`\`\``);
   full.push(parts.join("\n\n") + "\n");
   const src = await loadUiSource(c.file);
+  const listed = (src.match(/^export \{([^}]*)\}/m)?.[1] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const exportNames = [
-    ...(src.match(/^export \{([^}]*)\}/m)?.[1] ?? "").split(","),
-    ...[...src.matchAll(/^export (?:function|const) ([A-Z]\w*)/gm)].map((m) => m[1]),
-  ].map((x) => x.trim()).filter(Boolean);
+    ...listed.filter((x) => !x.startsWith("type ")),
+    ...[...src.matchAll(/^export (?:function|const) ([A-Za-z]\w*)/gm)].map((m) => m[1]),
+  ].filter((x, i, a) => a.indexOf(x) === i);
+  const typeNames = [
+    ...listed.filter((x) => x.startsWith("type ")).map((x) => x.slice(5).trim()),
+    ...[...src.matchAll(/^export (?:type|interface) ([A-Z]\w*)/gm)].map((m) => m[1]),
+  ].filter((x, i, a) => a.indexOf(x) === i && !/Props$|Labels$/.test(x));
   const exportsLine = exportNames.join(", ");
-  exportsBySlug.set(c.slug, exportNames.filter((x) => !/Variants$/.test(x)));
+  exportsBySlug.set(c.slug, { values: exportNames.filter((x) => !/Variants$/.test(x)), types: typeNames });
   mcpComponents.push({
-    slug: c.slug, title: c.title, file: c.file, description: c.description,
-    exports: exportNames.filter((x) => !/Variants$/.test(x)).slice(0, 6),
-    markdown: parts.join("\n\n").replace(/^## /, "# ") + `\n\nnpm: \`import { ${exportsLine} } from "@0xtrou/cozy-ui"\` (after \`npm install @0xtrou/cozy-ui\` and \`import "@0xtrou/cozy-ui/styles.css"\`).`,
+    slug: c.slug, title: c.title, file: c.file, description: c.description, section: sectionBySlug.get(c.slug) ?? "Components",
+    exports: exportNames.filter((x) => !/Variants$/.test(x)).slice(0, 8), types: typeNames,
+    markdown: parts.join("\n\n").replace(/^## /, "# ") + `\n\nnpm: \`import { ${exportsLine} } from "@0xtrou/cozy-ui"\` (after \`npm install @0xtrou/cozy-ui\` and \`import "@0xtrou/cozy-ui/styles.css"\`).` + (typeNames.length ? `\n\nTypes: \`import type { ${typeNames.join(", ")} } from "@0xtrou/cozy-ui"\`` : ""),
   });
 }
 
@@ -284,7 +293,8 @@ ${gs.map(item).join("\n")}
 ## Components
 
 ${[...GAME_SECTIONS.map(([section, slugs]) => [`Game kit: ${section}`, slugs]), ...COMPONENT_SECTIONS].map(([section, slugs]) => `### ${section}\n\n${slugs.map((slug) => {
-  return `${item(comps.find((p) => p.slug === slug))} Exports: ${exportsBySlug.get(slug).map((x) => `\`${x}\``).join(", ")}.`;
+  const ex = exportsBySlug.get(slug);
+  return `${item(comps.find((p) => p.slug === slug))} Exports: ${ex.values.map((x) => `\`${x}\``).join(", ")}.${ex.types.length ? ` Types: ${ex.types.map((x) => `\`${x}\``).join(", ")}.` : ""}`;
 }).join("\n")}`).join("\n\n")}
 
 ## Optional
@@ -295,9 +305,13 @@ ${others.map((p) => `- [${p.title} (${p.group === "Demos" ? "demo game" : "block
 `;
 writeFileSync(join(dist, "llms.txt"), llms);
 
+const sectionOrder = [...GAME_SECTIONS.map(([s]) => `Game kit: ${s}`), ...COMPONENT_SECTIONS.map(([s]) => s), "Components"];
 writeFileSync(join(root, "packages/cozy-ui-mcp/data.json"), JSON.stringify({
   version: today, namespace: REGISTRY_NAMESPACE, registryUrl: REGISTRY_URL, site: SITE.url,
-  overview: llms, install: full[1], palettes: palettesMd, tokens: ssr.tokens, components: mcpComponents,
+  overview: llms, install: full[1], palettes: palettesMd, tokens: ssr.tokens,
+  // Components in sidebar order: game kit sections first, then the base components.
+  components: [...mcpComponents].sort((a, b) => sectionOrder.indexOf(a.section) - sectionOrder.indexOf(b.section)),
+  guides: gs.map((p) => ({ slug: p.path === "/docs" ? "introduction" : p.path.split("/").pop(), title: p.title, description: p.description, markdown: guideMd.get(p.path) })),
 }));
 
 console.log(`prerendered ${all.length} pages + 404, ${twins} Markdown twins, sitemap.xml, robots.txt, llms.txt, llms-full.txt`);
