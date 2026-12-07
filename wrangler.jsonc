@@ -6,10 +6,8 @@
   "name": "cozy-ui-docs",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "routes": [
-    { "pattern": "frameworks.solo.engineer/cozy-ui", "zone_name": "solo.engineer" },
-    { "pattern": "frameworks.solo.engineer/cozy-ui/*", "zone_name": "solo.engineer" }
-  ],
+  // One route: a pattern without a wildcard ("…/cozy-ui") would not match "/cozy-ui?query".
+  "routes": [{ "pattern": "frameworks.solo.engineer/cozy-ui*", "zone_name": "solo.engineer" }],
   "workers_dev": false,
   "preview_urls": false
 }

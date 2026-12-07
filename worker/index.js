@@ -8,6 +8,8 @@ const SLUG = "/cozy-ui";
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    // The route is "frameworks.solo.engineer/cozy-ui*", so it also sees e.g. /cozy-uix: not ours.
+    if (url.pathname !== SLUG && !url.pathname.startsWith(`${SLUG}/`)) return new Response("Not found", { status: 404 });
     if (url.pathname === SLUG) return Response.redirect(`${url.origin}${SLUG}/${url.search}`, 301);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
 
