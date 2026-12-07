@@ -34,7 +34,10 @@
     "skill-tree",
     "crafting",
     "order-board",
-    "leaderboard"
+    "leaderboard",
+    "dialogue-box",
+    "reward-reveal",
+    "game-menu"
   ],
   "type": "module",
   "sideEffects": [

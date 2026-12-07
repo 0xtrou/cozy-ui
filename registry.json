@@ -957,6 +957,76 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "dialogue-box",
+      "type": "registry:ui",
+      "title": "Dialogue Box",
+      "description": "NPC conversation box with typewriter text, speaker plate, portraits and numbered choices.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dialogue-box.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "name": "reward-reveal",
+      "type": "registry:ui",
+      "title": "Reward Reveal",
+      "description": "Celebration modal with a chest or level-up hero and staggered, rarity-glowing rewards.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/dialog",
+        "@cozy/button",
+        "@cozy/glyphs"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/reward-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "game-menu",
+      "type": "registry:ui",
+      "title": "Game Menu",
+      "description": "Pause menu with a data-driven settings screen: sliders, switches, selects and segmented choices.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/dialog",
+        "@cozy/button",
+        "@cozy/glyphs",
+        "@cozy/slider",
+        "@cozy/switch",
+        "@cozy/select",
+        "@cozy/tabs",
+        "@cozy/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/game-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
     }
   ]
 }
