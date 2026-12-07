@@ -2341,7 +2341,7 @@
   /* ---------- Crafting (v0.7) ---------- */
   .cz-craft { container: cz-craft / inline-size; display: grid; gap: var(--cz-space-4); width: 100%; min-width: 0; color: var(--cz-text); }
   .cz-craft__main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--cz-space-4); align-items: start; }
-  @container cz-craft (max-width: 619px) { .cz-craft__main { grid-template-columns: minmax(0, 1fr); } }
+  @container cz-craft (max-width: 519px) { .cz-craft__main { grid-template-columns: minmax(0, 1fr); } }
   .cz-craft__book { display: grid; gap: var(--cz-space-2); min-width: 0; }
   .cz-craft__search { min-height: 44px; }
   .cz-craft__tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-self: start; max-width: 100%; padding: 4px; border-radius: var(--cz-radius-md); background: var(--cz-surface-sunken); box-shadow: var(--cz-shadow-well); }
