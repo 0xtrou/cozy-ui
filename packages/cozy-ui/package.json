@@ -31,7 +31,10 @@
     "inventory",
     "trading-cards",
     "shop",
-    "skill-tree"
+    "skill-tree",
+    "dialogue-box",
+    "reward-reveal",
+    "game-menu"
   ],
   "type": "module",
   "sideEffects": [

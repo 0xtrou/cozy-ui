@@ -96,6 +96,9 @@ Cozy UI ships ready-made game screens, not just buttons. They take plain data, e
 | [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one perk on level-up, with rarity, reroll, skip and confirm |
 | [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom |
 | [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Buffs and debuffs with countdown rings, stacks and tooltips |
+| [Dialogue Box](https://cozy-ui.solo.engineer/docs/components/dialogue-box/) | NPC conversation with typewriter text, speaker plate, portraits and numbered choices |
+| [Reward Reveal](https://cozy-ui.solo.engineer/docs/components/reward-reveal/) | Celebration modal with a chest or level-up hero and rewards that pop in with a rarity glow |
+| [Game Menu](https://cozy-ui.solo.engineer/docs/components/game-menu/) | Pause menu with a settings screen built from data (sliders, switches, selects, segmented) |
 | [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
 
 ```tsx
