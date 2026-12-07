@@ -1,10 +1,14 @@
 {
   "$comment": "Everything the Cozy UI docs depend on, applied by scripts/deploy-docs.mjs and diffed by `check`. Deploys are manual: the Pages workflow runs only on workflow_dispatch.",
-  "public_urls": ["https://framework.solo.engineer/cozy-ui/"],
+  "public_urls": [
+    "https://framework.solo.engineer/cozy-ui/"
+  ],
   "github_pages": {
     "repo": "0xtrou/cozy-ui",
     "workflow": "pages.yml",
-    "triggers": ["workflow_dispatch"],
+    "triggers": [
+      "workflow_dispatch"
+    ],
     "branch": "gh-pages",
     "publish_dir": "dist",
     "origin": "https://0xtrou.github.io/cozy-ui/",
@@ -18,25 +22,56 @@
     "team_id": "team_8uJP6ydO0XIry6lzBuHU1VDg",
     "repo": "github.com/0xtrou/solo.engineer packages/framework/vercel.json",
     "rule": "/cozy-ui/:path(.*) -> https://0xtrou.github.io/cozy-ui/:path(.*); /cozy-ui -> /cozy-ui/ (301); slashless paths get a trailing slash (301); /cozy-ui/r/*.json served as application/json",
-    "domains": ["framework.solo.engineer"]
+    "domains": [
+      "framework.solo.engineer"
+    ]
   },
   "cloudflare": {
     "dns": [
-      { "zone": "solo.engineer", "zone_id": "04c8962c262cd2ceece2fea6271d8c69", "type": "CNAME", "name": "framework.solo.engineer", "content": "cname.vercel-dns.com", "proxied": true }
+      {
+        "zone": "solo.engineer",
+        "zone_id": "04c8962c262cd2ceece2fea6271d8c69",
+        "type": "CNAME",
+        "name": "framework.solo.engineer",
+        "content": "cname.vercel-dns.com",
+        "proxied": true
+      }
     ]
   },
   "checks": [
-    { "url": "https://framework.solo.engineer/cozy-ui", "status": 301, "location": "https://framework.solo.engineer/cozy-ui/" },
-    { "url": "https://framework.solo.engineer/cozy-ui/", "status": 200 },
-    { "url": "https://framework.solo.engineer/cozy-ui/r/button.json", "status": 200, "content_type": "application/json" },
-    { "url": "https://framework.solo.engineer/cozy-ui/nope-does-not-exist.html", "status": 404 }
+    {
+      "url": "https://framework.solo.engineer/cozy-ui",
+      "status": 301,
+      "location": "https://framework.solo.engineer/cozy-ui/"
+    },
+    {
+      "url": "https://framework.solo.engineer/cozy-ui/",
+      "status": 200
+    },
+    {
+      "url": "https://framework.solo.engineer/cozy-ui/r/button.json",
+      "status": 200,
+      "content_type": "application/json"
+    },
+    {
+      "url": "https://framework.solo.engineer/cozy-ui/nope-does-not-exist.html",
+      "status": 404
+    }
   ],
   "retired": {
     "date": "2026-12-07",
     "comment": "The Cloudflare proxy was replaced by a Vercel rewrite. Do not recreate.",
-    "workers": ["cozy-ui-docs"],
-    "routes": ["framework.solo.engineer/cozy-ui*"],
-    "legacy_host": "cozy-ui.solo.engineer (301 on the solo-legacy-redirects Vercel project)",
-    "files": ["worker/index.js", "wrangler.jsonc", "push trigger of pages.yml"]
+    "workers": [
+      "cozy-ui-docs"
+    ],
+    "routes": [
+      "framework.solo.engineer/cozy-ui*"
+    ],
+    "legacy_host": "cozy-ui.solo.engineer (dropped on 2026-12-07 by owner decision: no DNS record, no redirect; do not recreate)",
+    "files": [
+      "worker/index.js",
+      "wrangler.jsonc",
+      "push trigger of pages.yml"
+    ]
   }
 }
