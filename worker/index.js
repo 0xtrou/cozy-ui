@@ -1,4 +1,4 @@
-// cozy-ui-docs: serves https://frameworks.solo.engineer/cozy-ui/ by proxying GitHub Pages
+// cozy-ui-docs: serves https://framework.solo.engineer/cozy-ui/ by proxying GitHub Pages
 // (https://0xtrou.github.io/cozy-ui/, published by .github/workflows/pages.yml).
 // Status, body and headers (content-type, cache-control, etag, CORS) pass through; redirects that point
 // at github.io are rewritten to this host. Deploy by hand: npm run deploy (wrangler.jsonc).
@@ -8,7 +8,7 @@ const SLUG = "/cozy-ui";
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    // The route is "frameworks.solo.engineer/cozy-ui*", so it also sees e.g. /cozy-uix: not ours.
+    // The route is "framework.solo.engineer/cozy-ui*", so it also sees e.g. /cozy-uix: not ours.
     if (url.pathname !== SLUG && !url.pathname.startsWith(`${SLUG}/`)) return new Response("Not found", { status: 404 });
     if (url.pathname === SLUG) return Response.redirect(`${url.origin}${SLUG}/${url.search}`, 301);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });

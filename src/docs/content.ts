@@ -491,7 +491,7 @@ export const blocks = [{ slug: "village-shop", title: "Village Shop", example: "
 
 export const SITE = {
   name: "Cozy UI",
-  url: "https://frameworks.solo.engineer/cozy-ui",
+  url: "https://framework.solo.engineer/cozy-ui",
   repo: "https://github.com/0xtrou/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:

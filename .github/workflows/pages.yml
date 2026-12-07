@@ -2,7 +2,7 @@ name: Deploy docs to GitHub Pages
 
 # Builds the docs (prerendered pages + shadcn registry, Vite base /cozy-ui/) and publishes dist/ to the
 # gh-pages branch. GitHub Pages serves it at https://0xtrou.github.io/cozy-ui/ (no custom domain), and the
-# `cozy-ui-docs` Cloudflare Worker (worker/index.js) proxies https://frameworks.solo.engineer/cozy-ui/ to it.
+# `cozy-ui-docs` Cloudflare Worker (worker/index.js) proxies https://framework.solo.engineer/cozy-ui/ to it.
 on:
   push:
     branches: [main]
