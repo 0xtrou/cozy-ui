@@ -2049,7 +2049,7 @@
   .cz-ranks__scroll { display: grid; align-content: start; gap: var(--cz-space-3); min-width: 0; }
   .cz-ranks__scroll[data-scroll] { overflow: auto; overscroll-behavior: contain; padding: 4px; }
 
-  .cz-ranks__podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 0; padding: 18px 0 0; list-style: none; }
+  .cz-ranks__podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 0; padding: 18px 0 0; list-style: none; width: 100%; max-width: 640px; justify-self: center; }
   .cz-ranks__spot { display: flex; min-width: 0; }
   .cz-ranks__step {
     --medal: var(--cz-reward); --lift: 0px;
@@ -2375,7 +2375,7 @@
   .cz-dialogue {
     --speaker: var(--cz-reward);
     --pad: 16px;
-    position: relative; display: flex; align-items: flex-start; gap: 16px; width: 100%; min-width: 0;
+    position: relative; display: flex; align-items: flex-start; gap: 16px; width: 100%; max-width: 960px; margin-inline: auto; min-width: 0;
     padding: calc(var(--pad) + 8px) calc(var(--pad) + 4px) calc(var(--pad) + 4px);
     border: var(--cz-border-frame) solid var(--cz-outline); border-radius: var(--cz-radius-xl);
     background: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 60%, var(--cz-surface-bottom) 100%);

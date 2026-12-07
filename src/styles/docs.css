@@ -8,7 +8,7 @@
 .skip-link { position: absolute; left: -999px; top: 8px; z-index: 100; padding: 8px 12px; border-radius: 8px; background: var(--cz-surface); color: var(--cz-text); }
 .skip-link:focus { left: 8px; }
 .site-shell { min-height: 100dvh; display: flex; flex-direction: column; background: var(--cz-page); }
-.site-container { width: 100%; max-width: 1400px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.site-container { width: 100%; max-width: 1400px; margin: 0 auto; padding-left: max(clamp(16px, 5vw, 48px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(16px, 5vw, 48px), env(safe-area-inset-right, 0px)); }
 
 /* ---------- header ---------- */
 .site-header {
@@ -18,7 +18,7 @@
   background: color-mix(in srgb, var(--cz-page) 94%, transparent);
   backdrop-filter: blur(8px);
 }
-.site-header__inner { display: flex; align-items: center; gap: 8px; max-width: 1400px; height: 60px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.site-header__inner { display: flex; align-items: center; gap: 8px; max-width: 1400px; height: 60px; margin: 0 auto; padding-left: max(clamp(16px, 5vw, 48px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(16px, 5vw, 48px), env(safe-area-inset-right, 0px)); }
 .site-logo { display: inline-flex; align-items: center; gap: 10px; margin-right: 12px; color: var(--cz-text); text-decoration: none; font-size: 18px; white-space: nowrap; }
 .site-nav { display: flex; gap: 2px; }
 .site-nav a { padding: 6px 10px; border-radius: 8px; color: var(--cz-text-muted); text-decoration: none; font-size: 14px; }
