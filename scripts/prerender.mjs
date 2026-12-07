@@ -1,4 +1,4 @@
-// Static site generation for GitHub Pages: one real HTML file per route, with its own
+// Static site generation for the Cloudflare Worker (static assets, wrangler.jsonc): one real HTML file per route, with its own
 // title, description, canonical URL, Open Graph / Twitter tags and JSON-LD, plus
 // sitemap.xml, robots.txt, 404.html, llms.txt and llms-full.txt (for AI search engines), and a
 // Markdown twin of every docs page (<path>.md, linked from llms.txt and each page's head).
@@ -9,11 +9,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { articleToMarkdown } from "./html-to-md.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dist = join(root, "dist");
+// Vite builds into dist/cozy-ui/ with base /cozy-ui/; dist/ is the Worker's assets root.
+const base = "/cozy-ui/";
+const assetsRoot = join(root, "dist");
+const dist = join(assetsRoot, base.slice(1, -1));
 const ssr = await import(pathToFileURL(join(root, "dist-ssr/entry-server.js")).href);
 const { render, pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS, components, demos, blocks, faq, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } = ssr;
 const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
-const base = "/";
 // The AI agent install prompt: one source, shared with the docs pages and the READMEs.
 const agentPrompt = readFileSync(join(root, "src/docs/agent-prompt.md"), "utf8").trim();
 
@@ -152,7 +154,7 @@ for (const p of pages) {
   write(p.path, await page(p.path, head({ path: p.path, title, description: p.description, type: "article", crumbs, extra: [json(article)], md: true }), body));
 }
 
-// ---- 404 (GitHub Pages serves it for unknown paths; the client router takes over)
+// ---- 404 (the Worker serves the nearest 404.html for unknown paths; the client router takes over)
 writeFileSync(join(dist, "404.html"), await page("/404", head({ path: "/404", title: `Page not found · ${SITE.name}`, description: SITE.description, noindex: true })));
 
 // ---- sitemap, robots
@@ -162,6 +164,9 @@ writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 ${all.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${today}</lastmod><priority>${p === "/" ? "1.0" : p.startsWith("/docs/components") ? "0.8" : "0.7"}</priority></url>`).join("\n")}
 </urlset>
 `);
+// Registry JSON, llms.txt and the Markdown twins are read by tools in other origins (as on GitHub Pages).
+writeFileSync(join(assetsRoot, "_headers"), `${base}r/*\n  Access-Control-Allow-Origin: *\n${base}*.txt\n  Access-Control-Allow-Origin: *\n${base}*.md\n  Access-Control-Allow-Origin: *\n`);
+writeFileSync(join(assetsRoot, ".assetsignore"), "**/.vite\n"); // the build manifest is for prerender only
 writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 // ---- llms.txt (https://llmstxt.org) and the full text version

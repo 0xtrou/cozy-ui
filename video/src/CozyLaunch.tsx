@@ -321,7 +321,7 @@ function End() {
         <div style={{ opacity: b, translate: `0 ${(1 - b) * 24}px`, padding: "20px 34px", borderRadius: 22, background: "#2A2238", color: "#F3E7C9", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 44, border: "4px solid var(--cz-outline)", boxShadow: "0 8px 0 var(--cz-outline)" }}>
           <span style={{ color: "#E2A93A" }}>npm</span> i @0xtrou/cozy-ui
         </div>
-        <div style={{ opacity: c, fontSize: 40, color: "var(--cz-text)" }}>cozy-ui.solo.engineer</div>
+        <div style={{ opacity: c, fontSize: 40, color: "var(--cz-text)" }}>frameworks.solo.engineer/cozy-ui</div>
         <div style={{ opacity: c, fontSize: 30, color: "var(--cz-text-muted)" }}>MIT · 30 components · shadcn/ui · Liquid Glass</div>
         <div className="cz-button cz-button--reward cz-button--lg" data-force={local >= 70 && local < 77 ? "active" : undefined} style={{ opacity: spring({ frame: local - 44, fps, config: { damping: 12 } }), scale: 0.8 + 0.2 * spring({ frame: local - 44, fps, config: { damping: 10 } }), zoom: 1.5, marginTop: 6, fontFamily: "inherit" }}>
           Customize it for your brand · DM @_solo_engineer on X
