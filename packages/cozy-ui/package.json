@@ -31,7 +31,10 @@
     "inventory",
     "trading-cards",
     "shop",
-    "skill-tree"
+    "skill-tree",
+    "crafting",
+    "order-board",
+    "leaderboard"
   ],
   "type": "module",
   "sideEffects": [

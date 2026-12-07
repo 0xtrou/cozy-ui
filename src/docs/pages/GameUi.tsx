@@ -14,6 +14,9 @@ const kit: [slug: string, name: string, what: string, wire: string][] = [
   ["perk-picker", "Perk Picker", "Pick one of a few perks on level-up, with rarity, reroll, skip and confirm.", "perks, onConfirm, onReroll"],
   ["skill-tree", "Skill Tree", "Talent tree: prerequisites, ranks, points, learn and refund, pan and zoom, a details panel.", "nodes, ranks, onRanksChange, points"],
   ["buff-bar", "Buff Bar", "Active buffs and debuffs with countdown rings, stacks and tooltips.", "buffs, onExpire"],
+  ["crafting", "Crafting", "Recipe book and workbench: category tabs, search, ingredients with have / need, a quantity stepper and a craft queue.", "recipes, have, onCraft"],
+  ["order-board", "Order Board", "Delivery orders pinned like notes: items have / need, rewards, countdowns, a stamp when delivered.", "orders, have, onDeliver"],
+  ["leaderboard", "Leaderboard", "Ranking with a podium, rows, rank changes, period tabs and the current player pinned.", "entries, currentPlayerId, onSelect"],
   ["game-map", "Game Map and MiniMap", "World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows.", "markers, regions, player, onMarkerSelect"],
 ];
 
@@ -49,7 +52,7 @@ export function GameUi() {
       <CodeBlock title="Terminal" code={`npm install @0xtrou/cozy-ui`} />
       <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/styles.css"\nimport { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
       <p className="doc-p mt-4">Or copy the source into your project with the shadcn CLI and change anything:</p>
-      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
+      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
 
       <h2 className="doc-h2" id="data">Data in, events out</h2>
       <p className="doc-p">

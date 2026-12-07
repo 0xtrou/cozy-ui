@@ -343,6 +343,67 @@
       -webkit-backdrop-filter: var(--cz-glass-board-filter);
       backdrop-filter: var(--cz-glass-board-filter);
     }
+
+    /* ---------- Crafting (v0.7) ---------- */
+    .cz-craft__bench:where(:not([data-empty])), .cz-craft__job {
+      border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-craft__recipe:where(:not([data-state="locked"])) {
+      border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-craft__recipe[aria-selected="true"] { border-color: color-mix(in srgb, var(--cz-primary) 70%, transparent); background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-primary) 18%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); box-shadow: var(--cz-glass-rim), 0 0 0 3px color-mix(in srgb, var(--cz-primary) 55%, transparent), var(--cz-glass-float); }
+    .cz-craft__recipe[data-state="locked"] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 70%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-craft__tabs, .cz-ranks__tabs { border-radius: var(--cz-radius-full); background: color-mix(in srgb, var(--cz-surface-sunken) 45%, transparent); box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.1); }
+    .cz-craft__tab[aria-selected="true"], .cz-ranks__tab[aria-selected="true"] { border-color: transparent; border-radius: var(--cz-radius-full); background: var(--cz-glass-sheen), var(--cz-glass-fill-hover); box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25); }
+    .cz-craft__tab, .cz-ranks__tab { border-radius: var(--cz-radius-full); }
+    .cz-craft__ready, .cz-craft__time { box-shadow: var(--cz-glass-rim); }
+    .cz-craft__job-bar { border-color: transparent; box-shadow: var(--cz-glass-rim), inset 0 2px 5px rgb(0 0 0 / 0.15); }
+
+    /* ---------- Order Board (v0.7) ---------- */
+    .cz-orders__note:where(:not([data-status="delivered"], [data-status="expired"])) {
+      border-color: color-mix(in srgb, var(--cz-reward) 55%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 12%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-orders__note[data-ready]:where(:not([data-status="delivered"], [data-status="expired"])) { border-color: color-mix(in srgb, var(--cz-success) 65%, transparent); }
+    .cz-orders__note:is([data-status="delivered"], [data-status="expired"]) { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 70%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-orders__pin { box-shadow: var(--cz-glass-rim), 0 3px 6px rgb(0 0 0 / 0.3); }
+    .cz-orders__portrait { border-color: color-mix(in srgb, var(--cz-outline) 45%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-orders__refresh { border-color: transparent; background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent); -webkit-backdrop-filter: var(--cz-glass-control-filter); backdrop-filter: var(--cz-glass-control-filter); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-orders__stamp > span { border-color: color-mix(in srgb, var(--cz-success) 80%, transparent); background: color-mix(in srgb, var(--cz-surface-top) 75%, transparent); -webkit-backdrop-filter: var(--cz-glass-control-filter); backdrop-filter: var(--cz-glass-control-filter); box-shadow: var(--cz-glass-rim); }
+    .cz-orders__stamp[data-status="expired"] > span { border-color: color-mix(in srgb, var(--cz-danger) 80%, transparent); }
+
+    /* ---------- Leaderboard (v0.7) ---------- */
+    .cz-ranks__step {
+      border-color: color-mix(in srgb, var(--medal) 60%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--medal) 22%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent));
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
+    .cz-ranks__spot[data-mine] .cz-ranks__step { box-shadow: var(--cz-glass-rim), 0 0 0 3px color-mix(in srgb, var(--cz-primary) 75%, transparent), var(--cz-glass-float); }
+    .cz-ranks__crown { border-color: color-mix(in srgb, var(--cz-outline) 40%, transparent); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-ranks__avatar { border-color: color-mix(in srgb, var(--cz-outline) 45%, transparent); box-shadow: var(--cz-glass-rim); }
+    .cz-ranks__row, .cz-ranks__skeleton {
+      border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent);
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim);
+    }
+    .cz-ranks__row[data-mine] { border-color: color-mix(in srgb, var(--cz-primary) 65%, transparent); background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-primary) 16%, color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent)); }
+    .cz-ranks__pin .cz-ranks__row { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-primary) 16%, color-mix(in srgb, var(--cz-surface-top) 94%, transparent)); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
+    .cz-ranks__you { border-color: transparent; box-shadow: var(--cz-glass-rim); }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */

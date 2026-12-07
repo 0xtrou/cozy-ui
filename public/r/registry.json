@@ -891,6 +891,72 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "crafting",
+      "type": "registry:ui",
+      "title": "Crafting",
+      "description": "Recipe book and workbench with category tabs, search, have / need ingredients, a quantity stepper and a craft queue.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/input"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/crafting.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "order-board",
+      "type": "registry:ui",
+      "title": "Order Board",
+      "description": "Delivery orders pinned like notes with have / need items, rewards, countdowns and a delivered stamp.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/economy-core",
+        "@cozy/button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/order-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "type": "registry:ui",
+      "title": "Leaderboard",
+      "description": "Ranking with a podium, rank changes, period tabs, skeleton rows and the current player pinned.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/game-core",
+        "@cozy/button",
+        "@cozy/skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/leaderboard.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "radix-ui"
+      ]
     }
   ]
 }

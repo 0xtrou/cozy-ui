@@ -114,6 +114,9 @@ Cozy UI ships ready-made game screens, not just buttons. They take plain data, e
 | [Perk Picker](https://cozy-ui.solo.engineer/docs/components/perk-picker/) | Pick one perk on level-up, with rarity, reroll, skip and confirm |
 | [Skill Tree](https://cozy-ui.solo.engineer/docs/components/skill-tree/) | Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom |
 | [Buff Bar](https://cozy-ui.solo.engineer/docs/components/buff-bar/) | Buffs and debuffs with countdown rings, stacks and tooltips |
+| [Crafting](https://cozy-ui.solo.engineer/docs/components/crafting/) | Recipe book and workbench with tabs, search, have / need ingredients, a quantity stepper and a craft queue |
+| [Order Board](https://cozy-ui.solo.engineer/docs/components/order-board/) | Delivery orders pinned like notes, with have / need items, rewards, countdowns and a delivered stamp |
+| [Leaderboard](https://cozy-ui.solo.engineer/docs/components/leaderboard/) | Ranking with a podium, rank changes, period tabs and the current player pinned |
 | [Game Map and MiniMap](https://cozy-ui.solo.engineer/docs/components/game-map/) | A world map that works like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows |
 
 ```tsx

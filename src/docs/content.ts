@@ -9,6 +9,9 @@ import { doc as shopDoc } from "./entries/shop";
 import { doc as perk_pickerDoc } from "./entries/perk-picker";
 import { doc as buff_barDoc } from "./entries/buff-bar";
 import { doc as skill_treeDoc } from "./entries/skill-tree";
+import { doc as craftingDoc } from "./entries/crafting";
+import { doc as order_boardDoc } from "./entries/order-board";
+import { doc as leaderboardDoc } from "./entries/leaderboard";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
@@ -463,6 +466,7 @@ const columns: ColumnDef<Plot>[] = [
     ],
   },
   currency_barDoc, purchase_dialogDoc, shopDoc, perk_pickerDoc, buff_barDoc, skill_treeDoc,
+  craftingDoc, order_boardDoc, leaderboardDoc,
 ];
 
 export const demos = [
@@ -519,7 +523,8 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["Items", ["inventory", "item-info", "item-card", "gallery"]],
   ["Characters and progression", ["character-info", "perk-picker", "skill-tree", "buff-bar"]],
   ["World", ["game-map"]],
-  ["Economy", ["currency-bar", "shop", "purchase-dialog"]],
+  ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
+  ["Social", ["leaderboard"]],
 ];
 export const GAME_COMPONENTS = GAME_SECTIONS.flatMap(([, slugs]) => slugs);
 
@@ -541,7 +546,7 @@ export const NAV: NavGroup[] = [
   { title: "Components", sections: COMPONENT_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })) },
   { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
 ];
-export const NEW_COMPONENTS = ["currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar"];
+export const NEW_COMPONENTS = ["currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
