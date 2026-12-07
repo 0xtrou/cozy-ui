@@ -1,1 +1,0 @@
-import{$ as e,tt as t}from"./index-DgE8xGpX.js";var n=t(e(),1),r=globalThis?.document?n.useLayoutEffect:()=>{};export{r as t};

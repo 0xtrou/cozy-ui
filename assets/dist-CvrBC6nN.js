@@ -1,0 +1,1 @@
+import{$ as e,tt as t}from"./index-D_ks9R17.js";var n=t(e(),1),r=globalThis?.document?n.useLayoutEffect:()=>{};export{r as t};
