@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "cozy-ui",
-  "homepage": "https://cozy-ui.solo.engineer",
+  "homepage": "https://frameworks.solo.engineer/cozy-ui",
   "items": [
     {
       "name": "cozy-theme",

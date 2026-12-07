@@ -1,4 +1,4 @@
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://cozy-ui.solo.engineer/ (plain text: https://cozy-ui.solo.engineer/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://frameworks.solo.engineer/cozy-ui/ (plain text: https://frameworks.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -14,7 +14,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 3. Install.
    - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://cozy-ui.solo.engineer/r/{name}.json" }
+       "registries": { "@cozy": "https://frameworks.solo.engineer/cozy-ui/r/{name}.json" }
      Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
