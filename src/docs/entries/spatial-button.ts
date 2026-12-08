@@ -40,8 +40,9 @@ import {
   </SpatialProvider>
 </CozySoundProvider>`,
   props: [
-    { name: "label", type: "string", default: "", description: "Text rendered on the high-DPI sculpted plastic button face." },
+    { name: "label", type: "string", default: "", description: "Text rendered on the high-DPI button face." },
     { name: "variant", type: '"primary" | "reward" | "success" | "secondary" | "destructive"', default: '"reward"', description: "Face and wall colours read live from the active Cozy palette." },
+    { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Surface material: tactile plastic (local -Z press) or Liquid Glass (translucent capsule with press swell)." },
     { name: "position / rotation / scale", type: "[number, number, number] / number", default: "[0, 0, 0] / 1", description: "3D transform in scene units (meters)." },
     { name: "width / height", type: "number", default: "0.42 / 0.18", description: "Physical button dimensions in scene units." },
     { name: "travel", type: "number", default: "0.036", description: "Press travel distance along the button's local -Z axis." },
@@ -53,7 +54,8 @@ import {
   ],
   notes: [
     "Imports from `@0xtrou/cozy-ui/spatial` share the exact system version with `@0xtrou/cozy-ui` while adding zero Three.js footprint to 2D apps.",
-    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) and announced to screen readers.",
-    "Press travel and spinner rotation automatically respect `prefers-reduced-motion`.",
+    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) with a rounded keyboard-only focus halo — never a square border on hover or pointer click.",
+    "Supports Liquid Glass automatically via `data-material=\"glass\"` or `material=\"glass\"` (falling back to solid opaque surfaces under `prefers-reduced-transparency: reduce`).",
+    "Press travel, glass press swell and spinner rotation automatically respect `prefers-reduced-motion`.",
   ],
 };

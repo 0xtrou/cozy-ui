@@ -10,6 +10,7 @@ import {
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
 } from "@/spatial";
 
 function ButtonScene({
@@ -25,9 +26,10 @@ function ButtonScene({
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[2.8, 4.2, 3.6]} intensity={1.15} castShadow />
-      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.35} />
+      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.42} />
 
       {/* Cozy mounting console */}
       <mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>
@@ -93,10 +95,12 @@ function ButtonScene({
 
 export default function SpatialButtonDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [pending, setPending] = React.useState(false);
   const [disabled, setDisabled] = React.useState(false);
   const [pressCount, setPressCount] = React.useState(0);
   const [lastLabel, setLastLabel] = React.useState("Press any 3D button or drag to orbit");
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
@@ -107,10 +111,17 @@ export default function SpatialButtonDemo() {
 
   return (
     <CozySoundProvider>
-      <SpatialProvider>
+      <SpatialProvider material={material}>
         <div className="grid w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
+              <Label className="cursor-pointer">
+                <Switch
+                  checked={theme.material === "glass"}
+                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+                />{" "}
+                Liquid Glass
+              </Label>
               <Label className="cursor-pointer">
                 <Switch checked={pending} onCheckedChange={setPending} /> Pending
               </Label>
@@ -124,7 +135,10 @@ export default function SpatialButtonDemo() {
             </div>
           </div>
 
-          <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+          <div
+            data-slot="spatial-stage"
+            className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+          >
             {mounted ? (
               <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.52, 2.35], fov: 38 }}>
                 <ButtonScene pending={pending} disabled={disabled} onPress={handlePress} />

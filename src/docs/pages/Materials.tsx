@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Grain } from "@/docs/art";
 import { CodeBlock } from "../site/CodeBlock";
+import { Link } from "../site/router";
 
 function Scene({ id }: { id: string }) {
   return (
@@ -34,6 +35,7 @@ const changes = [
   ["Panels and boards", "Plastic boards", "Regular glass: stronger blur and luminosity so text reads (cards, alerts, accordions, tables, calendar, dialogs, sheets, menus, popovers, toasts)"],
   ["Fields", "Sunken wells", "Clear wells with a soft inner shadow (inputs, search, facets)"],
   ["Press", "Sinks into its wall", "Swells and brightens, like a drop"],
+  ["3D / VR / AR Spatial", "Extruded plastic meshes & solid bezels", "Glossy MeshPhysicalMaterial capsules, frosted panels with depth occlusion, glass pill labels and watch-crystal gauge lenses (WebXR-safe, no double-pass transmission)"],
 ];
 
 export function Materials() {
@@ -70,6 +72,16 @@ export function Materials() {
           <tbody>{changes.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
         </table>
       </div>
+
+      <h2 className="doc-h2" id="spatial-glass">3D, VR &amp; AR (Cozy Spatial)</h2>
+      <p className="doc-p">
+        <Link to="/docs/spatial">Cozy Spatial</Link> reads <code className="doc-inline">data-material="glass"</code> automatically (or accepts a{" "}
+        <code className="doc-inline">material="glass"</code> prop on <code className="doc-inline">SpatialProvider</code> or any individual{" "}
+        <code className="doc-inline">SpatialButton</code>, <code className="doc-inline">SpatialLabel</code>, <code className="doc-inline">SpatialPanel</code> or{" "}
+        <code className="doc-inline">SpatialGauge</code>). 3D buttons shift into translucent capsules that swell on press, panels become frosted slabs with real depth occlusion,
+        and gauges gain a glossy watch-crystal lens — tuned for stereo VR/AR frame rates and automatically falling back to solid surfaces under{" "}
+        <code className="doc-inline">prefers-reduced-transparency: reduce</code>. Try it live in the <Link to="/demos/pump-station">Pump Station (3D / VR / AR)</Link> playground.
+      </p>
 
       <h2 className="doc-h2" id="accessible">Readable by default</h2>
       <ul className="doc-p list-disc pl-5">

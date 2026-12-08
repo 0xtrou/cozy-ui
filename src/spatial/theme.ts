@@ -1,6 +1,9 @@
 import * as React from "react";
 import * as THREE from "three";
 
+export type CozySpatialMaterial = "plastic" | "glass";
+export type CozySpatialScheme = "light" | "dark";
+
 export type CozySpatialColors = {
   page: string;
   surface: string;
@@ -29,6 +32,14 @@ export type CozySpatialColors = {
   dangerText: string;
   info: string;
   infoText: string;
+  /** Requested material from prop / SpatialProvider / nearest [data-material] attribute. */
+  material: CozySpatialMaterial;
+  /** Active light or dark palette scheme. */
+  scheme: CozySpatialScheme;
+  /** True when prefers-reduced-transparency: reduce or prefers-contrast: more is active. */
+  reducedTransparency: boolean;
+  /** True when translucent Liquid Glass rendering should be active (material === "glass" && !reducedTransparency). */
+  isGlass: boolean;
 };
 
 const FALLBACK_COLORS: CozySpatialColors = {
@@ -59,16 +70,210 @@ const FALLBACK_COLORS: CozySpatialColors = {
   dangerText: "#FFFDF6",
   info: "#2D6A92",
   infoText: "#FFFDF6",
+  material: "plastic",
+  scheme: "light",
+  reducedTransparency: false,
+  isGlass: false,
 };
+
+/** Optional scoped material provided by SpatialProvider (from prop or nearest [data-material] DOM ancestor). */
+export const SpatialMaterialContext = React.createContext<CozySpatialMaterial | undefined>(undefined);
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+}
+
+export function prefersReducedTransparency(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return Boolean(
+    window.matchMedia("(prefers-reduced-transparency: reduce)").matches ||
+      window.matchMedia("(prefers-contrast: more)").matches,
+  );
+}
+
+export function resolveSpatialMaterial(opts: {
+  override?: CozySpatialMaterial;
+  contextMaterial?: CozySpatialMaterial;
+  domMaterial?: string | null;
+  reducedTransparency?: boolean;
+}): {
+  requested: CozySpatialMaterial;
+  effective: CozySpatialMaterial;
+  isGlass: boolean;
+} {
+  const fromDom: CozySpatialMaterial = opts.domMaterial === "glass" ? "glass" : "plastic";
+  const requested: CozySpatialMaterial = opts.override ?? opts.contextMaterial ?? fromDom;
+  const isGlass = requested === "glass" && !opts.reducedTransparency;
+  return {
+    requested,
+    effective: isGlass ? "glass" : "plastic",
+    isGlass,
+  };
+}
+
+export function parseHexRgb(color: string): [number, number, number] | null {
+  const s = color.trim();
+  const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const raw = hex[1];
+    if (raw.length === 3) {
+      return [
+        parseInt(raw[0] + raw[0], 16),
+        parseInt(raw[1] + raw[1], 16),
+        parseInt(raw[2] + raw[2], 16),
+      ];
+    }
+    return [
+      parseInt(raw.slice(0, 2), 16),
+      parseInt(raw.slice(2, 4), 16),
+      parseInt(raw.slice(4, 6), 16),
+    ];
+  }
+  const rgb = s.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+  if (rgb) {
+    return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  }
+  return null;
+}
+
+/** Mix two CSS hex/rgb colours in sRGB (weightA in 0..1), matching CSS color-mix(in srgb, A, B). */
+export function mixHexColors(colorA: string, colorB: string, weightA: number): string {
+  const a = parseHexRgb(colorA);
+  const b = parseHexRgb(colorB);
+  if (!a || !b) return colorA;
+  const w = Math.max(0, Math.min(1, weightA));
+  const r = Math.round(a[0] * w + b[0] * (1 - w));
+  const g = Math.round(a[1] * w + b[1] * (1 - w));
+  const bl = Math.round(a[2] * w + b[2] * (1 - w));
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+}
+
+/** Convert a CSS hex/rgb colour to an rgba() string with the requested alpha (0..1). */
+export function colorWithAlpha(color: string, alpha: number): string {
+  const rgb = parseHexRgb(color);
+  const a = Math.max(0, Math.min(1, alpha));
+  if (!rgb) return color;
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Number(a.toFixed(3))})`;
+}
+
+export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface";
+
+export type SpatialGlassSwatch = {
+  /** Tint colour for 3D MeshPhysicalMaterial. */
+  tintHex: string;
+  /** Translucent face fill for high-DPI canvas texture. */
+  fillRgba: string;
+  /** Foreground text colour guaranteed AA over fillRgba. */
+  fg: string;
+  /** Specular rim highlight colour. */
+  rimRgba: string;
+  /** Subtle outer hairline border colour. */
+  hairlineRgba: string;
+  /** Opacity for 3D glass mesh body. */
+  meshOpacity: number;
+};
+
+/** Computes WCAG-AA-aligned Liquid Glass colours for 3D Cozy Spatial controls, matching src/styles/glass.css. */
+export function computeSpatialGlassSwatch(
+  colors: CozySpatialColors,
+  variant: SpatialGlassVariant,
+): SpatialGlassSwatch {
+  const isDark = colors.scheme === "dark";
+  const solid = colors.reducedTransparency;
+  const rimRgba = isDark ? "rgba(255, 255, 255, 0.56)" : "rgba(255, 255, 255, 0.88)";
+  const hairlineRgba = isDark ? "rgba(255, 255, 255, 0.22)" : colorWithAlpha(colors.outline, 0.22);
+
+  if (variant === "surface") {
+    const baseHex = isDark ? mixHexColors(colors.surface, "#0C0A14", 0.78) : colors.surface;
+    const alpha = solid ? 1 : 0.74;
+    return {
+      tintHex: baseHex,
+      fillRgba: colorWithAlpha(baseHex, alpha),
+      fg: colors.text,
+      rimRgba,
+      hairlineRgba,
+      meshOpacity: solid ? 1 : 0.72,
+    };
+  }
+
+  // Prominent light-text actions deepen 30% toward --cz-text first (exact parity with glass.css:54).
+  if (variant === "primary" || variant === "success" || variant === "destructive") {
+    const face = variant === "primary" ? colors.primary : variant === "success" ? colors.success : colors.danger;
+    const fg = variant === "primary" ? colors.primaryText : variant === "success" ? colors.successText : colors.dangerText;
+    const deepened = isDark ? face : mixHexColors(face, colors.text, 0.7);
+    const alpha = solid ? 1 : 0.82;
+    return {
+      tintHex: deepened,
+      fillRgba: colorWithAlpha(deepened, alpha),
+      fg,
+      rimRgba,
+      hairlineRgba,
+      meshOpacity: solid ? 1 : 0.76,
+    };
+  }
+
+  const face = variant === "reward" ? colors.reward : colors.secondary;
+  const fg = variant === "reward" ? colors.rewardText : colors.secondaryText;
+  const alpha = solid ? 1 : 0.68;
+  return {
+    tintHex: face,
+    fillRgba: colorWithAlpha(face, alpha),
+    fg,
+    rimRgba,
+    hairlineRgba,
+    meshOpacity: solid ? 1 : 0.66,
+  };
+}
 
 function readCssColor(style: CSSStyleDeclaration, name: string, fallback: string): string {
   const v = style.getPropertyValue(name).trim();
   return v || fallback;
 }
 
-export function readCozySpatialColors(el?: Element | null): CozySpatialColors {
-  if (typeof window === "undefined" || typeof document === "undefined") return FALLBACK_COLORS;
-  const style = window.getComputedStyle(el ?? document.documentElement);
+function readDomMaterial(el?: Element | null): string | null {
+  if (typeof document === "undefined") return null;
+  const scoped = el?.closest?.("[data-material]");
+  if (scoped) return scoped.getAttribute("data-material");
+  return document.documentElement.getAttribute("data-material");
+}
+
+function readScheme(style: CSSStyleDeclaration): CozySpatialScheme {
+  const cs = style.colorScheme?.toLowerCase() ?? "";
+  if (cs.includes("dark") && !cs.includes("light")) return "dark";
+  if (cs.includes("light") && !cs.includes("dark")) return "light";
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+  return "light";
+}
+
+export function readCozySpatialColors(
+  el?: Element | null,
+  overrideMaterial?: CozySpatialMaterial,
+  contextMaterial?: CozySpatialMaterial,
+): CozySpatialColors {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    const resolved = resolveSpatialMaterial({
+      override: overrideMaterial,
+      contextMaterial,
+      domMaterial: null,
+      reducedTransparency: false,
+    });
+    return {
+      ...FALLBACK_COLORS,
+      material: resolved.requested,
+      isGlass: resolved.isGlass,
+    };
+  }
+  const target = el ?? document.documentElement;
+  const style = window.getComputedStyle(target);
+  const reducedTransparency = prefersReducedTransparency();
+  const resolved = resolveSpatialMaterial({
+    override: overrideMaterial,
+    contextMaterial,
+    domMaterial: readDomMaterial(el),
+    reducedTransparency,
+  });
   return {
     page: readCssColor(style, "--cz-page", FALLBACK_COLORS.page),
     surface: readCssColor(style, "--cz-surface", FALLBACK_COLORS.surface),
@@ -97,25 +302,44 @@ export function readCozySpatialColors(el?: Element | null): CozySpatialColors {
     dangerText: readCssColor(style, "--cz-danger-text", FALLBACK_COLORS.dangerText),
     info: readCssColor(style, "--cz-info", FALLBACK_COLORS.info),
     infoText: readCssColor(style, "--cz-info-text", FALLBACK_COLORS.infoText),
+    material: resolved.requested,
+    scheme: readScheme(style),
+    reducedTransparency,
+    isGlass: resolved.isGlass,
   };
 }
 
-/** Reactive hook that keeps 3D Cozy Spatial meshes synchronized with the active --cz-* palette. */
-export function useCozySpatialColors(): CozySpatialColors {
-  const [colors, setColors] = React.useState<CozySpatialColors>(() => readCozySpatialColors());
+/** Reactive hook that keeps 3D Cozy Spatial meshes synchronized with the active --cz-* palette and Liquid Glass material. */
+export function useCozySpatialColors(overrideMaterial?: CozySpatialMaterial): CozySpatialColors {
+  const contextMaterial = React.useContext(SpatialMaterialContext);
+  const [colors, setColors] = React.useState<CozySpatialColors>(() =>
+    readCozySpatialColors(undefined, overrideMaterial, contextMaterial),
+  );
+
   React.useEffect(() => {
     if (typeof document === "undefined") return;
-    const sync = () => setColors(readCozySpatialColors());
+    const sync = () => setColors(readCozySpatialColors(undefined, overrideMaterial, contextMaterial));
     sync();
     const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-theme", "data-material", "class"] });
-    return () => obs.disconnect();
-  }, []);
-  return colors;
-}
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-palette", "data-theme", "data-material", "class"],
+    });
+    const mqls = typeof window !== "undefined" && window.matchMedia
+      ? [
+          window.matchMedia("(prefers-color-scheme: dark)"),
+          window.matchMedia("(prefers-reduced-transparency: reduce)"),
+          window.matchMedia("(prefers-contrast: more)"),
+        ]
+      : [];
+    for (const m of mqls) m.addEventListener("change", sync);
+    return () => {
+      obs.disconnect();
+      for (const m of mqls) m.removeEventListener("change", sync);
+    };
+  }, [overrideMaterial, contextMaterial]);
 
-export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  return colors;
 }
 
 /** Builds a rounded rectangle THREE.Shape centered at (0, 0) for Cozy extruded bevels. */

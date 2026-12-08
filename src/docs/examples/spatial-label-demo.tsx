@@ -1,12 +1,15 @@
 import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   SpatialLabel,
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
   type SpatialLabelFacing,
   type SpatialLabelOcclusion,
 } from "@/spatial";
@@ -26,7 +29,8 @@ function LabelScene({
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[3, 4, 3.2]} intensity={1.1} castShadow />
 
       {/* Central machine housing marked as a spatialOccluder for hide/fade occlusion */}
@@ -78,17 +82,26 @@ function LabelScene({
 
 export default function SpatialLabelDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [facing, setFacing] = React.useState<SpatialLabelFacing>("camera");
   const [occlusion, setOcclusion] = React.useState<SpatialLabelOcclusion>("hide");
   const [selected, setSelected] = React.useState("PUMP");
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider>
+    <SpatialProvider material={material}>
       <div className="grid w-full gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Label className="cursor-pointer">
+              <Switch
+                checked={theme.material === "glass"}
+                onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+              />{" "}
+              Liquid Glass
+            </Label>
             <ToggleGroup
               type="single"
               value={facing}
@@ -112,7 +125,10 @@ export default function SpatialLabelDemo() {
           <Badge variant="outline">Selected: {selected} · Drag to orbit behind block</Badge>
         </div>
 
-        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+        <div
+          data-slot="spatial-stage"
+          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+        >
           {mounted ? (
             <Canvas shadows dpr={[1, 2]} camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}>
               <LabelScene

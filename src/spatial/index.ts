@@ -21,9 +21,19 @@ export type {
 export {
   readCozySpatialColors,
   useCozySpatialColors,
+  resolveSpatialMaterial,
+  computeSpatialGlassSwatch,
+  prefersReducedMotion,
+  prefersReducedTransparency,
   createRoundedRectShape,
 } from "./theme";
-export type { CozySpatialColors } from "./theme";
+export type {
+  CozySpatialColors,
+  CozySpatialMaterial,
+  CozySpatialScheme,
+  SpatialGlassVariant,
+  SpatialGlassSwatch,
+} from "./theme";
 
 export {
   SpatialProvider,

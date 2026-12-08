@@ -37,10 +37,12 @@ export function Spatial() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Badge variant="default">@0xtrou/cozy-ui/spatial</Badge>
         <Badge variant="outline">React Three Fiber + WebXR · Shared system version</Badge>
+        <Badge variant="outline">Plastic &amp; Liquid Glass</Badge>
       </div>
       <p className="doc-lead">
         3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside{" "}
-        <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> with shared system versioning and zero Three.js footprint
+        <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> with shared system versioning, automatic{" "}
+        <Link to="/docs/materials#spatial-glass">Liquid Glass</Link> support (<code className="doc-inline">data-material="glass"</code>), and zero Three.js footprint
         for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a
         synchronized keyboard/screen-reader DOM mirror.
       </p>

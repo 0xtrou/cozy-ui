@@ -47,6 +47,7 @@ const zones: GaugeZone[] = [
     { name: "min / max", type: "number", default: "0 / 10", description: "Scale range mapped across the 270° dial sweep." },
     { name: "unit", type: "string", default: '"bar"', description: "Unit suffix displayed next to the label and announced in aria-valuetext." },
     { name: "zones", type: "GaugeZone[]", default: "", description: "{ from, to, tone } threshold colour arcs (`primary | success | warning | danger | info`)." },
+    { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Surface material: solid Cozy housing or Liquid Glass crystal bezel with glossy cover lens over the 3D needle." },
     { name: "position / rotation", type: "[number, number, number]", default: "[0, 0, 0]", description: "3D position and Euler rotation of the dial housing." },
     { name: "radius", type: "number", default: "0.24", description: "Outer dial radius in scene units (meters)." },
     { name: "id", type: "string", default: "auto", description: "Stable id registered with SpatialA11yMirror as a `role=\"meter\"` element." },

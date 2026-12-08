@@ -3,10 +3,15 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useOptionalSpatialContext } from "../input";
 import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
   createRoundedRectShape,
   drawRoundedRect,
   makeCanvasTexture,
+  SpatialMaterialContext,
   useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
 } from "../theme";
 import { SpatialButton } from "./spatial-button";
 
@@ -21,6 +26,8 @@ export type SpatialPanelProps = {
   title: string;
   subtitle?: string;
   metrics?: SpatialPanelMetric[];
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   /** Physical size [width, height] in scene units (meters). */
@@ -36,7 +43,7 @@ function panelFaceCanvas(
   title: string,
   subtitle: string | undefined,
   metrics: SpatialPanelMetric[] | undefined,
-  colors: ReturnType<typeof useCozySpatialColors>,
+  colors: CozySpatialColors,
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
@@ -44,30 +51,55 @@ function panelFaceCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
+  const glass = colors.isGlass;
+  const swatch = computeSpatialGlassSwatch(colors, "surface");
+  const radius = glass ? 54 : 40;
+
   ctx.clearRect(0, 0, 640, 512);
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
-  ctx.fillStyle = colors.surface;
+  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+  ctx.fillStyle = glass ? swatch.fillRgba : colors.surface;
   ctx.fill();
 
   const grad = ctx.createLinearGradient(0, 10, 0, 502);
-  grad.addColorStop(0, "rgba(255,255,255,0.45)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0)");
-  grad.addColorStop(1, "rgba(0,0,0,0.06)");
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
+  if (glass) {
+    grad.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.52)");
+    grad.addColorStop(0.42, "rgba(255,255,255,0.04)");
+    grad.addColorStop(1, "rgba(255,255,255,0.12)");
+  } else {
+    grad.addColorStop(0, "rgba(255,255,255,0.45)");
+    grad.addColorStop(0.45, "rgba(255,255,255,0)");
+    grad.addColorStop(1, "rgba(0,0,0,0.06)");
+  }
+  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
   ctx.fillStyle = grad;
   ctx.fill();
 
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
+  if (glass) {
+    // Specular inner glass rim + subtle outer hairline
+    drawRoundedRect(ctx, 14, 14, 612, 484, radius - 4);
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = swatch.rimRgba;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = swatch.hairlineRgba;
+    ctx.stroke();
+  } else {
+    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = colors.outline;
+    ctx.stroke();
+  }
 
   // Header divider
   ctx.beginPath();
   ctx.moveTo(36, 134);
   ctx.lineTo(604, 134);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = colors.surfaceWall;
+  ctx.lineWidth = glass ? 2.5 : 4;
+  ctx.strokeStyle = glass
+    ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : colorWithAlpha(colors.outline, 0.16))
+    : colors.surfaceWall;
   ctx.stroke();
 
   ctx.fillStyle = colors.text;
@@ -86,11 +118,15 @@ function panelFaceCanvas(
   const rows = metrics ?? [];
   rows.slice(0, 4).forEach((m, i) => {
     const y = 166 + i * 64;
-    drawRoundedRect(ctx, 36, y, 568, 52, 18);
-    ctx.fillStyle = colors.surfaceSunken;
+    drawRoundedRect(ctx, 36, y, 568, 52, glass ? 22 : 18);
+    ctx.fillStyle = glass
+      ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.48 : 0.56)
+      : colors.surfaceSunken;
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = colors.surfaceWall;
+    ctx.lineWidth = glass ? 2 : 3;
+    ctx.strokeStyle = glass
+      ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)")
+      : colors.surfaceWall;
     ctx.stroke();
 
     ctx.fillStyle = colors.textMuted;
@@ -111,12 +147,13 @@ function panelFaceCanvas(
   return canvas;
 }
 
-/** 3D Cozy rounded panel for machine-mounted or beside-object inspection, with real depth occlusion and close CTA. */
+/** 3D Cozy rounded panel supporting plastic & Liquid Glass, real depth occlusion, metrics and embedded SpatialButton CTAs. */
 function SpatialPanel({
   id,
   title,
   subtitle,
   metrics,
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   size = [0.92, 0.72],
@@ -128,7 +165,10 @@ function SpatialPanel({
 }: SpatialPanelProps) {
   const autoId = React.useId();
   const panelId = id ?? `spatial-panel-${autoId}`;
-  const colors = useCozySpatialColors();
+  const parentMaterial = React.useContext(SpatialMaterialContext);
+  const colors = useCozySpatialColors(material);
+  const glass = colors.isGlass;
+  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -151,9 +191,15 @@ function SpatialPanel({
   }, [open, panelId, title, hasClose, registerMirror, unregisterMirror]);
 
   const boardGeo = React.useMemo(() => {
-    const shape = createRoundedRectShape(w, h, 0.06);
-    return new THREE.ExtrudeGeometry(shape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 });
-  }, [w, h]);
+    const shape = createRoundedRectShape(w, h, glass ? 0.085 : 0.06);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: glass ? 0.024 : 0.032,
+      bevelEnabled: true,
+      bevelThickness: glass ? 0.009 : 0.008,
+      bevelSize: glass ? 0.009 : 0.008,
+      bevelSegments: glass ? 5 : 3,
+    });
+  }, [w, h, glass]);
 
   React.useEffect(() => () => boardGeo.dispose(), [boardGeo]);
 
@@ -172,38 +218,58 @@ function SpatialPanel({
 
   if (!open) return null;
 
+  const inheritedMaterial = material ?? parentMaterial;
+
   return (
-    <group
-      ref={groupRef}
-      position={position}
-      rotation={facing === "fixed" ? rotation : [0, 0, 0]}
-      name={panelId}
-      userData={{ spatialAnchor: anchor }}
-    >
-      {/* Solid 3D Cozy board housing with real depth occlusion */}
-      <mesh geometry={boardGeo} castShadow receiveShadow>
-        <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
-      </mesh>
-      {texture && (
-        <mesh position={[0, 0, 0.042]}>
-          <planeGeometry args={[w * 0.96, h * 0.96]} />
-          <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    <SpatialMaterialContext.Provider value={inheritedMaterial}>
+      <group
+        ref={groupRef}
+        position={position}
+        rotation={facing === "fixed" ? rotation : [0, 0, 0]}
+        name={panelId}
+        userData={{ spatialAnchor: anchor }}
+      >
+        {/* Solid 3D Cozy housing (plastic) or frosted glossy Liquid Glass slab with real depth occlusion */}
+        <mesh geometry={boardGeo} castShadow={!glass} receiveShadow>
+          {glass ? (
+            <meshPhysicalMaterial
+              color={glassSwatch.tintHex}
+              transparent
+              opacity={glassSwatch.meshOpacity}
+              roughness={0.12}
+              metalness={0}
+              clearcoat={1}
+              clearcoatRoughness={0.08}
+              ior={1.45}
+              reflectivity={0.9}
+              depthWrite
+            />
+          ) : (
+            <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
+          )}
         </mesh>
-      )}
-      {onClose && (
-        <SpatialButton
-          id={`${panelId}-close`}
-          label="×"
-          variant="secondary"
-          width={0.13}
-          height={0.11}
-          position={[w / 2 - 0.11, h / 2 - 0.1, 0.032]}
-          onPress={onClose}
-        />
-      )}
-      {/* Child 3D controls mount flush on the panel face */}
-      <group position={[0, 0, 0.036]}>{children}</group>
-    </group>
+        {texture && (
+          <mesh position={[0, 0, glass ? 0.036 : 0.042]} renderOrder={1}>
+            <planeGeometry args={[w * 0.96, h * 0.96]} />
+            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
+          </mesh>
+        )}
+        {onClose && (
+          <SpatialButton
+            id={`${panelId}-close`}
+            label="×"
+            variant="secondary"
+            material={inheritedMaterial}
+            width={0.13}
+            height={0.11}
+            position={[w / 2 - 0.11, h / 2 - 0.1, glass ? 0.028 : 0.032]}
+            onPress={onClose}
+          />
+        )}
+        {/* Child 3D controls mount flush on the panel face */}
+        <group position={[0, 0, glass ? 0.03 : 0.036]}>{children}</group>
+      </group>
+    </SpatialMaterialContext.Provider>
   );
 }
 

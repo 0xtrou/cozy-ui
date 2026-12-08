@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useOptionalCozySound } from "@/components/ui/sound";
+import { SpatialMaterialContext, type CozySpatialMaterial } from "./theme";
 import {
   createArPlacementState,
   createSpatialControlState,
@@ -63,15 +64,18 @@ export type SpatialProviderProps = {
   defaultMode?: SpatialInputMode;
   onModeChange?: (mode: SpatialInputMode) => void;
   initialArPosition?: [number, number, number];
+  /** Override surface material ("plastic" | "glass") for all spatial controls inside this provider. */
+  material?: CozySpatialMaterial;
   children: React.ReactNode;
 };
 
-/** Shared state provider uniting Desktop 3D, VR controller ray, AR placement and DOM/keyboard a11y mirrors. */
+/** Shared state provider uniting Desktop 3D, VR controller ray, AR placement, Liquid Glass scope and DOM/keyboard a11y mirrors. */
 function SpatialProvider({
   mode: controlledMode,
   defaultMode = "desktop",
   onModeChange,
   initialArPosition = [0, 0, 0],
+  material,
   children,
 }: SpatialProviderProps) {
   const [innerMode, setInnerMode] = React.useState<SpatialInputMode>(defaultMode);
@@ -80,6 +84,31 @@ function SpatialProvider({
   const [isDraggingControl, setDraggingControl] = React.useState(false);
   const [mirrors, setMirrors] = React.useState<SpatialMirrorItem[]>([]);
   const [announcement, setAnnouncement] = React.useState("");
+  const hostRef = React.useRef<HTMLSpanElement | null>(null);
+  const [scopedMaterial, setScopedMaterial] = React.useState<CozySpatialMaterial | undefined>(material);
+
+  React.useEffect(() => {
+    if (material !== undefined) {
+      setScopedMaterial(material);
+      return;
+    }
+    if (typeof document === "undefined") return;
+    const syncScoped = () => {
+      const ancestor = hostRef.current?.closest?.("[data-material]");
+      if (ancestor && ancestor !== document.documentElement) {
+        const attr = ancestor.getAttribute("data-material");
+        setScopedMaterial(attr === "glass" ? "glass" : attr === "plastic" ? "plastic" : undefined);
+      } else {
+        setScopedMaterial(undefined);
+      }
+    };
+    syncScoped();
+    const ancestor = hostRef.current?.closest?.("[data-material]");
+    if (!ancestor || ancestor === document.documentElement) return;
+    const obs = new MutationObserver(syncScoped);
+    obs.observe(ancestor, { attributes: true, attributeFilter: ["data-material"] });
+    return () => obs.disconnect();
+  }, [material]);
 
   const setMode = React.useCallback(
     (next: SpatialInputMode) => {
@@ -135,10 +164,18 @@ function SpatialProvider({
 
   const mirrorValue = React.useMemo(() => ({ mirrors, announcement }), [mirrors, announcement]);
 
+  const effectiveMaterial = material ?? scopedMaterial;
+
   return (
-    <SpatialContext.Provider value={value}>
-      <SpatialMirrorContext.Provider value={mirrorValue}>{children}</SpatialMirrorContext.Provider>
-    </SpatialContext.Provider>
+    <SpatialMaterialContext.Provider value={effectiveMaterial}>
+      <SpatialContext.Provider value={value}>
+        <SpatialMirrorContext.Provider value={mirrorValue}>
+          <span ref={hostRef} style={{ display: "contents" }}>
+            {children}
+          </span>
+        </SpatialMirrorContext.Provider>
+      </SpatialContext.Provider>
+    </SpatialMaterialContext.Provider>
   );
 }
 
@@ -272,7 +309,13 @@ function SpatialA11yMirror({ className }: { className?: string }) {
               disabled={m.disabled || m.pending}
               aria-busy={m.pending || undefined}
               onClick={m.onActivate}
-              onFocus={() => m.onFocusChange?.(true)}
+              onFocus={(e) => {
+                // Only show the 3D focus ring for keyboard navigation (:focus-visible), never on pointer clicks.
+                const keyboardVisible = typeof e.currentTarget.matches === "function"
+                  ? e.currentTarget.matches(":focus-visible")
+                  : true;
+                if (keyboardVisible) m.onFocusChange?.(true);
+              }}
               onBlur={() => m.onFocusChange?.(false)}
             >
               {m.label}

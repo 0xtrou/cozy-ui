@@ -3,7 +3,15 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
-import { makeCanvasTexture, prefersReducedMotion, useCozySpatialColors } from "../theme";
+import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
+  makeCanvasTexture,
+  prefersReducedMotion,
+  useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
+} from "../theme";
 
 export type SpatialGaugeProps = {
   id?: string;
@@ -13,6 +21,8 @@ export type SpatialGaugeProps = {
   max?: number;
   unit?: string;
   zones?: GaugeZone[];
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   radius?: number;
@@ -28,7 +38,7 @@ function gaugeFaceCanvas(
   unit: string | undefined,
   label: string,
   zones: GaugeZone[] | undefined,
-  colors: ReturnType<typeof useCozySpatialColors>,
+  colors: CozySpatialColors,
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -39,15 +49,37 @@ function gaugeFaceCanvas(
   const cx = 256;
   const cy = 256;
   const r = 236;
+  const glass = colors.isGlass;
+  const swatch = computeSpatialGlassSwatch(colors, "surface");
 
-  // Dial background with subtle dome highlight
+  ctx.clearRect(0, 0, 512, 512);
+
+  // Dial background: solid plastic face or frosted Liquid Glass dial
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = colors.surface;
+  ctx.fillStyle = glass ? colorWithAlpha(swatch.tintHex, colors.reducedTransparency ? 1 : 0.82) : colors.surface;
   ctx.fill();
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
+
+  if (glass) {
+    const sheen = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.5)");
+    sheen.addColorStop(0.45, "rgba(255,255,255,0.03)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = swatch.rimRgba;
+    ctx.stroke();
+  } else {
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = colors.outline;
+    ctx.stroke();
+  }
 
   const deg2rad = (d: number) => ((d - 90) * Math.PI) / 180;
 
@@ -56,7 +88,9 @@ function gaugeFaceCanvas(
   ctx.arc(cx, cy, 184, deg2rad(START_DEG), deg2rad(START_DEG + SWEEP_DEG));
   ctx.lineWidth = 30;
   ctx.lineCap = "round";
-  ctx.strokeStyle = colors.surfaceSunken;
+  ctx.strokeStyle = glass
+    ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.6 : 0.68)
+    : colors.surfaceSunken;
   ctx.stroke();
 
   // Threshold colour zones
@@ -93,7 +127,7 @@ function gaugeFaceCanvas(
     ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
     ctx.lineWidth = isMajor ? 7 : 4;
     ctx.lineCap = "round";
-    ctx.strokeStyle = colors.outline;
+    ctx.strokeStyle = glass ? colors.text : colors.outline;
     ctx.stroke();
 
     if (isMajor) {
@@ -121,7 +155,7 @@ function gaugeFaceCanvas(
   return canvas;
 }
 
-/** 3D Cozy circular gauge with beveled bezel, high-contrast oblique-readable dial, threshold zones and spring 3D needle. */
+/** 3D Cozy circular gauge supporting tactile plastic & Liquid Glass crystal bezel, oblique-readable dial and spring 3D needle. */
 function SpatialGauge({
   id,
   label,
@@ -130,13 +164,16 @@ function SpatialGauge({
   max = 10,
   unit = "bar",
   zones,
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   radius = 0.24,
 }: SpatialGaugeProps) {
   const autoId = React.useId();
   const gaugeId = id ?? `spatial-gauge-${autoId}`;
-  const colors = useCozySpatialColors();
+  const colors = useCozySpatialColors(material);
+  const glass = colors.isGlass;
+  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -182,21 +219,45 @@ function SpatialGauge({
 
   return (
     <group position={position} rotation={rotation} name={gaugeId}>
-      {/* Solid beveled Cozy outer housing (cylindrical drum facing +Z) */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+      {/* Outer beveled Cozy housing (plastic drum or glossy Liquid Glass bezel) */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow={!glass} receiveShadow>
         <cylinderGeometry args={[radius * 1.08, radius * 1.12, 0.065, 40]} />
-        <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+        {glass ? (
+          <meshPhysicalMaterial
+            color={glassSwatch.tintHex}
+            transparent
+            opacity={0.78}
+            roughness={0.1}
+            metalness={0}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+            ior={1.45}
+            reflectivity={0.92}
+          />
+        ) : (
+          <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+        )}
       </mesh>
       <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[radius * 1.02, radius * 1.02, 0.055, 40]} />
-        <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
+        {glass ? (
+          <meshPhysicalMaterial
+            color="#ffffff"
+            transparent
+            opacity={colors.scheme === "dark" ? 0.24 : 0.42}
+            roughness={0.08}
+            clearcoat={1}
+          />
+        ) : (
+          <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
+        )}
       </mesh>
 
       {/* High-contrast dial face */}
       {texture && (
-        <mesh position={[0, 0, 0.041]}>
+        <mesh position={[0, 0, 0.041]} renderOrder={1}>
           <circleGeometry args={[radius * 0.96, 48]} />
-          <meshBasicMaterial map={texture} toneMapped={false} />
+          <meshBasicMaterial map={texture} transparent={glass} depthWrite={!glass} toneMapped={false} />
         </mesh>
       )}
 
@@ -204,7 +265,7 @@ function SpatialGauge({
       <group ref={needleRef} position={[0, 0, 0.052]}>
         <mesh position={[0, radius * 0.3, 0]}>
           <boxGeometry args={[radius * 0.075, radius * 0.66, 0.014]} />
-          <meshStandardMaterial color={colors.danger} roughness={0.35} />
+          <meshStandardMaterial color={colors.danger} roughness={0.32} />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[radius * 0.14, radius * 0.15, 0.022, 24]} />
@@ -215,6 +276,25 @@ function SpatialGauge({
           <meshStandardMaterial color={colors.surfaceTop} roughness={0.3} />
         </mesh>
       </group>
+
+      {/* Subtle watch-crystal glass lens over the needle in Liquid Glass mode */}
+      {glass && (
+        <mesh position={[0, 0, 0.066]} renderOrder={3}>
+          <circleGeometry args={[radius * 0.96, 48]} />
+          <meshPhysicalMaterial
+            color="#ffffff"
+            transparent
+            opacity={colors.scheme === "dark" ? 0.12 : 0.16}
+            roughness={0.05}
+            metalness={0}
+            clearcoat={1}
+            clearcoatRoughness={0.04}
+            ior={1.5}
+            reflectivity={0.95}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
