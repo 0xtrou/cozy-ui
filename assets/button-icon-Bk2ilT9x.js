@@ -1,0 +1,1 @@
+import{J as e,P as t,Q as n,c as r}from"./index-D-Yjgol1.js";var i=n();function a(){return(0,i.jsxs)(`div`,{className:`flex flex-wrap justify-center gap-3`,children:[(0,i.jsxs)(r,{variant:`success`,children:[(0,i.jsx)(t,{}),` Ready`]}),(0,i.jsxs)(r,{variant:`outline`,children:[(0,i.jsx)(e,{}),` Find a friend`]})]})}export{a as default};

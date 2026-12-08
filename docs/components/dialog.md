@@ -4,7 +4,7 @@ A framed board that bounces in over a warm dimmed backdrop, and drops away on cl
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/dialog/
 
-Install: `npx shadcn@latest add @cozy/dialog`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/dialog`
 
 ### Usage
 
@@ -116,4 +116,4 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger };
 ```
 
-npm: `import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

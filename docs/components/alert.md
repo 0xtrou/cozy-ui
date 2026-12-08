@@ -4,7 +4,7 @@ An inline notice board with a glyph, a title and a line of detail.
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/alert/
 
-Install: `npx shadcn@latest add @cozy/alert`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/alert`
 
 ### Usage
 
@@ -63,4 +63,4 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
 export { Alert, AlertTitle, AlertDescription };
 ```
 
-npm: `import { Alert, AlertTitle, AlertDescription } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Alert, AlertTitle, AlertDescription } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

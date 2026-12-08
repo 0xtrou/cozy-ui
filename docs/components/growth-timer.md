@@ -4,7 +4,7 @@ A countdown for anything that takes time: crops, crafting, cooking, building. It
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/growth-timer/
 
-Install: `npx shadcn@latest add @cozy/growth-timer`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/growth-timer`
 
 ### Usage
 
@@ -276,4 +276,4 @@ export { GrowthTimer };
 export type { GrowthTimerProps };
 ```
 
-npm: `import { GrowthTimer } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { GrowthTimer } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

@@ -5,8 +5,8 @@
   "description": "HUD wallet chips with animated amounts, floating deltas, caps, get-more buttons and a not-enough shake.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/economy-core"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/economy-core"
   ],
   "files": [
     {

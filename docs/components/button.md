@@ -4,7 +4,7 @@ A chunky pressable block. It lifts on hover and sinks into its own wall when pre
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/button/
 
-Install: `npx shadcn@latest add @cozy/button`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/button`
 
 ### Usage
 
@@ -50,6 +50,7 @@ import * as React from "react";
 import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { useOptionalCozySound } from "./sound";
 
 const buttonVariants = cva("cz-button", {
   variants: {
@@ -78,22 +79,45 @@ type ButtonProps = React.ComponentProps<"button"> &
     asChild?: boolean;
     /** Shows a spinner and blocks clicks while true. */
     loading?: boolean;
+    /** Alias for `loading` (shared across simulation/game controls). */
+    pending?: boolean;
+    /** Marks the control as failed / invalid with a danger ring and optional tooltip/title hint. */
+    error?: boolean | string;
+    /** Play the Cozy press sound cue when mounted inside CozySoundProvider (default true). */
+    sound?: boolean;
   };
 
-function Button({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }: ButtonProps) {
+function Button({ className, variant, size, asChild = false, loading = false, pending = false, error = false, sound = true, disabled, onPointerDown, onKeyDown, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
+  const sfx = useOptionalCozySound();
+  const busy = loading || pending;
+  const hasError = Boolean(error);
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (sound && !disabled && !busy && e.button === 0) sfx?.play("press");
+    onPointerDown?.(e);
+  };
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (sound && !disabled && !busy && (e.key === "Enter" || e.key === " ")) sfx?.play("press");
+    onKeyDown?.(e);
+  };
   return (
     <Comp
       data-slot="button"
-      data-loading={loading || undefined}
-      aria-busy={loading || undefined}
-      disabled={disabled || loading}
+      data-loading={busy || undefined}
+      data-pending={busy || undefined}
+      data-error={hasError || undefined}
+      aria-busy={busy || undefined}
+      aria-invalid={hasError || undefined}
+      title={typeof error === "string" ? error : props.title}
+      disabled={disabled || busy}
+      onPointerDown={handlePointerDown}
+      onKeyDown={handleKeyDown}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     >
       {asChild ? children : (
         <>
-          {loading && <span className="cz-spinner" aria-hidden />}
+          {busy && <span className="cz-spinner" aria-hidden />}
           {children}
         </>
       )}
@@ -104,4 +128,4 @@ function Button({ className, variant, size, asChild = false, loading = false, di
 export { Button, buttonVariants };
 ```
 
-npm: `import { Button, buttonVariants } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Button, buttonVariants } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

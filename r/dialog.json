@@ -8,9 +8,9 @@
   ],
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/glyphs",
-    "@cozy/button"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/glyphs",
+    "Cozy-UI-Framework/cozy-ui/button"
   ],
   "files": [
     {

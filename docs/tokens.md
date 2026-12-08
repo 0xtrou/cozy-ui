@@ -33,11 +33,11 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 
 | Variable | Value | Note |
 |---|---|---|
-| `--cz-shadow-rim` | `inset 0 3px 0 rgb(255 255 255 / 0.55)` | rim light on the top edge |
-| `--cz-shadow-bevel` | `inset 0 -5px 0 rgb(0 0 0 / 0.16)` | darker lower lip |
-| `--cz-shadow-well` | `inset 0 4px 0 rgb(0 0 0 / 0.14), inset 0 8px 10px -4px rgb(0 0 0 / 0.12)` | sunken wells: inputs, tracks |
-| `--cz-shadow-plastic` | `linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 48%, rgb(0 0 0 / 0.08) 100%)` | soft plastic face overlay, layered over the face colour |
-| `--cz-shadow-specular` | `rgb(255 255 255 / 0.55)` | small glint, top left |
+| `--cz-shadow-rim` | `inset 0 2px 0 rgb(255 255 255 / 0.65), inset 0 6px 10px -4px rgb(255 255 255 / 0.24)` | sculpted rim light and soft top dome highlight |
+| `--cz-shadow-bevel` | `inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 -10px 12px -8px rgb(0 0 0 / 0.14)` | sculpted lower lip curvature |
+| `--cz-shadow-well` | `inset 0 3px 0 rgb(0 0 0 / 0.16), inset 0 8px 14px -4px rgb(0 0 0 / 0.15), inset 0 -1px 0 rgb(255 255 255 / 0.28)` | carved sunken wells: inputs, tracks, slots |
+| `--cz-shadow-plastic` | `linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.12) 32%, rgb(255 255 255 / 0.02) 56%, rgb(0 0 0 / 0.11) 100%)` | satin soft-plastic dome overlay, layered over the face colour |
+| `--cz-shadow-specular` | `linear-gradient(90deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.36) 72%, transparent 100%)` | soft tapered specular glint, top left |
 
 ## Space
 

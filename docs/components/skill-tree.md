@@ -4,7 +4,7 @@ A talent tree: skills on a grid, lines for prerequisites, points to spend. Nodes
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/skill-tree/
 
-Install: `npx shadcn@latest add @cozy/skill-tree`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/skill-tree`
 
 ### Usage
 
@@ -957,6 +957,6 @@ function SkillTree<T = unknown>({
 export { SkillTree };
 ```
 
-npm: `import { SkillTree, maxRankOf, rankCost, prerequisitesMet, canLearn, canRefund, spentPoints } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { SkillTree, maxRankOf, rankCost, prerequisitesMet, canLearn, canRefund, spentPoints } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { SkillNodeKind, SkillBranch, SkillNode, SkillNodeStatus, SkillBlockReason, CanLearnResult, SkillTreeChange, SkillNodeState } from "@0xtrou/cozy-ui"`

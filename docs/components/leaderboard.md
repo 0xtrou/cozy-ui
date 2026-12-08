@@ -4,7 +4,7 @@ A ranking with a podium for the top three, rows for the rest, rank changes, and 
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/leaderboard/
 
-Install: `npx shadcn@latest add @cozy/leaderboard`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/leaderboard`
 
 ### Usage
 
@@ -349,6 +349,6 @@ export { Leaderboard, DEFAULT_LABELS as DEFAULT_LEADERBOARD_LABELS };
 export type { LeaderboardProps };
 ```
 
-npm: `import { Leaderboard, DEFAULT_LABELS as DEFAULT_LEADERBOARD_LABELS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Leaderboard, DEFAULT_LEADERBOARD_LABELS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { LeaderboardEntry } from "@0xtrou/cozy-ui"`

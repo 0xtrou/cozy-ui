@@ -4,7 +4,7 @@ A recipe book with a workbench. The list has category tabs and search and marks 
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/crafting/
 
-Install: `npx shadcn@latest add @cozy/crafting`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/crafting`
 
 ### Usage
 
@@ -437,6 +437,6 @@ export { Crafting, DEFAULT_LABELS as DEFAULT_CRAFTING_LABELS };
 export type { CraftingProps };
 ```
 
-npm: `import { Crafting, DEFAULT_LABELS as DEFAULT_CRAFTING_LABELS, maxCraftable } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Crafting, DEFAULT_CRAFTING_LABELS, maxCraftable } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { RecipeIngredient, Recipe, CraftJob } from "@0xtrou/cozy-ui"`

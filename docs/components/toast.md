@@ -4,7 +4,7 @@ Sonner, unstyled, wearing the kit's skin. Pops in; warnings use a rain cloud, ne
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/toast/
 
-Install: `npx shadcn@latest add @cozy/sonner`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/sonner`
 
 ### Usage
 
@@ -40,7 +40,7 @@ export default function ToastDemo() {
 ### Source (components/ui/sonner.tsx)
 
 ```tsx
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { Toaster as Sonner, toast, type ToasterProps } from "sonner";
 import { InfoGlyph, RainGlyph, RiceGlyph, CloseGlyph, SpinnerGlyph } from "./glyphs";
 
 /** shadcn Toaster: unstyled sonner wearing the cz-toast skin. Warnings use the rain glyph, never red. */
@@ -71,7 +71,7 @@ function Toaster(props: ToasterProps) {
   );
 }
 
-export { Toaster };
+export { Toaster, toast };
 ```
 
-npm: `import { Toaster } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Toaster, toast } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

@@ -8,16 +8,16 @@
   ],
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/game-core",
-    "@cozy/dialog",
-    "@cozy/button",
-    "@cozy/glyphs",
-    "@cozy/slider",
-    "@cozy/switch",
-    "@cozy/select",
-    "@cozy/tabs",
-    "@cozy/toggle-group"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core",
+    "Cozy-UI-Framework/cozy-ui/dialog",
+    "Cozy-UI-Framework/cozy-ui/button",
+    "Cozy-UI-Framework/cozy-ui/glyphs",
+    "Cozy-UI-Framework/cozy-ui/slider",
+    "Cozy-UI-Framework/cozy-ui/switch",
+    "Cozy-UI-Framework/cozy-ui/select",
+    "Cozy-UI-Framework/cozy-ui/tabs",
+    "Cozy-UI-Framework/cozy-ui/toggle-group"
   ],
   "files": [
     {

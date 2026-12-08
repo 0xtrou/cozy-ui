@@ -4,7 +4,7 @@ A world map and a HUD minimap that share one set of data, laid out like a maps a
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/game-map/
 
-Install: `npx shadcn@latest add @cozy/game-map`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/game-map`
 
 ### Usage
 
@@ -1123,6 +1123,6 @@ export { GameMap, MiniMap };
 export type { GameMapProps, MiniMapProps };
 ```
 
-npm: `import { GameMap, MiniMap, regionAt, useRegionChange } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { GameMap, MiniMap, regionAt, useRegionChange } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { MapPoint, MapKind, MapMarker, MapRegion, MapPath, MapPlayer, MapView } from "@0xtrou/cozy-ui"`

@@ -1,11 +1,90 @@
-# Build game UI
+# Cozy Game Kit
 
-Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards, a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs, a quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard. They hold no game rules. You pass plain data, they draw it and tell you what the player did, so they fit any game state: React state, a store, a server or an ECS.
+Game Kit25 components · 3 full screens
 
-## What is in the kit
+Ready-made screens and HUD widgets for web games and simulations — separate from the core UI primitives. Start with [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) for desktop and mobile layers, then drop in inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more. Plain data in, events out, so they fit React state, a store, a server or an ECS.
+
+## Browse the kit
+
+### Items
+
+- Inventory: A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, stack merging, locked slots, category tabs, search, sort and item tooltips. Controlled or uncontrolled.
+
+- Item Info: The details of an item: rarity, type, description, stats with +/- against the equipped one, value and action buttons. As a card, a compact tooltip or a panel.
+
+- Item Card: Ready-made collectible cards for games: an original frame with a rarity edge, an element tint, big art, abilities, flavour text and a set footer. Cards tilt toward the pointer with a foil shine, flip to a custom back, and scale every part from one width. CardHand fans them like a hand; CardGrid lays out a binder.
+
+- Gallery: A collection book for anything: items, characters, fish, recipes. Locked entries are silhouettes, a progress bar counts what is found, and opening an entry shows a big view with previous and next.
+
+### Characters and progression
+
+- Character Info: A character sheet: portrait with level, name and title, XP, bars for health, energy or mood, status chips, attributes with gear bonuses and equipment slots. A compact variant fits a HUD or party list.
+
+- Perk Picker: A "Level up! Pick one" screen: a few perk cards pop in, the player chooses one and confirms. Rarity colours the card edge, upgrades show "Lv 2 → 3" or "New", and the game can offer rerolls and a skip. Cards are a row on wide containers and a vertical list on narrow ones. Controlled or uncontrolled, with radiogroup keyboard support.
+
+- Skill Tree: A talent tree: skills on a grid, lines for prerequisites, points to spend. Nodes show their state at a glance (locked with a padlock, available with a soft glow, learned in the branch colour, maxed with a gold ring), multi-rank nodes show "2/3", and picking a node opens its details in a side panel (a bottom sheet on phones). Your game owns the ranks and the point balance; the tree tells you what changed. Big trees scale to the box and can be dragged and zoomed.
+
+- Buff Bar: Active effects on the HUD. Each buff or debuff is a round icon with a countdown ring, a short time label ("4:32", "2h"), a stacks badge and a tooltip with the name, description, source and time left. Debuffs use the danger colour, and under 10 seconds an icon gently blinks. Timers use absolute end times.
+
+### Quests and goals
+
+- Quest LogNew: A quest journal. A list with Active and Completed tabs (with counts) next to a details panel: objectives with progress, rewards (currencies and items), time left and who gave the quest. Buttons to claim finished quests, track them for the HUD and abandon active ones (with a confirm). On a phone the details replace the list with a back button. `QuestTracker` is the compact HUD companion that lists the tracked quests and their objectives. The game owns every quest and its status.
+
+- AchievementsNew: A grid of achievement badges. Unlocked badges are bright with a rarity ring; locked ones are dimmed with a progress bar; hidden ones show "???" until unlocked. The header counts unlocked badges and points and has an All / Unlocked / Locked filter. Selecting a badge shows its details. `achievementToast` celebrates an unlock with a toast and a popping badge.
+
+- Daily RewardNew: A login calendar of N days (7 by default in the examples). Each tile is claimed, today (claimable, gently bouncing), missed or upcoming, and the last day is a bigger tile. A streak chip and a live countdown to the next reward. Use it as an inline board or inside a Dialog. The game owns the clock and the rules; the component reports the claim.
+
+### World
+
+- Game Map: A world map and a HUD minimap that share one set of data, laid out like a maps app: small pins whose labels make room for each other, numbered clusters when zoomed out, a place panel (side panel on wide maps, bottom sheet on phones), filter chips, search, "find me", zoom and a scale bar. Regions can sit under clouds until discovered. Everything is in your game's own units, so markers come straight from game state.
+
+### Farm and time
+
+- Plot GridNew: A field of tiles for farming and building games: locked, empty, tilled, planted, growing, ready and withered plots. Growing plots show the current stage icon and a small progress ring, watered soil turns dark and wet, ripe crops bounce and harvesting pops. The game passes the active tool; a click calls `onTileAction`, dragging across plots paints, and items dragged from an Inventory land on a plot with `onDropItem`. Arrow keys move between plots.
+
+- Growth TimerNew: A countdown for anything that takes time: crops, crafting, cooking, building. It shows progress between `startedAt` and `endsAt` as a ring, a bar or a chip, updates live, says "Ready!" with a small pop when done and can offer a paid speed-up. Times are absolute epoch ms, like BuffBar.
+
+- Day ClockNew: In-game time HUD. The game passes the time of day in minutes, the day, season and weather; the dial draws a sky that shifts colour from dawn to night, with the sun and moon crossing an arc, stars, clouds, rain, snow and lightning, over hills tinted by season. A chip variant fits a busy HUD. SeasonCalendar is the matching month grid for festivals and birthdays. Nothing here advances time: your game owns it.
+
+### Story and screens
+
+- Game ShellNew: Desktop and mobile shell for games and simulations: a full-bleed stage, floating HUD slots that let clicks pass through, side panels that turn into touch bottom sheets on phones, and stacked overlays with LIFO Escape dismissal and focus restoration.
+
+- Dialogue BoxNew: An NPC conversation box. The game owns the script and passes one `line` at a time; the box types it out, shows a name plate and portrait, then waits. The first click, Enter or Space finishes the line, the next one calls `onAdvance`. Choices appear after the text and are picked by click, tap or the number keys 1 to 9.
+
+- Reward RevealNew: A celebration modal for chests, level-ups and quest rewards. A hero animation sits on top (a chest that pops open, a level badge, or sparkles), then the rewards pop in one by one with a rarity glow. Claim is the primary button, with an optional second one such as "Claim ×2".
+
+- Game MenuNew: The pause menu: big buttons for Resume, Settings, Save and Quit over a dimmed, blurred game, and a settings screen built from plain data (sliders, switches, selects and segmented choices). Sections become tabs on wide screens and a single list on phones. Destructive items can ask first.
+
+### Economy
+
+- Currency Bar: The HUD wallet: one chip per currency with its icon and amount. When an amount changes it counts up or down and a small "+120" or "−60" floats off the chip. Chips can show a cap with a fill bar (energy), a "+" button, a clickable state, and a shake with a red face for "not enough coins". Screen readers hear one polite message per change, not every frame. The game owns the wallet; this only draws it.
+
+- Shop: An in-game store grid: category tabs, a featured deal row with countdowns, discounts, low stock, sold-out and owned states, a wallet check that greys out what the player cannot afford, and currency packs for real money. It only draws the shop. Your game keeps the wallet and the stock, and charges the player from the `onBuy` event.
+
+- Purchase Dialog: The confirm step of any purchase. It shows the item, a quantity stepper for bundles, the total, and "Balance 1,250 → 1,130" for each in-game currency. If the wallet falls short, Buy is disabled and the dialog says "Need 70 more Coins" with an optional Get more button. onConfirm can return a Promise: the button spins, then a success view pops up (or the error appears with a retry). Free items say Claim; real-money prices are shown as given.
+
+- CraftingNew: A recipe book with a workbench. The list has category tabs and search and marks what can be made now; the selected recipe shows its ingredients as slots with have / need (missing in red), the output, the time, a quantity stepper capped at the most the player can make, and a Craft button. An optional queue lists running jobs with progress bars and a Collect button. Stacks into one column on phones.
+
+- Order BoardNew: A board of delivery orders pinned like paper notes. Each note shows who asked, the items they need with have / need (missing in red), the reward in currencies and items, and the time left (it turns urgent and blinks under a threshold). Deliver is enabled only when everything is in stock. Delivered orders get a stamp. An optional header counts down to the next batch of orders.
+
+### Social
+
+- LeaderboardNew: A ranking with a podium for the top three, rows for the rest, rank changes, and the current player highlighted. When the player's row is out of view (or not in the list at all) it is pinned to the bottom. Period tabs, skeleton rows while loading and a load more button are built in.
+
+### Full-screen blocks
+
+- Village Shop: An in-game store from Cozy UI parts: a wallet with animated amounts, shelves with tabs, deals, stock and gem packs, and a purchase dialog with quantity, balances and "get more" when the player is short.
+
+- Character Screen: A full game character screen from Cozy UI parts: character sheet with equipment, a drag-and-drop backpack, item details with equip and sell, and a collection tab.
+
+- Village HUD: A game HUD over a little village scene built only from Cozy UI parts: resource chips, a minimap that opens the village map, a floating harvest button and a pick-one-of-three level-up sheet. Tap Harvest, then pick a card.
+
+## Quick reference
 
 | Component | What it does | Wire it with |
 |---|---|---|
+| [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) | Desktop and mobile shell with stage, floating HUD, side panels / touch bottom sheets and stacked overlays with LIFO Escape focus return. | `open``onOpenChange``onStageFocus` |
 | [Inventory](https://framework.solo.engineer/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort. | `items``onItemsChange(next``change)` |
 | [Item Info](https://framework.solo.engineer/cozy-ui/docs/components/item-info/) | Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons. | `item``compareTo``actions` |
 | [Character Info](https://framework.solo.engineer/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots. | `character``onEquipmentSelect` |
@@ -31,8 +110,6 @@ Cozy UI ships ready-made game screens: inventory, item details, character sheet,
 | [Daily Reward](https://framework.solo.engineer/cozy-ui/docs/components/daily-reward/) | Login calendar with claimed, today, missed and upcoming days, a streak and a countdown to the next reward. Inline or in a dialog. | `days``claimedDays``onClaim` |
 | [Game Map and MiniMap](https://framework.solo.engineer/cozy-ui/docs/components/game-map/) | World map like a maps app (pins, clusters, place panel, search, filter chips, waypoints, clouds over unexplored land) and a HUD minimap with edge arrows. | `markers``regions``player``onMarkerSelect` |
 
-Two full screens show them together: the [Character Screen](https://framework.solo.engineer/cozy-ui/blocks/character-screen/) (sheet, bag, item details, equip and sell, collection) and the [Village HUD](https://framework.solo.engineer/cozy-ui/blocks/village-hud/) (resources, harvest button, level-up cards, minimap that opens the map) and the [Village Shop](https://framework.solo.engineer/cozy-ui/blocks/village-shop/) (wallet, shelves, purchase dialog, gem packs).
-
 ## Install
 
 With npm, everything is in one package:
@@ -46,8 +123,9 @@ npm install @0xtrou/cozy-ui
 main.tsx:
 
 ```tsx
+import "@0xtrou/cozy-ui/fonts.css"
 import "@0xtrou/cozy-ui/styles.css"
-import { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
+import { GameShell, Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
 ```
 
 Or copy the source into your project with the shadcn CLI and change anything:
@@ -55,7 +133,7 @@ Or copy the source into your project with the shadcn CLI and change anything:
 Terminal:
 
 ```bash
-npx shadcn@latest add @cozy/cozy-theme @cozy/inventory @cozy/item-info @cozy/character-info @cozy/gallery @cozy/item-card @cozy/game-map @cozy/currency-bar @cozy/shop @cozy/purchase-dialog @cozy/perk-picker @cozy/skill-tree @cozy/buff-bar @cozy/crafting @cozy/order-board @cozy/leaderboard @cozy/dialogue-box @cozy/reward-reveal @cozy/game-menu @cozy/plot-grid @cozy/growth-timer @cozy/day-clock @cozy/quest-log @cozy/achievements @cozy/daily-reward
+npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/game-shell Cozy-UI-Framework/cozy-ui/inventory Cozy-UI-Framework/cozy-ui/item-info Cozy-UI-Framework/cozy-ui/character-info Cozy-UI-Framework/cozy-ui/gallery Cozy-UI-Framework/cozy-ui/item-card Cozy-UI-Framework/cozy-ui/game-map Cozy-UI-Framework/cozy-ui/currency-bar Cozy-UI-Framework/cozy-ui/shop Cozy-UI-Framework/cozy-ui/purchase-dialog Cozy-UI-Framework/cozy-ui/perk-picker Cozy-UI-Framework/cozy-ui/skill-tree Cozy-UI-Framework/cozy-ui/buff-bar Cozy-UI-Framework/cozy-ui/crafting Cozy-UI-Framework/cozy-ui/order-board Cozy-UI-Framework/cozy-ui/leaderboard Cozy-UI-Framework/cozy-ui/dialogue-box Cozy-UI-Framework/cozy-ui/reward-reveal Cozy-UI-Framework/cozy-ui/game-menu Cozy-UI-Framework/cozy-ui/plot-grid Cozy-UI-Framework/cozy-ui/growth-timer Cozy-UI-Framework/cozy-ui/day-clock Cozy-UI-Framework/cozy-ui/quest-log Cozy-UI-Framework/cozy-ui/achievements Cozy-UI-Framework/cozy-ui/daily-reward
 ```
 
 ## Data in, events out

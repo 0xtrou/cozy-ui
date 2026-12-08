@@ -8,7 +8,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme"
   ],
   "files": [
     {

@@ -22,9 +22,8 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    If React is older than 18, stop and tell me.
 
 3. Install.
-   - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://framework.solo.engineer/cozy-ui/r/{name}.json" }
-     Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
+   - A. Run: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button
+     (Cozy UI is a shadcn GitHub Registry — no components.json registries config needed.)
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
    - C. Nothing to install.
@@ -50,7 +49,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    - A. import { Button } from "@/components/ui/button" (use the "ui" alias from components.json), then <Button variant="reward">Harvest</Button>
    - B. import { Button } from "@0xtrou/cozy-ui", then <Button variant="reward">Harvest</Button>
    - C. <button class="cz-button cz-button--reward">Harvest</button>
-   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add @cozy/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
+   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add Cozy-UI-Framework/cozy-ui/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
    If the app uses Tooltip: wrap the root in <TooltipProvider> (B: from "@0xtrou/cozy-ui"; A: from "@/components/ui/tooltip").
 
 7. Run the project's build and type check: the "build" and "typecheck" scripts in package.json if they exist, otherwise npx tsc --noEmit. Fix any error you caused.
@@ -100,30 +99,20 @@ export default function App() {
 - On Tailwind CSS v4: import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css`.
 - Pay only for what you use: components are separate ES modules. A Button-only app adds about 11 KB gzip. You can also import one directly: `@0xtrou/cozy-ui/button`.
 
-## shadcn/ui project: own the code
+## shadcn/ui project: own the code (GitHub Registry)
 
-Best when you want to customise. Needs shadcn/ui with Tailwind CSS v4; run `npx shadcn@latest init` first if you have no `components.json`.
+Best when you want to customise. Cozy UI ships as a native [shadcn GitHub Registry](https://ui.shadcn.com/docs/registry/github) — no `components.json` registry config required. Needs shadcn/ui with Tailwind CSS v4; run `npx shadcn@latest init` first if you have no `components.json`.
 
-### 1. Add the registry
-
-components.json:
-
-```json
-{
-  "registries": {
-    "@cozy": "https://framework.solo.engineer/cozy-ui/r/{name}.json"
-  }
-}
-```
-
-### 2. Add the theme, font and components
+### 1. Add the theme, font and components
 
 ```bash
-npx shadcn@latest add @cozy/cozy-theme @cozy/button @cozy/card
+npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button Cozy-UI-Framework/cozy-ui/card
 npm install @fontsource/nunito
 ```
 
-### 3. Import the styles
+Browse what is available with `npx shadcn@latest list Cozy-UI-Framework/cozy-ui` and `npx shadcn@latest search Cozy-UI-Framework/cozy-ui -q knob`. To pin a release, add the tag to the item, for example `Cozy-UI-Framework/cozy-ui/button#v0.7.2`. A pin applies to that item only: the Cozy items it depends on are read from the default branch. When every part must come from one version, install the [npm package](https://framework.solo.engineer/cozy-ui/docs/installation/#npm) instead.
+
+### 2. Import the styles
 
 In your global CSS file, after the shadcn variables, so the cozy palette wins. `cozy-theme` writes `styles/cozy.css`; use the relative path to it:
 
@@ -138,6 +127,20 @@ body {
   background: var(--cz-page);
   color: var(--cz-text);
   font-family: var(--cz-font-family);
+}
+```
+
+**Using an older shadcn CLI? Configure the URL registry**
+
+Older CLI versions that do not support GitHub Registries can point `components.json` at the static JSON mirror:
+
+components.json:
+
+```json
+{
+  "registries": {
+    "@cozy": "https://framework.solo.engineer/cozy-ui/r/{name}.json"
+  }
 }
 ```
 

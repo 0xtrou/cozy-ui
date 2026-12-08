@@ -4,7 +4,7 @@ Ticks with a little jelly wobble and a stamped check mark.
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/checkbox/
 
-Install: `npx shadcn@latest add @cozy/checkbox`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/checkbox`
 
 ### Usage
 
@@ -52,4 +52,4 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
 export { Checkbox };
 ```
 
-npm: `import { Checkbox } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Checkbox } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

@@ -4,7 +4,7 @@ An in-game store grid: category tabs, a featured deal row with countdowns, disco
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/shop/
 
-Install: `npx shadcn@latest add @cozy/shop`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/shop`
 
 ### Usage
 
@@ -521,6 +521,6 @@ export { Shop, DEFAULT_LABELS as DEFAULT_SHOP_LABELS };
 export type { ShopProps };
 ```
 
-npm: `import { Shop, DEFAULT_LABELS as DEFAULT_SHOP_LABELS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Shop, DEFAULT_SHOP_LABELS } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { ShopItem, ShopCategory, ShopItemState } from "@0xtrou/cozy-ui"`

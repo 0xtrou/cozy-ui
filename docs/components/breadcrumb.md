@@ -4,7 +4,7 @@ Where you are, and the way back. Used on detail screens opened from a table.
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/breadcrumb/
 
-Install: `npx shadcn@latest add @cozy/breadcrumb`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/breadcrumb`
 
 ### Usage
 
@@ -177,4 +177,4 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
 export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator };
 ```
 
-npm: `import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

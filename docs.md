@@ -1,6 +1,6 @@
 # Introduction
 
-Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 54 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
+Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 59 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
 
 ## What you get
 

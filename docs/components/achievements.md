@@ -4,7 +4,7 @@ A grid of achievement badges. Unlocked badges are bright with a rarity ring; loc
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/achievements/
 
-Install: `npx shadcn@latest add @cozy/achievements`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/achievements`
 
 ### Usage
 
@@ -340,6 +340,6 @@ export { Achievements, achievementToast };
 export type { AchievementsProps, AchievementToastLabels, AchievementToastOptions };
 ```
 
-npm: `import { Achievements, achievementToast } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Achievements, achievementToast } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { Achievement } from "@0xtrou/cozy-ui"`

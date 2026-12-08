@@ -4,7 +4,7 @@ A framed board that slides in from an edge with a springy settle. Use it for cre
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/sheet/
 
-Install: `npx shadcn@latest add @cozy/sheet`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/sheet`
 
 ### Usage
 
@@ -120,4 +120,4 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
 export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription };
 ```
 
-npm: `import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

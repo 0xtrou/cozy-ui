@@ -4,7 +4,7 @@ A plain, semantic table on a board: grey sentence-case headers, no header band, 
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/table/
 
-Install: `npx shadcn@latest add @cozy/table`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/table`
 
 ### Usage
 
@@ -114,4 +114,4 @@ function TableSortButton({
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, TableSortButton };
 ```
 
-npm: `import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, TableSortButton } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, TableSortButton } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

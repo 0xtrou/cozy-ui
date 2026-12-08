@@ -4,7 +4,7 @@ Marbles dropped into sunken cups. Works as plain rows or as choice cards.
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/radio-group/
 
-Install: `npx shadcn@latest add @cozy/radio-group`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/radio-group`
 
 ### Usage
 
@@ -52,4 +52,4 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
 export { RadioGroup, RadioGroupItem };
 ```
 
-npm: `import { RadioGroup, RadioGroupItem } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { RadioGroup, RadioGroupItem } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

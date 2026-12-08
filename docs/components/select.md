@@ -4,7 +4,7 @@ A raised trigger that presses in while open, and a floating board of options. Th
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/select/
 
-Install: `npx shadcn@latest add @cozy/select`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/select`
 
 ### Usage
 
@@ -109,4 +109,4 @@ function SelectSeparator({ className, ...props }: React.ComponentProps<typeof Se
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue };
 ```
 
-npm: `import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

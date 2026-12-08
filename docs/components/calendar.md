@@ -4,7 +4,7 @@ A board of date tiles. Pick one day or a range; marked days get a dot. Full keyb
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/calendar/
 
-Install: `npx shadcn@latest add @cozy/calendar`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/calendar`
 
 ### Usage
 
@@ -236,6 +236,6 @@ function Calendar(props: CalendarProps) {
 export { Calendar };
 ```
 
-npm: `import { Calendar } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Calendar } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { DateRange } from "@0xtrou/cozy-ui"`

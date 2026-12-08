@@ -4,7 +4,7 @@ A rounded tube that fills with a springy ease and rolling stripes. It glints whe
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/progress/
 
-Install: `npx shadcn@latest add @cozy/progress`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/progress`
 
 ### Usage
 
@@ -51,22 +51,35 @@ import { Progress as ProgressPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root> & {
-  tone?: "reward" | "success" | "primary";
+  tone?: "reward" | "success" | "primary" | "danger";
   size?: "default" | "sm";
+  /** Indeterminate pending pulse while awaiting telemetry or an async job. */
+  pending?: boolean;
+  /** Marks the progress bar in an error state (switches to danger tone + danger rim). */
+  error?: boolean;
 };
 
-function Progress({ className, value, max = 100, tone = "reward", size = "default", ...props }: ProgressProps) {
+function Progress({ className, value, max = 100, tone = "reward", size = "default", pending = false, error = false, ...props }: ProgressProps) {
   const pct = Math.min(100, Math.max(0, ((value ?? 0) / max) * 100));
+  const resolvedTone = error ? "danger" : tone;
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      data-complete={pct >= 100 || undefined}
-      value={value == null ? value : Math.min(max, Math.max(0, value))}
+      data-complete={!pending && pct >= 100 ? true : undefined}
+      data-pending={pending || undefined}
+      data-error={error || undefined}
+      aria-busy={pending || undefined}
+      aria-invalid={error || undefined}
+      value={pending ? null : value == null ? value : Math.min(max, Math.max(0, value))}
       max={max}
-      className={cn("cz-progress", tone !== "reward" && `cz-progress--${tone}`, size === "sm" && "cz-progress--sm", className)}
+      className={cn("cz-progress", resolvedTone !== "reward" && `cz-progress--${resolvedTone}`, size === "sm" && "cz-progress--sm", className)}
       {...props}
     >
-      <ProgressPrimitive.Indicator data-slot="progress-indicator" className="cz-progress__fill" style={{ transform: `translateX(-${100 - pct}%)` }} />
+      <ProgressPrimitive.Indicator
+        data-slot="progress-indicator"
+        className="cz-progress__fill"
+        style={pending ? undefined : { transform: `translateX(-${100 - pct}%)` }}
+      />
     </ProgressPrimitive.Root>
   );
 }
@@ -74,4 +87,4 @@ function Progress({ className, value, max = 100, tone = "reward", size = "defaul
 export { Progress };
 ```
 
-npm: `import { Progress } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Progress } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

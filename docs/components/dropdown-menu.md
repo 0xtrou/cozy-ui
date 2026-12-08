@@ -4,7 +4,7 @@ Actions and options on a floating board: items, labels, separators, shortcuts, c
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/dropdown-menu/
 
-Install: `npx shadcn@latest add @cozy/dropdown-menu`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/dropdown-menu`
 
 ### Usage
 
@@ -240,4 +240,4 @@ export {
 };
 ```
 
-npm: `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSearch } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSearch } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

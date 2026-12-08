@@ -4,7 +4,7 @@ A text field carved into the surface: the opposite of a button, it sinks in.
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/input/
 
-Install: `npx shadcn@latest add @cozy/input`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/input`
 
 ### Usage
 
@@ -39,4 +39,4 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
 export { Input };
 ```
 
-npm: `import { Input } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Input } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).

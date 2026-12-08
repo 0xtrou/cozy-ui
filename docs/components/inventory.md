@@ -4,7 +4,7 @@ A bag of item slots with drag and drop (mouse, pen and touch), keyboard moving, 
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/inventory/
 
-Install: `npx shadcn@latest add @cozy/inventory`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/inventory`
 
 ### Usage
 
@@ -92,6 +92,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GameIcon, ItemSlot, rarityLabel, rarityStyle, type GameItem, type RarityConfig } from "./game-core";
 import { ItemTooltip } from "./item-info";
+import { useOptionalCozySound } from "./sound";
 
 /* A bag of item slots. Works controlled (items + onItemsChange) or
    uncontrolled (defaultItems). Drag and drop works with mouse, pen and touch;
@@ -197,6 +198,7 @@ function Inventory({
   const gridRef = React.useRef<HTMLDivElement>(null);
   const down = React.useRef<{ index: number; x: number; y: number; id: number } | null>(null);
   const [cols, setCols] = React.useState(columns ?? 6);
+  const sfx = useOptionalCozySound();
   const baseId = React.useId();
 
   const isLocked = (i: number) => lockedFrom != null && i >= lockedFrom;
@@ -228,6 +230,7 @@ function Inventory({
     if (from === to || isLocked(to) || isLocked(from) || !items[from]) return false;
     if (canMove && !canMove(from, to, items)) return false;
     const [next, change] = applyMove(items, from, to, stacking);
+    sfx?.play("drop");
     commit(next, change);
     return true;
   };
@@ -254,6 +257,7 @@ function Inventory({
       if (grabbed == null) {
         if (!here.item || isLocked(here.index)) { select(here.index); return; }
         setGrabbed(here.index);
+        sfx?.play("drag");
         setAnnounce(`Picked up ${here.item.name}. Use the arrow keys, then Space to drop or Escape to cancel.`);
       } else {
         const ok = doMove(grabbed, here.index);
@@ -287,6 +291,7 @@ function Inventory({
       const d = down.current;
       if (!d || e.pointerId !== d.id) return;
       if (!drag && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      if (!drag) sfx?.play("drag");
       e.preventDefault();
       setDrag({ from: d.index, x: e.clientX, y: e.clientY, over: slotAt(e.clientX, e.clientY) });
       announceDrag("cz-item-drag", items[d.index], e.clientX, e.clientY);
@@ -403,6 +408,6 @@ export { Inventory, applyMove };
 export type { InventoryProps };
 ```
 
-npm: `import { Inventory, applyMove } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { Inventory, applyMove } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { InventorySlots, InventoryChange, InventoryCategory, InventorySort } from "@0xtrou/cozy-ui"`

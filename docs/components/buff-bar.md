@@ -4,7 +4,7 @@ Active effects on the HUD. Each buff or debuff is a round icon with a countdown 
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/components/buff-bar/
 
-Install: `npx shadcn@latest add @cozy/buff-bar`
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/buff-bar`
 
 ### Usage
 
@@ -359,6 +359,6 @@ export { BuffBar };
 export type { BuffBarProps };
 ```
 
-npm: `import { BuffBar } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui` and `import "@0xtrou/cozy-ui/styles.css"`).
+npm: `import { BuffBar } from "@0xtrou/cozy-ui"` (after `npm install @0xtrou/cozy-ui`, `import "@0xtrou/cozy-ui/fonts.css"` and `import "@0xtrou/cozy-ui/styles.css"`, or `"@0xtrou/cozy-ui/cozy.css"` on Tailwind CSS v4).
 
 Types: `import type { Buff } from "@0xtrou/cozy-ui"`
