@@ -47,6 +47,7 @@ import {
   props: [
     { name: "title / subtitle", type: "string", default: "", description: "Header title and optional subtitle shown above the divider." },
     { name: "metrics", type: "SpatialPanelMetric[]", default: "", description: "Up to four { label, value, tone? } rows (`normal | success | warning | danger`)." },
+    { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Surface material: solid Cozy board or glossy frosted Liquid Glass slab (embedded SpatialButton children inherit it automatically)." },
     { name: "position / rotation", type: "[number, number, number]", default: "[0, 0, 0]", description: "3D position and fixed-mode rotation." },
     { name: "size", type: "[number, number]", default: "[0.92, 0.72]", description: "Physical [width, height] of the sculpted board in scene units." },
     { name: "anchor", type: '"surface" | "beside"', default: '"surface"', description: "Metadata tag indicating whether the board is flush on a machine or floating beside an object." },

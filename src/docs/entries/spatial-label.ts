@@ -40,6 +40,7 @@ import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
   props: [
     { name: "text", type: "string", default: "", description: "Primary label text rendered on the Cozy pill." },
     { name: "subtitle", type: "string", default: "", description: "Optional second line for status, value or unit telemetry." },
+    { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Surface material: raised Cozy plastic pill or translucent frosted Liquid Glass capsule." },
     { name: "position / rotation", type: "[number, number, number]", default: "[0, 0, 0]", description: "3D anchor position and fixed-mode Euler rotation." },
     { name: "facing", type: '"camera" | "fixed"', default: '"camera"', description: "Billboard toward the active camera or stay locked to rotation." },
     { name: "occlusion", type: '"depth" | "hide" | "fade"', default: '"hide"', description: "Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity." },

@@ -53,6 +53,13 @@ test("reduceSpatialControl blocks interaction when disabled or pending and suppo
   const synced = reduceSpatialControl(pressed, { type: "sync", disabled: false, pending: true });
   assert.equal(synced.state.phase, "idle");
   assert.equal(synced.action, "cancel");
+
+  // Focus/blur transitions keep keyboard focus separate from pointer hover
+  const focused = reduceSpatialControl(s, { type: "focus" });
+  assert.equal(focused.state.focused, true);
+  assert.equal(focused.state.phase, "idle");
+  const blurred = reduceSpatialControl(focused.state, { type: "blur" });
+  assert.equal(blurred.state.focused, false);
 });
 
 test("reduceArPlacement follows preview -> move -> confirmPlace -> reposition -> reset", () => {

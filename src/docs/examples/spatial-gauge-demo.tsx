@@ -2,13 +2,16 @@ import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   SpatialA11yMirror,
   SpatialGauge,
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
 } from "@/spatial";
 
 const ZONES: GaugeZone[] = [
@@ -22,7 +25,8 @@ function GaugeScene({ value }: { value: number }) {
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.88} />
+      <ambientLight intensity={0.8} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[2.6, 4.0, 3.4]} intensity={1.15} castShadow />
 
       {/* Machine faceplate holding the 3D gauge */}
@@ -54,15 +58,24 @@ function GaugeScene({ value }: { value: number }) {
 
 export default function SpatialGaugeDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [pressure, setPressure] = React.useState(5.4);
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider>
+    <SpatialProvider material={material}>
       <div className="grid w-full gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[180px] flex-1">
+          <Label className="cursor-pointer">
+            <Switch
+              checked={theme.material === "glass"}
+              onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+            />{" "}
+            Liquid Glass
+          </Label>
+          <div className="min-w-[160px] flex-1">
             <Slider
               value={[pressure]}
               min={0}
@@ -79,7 +92,10 @@ export default function SpatialGaugeDemo() {
           </div>
         </div>
 
-        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+        <div
+          data-slot="spatial-stage"
+          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+        >
           {mounted ? (
             <Canvas shadows dpr={[1, 2]} camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}>
               <GaugeScene value={pressure} />

@@ -324,7 +324,8 @@ export default function PumpStationScene(props: PumpStationSceneProps) {
       style={{ width: "100%", height: "100%", display: "block" }}
     >
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.78} />
+      <ambientLight intensity={0.74} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[4, 6, 5]} intensity={1.15} castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[-4, 3, -4]} intensity={0.45} />
 
