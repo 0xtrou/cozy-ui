@@ -42,7 +42,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "@cozy/cozy-theme",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -134,7 +135,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "@cozy/cozy-theme",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -153,7 +155,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "@cozy/cozy-theme",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -663,7 +666,8 @@
         "@cozy/cozy-theme",
         "@cozy/game-core",
         "@cozy/item-info",
-        "@cozy/tooltip"
+        "@cozy/tooltip",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -1182,7 +1186,8 @@
         "utils",
         "@cozy/cozy-theme",
         "@cozy/button",
-        "@cozy/glyphs"
+        "@cozy/glyphs",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -1222,7 +1227,8 @@
       "registryDependencies": [
         "utils",
         "@cozy/cozy-theme",
-        "@cozy/selection-core"
+        "@cozy/selection-core",
+        "@cozy/sound"
       ],
       "files": [
         {
@@ -1279,6 +1285,25 @@
         {
           "path": "src/components/ui/time-series-chart.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sound",
+      "type": "registry:ui",
+      "title": "UI Sound",
+      "description": "Optional procedural Web Audio tactile sound engine with mute, volume, preset registry and per-cue overrides.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sound.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/lib/sound-engine.ts",
+          "type": "registry:lib"
         }
       ]
     }

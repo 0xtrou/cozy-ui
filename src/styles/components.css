@@ -941,7 +941,7 @@
   @media (max-width: 380px) { .cz-calendar { padding: var(--cz-space-3); } .cz-calendar__row { grid-template-columns: repeat(7, 36px); } .cz-calendar__day { width: 34px; height: 34px; } }
 
   /* ---------- Game: rarity, item slots, stat bars ---------- */
-  :where(:root, [data-palette]) {
+  :where(:root, [data-palette], [data-theme]) {
     --cz-rarity-common: color-mix(in srgb, var(--cz-text-muted) 55%, var(--cz-surface));
     /* danger as text: pulled toward the text colour so it stays AA in light and dark palettes */
     --cz-danger-ink: color-mix(in srgb, var(--cz-danger) 78%, var(--cz-text));

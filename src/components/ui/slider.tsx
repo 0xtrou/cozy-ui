@@ -1,12 +1,15 @@
 import * as React from "react";
 import { Slider as SliderPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { useOptionalCozySound } from "./sound";
 
 type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> & {
   /** Blocks dragging and signals in-flight work. */
   pending?: boolean;
   /** Marks the slider in an error state. */
   error?: boolean | string;
+  /** Play a soft detent tick while sliding inside CozySoundProvider (default true). */
+  sound?: boolean;
 };
 
 /** `aria-label` / `aria-labelledby` are passed to every thumb (the focusable part), numbered for ranges. */
@@ -18,11 +21,15 @@ function Slider({
   max = 100,
   pending = false,
   error = false,
+  sound = true,
   disabled,
+  onValueChange,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...props
 }: SliderProps) {
+  const sfx = useOptionalCozySound();
+  const lastTick = React.useRef(0);
   const values = React.useMemo(
     () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]),
     [value, defaultValue, min, max],
@@ -41,6 +48,16 @@ function Slider({
       value={value}
       min={min}
       max={max}
+      onValueChange={(next) => {
+        if (sound && sfx) {
+          const now = Date.now();
+          if (now - lastTick.current > 45) {
+            lastTick.current = now;
+            sfx.play("tick");
+          }
+        }
+        onValueChange?.(next);
+      }}
       className={cn("cz-slider", className)}
       {...props}
     >

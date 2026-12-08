@@ -1,15 +1,19 @@
 import * as React from "react";
 import { Switch as SwitchPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { useOptionalCozySound } from "./sound";
 
 type SwitchProps = React.ComponentProps<typeof SwitchPrimitive.Root> & {
   /** Blocks interaction with a busy indicator while an async action resolves. */
   pending?: boolean;
   /** Marks the switch in an error state (danger rim + shake). */
   error?: boolean | string;
+  /** Play a tactile cue when toggled inside CozySoundProvider (default true). */
+  sound?: boolean;
 };
 
-function Switch({ className, pending = false, error = false, disabled, ...props }: SwitchProps) {
+function Switch({ className, pending = false, error = false, sound = true, disabled, onCheckedChange, ...props }: SwitchProps) {
+  const sfx = useOptionalCozySound();
   const hasError = Boolean(error);
   return (
     <SwitchPrimitive.Root
@@ -20,6 +24,10 @@ function Switch({ className, pending = false, error = false, disabled, ...props 
       aria-invalid={hasError || undefined}
       title={typeof error === "string" ? error : props.title}
       disabled={disabled || pending}
+      onCheckedChange={(checked) => {
+        if (sound) sfx?.play(checked ? "press" : "release");
+        onCheckedChange?.(checked);
+      }}
       className={cn("cz-switch", className)}
       {...props}
     >
