@@ -15,6 +15,7 @@ import { doc as leaderboardDoc } from "./entries/leaderboard";
 import { doc as dialogue_boxDoc } from "./entries/dialogue-box";
 import { doc as reward_revealDoc } from "./entries/reward-reveal";
 import { doc as game_menuDoc } from "./entries/game-menu";
+import { doc as game_shellDoc } from "./entries/game-shell";
 import { doc as plot_gridDoc } from "./entries/plot-grid";
 import { doc as growth_timerDoc } from "./entries/growth-timer";
 import { doc as day_clockDoc } from "./entries/day-clock";
@@ -476,7 +477,7 @@ const columns: ColumnDef<Plot>[] = [
   },
   currency_barDoc, purchase_dialogDoc, shopDoc, perk_pickerDoc, buff_barDoc, skill_treeDoc,
   craftingDoc, order_boardDoc, leaderboardDoc,
-  dialogue_boxDoc, reward_revealDoc, game_menuDoc,
+  dialogue_boxDoc, reward_revealDoc, game_menuDoc, game_shellDoc,
   plot_gridDoc, growth_timerDoc, day_clockDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
 ];
@@ -512,7 +513,7 @@ export const pages: Page[] = [
   gs("materials", "Materials", "Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette."),
   gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
   gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
-  gs("game-ui", "Build game UI", "Ready-made game screens: inventory, item info, character sheet, collection book, collectible cards, a world map and minimap, a shop, perks, a skill tree, quests, achievements, daily rewards, farm plots, a day clock, dialogue, a pause menu, crafting, orders and a leaderboard. Plain data in, events out, for any game state."),
+  gs("game-ui", "Game Kit", "Dedicated Game Kit showcase: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard. Plain data in, events out."),
   gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
   ...components.map((c) => ({ slug: c.slug, title: c.title, group: "Components" as const, description: c.description, path: `/docs/components/${c.slug}` })),
@@ -537,7 +538,7 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["Quests and goals", ["quest-log", "achievements", "daily-reward"]],
   ["World", ["game-map"]],
   ["Farm and time", ["plot-grid", "growth-timer", "day-clock"]],
-  ["Story and screens", ["dialogue-box", "reward-reveal", "game-menu"]],
+  ["Story and screens", ["game-shell", "dialogue-box", "reward-reveal", "game-menu"]],
   ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
   ["Social", ["leaderboard"]],
 ];
@@ -548,6 +549,7 @@ export type NavGroup = { title: string; sections: { title?: string; paths: strin
 const cpath = (slug: string) => `/docs/components/${slug}`;
 export const NAV: NavGroup[] = [
   { title: "Getting started", sections: [{ paths: ["/docs", "/docs/installation", "/docs/mcp"] }] },
+  { title: "Core components", sections: COMPONENT_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })) },
   {
     title: "Game kit",
     sections: [
@@ -558,10 +560,9 @@ export const NAV: NavGroup[] = [
     ],
   },
   { title: "Theming", sections: [{ paths: ["/docs/palettes", "/docs/materials", "/docs/motion", "/docs/tokens"] }] },
-  { title: "Components", sections: COMPONENT_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })) },
   { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
 ];
-export const NEW_COMPONENTS = ["quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = ["game-shell", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

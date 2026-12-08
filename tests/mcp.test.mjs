@@ -140,10 +140,10 @@ test("MCP stdio server tools, resources, lookup, search and error semantics", { 
 
     // Guide lookup: slug, title, PascalCase, aliases, error
     for (const [input, heading] of [
-      ["game-ui", "# Build game UI"],
-      ["GameUi", "# Build game UI"],
-      ["game_ui", "# Build game UI"],
-      ["Build game UI", "# Build game UI"],
+      ["game-ui", "# Cozy Game Kit"],
+      ["GameUi", "# Cozy Game Kit"],
+      ["game_ui", "# Cozy Game Kit"],
+      ["Game Kit", "# Cozy Game Kit"],
       ["install", "# Installation"],
       ["intro", "# Introduction"],
       ["liquid-glass", "# Materials"],
