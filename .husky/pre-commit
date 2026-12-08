@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Runs before every commit. Skip once with --no-verify, or entirely with HUSKY=0.
+pnpm contrast
+pnpm test
