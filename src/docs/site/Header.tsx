@@ -27,16 +27,16 @@ export function Header({ onSearch, menuOpen, onMenu }: {
   const material = useMaterial();
   const glass = material === "glass";
   const compSlug = path.startsWith("/docs/components/") ? path.slice("/docs/components/".length) : "";
-  const isSpatial = path === "/docs/spatial" || path === "/demos/pump-station" || compSlug.startsWith("spatial-");
-  const isGameKit = path === "/docs/game-ui" || path.startsWith("/blocks") || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
+  const isSpatial = path === "/docs/spatial" || compSlug.startsWith("spatial-");
+  const isGameKit = path === "/docs/game-ui" || path === "/docs/unity" || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
   const isCoreComp = compSlug !== "" && !GAME_COMPONENTS.includes(compSlug) && !compSlug.startsWith("spatial-");
-  const isDemos = path.startsWith("/demos") && !isSpatial;
+  const isPlayground = path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks");
   const nav = [
-    { to: "/docs", label: "Docs", active: path === "/docs" || (path.startsWith("/docs/") && !path.startsWith("/docs/components") && path !== "/docs/game-ui" && path !== "/docs/spatial" && path !== "/docs/palettes") },
+    { to: "/docs", label: "Docs", active: path === "/docs" || (path.startsWith("/docs/") && !path.startsWith("/docs/components") && path !== "/docs/game-ui" && path !== "/docs/spatial" && path !== "/docs/unity" && path !== "/docs/palettes") },
     { to: "/docs/components/button", label: "Components", active: isCoreComp },
     { to: "/docs/game-ui", label: "Game Kit", active: isGameKit },
     { to: "/docs/spatial", label: "Spatial", active: isSpatial },
-    { to: "/demos/tiny-farm", label: "Demos", active: isDemos },
+    { to: "/playground", label: "Playground", active: isPlayground },
     { to: "/docs/palettes", label: "Palettes", active: path === "/docs/palettes" },
   ];
   return (

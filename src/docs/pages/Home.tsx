@@ -281,10 +281,10 @@ export function Home() {
 
       <section className="home-demos" aria-labelledby="demos">
         <h2 id="demos" className="home-h2">Play before you install.</h2>
-        <p className="home-p">Three small games built only from Cozy UI components, each with its full source.</p>
+        <p className="home-p">Playable 2D games and 3D / VR / AR simulations built from Cozy UI components — open the full <Link to="/playground">Playground</Link> to try every demo and game screen in fullscreen.</p>
         <div className="doc-features">
           {demos.map((d) => (
-            <Link key={d.slug} to={`/demos/${d.slug}`} className="cz-card cz-card--interactive no-underline" style={{ color: "inherit" }}>
+            <Link key={d.slug} to={`/demos/${d.slug}`} className="cz-card cz-card--interactive no-underline" style={{ color: "inherit", textDecoration: "none" }}>
               <CardTitle>{d.title}</CardTitle>
               <CardDescription>{d.description}</CardDescription>
               <span className="text-sm">Play →</span>

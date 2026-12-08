@@ -168,7 +168,7 @@ function PumpStationInner() {
   }, [testing, activeValve.id, speed, bypassOpen, play, pushLog]);
 
   return (
-    <div className="grid w-full gap-3">
+    <div className="flex h-full w-full flex-col gap-3">
       {/* Control strip above GameShell so mode/camera/sound buttons never collide with the docked Inspector */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[var(--cz-outline)] bg-[var(--cz-surface)] px-3 py-2 shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -266,19 +266,19 @@ function PumpStationInner() {
       </div>
 
       <GameShell
-        className="min-h-[600px]"
+        className="flex-1 min-h-[600px]"
         onStageFocus={() => pushLog("Focus returned to 3D Pump Station stage")}
       >
-        <GameShellStage label="3D Pump Station scene" className="min-h-[600px]">
+        <GameShellStage label="3D Pump Station scene" className="h-full min-h-[600px]">
           {mounted ? (
             <React.Suspense
               fallback={
-                <div className="grid h-[600px] place-items-center bg-[var(--cz-page)] text-sm text-[var(--cz-text-muted)]">
+                <div className="grid h-full min-h-[600px] place-items-center bg-[var(--cz-page)] text-sm text-[var(--cz-text-muted)]">
                   Loading 3D Pump Station…
                 </div>
               }
             >
-              <div className="h-[600px] w-full">
+              <div className="h-full min-h-[600px] w-full">
                 <LazyPumpScene
                   valves={valves}
                   selectedId={selectedId}

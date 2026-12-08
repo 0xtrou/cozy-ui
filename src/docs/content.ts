@@ -505,7 +505,7 @@ export const SITE = {
     `Cozy UI is an open-source (MIT) set of ${components.length} chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.`,
 };
 
-export type Group = "Getting started" | "Components" | "Demos" | "Blocks";
+export type Group = "Getting started" | "Components" | "Playground" | "Demos" | "Blocks";
 export type Page = { slug: string; path: string; title: string; group: Group; description: string };
 
 const gs = (slug: string, title: string, description: string): Page => ({
@@ -524,6 +524,7 @@ export const pages: Page[] = [
   gs("game-ui", "Game Kit", "Dedicated Game Kit showcase: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard. Plain data in, events out."),
   gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
+  { slug: "playground", path: "/playground", title: "Playground", group: "Playground", description: "Interactive Cozy UI Playground: playable 2D games, 3D / VR / AR Pump Station simulation, and full-screen game blocks with live source and fullscreen mode." },
   ...components.map((c) => ({ slug: c.slug, title: c.title, group: "Components" as const, description: c.description, path: `/docs/components/${c.slug}` })),
   ...demos.map((d) => ({ slug: d.slug, title: d.title, group: "Demos" as const, description: d.description, path: `/demos/${d.slug}` })),
   ...blocks.map((b) => ({ slug: b.slug, title: b.title, group: "Blocks" as const, description: b.description, path: `/blocks/${b.slug}` })),
@@ -572,11 +573,19 @@ export const NAV: NavGroup[] = [
     title: "Spatial (3D / VR / AR)",
     sections: [
       { paths: ["/docs/spatial"] },
-      { title: "Interactive demo", paths: ["/demos/pump-station"] },
+      { title: "Playground", paths: ["/demos/pump-station"] },
     ],
   },
   { title: "Theming", sections: [{ paths: ["/docs/palettes", "/docs/materials", "/docs/motion", "/docs/tokens", "/docs/sound"] }] },
-  { title: "Demos", sections: [{ paths: demos.filter((d) => d.slug !== "pump-station").map((d) => `/demos/${d.slug}`) }] },
+  {
+    title: "Playground",
+    sections: [
+      { paths: ["/playground"] },
+      { title: "3D / VR / AR & Simulation", paths: demos.filter((d) => d.slug === "pump-station").map((d) => `/demos/${d.slug}`) },
+      { title: "Playable games", paths: demos.filter((d) => d.slug !== "pump-station").map((d) => `/demos/${d.slug}`) },
+      { title: "Game screens", paths: blocks.map((b) => `/blocks/${b.slug}`) },
+    ],
+  },
 ];
 export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 
