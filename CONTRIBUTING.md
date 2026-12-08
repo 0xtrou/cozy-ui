@@ -27,6 +27,16 @@ Use the templates when you [open an issue](https://github.com/Cozy-UI-Framework/
 
 Run the same check locally: `PR_TITLE="fix(slider): …" pnpm check-pr path/to/description.md`.
 
+## Git hooks
+
+`pnpm install` also installs [Husky](https://typicode.github.io/husky/) hooks, so a problem is caught before it reaches GitHub:
+
+- `commit-msg`: the commit subject follows the same Conventional Commits rule as the PR title. Git-written merge and revert commits are let through.
+- `pre-commit`: `pnpm contrast` and `pnpm test`.
+- `pre-push`: `pnpm typecheck` and `pnpm build:package`.
+
+The hooks are wired by the `prepare` script, which runs when `pnpm install` changes something. In a checkout that was already up to date, run `pnpm prepare` once. To skip the hooks for one commit, use `--no-verify`; to switch them off for a shell, set `HUSKY=0`.
+
 ## Project layout
 
 | Path | What |

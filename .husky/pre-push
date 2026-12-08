@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Runs before every push: type check and the npm package build (lib bundle + types).
+pnpm typecheck
+pnpm build:package

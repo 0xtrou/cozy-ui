@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Same Conventional Commits rule as PR titles (scripts/check-pr.mjs).
+node scripts/check-commit.mjs "$1"
