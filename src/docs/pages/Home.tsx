@@ -43,12 +43,13 @@ import { NewGameKit } from "./HomeNewKit";
 import { plots, statusTone, type Plot } from "../examples/data-table-plots";
 
 export const faq: { q: string; a: string }[] = [
-  { q: "What is Cozy UI?", a: "Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships " + components.length + " components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system." },
-  { q: "How do I install Cozy UI?", a: `Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or install directly from the shadcn GitHub Registry with zero components.json setup: npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.` },
+  { q: "What is Cozy UI?", a: "Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships " + components.length + " components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system." },
+  { q: "Does Cozy UI support 3D, VR, and AR?", a: "Yes. Cozy Spatial ships inside @0xtrou/cozy-ui/spatial with the exact same system version and design tokens — zero Three.js code is bundled into 2D apps. Mount SpatialButton, SpatialGauge, SpatialLabel and SpatialPanel directly onto 3D objects in React Three Fiber + WebXR scenes with shared Desktop 3D, VR controller ray and AR placement input, real geometric occlusion and synchronized keyboard/screen-reader DOM mirrors." },
+  { q: "How do I install Cozy UI?", a: `Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css" (add three, @react-three/fiber and @react-three/xr for 3D / VR / AR), or install directly from the shadcn GitHub Registry with zero components.json setup: npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button. Everything is documented in one unified Installation guide.` },
   { q: "Does it work with Next.js, Vite and Remix?", a: "Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind." },
   { q: "Is there a dark mode?", a: "Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette." },
-  { q: "Is it accessible?", a: "Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },
-  { q: "Is it made for games?", a: "Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, a HUD minimap, a shop, perks and a skill tree, and (new in 0.7) a quest log, achievements, daily rewards, farm plots, growth timers, a day clock, dialogue, a reward chest, a pause menu, crafting, delivery orders and a leaderboard. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS)." },
+  { q: "Is it accessible?", a: "2D components are built on Radix UI primitives with keyboard support and ARIA; 3D / VR / AR Spatial controls pair with SpatialA11yMirror for keyboard and screen-reader access. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },
+  { q: "Is it made for games and simulations?", a: "Yes. It ships a built-in Game Kit (GameShell with desktop/mobile layers and LIFO Escape focus return, inventory, item info, character sheet, collection gallery, collectible cards, world map, minimap, shop, perks, skill tree, buffs, quest log, achievements, daily rewards, farm plots, growth timers, day clock, dialogue, reward chest, pause menu, crafting, delivery orders, leaderboard), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart, SelectionProvider), procedural Web Audio sound, and 3D / VR / AR Spatial controls. Plain data in, events out. Tokens and class names also map to Unity UI Toolkit (USS)." },
 ];
 
 function MiniTable() {
@@ -193,19 +194,19 @@ export function Home() {
     <div className="home">
       <section className="home-hero">
         <div className="home-hero__copy">
-          <Link to="/docs/game-ui" className="home-pill">
-            <Badge variant="primary">New</Badge> 0.7: quests, farming, crafting, dialogue →
+          <Link to="/docs/spatial" className="home-pill">
+            <Badge variant="primary">New</Badge> Cozy Spatial (3D / VR / AR), Game Kit &amp; UI Sound →
           </Link>
-          <h1 className="home-title">Cozy components you can press.</h1>
+          <h1 className="home-title">Cozy UI you can press — in 2D,{"\u00A0"}3D, VR{"\u00A0"}&amp;{"\u00A0"}AR.</h1>
           <p className="home-lead">
-            Chunky 3D React components for shadcn/ui. Every button, card and inventory slot has a face, a wall and a little
-            squash, so your app or your game feels like a toy people want to touch.
+            Chunky, toy-like React components for shadcn/ui, web games, simulations and spatial worlds. Every button,
+            card, gauge and 3D control has a face, a wall and a satisfying press — from desktop HUDs to WebGL, VR and AR.
           </p>
           <div className="home-cta">
             <Button asChild size="lg"><Link to="/docs/installation">Get started</Link></Button>
             <Button asChild size="lg" variant="outline"><a href="#install-with-ai">Install with AI</a></Button>
           </div>
-          <p className="home-meta">Free and MIT · {components.length} components · 5 palettes · Liquid Glass · React 18 and 19</p>
+          <p className="home-meta">Free &amp; MIT · {components.length} components · 3D / VR / AR Spatial · UI Sound · 5 palettes · Liquid Glass</p>
           <a className="home-ph" href="https://www.producthunt.com/posts/cozy-ui?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cozy-ui" target="_blank" rel="noopener noreferrer" aria-label="Cozy UI on Product Hunt">
             <img className="home-ph__light" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=light" alt="Cozy UI on Product Hunt" width={250} height={54} loading="lazy" />
             <img className="home-ph__dark" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=dark" alt="" width={250} height={54} loading="lazy" />
@@ -214,15 +215,58 @@ export function Home() {
         <HeroVideo />
       </section>
 
+      <section className="home-kit" aria-labelledby="spatial-spotlight">
+        <div className="home-kit__head">
+          <p className="home-kit__eyebrow">Cozy Spatial · 3D, VR &amp; AR</p>
+          <h2 id="spatial-spotlight" className="home-h2">Now in 3D, VR and AR too.</h2>
+          <p className="home-p">
+            Mount tactile Cozy controls directly onto objects in WebGL, WebXR VR and WebXR AR scenes via{" "}
+            <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> — sharing the exact same version, palettes and
+            callbacks while keeping 2D apps completely free of Three.js.
+          </p>
+          <div className="home-cta">
+            <Button asChild variant="reward"><Link to="/demos/pump-station">Try 3D / VR / AR Pump Station</Link></Button>
+            <Button asChild variant="outline"><Link to="/docs/spatial">Explore Cozy Spatial</Link></Button>
+            <Button asChild variant="ghost"><Link to="/docs/installation#spatial">Install Spatial</Link></Button>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>SpatialButton &amp; SpatialGauge</CardTitle>
+              <CardDescription>Physical 3D button meshes that depress along local -Z on press and spring-driven 3D beveled dials with threshold zones and oblique-readable text.</CardDescription>
+            </CardHeader>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>SpatialLabel &amp; SpatialPanel</CardTitle>
+              <CardDescription>High-DPI 3D anchor pills and sculpted Cozy boards mounted flush on machines or beside selected objects, with real geometric depth occlusion.</CardDescription>
+            </CardHeader>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Desktop 3D, VR &amp; AR input</CardTitle>
+              <CardDescription>One state machine handles mouse/touch orbit, WebXR VR controller rays, AR placement reticles, plus synchronized keyboard and screen-reader DOM mirrors.</CardDescription>
+            </CardHeader>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Synced 2D + 3D telemetry</CardTitle>
+              <CardDescription>Pair GameShell, SelectionProvider, Knob, Gauge, StatusIndicator, TimeSeriesChart and procedural Web Audio UI sound across 2D HUDs and 3D worlds.</CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      </section>
+
       <GameKit />
       <NewGameKit />
 
       <section className="home-points" aria-label="Why Cozy UI">
         {[
-          ["Feels physical", "Hover lifts, a press squashes into the wall, rewards bounce. Motion stops for people who ask for less."],
-          ["Ready for games", "Inventory, character sheet, item cards, a world map and a minimap. Plain data in, events out."],
-          ["Your brand, fast", "Five palettes, Liquid Glass and design tokens. Every text pair passes WCAG AA."],
-          ["Install your way", "npm, the shadcn registry, plain CSS for any stack, or one prompt for your AI agent."],
+          ["2D, 3D, VR & AR", "One tactile visual language from flat web pages to WebGL scenes, VR controller rays and AR placement — with zero Three.js cost in 2D apps."],
+          ["Ready for games & sims", "GameShell, inventory, cards, world map, shop, skill tree, Knob, Gauge, StatusIndicator, TimeSeriesChart and Web Audio UI sound. Plain data in, events out."],
+          ["Your brand, fast", "Five palettes, Liquid Glass, theme pack hooks and design tokens. Every text pair passes WCAG AA and motion stops under reduced motion."],
+          ["Install your way", "One unified install guide: npm, zero-config shadcn GitHub Registry, plain CSS for any stack, Unity USS, or one prompt for your AI agent."],
         ].map(([t, d]) => (
           <div key={t} className="home-point"><h2 className="home-point__title">{t}</h2><p className="home-point__text">{d}</p></div>
         ))}

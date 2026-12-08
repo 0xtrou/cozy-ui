@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { prerenderToNodeStream } from "react-dom/static";
 import { App } from "@/docs/App";
 
-export { pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS, components, blocks, demos, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource } from "@/docs/content";
+export { pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS, SPATIAL_SECTIONS, SPATIAL_COMPONENTS, components, blocks, demos, REGISTRY_NAMESPACE, REGISTRY_URL, example, exampleFile, loadUiSource, sourceFilePath } from "@/docs/content";
 export { faq } from "@/docs/pages/Home";
 export { default as tokens } from "@/tokens/tokens.json";
 

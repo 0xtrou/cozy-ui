@@ -38,12 +38,13 @@ export function GameUi() {
       <h1 className="doc-h1">Cozy Game Kit</h1>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Badge variant="default">Game Kit</Badge>
-        <Badge variant="outline">{kit.length} components · {blocks.length} full screens</Badge>
+        <Badge variant="outline">{kit.length} 2D components · {blocks.length} full screens · 3D / VR / AR Spatial ready</Badge>
       </div>
       <p className="doc-lead">
-        Ready-made screens and HUD widgets for web games and simulations — separate from the core UI primitives.
-        Start with <Link to="/docs/components/game-shell">Game Shell</Link> for desktop and mobile layers, then drop in
-        inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more.
+        Ready-made screens and HUD widgets for 2D web games, simulations, and 3D / VR / AR worlds — separate from the core UI primitives.
+        Start with <Link to="/docs/components/game-shell">Game Shell</Link> for desktop and mobile layers, drop in
+        inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more, or mount matching 3D controls directly in WebGL, VR and AR scenes with{" "}
+        <Link to="/docs/spatial">Cozy Spatial</Link>.
         Plain data in, events out, so they fit React state, a store, a server or an ECS.
       </p>
 
@@ -107,10 +108,13 @@ export function GameUi() {
       </div>
 
       <h2 className="doc-h2" id="install">Install</h2>
-      <p className="doc-p">With npm, everything is in one package:</p>
+      <p className="doc-p">
+        With npm, the entire Game Kit, simulation controls and UI sound ship in one package (see the full{" "}
+        <Link to="/docs/installation">Installation guide</Link> for 3D / VR / AR Spatial setup, styles and palettes):
+      </p>
       <CodeBlock title="Terminal" code={`npm install @0xtrou/cozy-ui`} />
       <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/fonts.css"\nimport "@0xtrou/cozy-ui/styles.css"\nimport { GameShell, Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
-      <p className="doc-p mt-4">Or copy the source into your project with the shadcn CLI and change anything:</p>
+      <p className="doc-p mt-4">Or copy the source directly from the shadcn GitHub Registry and customise anything:</p>
       <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "game-shell", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock", "quest-log", "achievements", "daily-reward"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
 
       <h2 className="doc-h2" id="data">Data in, events out</h2>
@@ -226,9 +230,13 @@ useRegionChange(world.regions, world.player, (r) => r && toast(\`Entering \${r.n
         <li>Tilt, foil, map glide and other motion turn off for people who ask for reduced motion.</li>
       </ul>
 
-      <h2 className="doc-h2" id="engines">Game engines</h2>
+      <h2 className="doc-h2" id="engines">2D, 3D, VR, AR &amp; game engines</h2>
       <p className="doc-p">
-        For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas.
+        For 2D web games (React, Phaser or PixiJS with a React overlay) mount Game Kit components inside{" "}
+        <Link to="/docs/components/game-shell">GameShell</Link> over your canvas. For 3D, VR and AR worlds (Three.js,
+        React Three Fiber and WebXR), pair your 2D HUD with in-world 3D controls from{" "}
+        <Link to="/docs/spatial">Cozy Spatial</Link> (<code className="doc-inline">@0xtrou/cozy-ui/spatial</code>) — see them running together in the{" "}
+        <Link to="/demos/pump-station">Pump Station (3D / VR / AR)</Link> playground.
         For Unity, the same tokens and class names map to UI Toolkit: see the <Link to="/docs/unity">Unity guide</Link>.
       </p>
     </article>

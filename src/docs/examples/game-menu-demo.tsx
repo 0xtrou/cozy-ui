@@ -18,7 +18,7 @@ const SETTINGS: GameSetting[] = [
   { id: "mute", section: "Sound", label: "Mute when unfocused", type: "switch" },
   { id: "quality", section: "Graphics", label: "Quality", type: "segmented", options: [{ value: "low", label: "Low" }, { value: "mid", label: "Medium" }, { value: "high", label: "High" }] },
   { id: "shake", section: "Graphics", label: "Screen shake", description: "Turn off if it makes you dizzy.", type: "switch" },
-  { id: "lang", section: "Game", label: "Language", type: "select", options: [{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }, { value: "ja", label: "日本語" }] },
+  { id: "lang", section: "Game", label: "Language", type: "select", options: [{ value: "en", label: "English" }, { value: "fr", label: "Français" }, { value: "ja", label: "日本語" }] },
   { id: "hints", section: "Game", label: "Show hints", type: "switch" },
 ];
 

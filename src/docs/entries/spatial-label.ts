@@ -1,0 +1,55 @@
+import type { ComponentDoc } from "../content";
+
+export const doc: ComponentDoc = {
+  slug: "spatial-label",
+  title: "Spatial Label",
+  file: "spatial-label",
+  extraFiles: ["spatial/theme.ts"],
+  dependencies: ["three", "@react-three/fiber"],
+  description:
+    "High-DPI 3D Cozy anchor pill pinned to objects in WebGL, VR and AR scenes. Supports camera billboarding or fixed orientation, deterministic occlusion rules (hide, fade or depth) when geometry blocks the view, status tones and click selection.",
+  examples: [
+    {
+      id: "spatial-label-demo",
+      description:
+        "Switch between Camera billboard and Fixed angle, compare Hide / Fade / Depth occlusion, and orbit behind the center block to see occluded labels react.",
+    },
+  ],
+  usage: `import { Canvas } from "@react-three/fiber"
+import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
+
+<Canvas camera={{ position: [0.6, 0.9, 2.5], fov: 40 }}>
+  {/* Mark solid scene meshes with userData.spatialOccluder for hide/fade occlusion */}
+  <mesh position={[0, 0.45, 0]} userData={{ spatialOccluder: true }}>
+    <boxGeometry args={[1, 0.9, 0.6]} />
+    <meshStandardMaterial color="#c9a979" />
+  </mesh>
+
+  <SpatialLabel
+    text="V-102"
+    subtitle="5.8 bar · Open"
+    position={[0, 0.8, 0.45]}
+    facing="camera"
+    occlusion="hide"
+    tone="reward"
+    selected={selectedId === "V-102"}
+    onSelect={() => setSelectedId("V-102")}
+  />
+  <SpatialOrbitControls />
+</Canvas>`,
+  props: [
+    { name: "text", type: "string", default: "", description: "Primary label text rendered on the Cozy pill." },
+    { name: "subtitle", type: "string", default: "", description: "Optional second line for status, value or unit telemetry." },
+    { name: "position / rotation", type: "[number, number, number]", default: "[0, 0, 0]", description: "3D anchor position and fixed-mode Euler rotation." },
+    { name: "facing", type: '"camera" | "fixed"', default: '"camera"', description: "Billboard toward the active camera or stay locked to rotation." },
+    { name: "occlusion", type: '"depth" | "hide" | "fade"', default: '"hide"', description: "Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity." },
+    { name: "tone", type: '"surface" | "primary" | "reward" | "success" | "danger" | "info"', default: '"surface"', description: "Status dot and selected border accent tone from the active Cozy palette." },
+    { name: "selected", type: "boolean", default: "false", description: "Emphasises the pill outline with the tone accent colour." },
+    { name: "width / height", type: "number", default: "0.54 / auto", description: "Physical pill size in scene units (height auto-sizes for subtitle)." },
+    { name: "onSelect", type: "() => void", default: "", description: "Called when the user clicks or taps the 3D label." },
+  ],
+  notes: [
+    "Set `userData={{ spatialOccluder: true }}` on machine housings or walls so `occlusion=\"hide\"` and `occlusion=\"fade\"` raycast cleanly against them.",
+    "Colors read from `--cz-*` CSS variables and update automatically across all five Cozy palettes including Lantern dark.",
+  ],
+};
