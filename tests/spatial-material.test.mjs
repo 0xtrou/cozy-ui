@@ -1,14 +1,22 @@
 // Unit tests for Cozy Spatial Liquid Glass material resolution and colour math.
 // Run: pnpm test
+// Imports only the dependency-free src/spatial/material.ts: .github/workflows/pr.yml runs this suite without node_modules.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   colorWithAlpha,
   computeSpatialGlassSwatch,
   mixHexColors,
-  readCozySpatialColors,
   resolveSpatialMaterial,
-} from "../src/spatial/theme.ts";
+  SPATIAL_FALLBACK_COLORS,
+} from "../src/spatial/material.ts";
+
+test("material.ts stays dependency-free so the PR template job can run the suite without node_modules", () => {
+  const source = readFileSync(new URL("../src/spatial/material.ts", import.meta.url), "utf8");
+  const imports = [...source.matchAll(/^\s*import\s[^;]*?from\s+["']([^"']+)["']/gm)].map((m) => m[1]);
+  assert.deepEqual(imports, []);
+});
 
 test("resolveSpatialMaterial honors override > context > DOM and reducedTransparency fallback", () => {
   assert.deepEqual(resolveSpatialMaterial({}), {
@@ -49,7 +57,8 @@ test("mixHexColors and colorWithAlpha produce exact sRGB blends", () => {
 
 test("computeSpatialGlassSwatch deepens prominent light-scheme glass tints and dims dark-scheme surfaces", () => {
   const light = {
-    ...readCozySpatialColors(null, "glass"),
+    ...SPATIAL_FALLBACK_COLORS,
+    material: "glass",
     scheme: "light",
     reducedTransparency: false,
     isGlass: true,

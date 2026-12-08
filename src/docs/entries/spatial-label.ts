@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-label",
   title: "Spatial Label",
   file: "spatial-label",
-  extraFiles: ["spatial/theme.ts"],
+  extraFiles: ["spatial/material.ts", "spatial/theme.ts"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "High-DPI 3D Cozy anchor pill pinned to objects in WebGL, VR and AR scenes. Supports camera billboarding or fixed orientation, deterministic occlusion rules (hide, fade or depth) when geometry blocks the view, status tones and click selection.",
