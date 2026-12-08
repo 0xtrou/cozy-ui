@@ -10,7 +10,7 @@ export function Footer() {
           Built with shadcn/ui, Radix UI and Tailwind CSS. Source on <a href={SITE.repo} rel="noopener">GitHub</a>, released under the{" "}
           <a href={`${SITE.repo}/blob/main/LICENSE`} rel="noopener">MIT license</a>.
         </p>
-        <p className="m-0"><Link to="/docs/installation">Install</Link> · <Link to="/docs/components/button">Components</Link> · <a href={`${SITE.url}/llms.txt`}>llms.txt</a> · <BrandCta compact /></p>
+        <p className="m-0"><Link to="/docs/installation">Install</Link> · <Link to="/docs/components/button">Components</Link> · <Link to="/docs/spatial">3D / VR / AR</Link> · <Link to="/playground">Playground</Link> · <a href="https://github.com/Cozy-UI-Framework/awesome-cozy-ui" rel="noopener">Awesome</a> · <a href={`${SITE.url}/llms.txt`}>llms.txt</a> · <BrandCta compact /></p>
       </div>
     </footer>
   );

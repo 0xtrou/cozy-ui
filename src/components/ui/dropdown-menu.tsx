@@ -6,7 +6,7 @@ import { CheckGlyph, SearchGlyph } from "./glyphs";
 /* ---------- Full-text search ----------
    Put <DropdownMenuSearch /> first in the content. Items whose text (plus their
    `keywords`) does not contain every typed word are left out; matching ignores
-   case and accents (Vietnamese "Đà Lạt" matches "da lat"). Labels and
+   case and accents (for example "Café" matches "cafe"). Labels and
    separators hide while a query is typed. */
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();

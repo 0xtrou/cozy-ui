@@ -1,26 +1,29 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { REGISTRY_NAMESPACE } from "../content";
 import { CodeBlock } from "../site/CodeBlock";
 import { Link } from "../site/router";
 
 const SPATIAL_COMPONENTS = [
   {
+    slug: "spatial-button",
     name: "SpatialButton",
     what: "3D Cozy plastic button mesh + dedicated hit area that depresses physically along its local -Z axis on press, with hover/focus rim, pending 3D spinner, disabled state and optional CozySound click.",
     props: "label, variant, position, rotation, travel, pending, disabled, onPress",
   },
   {
+    slug: "spatial-label",
     name: "SpatialLabel",
     what: "High-DPI 3D anchor pill that either faces the camera (billboard) or keeps a fixed angle, with occlusion rules (depth, hide or fade) when scene geometry blocks the view.",
     props: "text, subtitle, position, facing, occlusion, selected, tone",
   },
   {
+    slug: "spatial-panel",
     name: "SpatialPanel",
     what: "Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.",
     props: "title, subtitle, metrics, size, anchor, facing, open, onClose",
   },
   {
+    slug: "spatial-gauge",
     name: "SpatialGauge",
     what: "3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.",
     props: "label, value, min, max, unit, zones, position, radius",
@@ -36,15 +39,15 @@ export function Spatial() {
         <Badge variant="outline">React Three Fiber + WebXR · Shared system version</Badge>
       </div>
       <p className="doc-lead">
-        3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped under{" "}
-        <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> with shared versioning and zero Three.js footprint
+        3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside{" "}
+        <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> with shared system versioning and zero Three.js footprint
         for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a
         synchronized keyboard/screen-reader DOM mirror.
       </p>
 
       <div className="my-5 flex flex-wrap items-center gap-3 rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface)] p-5 shadow-md">
         <div className="min-w-[220px] flex-1">
-          <div className="text-base font-bold text-[var(--cz-text)]">Interactive Pump Station Demo</div>
+          <div className="text-base font-bold text-[var(--cz-text)]">Interactive Pump Station Playground</div>
           <p className="m-0 mt-1 text-sm text-[var(--cz-text-muted)]">
             Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2D time-series chart update
             together, orbit behind the pump for real occlusion, and switch between Desktop 3D, VR and AR placement.
@@ -52,7 +55,7 @@ export function Spatial() {
         </div>
         <Button asChild variant="reward">
           <Link to="/demos/pump-station" style={{ textDecoration: "none" }}>
-            Open Pump Station Demo →
+            Open Pump Station →
           </Link>
         </Button>
       </div>
@@ -60,7 +63,12 @@ export function Spatial() {
       <h2 className="doc-h2" id="components">Spatial controls</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {SPATIAL_COMPONENTS.map((item) => (
-          <div key={item.name} className="cz-card" style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)" }}>
+          <Link
+            key={item.name}
+            to={`/docs/components/${item.slug}`}
+            className="cz-card cz-card--interactive"
+            style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)", textDecoration: "none" }}
+          >
             <div className="flex items-center justify-between gap-2">
               <strong className="text-[var(--cz-text)]">{item.name}</strong>
               <Badge variant="outline">3D / XR</Badge>
@@ -71,7 +79,7 @@ export function Spatial() {
                 <code key={p} className="doc-inline text-[11px]">{p}</code>
               ))}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -105,15 +113,12 @@ export function Spatial() {
         </table>
       </div>
 
-      <h2 className="doc-h2" id="install">Install</h2>
+      <h2 className="doc-h2" id="usage">Usage</h2>
       <p className="doc-p">
-        Cozy Spatial ships inside <code className="doc-inline">@0xtrou/cozy-ui</code> under the{" "}
-        <code className="doc-inline">/spatial</code> subpath, keeping 2D apps completely free of Three.js:
+        For npm and shadcn GitHub Registry setup steps, see the unified{" "}
+        <Link to="/docs/installation#spatial">Installation guide</Link>. Once installed, mount spatial controls directly inside your React Three Fiber{" "}
+        <code className="doc-inline">&lt;Canvas&gt;</code>:
       </p>
-      <CodeBlock
-        title="Terminal"
-        code={`npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr\n# or copy the source via the shadcn GitHub Registry\nnpx shadcn@latest add ${REGISTRY_NAMESPACE}/spatial-button ${REGISTRY_NAMESPACE}/spatial-gauge ${REGISTRY_NAMESPACE}/spatial-label ${REGISTRY_NAMESPACE}/spatial-panel`}
-      />
       <CodeBlock
         title="PumpControls.tsx"
         code={`import { Canvas } from "@react-three/fiber"

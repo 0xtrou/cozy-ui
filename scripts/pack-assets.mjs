@@ -11,7 +11,7 @@ mkdirSync(join(dist, "fonts"), { recursive: true });
 copyFileSync(join(root, "public/r/cozy.css"), join(dist, "cozy.css"));
 copyFileSync(join(root, "src/tokens/tokens.json"), join(dist, "tokens.json"));
 for (const f of ["Nunito-Regular.woff2", "Nunito-ExtraLight.woff2", "OFL.txt"]) copyFileSync(join(root, "src/fonts", f), join(dist, "fonts", f));
-writeFileSync(join(dist, "fonts.css"), `/* Nunito (SIL OFL 1.1, fonts/OFL.txt), Latin + Vietnamese subset, for Cozy UI. */
+writeFileSync(join(dist, "fonts.css"), `/* Nunito (SIL OFL 1.1, fonts/OFL.txt), Latin & Latin Extended subset, for Cozy UI. */
 @font-face { font-family: "Nunito"; src: url("./fonts/Nunito-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("./fonts/Nunito-ExtraLight.woff2") format("woff2"); font-weight: 200; font-display: swap; }
 `);

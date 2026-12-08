@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Cozy 3D components for shadcn/ui: chunky, toy-like React components with five palettes, springy motion and a full data table. Radix UI + Tailwind CSS v4.",
+  "description": "Cozy 2D, 3D, VR & AR components for React and shadcn/ui: tactile toy-like UI, built-in Game Kit, simulation controls, procedural Web Audio UI sound, Cozy Spatial on React Three Fiber + WebXR, five palettes and Liquid Glass.",
   "license": "MIT",
   "homepage": "https://framework.solo.engineer/cozy-ui/",
   "repository": {
@@ -19,8 +19,14 @@
     "tailwindcss",
     "design-system",
     "3d",
+    "vr",
+    "ar",
+    "webxr",
+    "spatial-ui",
+    "react-three-fiber",
     "cozy",
     "game-ui",
+    "simulation-ui",
     "data-table",
     "ui-kit"
   ],

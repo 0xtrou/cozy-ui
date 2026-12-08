@@ -26,10 +26,16 @@ import { doc as knobDoc } from "./entries/knob";
 import { doc as gaugeDoc } from "./entries/gauge";
 import { doc as status_indicatorDoc } from "./entries/status-indicator";
 import { doc as time_series_chartDoc } from "./entries/time-series-chart";
+import { doc as spatial_buttonDoc } from "./entries/spatial-button";
+import { doc as spatial_labelDoc } from "./entries/spatial-label";
+import { doc as spatial_panelDoc } from "./entries/spatial-panel";
+import { doc as spatial_gaugeDoc } from "./entries/spatial-gauge";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
 const uiSources = import.meta.glob<string>("../components/ui/*.tsx", { query: "?raw", import: "default" });
+const spatialComponentSources = import.meta.glob<string>("../spatial/components/*.tsx", { query: "?raw", import: "default" });
+const spatialCoreSources = import.meta.glob<string>("../spatial/*.{ts,tsx}", { query: "?raw", import: "default" });
 
 export type Example = {
   id: string;
@@ -65,7 +71,22 @@ export function example(id: string, title?: string, description?: string): Examp
 }
 /** Source file of an example, as the build manifest names it (used to preload a page's chunks). */
 export const exampleFile = (id: string) => `src/docs/examples/${id}.tsx`;
-export const loadUiSource = async (file: string) => ((await uiSources[`../components/ui/${file}.tsx`]?.()) ?? "").trim();
+
+/** Target path shown in Manual install instructions and Markdown twins. */
+export function sourceFilePath(file: string): string {
+  if (file.startsWith("spatial/")) return file;
+  if (file.startsWith("spatial-")) return `spatial/components/${file}.tsx`;
+  return `components/ui/${file}.tsx`;
+}
+
+export const loadUiSource = async (file: string) => {
+  const loader = file.startsWith("spatial/")
+    ? spatialCoreSources[`../${file}`]
+    : file.startsWith("spatial-")
+      ? spatialComponentSources[`../spatial/components/${file}.tsx`]
+      : uiSources[`../components/ui/${file}.tsx`];
+  return ((await loader?.()) ?? "").trim();
+};
 
 export const components: ComponentDoc[] = [
   {
@@ -485,6 +506,7 @@ const columns: ColumnDef<Plot>[] = [
   plot_gridDoc, growth_timerDoc, day_clockDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
   knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
+  spatial_buttonDoc, spatial_labelDoc, spatial_panelDoc, spatial_gaugeDoc,
 ];
 
 export const demos = [
@@ -500,9 +522,9 @@ export const SITE = {
   name: "Cozy UI",
   url: "https://framework.solo.engineer/cozy-ui",
   repo: "https://github.com/Cozy-UI-Framework/cozy-ui",
-  tagline: "Cozy 3D components for shadcn/ui",
+  tagline: "Cozy 2D, 3D, VR & AR components for React and shadcn/ui",
   description:
-    `Cozy UI is an open-source (MIT) set of ${components.length} chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.`,
+    `Cozy UI is an open-source (MIT) UI kit of ${components.length} chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.`,
 };
 
 export type Group = "Getting started" | "Components" | "Playground" | "Demos" | "Blocks";
@@ -513,16 +535,16 @@ const gs = (slug: string, title: string, description: string): Page => ({
 });
 
 export const pages: Page[] = [
-  gs("introduction", "Introduction", "What Cozy UI is, how it is built and what you get: 3D blocks, five palettes, motion and a shadcn registry."),
-  gs("installation", "Installation", "Install Cozy UI your way: npm package for React, the shadcn registry, plain CSS for any stack, an MCP server for AI assistants, Unity and design tokens."),
+  gs("introduction", "Introduction", "What Cozy UI is and how it is built: tactile 2D components, Game Kit, simulation controls, procedural Web Audio sound, and 3D / VR / AR Cozy Spatial."),
+  gs("installation", "Installation", "One installation guide for every Cozy UI surface: npm package, shadcn GitHub Registry, Cozy Spatial (3D / VR / AR), GameShell & simulation controls, UI sound, plain CSS, MCP server, Unity and design tokens."),
   gs("palettes", "Palettes", "Five colour palettes (Village, Meadow, Lotus, River, Lantern dark) on one set of colour roles. Switch with one attribute."),
   gs("materials", "Materials", "Two materials for every block: soft plastic and glass. Glass keeps the 3D wall and press with a clear, candy-like face, in every palette."),
   gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
   gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
   gs("sound", "UI Sound & Theme Packs", "Optional procedural Web Audio tactile cues (press, panel, drag/drop, tick, success, error) with mute, volume, per-cue overrides and theme pack hooks."),
   gs("spatial", "Cozy Spatial (3D / VR / AR)", "3D Cozy UI components on React Three Fiber + WebXR (@0xtrou/cozy-ui/spatial): SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge, shared Desktop/VR/AR input and accessible DOM mirrors."),
-  gs("game-ui", "Game Kit", "Dedicated Game Kit showcase: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard. Plain data in, events out."),
-  gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
+  gs("game-ui", "Game Kit", "Dedicated Game Kit showcase for 2D, 3D, VR and AR games: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard."),
+  gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with 2D, Game Kit, simulation, sound and 3D / VR / AR Spatial docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
   { slug: "playground", path: "/playground", title: "Playground", group: "Playground", description: "Interactive Cozy UI Playground: playable 2D games, 3D / VR / AR Pump Station simulation, and full-screen game blocks with live source and fullscreen mode." },
   ...components.map((c) => ({ slug: c.slug, title: c.title, group: "Components" as const, description: c.description, path: `/docs/components/${c.slug}` })),
@@ -554,6 +576,12 @@ export const GAME_SECTIONS: [string, string[]][] = [
 ];
 export const GAME_COMPONENTS = GAME_SECTIONS.flatMap(([, slugs]) => slugs);
 
+/** Cozy Spatial (3D / VR / AR) controls, shown under the Spatial sidebar group. */
+export const SPATIAL_SECTIONS: [string, string[]][] = [
+  ["Components", ["spatial-button", "spatial-label", "spatial-panel", "spatial-gauge"]],
+];
+export const SPATIAL_COMPONENTS = SPATIAL_SECTIONS.flatMap(([, slugs]) => slugs);
+
 /** The docs sidebar: top-level groups, each with optional sub-sections of page paths. */
 export type NavGroup = { title: string; sections: { title?: string; paths: string[] }[] };
 const cpath = (slug: string) => `/docs/components/${slug}`;
@@ -573,6 +601,7 @@ export const NAV: NavGroup[] = [
     title: "Spatial (3D / VR / AR)",
     sections: [
       { paths: ["/docs/spatial"] },
+      ...SPATIAL_SECTIONS.map(([title, slugs]) => ({ title, paths: slugs.map(cpath) })),
       { title: "Playground", paths: ["/demos/pump-station"] },
     ],
   },
@@ -587,7 +616,7 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
-export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = ["spatial-button", "spatial-label", "spatial-panel", "spatial-gauge", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

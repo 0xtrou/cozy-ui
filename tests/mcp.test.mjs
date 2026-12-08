@@ -29,10 +29,23 @@ test("MCP data.json exports are valid identifiers and not truncated", () => {
     for (const ty of c.types ?? []) {
       assert.match(ty, IDENT, `${c.slug} has invalid type identifier: "${ty}"`);
     }
-    const npmLine = c.markdown.match(/npm: `import \{ ([^}]+) \} from "@0xtrou\/cozy-ui"`/);
+    const npmLine = c.markdown.match(/npm: `import \{ ([^}]+) \} from "@0xtrou\/cozy-ui(?:\/spatial)?"`/);
     assert.ok(npmLine, `${c.slug} markdown missing npm import line`);
+    if (c.slug.startsWith("spatial-")) {
+      assert.ok(c.markdown.includes('from "@0xtrou/cozy-ui/spatial"'), `${c.slug} must import from @0xtrou/cozy-ui/spatial`);
+      assert.equal(c.subpath, "/spatial", `${c.slug} missing subpath=/spatial`);
+    }
     assert.ok(!npmLine[1].includes(" as "), `${c.slug} markdown contains aliased import: ${npmLine[1]}`);
     assert.ok(c.markdown.includes("@0xtrou/cozy-ui/fonts.css"), `${c.slug} markdown missing fonts.css`);
+  }
+
+  for (const [slug, sym] of [
+    ["spatial-button", "SpatialButton"],
+    ["spatial-label", "SpatialLabel"],
+    ["spatial-panel", "SpatialPanel"],
+    ["spatial-gauge", "SpatialGauge"],
+  ]) {
+    assert.ok(bySlug.get(slug)?.exports.includes(sym), `${slug} missing ${sym}`);
   }
 
   for (const name of ["DialogTitle", "DialogTrigger"]) {
@@ -139,6 +152,9 @@ test("MCP stdio server tools, resources, lookup, search and error semantics", { 
       ["Cozy-UI-Framework/cozy-ui/plot-grid#v0.7.2", "# Plot Grid"],
       ["0xtrou/cozy-ui/plot-grid", "# Plot Grid"],
       ["cozy-ui://components/plot-grid.md", "# Plot Grid"],
+      ["SpatialButton", "# Spatial Button"],
+      ["spatial-gauge", "# Spatial Gauge"],
+      ["Cozy-UI-Framework/cozy-ui/spatial-panel", "# Spatial Panel"],
     ]) {
       const r = await rpc("tools/call", { name: "get_component", arguments: { name: input } });
       assert.notEqual(r.result.isError, true, `get_component(${input}) errored`);
@@ -196,6 +212,11 @@ test("MCP stdio server tools, resources, lookup, search and error semantics", { 
     assert.equal(dedupeShadcn.match(/Cozy-UI-Framework\/cozy-ui\/sonner/g).length, 1);
     assert.ok(dedupeShadcn.includes("Cozy-UI-Framework/cozy-ui/cozy-theme"), "shadcn install starts from cozy-theme");
     assert.ok(!dedupeShadcn.includes('"registries"'), "shadcn install needs no components.json registries entry");
+
+    const spatialNpm = (await rpc("tools/call", { name: "get_install_command", arguments: { components: ["SpatialButton", "button"], method: "npm" } })).result.content[0].text;
+    assert.ok(spatialNpm.includes("three @react-three/fiber @react-three/xr"), "spatial npm install includes 3D/XR peers");
+    assert.ok(spatialNpm.includes('import { Button } from "@0xtrou/cozy-ui";'));
+    assert.ok(spatialNpm.includes('import { SpatialButton } from "@0xtrou/cozy-ui/spatial";'));
 
     const badInstall = await rpc("tools/call", { name: "get_install_command", arguments: { components: ["nope"] } });
     assert.equal(badInstall.result.isError, true);

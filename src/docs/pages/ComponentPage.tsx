@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type ComponentDoc, example, loadUiSource, REGISTRY_NAMESPACE } from "../content";
+import { type ComponentDoc, example, loadUiSource, REGISTRY_NAMESPACE, sourceFilePath } from "../content";
 import { CodeBlock } from "../site/CodeBlock";
 import { CopyMarkdown } from "../site/CopyMarkdown";
 import { Preview, renderInline } from "../site/Preview";
@@ -17,6 +17,8 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
     }
   }, [install, doc, sources]);
   const deps = doc.dependencies.length ? `npm install ${doc.dependencies.join(" ")}` : "";
+  const isSpatial = doc.slug.startsWith("spatial-");
+  const mainTarget = sourceFilePath(doc.file);
   return (
     <article>
       <h1 className="doc-h1">{doc.title}</h1>
@@ -30,21 +32,33 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
         <button type="button" role="tab" aria-selected={install === "manual"} className="doc-seg__btn" onClick={() => setInstall("manual")}>Manual</button>
       </div>
       {install === "cli" ? (
-        <CodeBlock code={`npx shadcn@latest add ${REGISTRY_NAMESPACE}/${doc.file}`} />
+        <>
+          <CodeBlock code={`npx shadcn@latest add ${REGISTRY_NAMESPACE}/${doc.file}`} />
+          {isSpatial && (
+            <p className="doc-p mt-3">
+              Or import from the npm subpath <code className="doc-inline">@0xtrou/cozy-ui/spatial</code> alongside{" "}
+              <code className="doc-inline">three</code>, <code className="doc-inline">@react-three/fiber</code> and{" "}
+              <code className="doc-inline">@react-three/xr</code> — see <Link to="/docs/installation#spatial">Installation</Link>.
+            </p>
+          )}
+        </>
       ) : (
         <ol className="grid gap-3">
           {deps && <li>Install the dependencies:<CodeBlock className="mt-2" code={deps} /></li>}
           <li>Make sure <code className="doc-inline">cozy.css</code> is imported (see <Link to="/docs/installation">Installation</Link>).</li>
           <li>
-            Copy this into <code className="doc-inline">components/ui/{doc.file}.tsx</code>:
-            <CodeBlock className="mt-2" code={sources[doc.file] ?? "// Loading…"} title={`components/ui/${doc.file}.tsx`} maxHeight={420} />
+            Copy this into <code className="doc-inline">{mainTarget}</code>:
+            <CodeBlock className="mt-2" code={sources[doc.file] ?? "// Loading…"} title={mainTarget} maxHeight={420} />
           </li>
-          {doc.extraFiles?.map((f) => (
-            <li key={f}>
-              And <code className="doc-inline">components/ui/{f}.tsx</code>:
-              <CodeBlock className="mt-2" code={sources[f] ?? "// Loading…"} title={`components/ui/${f}.tsx`} maxHeight={320} />
-            </li>
-          ))}
+          {doc.extraFiles?.map((f) => {
+            const target = sourceFilePath(f);
+            return (
+              <li key={f}>
+                And <code className="doc-inline">{target}</code>:
+                <CodeBlock className="mt-2" code={sources[f] ?? "// Loading…"} title={target} maxHeight={320} />
+              </li>
+            );
+          })}
         </ol>
       )}
 
@@ -58,7 +72,11 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
       {doc.props && (
         <>
           <h2 className="doc-h2" id="api">API</h2>
-          <p className="doc-p">Everything else is passed through to the underlying element or Radix primitive.</p>
+          <p className="doc-p">
+            {isSpatial
+              ? "Colors read live from the active Cozy palette tokens (--cz-*), and motion stops automatically under prefers-reduced-motion."
+              : "Everything else is passed through to the underlying element or Radix primitive."}
+          </p>
           <PropsTable props={doc.props} />
         </>
       )}

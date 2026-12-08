@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   description: "A ranking with a podium for the top three, rows for the rest, rank changes, and the current player highlighted. When the player's row is out of view (or not in the list at all) it is pinned to the bottom. Period tabs, skeleton rows while loading and a load more button are built in.",
   examples: [
     { id: "leaderboard-demo", description: "Today / Week / All time. In Week the player is 12th and the list scrolls, so their row stays pinned until it comes into view. In All time they are rank 1,284, outside the list, passed as `currentPlayer`. Switching tabs shows skeleton rows; Load more adds six." },
-    { id: "leaderboard-custom", title: "No podium, custom score, loading", description: "`podium={false}`, a `formatScore` with units, Vietnamese `labels`, and the `loading` state with only skeleton rows." },
+    { id: "leaderboard-custom", title: "No podium, custom score, loading", description: "`podium={false}`, a `formatScore` with units, localized `labels`, and the `loading` state with only skeleton rows." },
   ],
   usage: `import { Leaderboard, type LeaderboardEntry } from "@/components/ui/leaderboard"\n\nconst entries: LeaderboardEntry[] = [\n  { id: "mai", rank: 1, name: "Mai", avatar: <CatFace />, score: 52_400, delta: 2, subtitle: "Level 28" },\n  { id: "bao", rank: 2, name: "Uncle Bao", score: 48_900, delta: -1 },\n  // ...\n]\n\n<Leaderboard\n  entries={entries}\n  currentPlayerId="me"\n  periods={[{ id: "day", label: "Today" }, { id: "week", label: "Week" }, { id: "all", label: "All time" }]}\n  period={period}\n  onPeriodChange={setPeriod}\n  onSelect={(entry) => openProfile(entry.id)}\n/>`,
   props: [

@@ -1,6 +1,6 @@
 # @0xtrou/cozy-ui
 
-**Cozy 3D components for React.** Chunky, toy-like controls you can press: a plastic face, a solid wall and a soft shadow, springy motion and five palettes. 54 components on Radix UI, including a full Data Table and game UI (Inventory, Item Info, Character Info, Gallery, Item Card, Game Map, Shop, Currency Bar, Purchase Dialog, Perk Picker, Skill Tree, Buff Bar, Quest Log, Achievements, Daily Reward, Plot Grid, Growth Timer, Day Clock, Dialogue Box, Reward Reveal, Game Menu, Crafting, Order Board, Leaderboard). Works with or without Tailwind.
+**Cozy 2D, 3D, VR & AR components for React.** Chunky, toy-like controls you can press: a plastic face, a solid wall and a soft shadow, springy motion, procedural Web Audio UI sound, five palettes and Liquid Glass. 63 React components — core UI on Radix UI, a full Data Table, simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart, SelectionProvider), a built-in Game Kit (GameShell, Inventory, Item Info, Character Info, Gallery, Item Card, Game Map, Shop, Currency Bar, Purchase Dialog, Perk Picker, Skill Tree, Buff Bar, Quest Log, Achievements, Daily Reward, Plot Grid, Growth Timer, Day Clock, Dialogue Box, Reward Reveal, Game Menu, Crafting, Order Board, Leaderboard), and **Cozy Spatial** (`@0xtrou/cozy-ui/spatial`: SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge) for 3D, VR and AR scenes on React Three Fiber and WebXR. Works with or without Tailwind.
 
 <p align="center">
   <a href="https://www.producthunt.com/posts/cozy-ui?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-cozy-ui" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345855&theme=light" alt="Cozy UI on Product Hunt" width="250" height="54" /></a>
@@ -13,7 +13,7 @@ Paste this prompt into Claude Code, Cursor or GitHub Copilot. The agent detects 
 
 <!-- agent-prompt:start -->
 ```text
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://framework.solo.engineer/cozy-ui/ (plain text: https://framework.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web games, simulations, and 3D / VR / AR scenes (Cozy Spatial), with shadcn/ui component APIs, built on Radix UI. Docs: https://framework.solo.engineer/cozy-ui/ (plain text: https://framework.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -31,7 +31,9 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    - A. Run: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button
      (Cozy UI is a shadcn GitHub Registry — no components.json registries config needed.)
      Then install @fontsource/nunito.
+     Only if the project has 3D / VR / AR scenes: also add Cozy-UI-Framework/cozy-ui/spatial-button (and spatial-gauge, spatial-label, spatial-panel as needed).
    - B. Install @0xtrou/cozy-ui.
+     Only if the project has 3D / VR / AR scenes: also install the optional peers of @0xtrou/cozy-ui/spatial: three, @react-three/fiber and @react-three/xr.
    - C. Nothing to install.
 
 4. Add the styles once, at the app root.
@@ -71,19 +73,25 @@ Docs and live demos: **https://framework.solo.engineer/cozy-ui/**
 | You are | Start here |
 |---|---|
 | A React team | `npm install @0xtrou/cozy-ui` (below) |
-| On shadcn/ui and want to own the code | [shadcn registry](https://framework.solo.engineer/cozy-ui/docs/installation/#shadcn) |
+| Building a 3D, VR or AR scene | [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/installation/#spatial): `@0xtrou/cozy-ui/spatial` + `three`, `@react-three/fiber`, `@react-three/xr` |
+| On shadcn/ui and want to own the code | [shadcn GitHub Registry](https://framework.solo.engineer/cozy-ui/docs/installation/#shadcn) (zero config) |
 | On Vue, Svelte or plain HTML | [CSS only](https://framework.solo.engineer/cozy-ui/docs/installation/#css): `cozy.css` from this package |
 | Using an AI coding assistant | [The agent prompt](#install-with-an-ai-agent) and [`@0xtrou/cozy-ui-mcp`](https://www.npmjs.com/package/@0xtrou/cozy-ui-mcp) |
 | A designer | `@0xtrou/cozy-ui/tokens.json` |
 
 **Liquid glass:** add `data-material="glass"` to the page or a section. [Materials](https://framework.solo.engineer/cozy-ui/docs/materials/)
 
+## Cozy Spatial (3D, VR & AR)
+
+Mount tactile Cozy controls directly onto 3D objects inside React Three Fiber + WebXR scenes via `@0xtrou/cozy-ui/spatial` — sharing this package's version and palettes with zero Three.js code bundled into 2D apps: `SpatialButton`, `SpatialGauge`, `SpatialLabel`, `SpatialPanel`, `SpatialProvider`, `SpatialA11yMirror`, `SpatialOrbitControls` and `SpatialArPlacementRig`. See [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/) and the [Pump Station (3D / VR / AR) Playground](https://framework.solo.engineer/cozy-ui/demos/pump-station/).
+
 ## Built-in game kit
 
-Cozy UI ships ready-made game screens, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Build game UI guide](https://framework.solo.engineer/cozy-ui/docs/game-ui/).
+Cozy UI ships ready-made game screens and simulation widgets, not just buttons. They take plain data, emit events and keep no game rules, so they fit React state, a store, a server or an ECS. Read the [Game Kit guide](https://framework.solo.engineer/cozy-ui/docs/game-ui/).
 
 | Component | What it gives you |
 | --- | --- |
+| [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) | Stage + HUD + desktop docked panels / mobile touch bottom sheets + overlays with LIFO Escape focus return |
 | [Inventory](https://framework.solo.engineer/cozy-ui/docs/components/inventory/) | Bag, chest or hotbar with drag and drop (mouse, touch, keyboard), stacking and merging, locked slots, tabs, search and sort |
 | [Item Info](https://framework.solo.engineer/cozy-ui/docs/components/item-info/) | Item details and tooltips with rarity, stats, compare against equipped gear and action buttons |
 | [Character Info](https://framework.solo.engineer/cozy-ui/docs/components/character-info/) | Character sheet: portrait, level and XP, bars, attributes with bonuses, status and equipment slots |
@@ -125,6 +133,8 @@ See them together in the [Character Screen](https://framework.solo.engineer/cozy
 
 ```bash
 npm install @0xtrou/cozy-ui
+# Optional — only if you use @0xtrou/cozy-ui/spatial (3D / VR / AR):
+npm install three @react-three/fiber @react-three/xr
 ```
 
 ```tsx
@@ -132,17 +142,19 @@ npm install @0xtrou/cozy-ui
 import "@0xtrou/cozy-ui/fonts.css";  // Nunito (optional)
 import "@0xtrou/cozy-ui/styles.css"; // tokens, palettes, components, motion
 
-import { Button, Card, CardTitle, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";
+import { Button, Card, CardTitle, CozySoundProvider, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";
 
 export default function App() {
   return (
-    <TooltipProvider>
-      <Toaster />
-      <Card>
-        <CardTitle>Rice paddy</CardTitle>
-        <Button variant="reward" onClick={() => toast.success("Harvested!")}>Harvest</Button>
-      </Card>
-    </TooltipProvider>
+    <CozySoundProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Card>
+          <CardTitle>Rice paddy</CardTitle>
+          <Button variant="reward" onClick={() => toast.success("Harvested!")}>Harvest</Button>
+        </Card>
+      </TooltipProvider>
+    </CozySoundProvider>
   );
 }
 ```
@@ -155,7 +167,7 @@ body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-
 
 **Using Tailwind CSS v4 already?** Import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css` (it leaves out the precompiled utilities) and let Tailwind scan the package: `@source "../node_modules/@0xtrou/cozy-ui/dist";`.
 
-**Prefer to own the code?** Copy the components into your project with the shadcn CLI instead: see [Installation](https://framework.solo.engineer/cozy-ui/docs/installation/).
+**Prefer to own the code?** Copy the components directly from the zero-config shadcn GitHub Registry (`Cozy-UI-Framework/cozy-ui/<item>`) instead: see [Installation](https://framework.solo.engineer/cozy-ui/docs/installation/).
 
 ## Palettes
 
@@ -163,13 +175,13 @@ body { background: var(--cz-page); color: var(--cz-text); font-family: var(--cz-
 <html data-palette="village">  <!-- village · meadow · lotus · river · lantern (dark) -->
 ```
 
-With no attribute the page follows the system: Village in light mode, Lantern in dark mode. Put `data-palette` on any element to theme just that part.
+With no attribute the page follows the system: Village in light mode, Lantern in dark mode. Put `data-palette` on any element to theme just that part. Add `data-material="glass"` for Liquid Glass.
 
 ## What's inside
 
-Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Calendar, Card, Checkbox, Data Table, Dialog, Dropdown Menu (with `DropdownMenuSearch`), Input, Label, Pagination, Popover, Progress, Radio Group, Select, Separator, Sheet, Skeleton, Slider, Switch, Table, Tabs, Textarea, Toast (sonner), Toggle Group, Tooltip, plus `cn`, `toast` and a set of glyphs. Design tokens: `@0xtrou/cozy-ui/tokens.json`.
+Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Calendar, Card, Checkbox, Data Table, Dialog, Dropdown Menu (with `DropdownMenuSearch`), Gauge, Input, Knob, Label, Pagination, Popover, Progress, Radio Group, Select, SelectionProvider, Separator, Sheet, Skeleton, Slider, StatusIndicator, Switch, Table, Tabs, Textarea, TimeSeriesChart, Toast (sonner), Toggle Group, Tooltip, CozySoundProvider, the full Game Kit (starting with `GameShell`), and `@0xtrou/cozy-ui/spatial` for 3D / VR / AR (`SpatialButton`, `SpatialGauge`, `SpatialLabel`, `SpatialPanel`), plus `cn`, `toast` and a set of glyphs. Design tokens: `@0xtrou/cozy-ui/tokens.json`.
 
-Tree-shakable: each component is its own module, so your bundle only gets what you import. You can also import one directly: `import { Button } from "@0xtrou/cozy-ui/button"`.
+Tree-shakable: each component is its own module, and 2D root imports pull zero Three.js or WebXR code. You can also import one directly: `import { Button } from "@0xtrou/cozy-ui/button"`.
 
 Components are client components (`"use client"`), so they work in the Next.js App Router.
 

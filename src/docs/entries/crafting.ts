@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   description: "A recipe book with a workbench. The list has category tabs and search and marks what can be made now; the selected recipe shows its ingredients as slots with have / need (missing in red), the output, the time, a quantity stepper capped at the most the player can make, and a Craft button. An optional queue lists running jobs with progress bars and a Collect button. Stacks into one column on phones.",
   examples: [
     { id: "crafting-demo", description: "A village workshop. `onCraft` takes the ingredients from `have` and starts a job in `queue`; when it finishes, Collect hands over the output. The jade teapot is locked." },
-    { id: "crafting-custom", title: "Controlled, capped and translated", description: "A controlled `selectedId`, no search box, `maxQty={5}` and Vietnamese `labels`." },
+    { id: "crafting-custom", title: "Controlled, capped and translated", description: "A controlled `selectedId`, no search box, `maxQty={5}` and localized `labels`." },
   ],
   usage: `import { Crafting, type Recipe, type CraftJob } from "@/components/ui/crafting"\n\nconst recipes: Recipe[] = [\n  {\n    id: "dumpling", name: "Rice dumplings", category: "cooking", icon: <Grain />,\n    ingredients: [{ id: "rice", name: "Rice", icon: <Grain />, qty: 3 }],\n    output: { name: "Rice dumplings", icon: <Grain />, qty: 2 },\n    time: 8_000,\n  },\n]\n\n<Crafting\n  recipes={recipes}\n  have={{ rice: 14 }}\n  queue={jobs}\n  onCraft={(recipe, qty) => game.startCraft(recipe.id, qty)}\n  onCollect={(job) => game.collect(job.id)}\n/>`,
   props: [

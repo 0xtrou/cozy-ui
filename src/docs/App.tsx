@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { blocks, components, demos, GAME_COMPONENTS, pageByPath, pages, SITE } from "./content";
+import { blocks, components, demos, GAME_COMPONENTS, pageByPath, pages, SITE, SPATIAL_COMPONENTS } from "./content";
 import { StageLoading } from "./site/StageLoading";
 
 // One chunk per page: a visitor downloads the shell plus the page they open.
@@ -119,7 +119,8 @@ function Shell() {
                 <BreadcrumbList>
                   <BreadcrumbItem><BreadcrumbLink asChild><Link to={path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks") ? "/playground" : "/docs"}>{path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks") ? "Playground" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
                   {page?.group === "Components" && GAME_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/game-ui">Game kit</Link></BreadcrumbLink></BreadcrumbItem></>)}
-                  {page?.group === "Components" && !GAME_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  {page?.group === "Components" && SPATIAL_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/spatial">Spatial (3D / VR / AR)</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  {page?.group === "Components" && !GAME_COMPONENTS.includes(page.slug) && !SPATIAL_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
                   {page && path !== "/docs" && path !== "/playground" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{page.title}</BreadcrumbPage></BreadcrumbItem></>)}
                 </BreadcrumbList>
               </Breadcrumb>

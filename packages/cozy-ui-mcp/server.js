@@ -204,8 +204,18 @@ server.registerTool("get_install_command", {
     unique.push(c);
   }
   if (method === "npm") {
-    const names = [...new Set(unique.flatMap((c) => c.exports))].join(", ");
-    return text(`npm install @0xtrou/cozy-ui\n\n// once, at the root\nimport "@0xtrou/cozy-ui/fonts.css";\nimport "@0xtrou/cozy-ui/styles.css"; // or "@0xtrou/cozy-ui/cozy.css" on Tailwind CSS v4\n\nimport { ${names} } from "@0xtrou/cozy-ui";`);
+    const core = unique.filter((c) => c.subpath !== "/spatial");
+    const spatial = unique.filter((c) => c.subpath === "/spatial");
+    const coreNames = [...new Set(core.flatMap((c) => c.exports))];
+    const spatialNames = [...new Set(spatial.flatMap((c) => c.exports))];
+    const installLine = spatialNames.length
+      ? "npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr"
+      : "npm install @0xtrou/cozy-ui";
+    const imports = [
+      coreNames.length ? `import { ${coreNames.join(", ")} } from "@0xtrou/cozy-ui";` : "",
+      spatialNames.length ? `import { ${spatialNames.join(", ")} } from "@0xtrou/cozy-ui/spatial";` : "",
+    ].filter(Boolean).join("\n");
+    return text(`${installLine}\n\n// once, at the root\nimport "@0xtrou/cozy-ui/fonts.css";\nimport "@0xtrou/cozy-ui/styles.css"; // or "@0xtrou/cozy-ui/cozy.css" on Tailwind CSS v4\n\n${imports}`);
   }
   const ns = data.namespace || "Cozy-UI-Framework/cozy-ui";
   if (ns.includes("/")) {
