@@ -593,6 +593,15 @@
       backdrop-filter: var(--cz-glass-board-filter);
       box-shadow: var(--cz-glass-rim), 0 22px 44px -14px rgb(0 0 0 / 0.34);
     }
+
+    /* ---------- Simulation controls: glass status pill & chart tooltip ---------- */
+    .cz-status--pill, .cz-chart__tooltip {
+      border-width: 0;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-control-filter);
+      backdrop-filter: var(--cz-glass-control-filter);
+      box-shadow: var(--cz-glass-rim), var(--cz-glass-float);
+    }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */

@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/components/ui/switch.tsx",
-      "content": "import * as React from \"react\";\nimport { Switch as SwitchPrimitive } from \"radix-ui\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {\n  return (\n    <SwitchPrimitive.Root data-slot=\"switch\" className={cn(\"cz-switch\", className)} {...props}>\n      <SwitchPrimitive.Thumb data-slot=\"switch-thumb\" className=\"cz-switch__thumb\" />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
+      "content": "import * as React from \"react\";\nimport { Switch as SwitchPrimitive } from \"radix-ui\";\nimport { cn } from \"@/lib/utils\";\n\ntype SwitchProps = React.ComponentProps<typeof SwitchPrimitive.Root> & {\n  /** Blocks interaction with a busy indicator while an async action resolves. */\n  pending?: boolean;\n  /** Marks the switch in an error state (danger rim + shake). */\n  error?: boolean | string;\n};\n\nfunction Switch({ className, pending = false, error = false, disabled, ...props }: SwitchProps) {\n  const hasError = Boolean(error);\n  return (\n    <SwitchPrimitive.Root\n      data-slot=\"switch\"\n      data-pending={pending || undefined}\n      data-error={hasError || undefined}\n      aria-busy={pending || undefined}\n      aria-invalid={hasError || undefined}\n      title={typeof error === \"string\" ? error : props.title}\n      disabled={disabled || pending}\n      className={cn(\"cz-switch\", className)}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb data-slot=\"switch-thumb\" className=\"cz-switch__thumb\" />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
       "type": "registry:ui"
     }
   ],

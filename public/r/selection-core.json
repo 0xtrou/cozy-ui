@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "selection-core",
+  "title": "Selection Core",
+  "description": "Shared selectedId and hoveredId context so scenes, schematics, charts and inspector panels highlight the same entity.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/selection-core.tsx",
+      "content": "import * as React from \"react\";\nimport { isEntitySelected, toggleSelection, type SelectionId } from \"@/lib/selection\";\n\nexport type SelectionContextValue = {\n  selectedId: SelectionId;\n  hoveredId: SelectionId;\n  select: (id: SelectionId, opts?: { toggle?: boolean }) => void;\n  hover: (id: SelectionId) => void;\n  clear: () => void;\n  isSelected: (id?: string | null) => boolean;\n  isHovered: (id?: string | null) => boolean;\n};\n\nconst SelectionContext = React.createContext<SelectionContextValue | null>(null);\n\nexport type SelectionProviderProps = {\n  /** Controlled selected entity id (shared across scene, schematic, chart and inspector). */\n  selectedId?: SelectionId;\n  defaultSelectedId?: SelectionId;\n  onSelect?: (id: SelectionId) => void;\n  hoveredId?: SelectionId;\n  onHover?: (id: SelectionId) => void;\n  children: React.ReactNode;\n};\n\nfunction SelectionProvider({\n  selectedId: controlledSelected,\n  defaultSelectedId = null,\n  onSelect,\n  hoveredId: controlledHover,\n  onHover,\n  children,\n}: SelectionProviderProps) {\n  const [innerSelected, setInnerSelected] = React.useState<SelectionId>(defaultSelectedId);\n  const [innerHovered, setInnerHovered] = React.useState<SelectionId>(null);\n  const selectedId = controlledSelected !== undefined ? controlledSelected : innerSelected;\n  const hoveredId = controlledHover !== undefined ? controlledHover : innerHovered;\n\n  const onSelectRef = React.useRef(onSelect);\n  onSelectRef.current = onSelect;\n  const onHoverRef = React.useRef(onHover);\n  onHoverRef.current = onHover;\n  const selectedRef = React.useRef(selectedId);\n  selectedRef.current = selectedId;\n\n  const select = React.useCallback((id: SelectionId, opts?: { toggle?: boolean }) => {\n    const next = id === null ? null : toggleSelection(selectedRef.current, id, opts?.toggle);\n    if (controlledSelected === undefined) setInnerSelected(next);\n    onSelectRef.current?.(next);\n  }, [controlledSelected]);\n\n  const hover = React.useCallback((id: SelectionId) => {\n    if (controlledHover === undefined) setInnerHovered(id);\n    onHoverRef.current?.(id);\n  }, [controlledHover]);\n\n  const clear = React.useCallback(() => select(null), [select]);\n\n  const value = React.useMemo<SelectionContextValue>(\n    () => ({\n      selectedId,\n      hoveredId,\n      select,\n      hover,\n      clear,\n      isSelected: (id) => isEntitySelected(selectedId, id),\n      isHovered: (id) => isEntitySelected(hoveredId, id),\n    }),\n    [selectedId, hoveredId, select, hover, clear],\n  );\n\n  return <SelectionContext.Provider value={value}>{children}</SelectionContext.Provider>;\n}\n\nexport function useSelection(): SelectionContextValue {\n  const ctx = React.useContext(SelectionContext);\n  if (!ctx) throw new Error(\"useSelection must be used inside <SelectionProvider>\");\n  return ctx;\n}\n\nexport function useOptionalSelection(): SelectionContextValue | null {\n  return React.useContext(SelectionContext);\n}\n\nexport { SelectionProvider };\nexport type { SelectionId };\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "src/lib/selection.ts",
+      "content": "// Pure helpers for synchronized entity selection across 3D scenes, 2D schematics, charts and panels.\n\nexport type SelectionId = string | null;\n\nexport type SelectionState = {\n  selectedId: SelectionId;\n  hoveredId: SelectionId;\n};\n\nexport function toggleSelection(current: SelectionId, next: string, allowDeselect = false): SelectionId {\n  if (allowDeselect && current === next) return null;\n  return next;\n}\n\nexport function isEntitySelected(selectedId: SelectionId, entityId?: string | null): boolean {\n  return Boolean(entityId && selectedId === entityId);\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:ui"
+}

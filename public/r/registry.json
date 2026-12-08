@@ -1194,6 +1194,93 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "selection-core",
+      "type": "registry:ui",
+      "title": "Selection Core",
+      "description": "Shared selectedId and hoveredId context so scenes, schematics, charts and inspector panels highlight the same entity.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/selection-core.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/lib/selection.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "knob",
+      "type": "registry:ui",
+      "title": "Knob",
+      "description": "Tactile 3D rotary dial with vertical drag, wheel and keyboard support, tick collar, unit readout and pending/error/disabled states.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/selection-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/knob.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gauge",
+      "type": "registry:ui",
+      "title": "Gauge",
+      "description": "SVG Cozy meter (arc, semi-circle or linear) with scale ticks, threshold zones, spring needle, numeric readout and selection sync.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/selection-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/gauge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "status-indicator",
+      "type": "registry:ui",
+      "title": "Status Indicator",
+      "description": "Glowing jewel status lamp and pill for online, idle, pending, warning, error and offline states.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/selection-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/status-indicator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-series-chart",
+      "type": "registry:ui",
+      "title": "Time Series Chart",
+      "description": "Zero-dependency SVG time-series line and area chart with threshold lines, live streaming, pointer/keyboard scrubber and selectedId highlight.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/selection-core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/time-series-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
