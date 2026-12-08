@@ -54,14 +54,18 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@react-three/xr": "6.6.32",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "posthog-js": "^1.457.11",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
+    "three": "0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   },
