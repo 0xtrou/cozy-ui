@@ -22,6 +22,10 @@ import { doc as day_clockDoc } from "./entries/day-clock";
 import { doc as quest_logDoc } from "./entries/quest-log";
 import { doc as achievementsDoc } from "./entries/achievements";
 import { doc as daily_rewardDoc } from "./entries/daily-reward";
+import { doc as knobDoc } from "./entries/knob";
+import { doc as gaugeDoc } from "./entries/gauge";
+import { doc as status_indicatorDoc } from "./entries/status-indicator";
+import { doc as time_series_chartDoc } from "./entries/time-series-chart";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
@@ -480,6 +484,7 @@ const columns: ColumnDef<Plot>[] = [
   dialogue_boxDoc, reward_revealDoc, game_menuDoc, game_shellDoc,
   plot_gridDoc, growth_timerDoc, day_clockDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
+  knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
 ];
 
 export const demos = [
@@ -524,6 +529,7 @@ export const pages: Page[] = [
 /** Sidebar and index sections for components, in reading order. */
 export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Forms", ["button", "input", "textarea", "label", "checkbox", "radio-group", "switch", "slider", "select", "toggle-group", "calendar"]],
+  ["Simulation & controls", ["knob", "gauge", "status-indicator", "time-series-chart"]],
   ["Layout", ["card", "tabs", "accordion", "separator"]],
   ["Overlays", ["dialog", "sheet", "popover", "dropdown-menu", "tooltip"]],
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
@@ -562,7 +568,7 @@ export const NAV: NavGroup[] = [
   { title: "Theming", sections: [{ paths: ["/docs/palettes", "/docs/materials", "/docs/motion", "/docs/tokens"] }] },
   { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
 ];
-export const NEW_COMPONENTS = ["game-shell", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
