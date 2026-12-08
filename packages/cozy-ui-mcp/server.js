@@ -22,7 +22,7 @@ for (const c of data.components) {
 const text = (t, isError = false) => (isError ? { content: [{ type: "text", text: t }], isError: true } : { content: [{ type: "text", text: t }] });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const findComponent = (name) => {
-  const cleaned = String(name).trim().replace(/^(?:cozy-ui:\/\/components\/|@cozy\/|@0xtrou\/cozy-ui\/)/i, "").replace(/\.md$/i, "");
+  const cleaned = String(name).trim().replace(/^(?:cozy-ui:\/\/components\/|@cozy\/|0xtrou\/cozy-ui\/|@0xtrou\/cozy-ui\/)/i, "").replace(/#.*$/, "").replace(/\.md$/i, "");
   const raw = cleaned.toLowerCase();
   if (!raw) return undefined;
   const slug = toSlug(cleaned);
@@ -207,7 +207,11 @@ server.registerTool("get_install_command", {
     const names = [...new Set(unique.flatMap((c) => c.exports))].join(", ");
     return text(`npm install @0xtrou/cozy-ui\n\n// once, at the root\nimport "@0xtrou/cozy-ui/fonts.css";\nimport "@0xtrou/cozy-ui/styles.css"; // or "@0xtrou/cozy-ui/cozy.css" on Tailwind CSS v4\n\nimport { ${names} } from "@0xtrou/cozy-ui";`);
   }
-  return text(`# components.json → "registries": { "${data.namespace}": "${data.registryUrl}/{name}.json" }\nnpx shadcn@latest add ${data.namespace}/cozy-theme ${unique.map((c) => `${data.namespace}/${c.file}`).join(" ")}`);
+  const ns = data.namespace || "0xtrou/cozy-ui";
+  if (ns.includes("/")) {
+    return text(`# Zero-config shadcn GitHub Registry (no components.json registries entry needed)\nnpx shadcn@latest add ${ns}/cozy-theme ${unique.map((c) => `${ns}/${c.file}`).join(" ")}`);
+  }
+  return text(`# components.json → "registries": { "${ns}": "${data.registryUrl}/{name}.json" }\nnpx shadcn@latest add ${ns}/cozy-theme ${unique.map((c) => `${ns}/${c.file}`).join(" ")}`);
 });
 
 await server.connect(new StdioServerTransport());

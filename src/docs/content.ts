@@ -582,6 +582,7 @@ export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator"
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
-/** Namespace for the shadcn CLI. The URL is set in components.json (see Installation). */
-export const REGISTRY_NAMESPACE = "@cozy";
+/** GitHub Registry address for the shadcn CLI (zero components.json setup required). */
+export const REGISTRY_NAMESPACE = "0xtrou/cozy-ui";
+export const REGISTRY_LEGACY_NAMESPACE = "@cozy";
 export const REGISTRY_URL = `${SITE.url}/r`;

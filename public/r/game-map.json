@@ -5,8 +5,8 @@
   "description": "A pannable, zoomable world map with pins, regions, cloud fog, routes, a player, legend and search, plus a HUD minimap with edge arrows and a compass.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/game-core"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/game-core"
   ],
   "files": [
     {

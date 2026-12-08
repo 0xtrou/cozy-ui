@@ -8,11 +8,11 @@
   ],
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/economy-core",
-    "@cozy/game-core",
-    "@cozy/dialog",
-    "@cozy/button"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/economy-core",
+    "0xtrou/cozy-ui/game-core",
+    "0xtrou/cozy-ui/dialog",
+    "0xtrou/cozy-ui/button"
   ],
   "files": [
     {

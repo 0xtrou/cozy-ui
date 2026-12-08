@@ -2,9 +2,10 @@ import { useState } from "react";
 import { AgentPrompt } from "../site/AgentPrompt";
 import { CodeBlock } from "../site/CodeBlock";
 import { Link } from "../site/router";
-import { REGISTRY_NAMESPACE, REGISTRY_URL } from "../content";
+import { REGISTRY_LEGACY_NAMESPACE, REGISTRY_NAMESPACE, REGISTRY_URL } from "../content";
 
 const ns = REGISTRY_NAMESPACE;
+const legacyNs = REGISTRY_LEGACY_NAMESPACE;
 const CDN = "https://unpkg.com/@0xtrou/cozy-ui/dist";
 
 const PATHS = [
@@ -45,15 +46,19 @@ export function Installation() {
         <li>Pay only for what you use: components are separate ES modules. A Button-only app adds about 11 KB gzip. You can also import one directly: <code className="doc-inline">@0xtrou/cozy-ui/button</code>.</li>
       </ul>
 
-      <h2 className="doc-h2" id="shadcn">shadcn/ui project: own the code</h2>
-      <p className="doc-p">Best when you want to customise. Needs shadcn/ui with Tailwind CSS v4; run <code className="doc-inline">npx shadcn@latest init</code> first if you have no <code className="doc-inline">components.json</code>.</p>
-      <h3 className="doc-h3 mt-6">1. Add the registry</h3>
-      <CodeBlock className="mt-3" title="components.json" code={`{\n  "registries": {\n    "${ns}": "${REGISTRY_URL}/{name}.json"\n  }\n}`} />
-      <h3 className="doc-h3 mt-6">2. Add the theme, font and components</h3>
+      <h2 className="doc-h2" id="shadcn">shadcn/ui project: own the code (GitHub Registry)</h2>
+      <p className="doc-p">Best when you want to customise. Cozy UI ships as a native <a href="https://ui.shadcn.com/docs/registry/github" rel="noopener">shadcn GitHub Registry</a> — no <code className="doc-inline">components.json</code> registry config required. Needs shadcn/ui with Tailwind CSS v4; run <code className="doc-inline">npx shadcn@latest init</code> first if you have no <code className="doc-inline">components.json</code>.</p>
+      <h3 className="doc-h3 mt-6">1. Add the theme, font and components</h3>
       <CodeBlock className="mt-3" code={`npx shadcn@latest add ${ns}/cozy-theme ${ns}/button ${ns}/card\nnpm install @fontsource/nunito`} />
-      <h3 className="doc-h3 mt-6">3. Import the styles</h3>
+      <p className="doc-p mt-3">Pin any release tag or commit with <code className="doc-inline">#ref</code> (for example <code className="doc-inline">{ns}/button#v0.7.2</code>), or browse items directly with <code className="doc-inline">npx shadcn@latest list {ns}</code> and <code className="doc-inline">npx shadcn@latest search {ns} -q knob</code>.</p>
+      <h3 className="doc-h3 mt-6">2. Import the styles</h3>
       <p className="doc-p">In your global CSS file, after the shadcn variables, so the cozy palette wins. <code className="doc-inline">cozy-theme</code> writes <code className="doc-inline">styles/cozy.css</code>; use the relative path to it:</p>
       <CodeBlock title="app/globals.css" code={`@import "@fontsource/nunito/400.css";\n@import "@fontsource/nunito/200.css";\n@import "./styles/cozy.css";\n\nbody {\n  background: var(--cz-page);\n  color: var(--cz-text);\n  font-family: var(--cz-font-family);\n}`} />
+      <details className="mt-4">
+        <summary className="cursor-pointer py-2">Using an older shadcn CLI? Configure the URL registry</summary>
+        <p className="doc-p">Older CLI versions that do not support GitHub Registries can point <code className="doc-inline">components.json</code> at the static JSON mirror:</p>
+        <CodeBlock className="mt-2" title="components.json" code={`{\n  "registries": {\n    "${legacyNs}": "${REGISTRY_URL}/{name}.json"\n  }\n}`} />
+      </details>
       <details className="mt-4" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && css === null && import("../../../public/r/cozy.css?raw").then((m) => setCss(m.default))}>
         <summary className="cursor-pointer py-2">No CLI? Copy cozy.css by hand</summary>
         <p className="doc-p">Then copy component files from each page's <strong className="font-normal">Manual</strong> tab. They need <code className="doc-inline">radix-ui</code>, <code className="doc-inline">class-variance-authority</code>, <code className="doc-inline">clsx</code>, <code className="doc-inline">tailwind-merge</code> (and <code className="doc-inline">sonner</code> for toasts).</p>

@@ -5,8 +5,8 @@
   "description": "Shared currencies, prices, wallet helpers and the PriceTag for the economy components.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/game-core"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/game-core"
   ],
   "files": [
     {

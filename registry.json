@@ -42,8 +42,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -60,7 +60,7 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -77,7 +77,7 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -96,7 +96,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -115,8 +115,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -135,8 +135,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -155,8 +155,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -173,7 +173,7 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -192,7 +192,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -212,7 +212,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -231,7 +231,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -250,7 +250,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -269,7 +269,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -288,9 +288,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -309,8 +309,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -329,8 +329,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -349,15 +349,15 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/button",
-        "@cozy/checkbox",
-        "@cozy/dropdown-menu",
-        "@cozy/glyphs",
-        "@cozy/popover",
-        "@cozy/select",
-        "@cozy/skeleton",
-        "@cozy/tooltip"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/checkbox",
+        "0xtrou/cozy-ui/dropdown-menu",
+        "0xtrou/cozy-ui/glyphs",
+        "0xtrou/cozy-ui/popover",
+        "0xtrou/cozy-ui/select",
+        "0xtrou/cozy-ui/skeleton",
+        "0xtrou/cozy-ui/tooltip"
       ],
       "files": [
         {
@@ -376,9 +376,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/button",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -394,8 +394,8 @@
       "description": "Board of date tiles: single day or range, marked days, full keyboard support, no date library.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -414,8 +414,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -434,8 +434,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -454,7 +454,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -473,8 +473,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -493,7 +493,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -512,7 +512,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -531,7 +531,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -548,7 +548,7 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -565,9 +565,9 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/button",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -586,8 +586,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -606,7 +606,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -622,7 +622,7 @@
       "description": "Item and rarity types, ItemSlot, RarityBadge and StatBar shared by the game components.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme"
+        "0xtrou/cozy-ui/cozy-theme"
       ],
       "files": [
         {
@@ -641,10 +641,10 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button",
-        "@cozy/tooltip"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/tooltip"
       ],
       "files": [
         {
@@ -663,11 +663,11 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/item-info",
-        "@cozy/tooltip",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/item-info",
+        "0xtrou/cozy-ui/tooltip",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -686,10 +686,10 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/item-info",
-        "@cozy/tooltip"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/item-info",
+        "0xtrou/cozy-ui/tooltip"
       ],
       "files": [
         {
@@ -708,10 +708,10 @@
       ],
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button",
-        "@cozy/dialog"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/dialog"
       ],
       "files": [
         {
@@ -727,8 +727,8 @@
       "description": "Collectible game cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus a fanned hand and a binder grid.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core"
       ],
       "files": [
         {
@@ -744,8 +744,8 @@
       "description": "A pannable, zoomable world map with pins, regions, cloud fog, routes, a player, legend and search, plus a HUD minimap with edge arrows and a compass.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core"
       ],
       "files": [
         {
@@ -761,8 +761,8 @@
       "description": "Shared currencies, prices, wallet helpers and the PriceTag for the economy components.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core"
       ],
       "files": [
         {
@@ -778,8 +778,8 @@
       "description": "HUD wallet chips with animated amounts, floating deltas, caps, get-more buttons and a not-enough shake.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/economy-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/economy-core"
       ],
       "files": [
         {
@@ -795,11 +795,11 @@
       "description": "Purchase confirm dialog with quantity, totals, balance before and after, get-more, busy, success and error states.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/economy-core",
-        "@cozy/game-core",
-        "@cozy/dialog",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/dialog",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -818,10 +818,10 @@
       "description": "In-game store grid with category tabs, featured deals, countdowns, discounts, stock, owned and currency packs.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/economy-core",
-        "@cozy/game-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -840,9 +840,9 @@
       "description": "Pick-one-of-three perk cards with rarity, level-up text, reroll, skip and confirm.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -861,9 +861,9 @@
       "description": "HUD row of buffs and debuffs with countdown rings, stacks and tooltips.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/tooltip"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/tooltip"
       ],
       "files": [
         {
@@ -882,9 +882,9 @@
       "description": "Talent tree with prerequisites, ranks, points, learn and refund, pan and zoom, and a details panel.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -903,10 +903,10 @@
       "description": "Recipe book and workbench with category tabs, search, have / need ingredients, a quantity stepper and a craft queue.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button",
-        "@cozy/input"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/input"
       ],
       "files": [
         {
@@ -925,10 +925,10 @@
       "description": "Delivery orders pinned like notes with have / need items, rewards, countdowns and a delivered stamp.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/economy-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -947,10 +947,10 @@
       "description": "Ranking with a podium, rank changes, period tabs, skeleton rows and the current player pinned.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button",
-        "@cozy/skeleton"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/skeleton"
       ],
       "files": [
         {
@@ -969,9 +969,9 @@
       "description": "NPC conversation box with typewriter text, speaker plate, portraits and numbered choices.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -988,11 +988,11 @@
       "description": "Celebration modal with a chest or level-up hero and staggered, rarity-glowing rewards.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/dialog",
-        "@cozy/button",
-        "@cozy/glyphs"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/dialog",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/glyphs"
       ],
       "files": [
         {
@@ -1011,16 +1011,16 @@
       "description": "Pause menu with a data-driven settings screen: sliders, switches, selects and segmented choices.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/dialog",
-        "@cozy/button",
-        "@cozy/glyphs",
-        "@cozy/slider",
-        "@cozy/switch",
-        "@cozy/select",
-        "@cozy/tabs",
-        "@cozy/toggle-group"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/dialog",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/glyphs",
+        "0xtrou/cozy-ui/slider",
+        "0xtrou/cozy-ui/switch",
+        "0xtrou/cozy-ui/select",
+        "0xtrou/cozy-ui/tabs",
+        "0xtrou/cozy-ui/toggle-group"
       ],
       "files": [
         {
@@ -1039,8 +1039,8 @@
       "description": "Field of farming tiles with tools, painting, growth stages, progress rings and drag and drop from an inventory.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core"
       ],
       "files": [
         {
@@ -1056,10 +1056,10 @@
       "description": "Countdown as a ring, bar or chip with a done state and an optional paid speed-up.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/economy-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -1078,8 +1078,8 @@
       "description": "In-game time HUD with a sky dial, sun and moon, season and weather, plus a season calendar.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core"
       ],
       "files": [
         {
@@ -1095,9 +1095,9 @@
       "description": "Shared reward types and chips (currency amounts and items) for quests and daily rewards.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/economy-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/economy-core"
       ],
       "files": [
         {
@@ -1113,13 +1113,13 @@
       "description": "Quest journal with Active and Completed tabs, a details panel (objectives, rewards, time left, giver), claim, track and abandon, plus a HUD QuestTracker.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/economy-core",
-        "@cozy/reward-core",
-        "@cozy/button",
-        "@cozy/tabs",
-        "@cozy/dialog"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/reward-core",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/tabs",
+        "0xtrou/cozy-ui/dialog"
       ],
       "files": [
         {
@@ -1138,10 +1138,10 @@
       "description": "Badge grid with locked, hidden and unlocked states, progress, points, filter and details, plus an unlock toast helper.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/toggle-group",
-        "@cozy/sonner"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/toggle-group",
+        "0xtrou/cozy-ui/sonner"
       ],
       "files": [
         {
@@ -1161,11 +1161,11 @@
       "description": "Login calendar with claimed, today, missed and upcoming days, a streak and a live countdown. Works inline or in a Dialog.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/game-core",
-        "@cozy/economy-core",
-        "@cozy/reward-core",
-        "@cozy/button"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/game-core",
+        "0xtrou/cozy-ui/economy-core",
+        "0xtrou/cozy-ui/reward-core",
+        "0xtrou/cozy-ui/button"
       ],
       "files": [
         {
@@ -1184,10 +1184,10 @@
       "description": "Playable viewport shell with floating HUD slots, desktop side panels that switch to touch bottom sheets on phones, stacked overlays and LIFO Escape focus restoration.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/button",
-        "@cozy/glyphs",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/button",
+        "0xtrou/cozy-ui/glyphs",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -1226,9 +1226,9 @@
       "description": "Tactile 3D rotary dial with vertical drag, wheel and keyboard support, tick collar, unit readout and pending/error/disabled states.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/selection-core",
-        "@cozy/sound"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/selection-core",
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
@@ -1244,8 +1244,8 @@
       "description": "SVG Cozy meter (arc, semi-circle or linear) with scale ticks, threshold zones, spring needle, numeric readout and selection sync.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/selection-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/selection-core"
       ],
       "files": [
         {
@@ -1261,8 +1261,8 @@
       "description": "Glowing jewel status lamp and pill for online, idle, pending, warning, error and offline states.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/selection-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/selection-core"
       ],
       "files": [
         {
@@ -1278,8 +1278,8 @@
       "description": "Zero-dependency SVG time-series line and area chart with threshold lines, live streaming, pointer/keyboard scrubber and selectedId highlight.",
       "registryDependencies": [
         "utils",
-        "@cozy/cozy-theme",
-        "@cozy/selection-core"
+        "0xtrou/cozy-ui/cozy-theme",
+        "0xtrou/cozy-ui/selection-core"
       ],
       "files": [
         {
@@ -1318,24 +1318,28 @@
         "@react-three/xr"
       ],
       "registryDependencies": [
-        "@cozy/sound"
+        "0xtrou/cozy-ui/sound"
       ],
       "files": [
         {
           "path": "src/spatial/control-state.ts",
-          "type": "registry:lib"
+          "type": "registry:file",
+          "target": "spatial/control-state.ts"
         },
         {
           "path": "src/spatial/theme.ts",
-          "type": "registry:lib"
+          "type": "registry:file",
+          "target": "spatial/theme.ts"
         },
         {
           "path": "src/spatial/input.tsx",
-          "type": "registry:lib"
+          "type": "registry:file",
+          "target": "spatial/input.tsx"
         },
         {
           "path": "src/spatial/xr.tsx",
-          "type": "registry:lib"
+          "type": "registry:file",
+          "target": "spatial/xr.tsx"
         }
       ]
     },
@@ -1349,12 +1353,13 @@
         "@react-three/fiber"
       ],
       "registryDependencies": [
-        "@cozy/spatial-core"
+        "0xtrou/cozy-ui/spatial-core"
       ],
       "files": [
         {
           "path": "src/spatial/components/spatial-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "spatial/components/spatial-button.tsx"
         }
       ]
     },
@@ -1368,12 +1373,13 @@
         "@react-three/fiber"
       ],
       "registryDependencies": [
-        "@cozy/spatial-core"
+        "0xtrou/cozy-ui/spatial-core"
       ],
       "files": [
         {
           "path": "src/spatial/components/spatial-label.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "spatial/components/spatial-label.tsx"
         }
       ]
     },
@@ -1387,13 +1393,14 @@
         "@react-three/fiber"
       ],
       "registryDependencies": [
-        "@cozy/spatial-core",
-        "@cozy/spatial-button"
+        "0xtrou/cozy-ui/spatial-core",
+        "0xtrou/cozy-ui/spatial-button"
       ],
       "files": [
         {
           "path": "src/spatial/components/spatial-panel.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "spatial/components/spatial-panel.tsx"
         }
       ]
     },
@@ -1407,13 +1414,14 @@
         "@react-three/fiber"
       ],
       "registryDependencies": [
-        "@cozy/spatial-core",
-        "@cozy/gauge"
+        "0xtrou/cozy-ui/spatial-core",
+        "0xtrou/cozy-ui/gauge"
       ],
       "files": [
         {
           "path": "src/spatial/components/spatial-gauge.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "spatial/components/spatial-gauge.tsx"
         }
       ]
     }

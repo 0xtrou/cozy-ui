@@ -5,8 +5,8 @@
   "description": "Glowing jewel status lamp and pill for online, idle, pending, warning, error and offline states.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/selection-core"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/selection-core"
   ],
   "files": [
     {

@@ -5,10 +5,10 @@
   "description": "Playable viewport shell with floating HUD slots, desktop side panels that switch to touch bottom sheets on phones, stacked overlays and LIFO Escape focus restoration.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/button",
-    "@cozy/glyphs",
-    "@cozy/sound"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/button",
+    "0xtrou/cozy-ui/glyphs",
+    "0xtrou/cozy-ui/sound"
   ],
   "files": [
     {

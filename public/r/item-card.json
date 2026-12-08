@@ -5,8 +5,8 @@
   "description": "Collectible game cards with rarity frames, elements, abilities, foil, 3D tilt and flip, plus a fanned hand and a binder grid.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/game-core"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/game-core"
   ],
   "files": [
     {

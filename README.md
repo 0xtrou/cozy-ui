@@ -52,9 +52,8 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    If React is older than 18, stop and tell me.
 
 3. Install.
-   - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://framework.solo.engineer/cozy-ui/r/{name}.json" }
-     Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
+   - A. Run: npx shadcn@latest add 0xtrou/cozy-ui/cozy-theme 0xtrou/cozy-ui/button
+     (Cozy UI is a shadcn GitHub Registry — no components.json registries config needed.)
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
    - C. Nothing to install.
@@ -80,7 +79,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    - A. import { Button } from "@/components/ui/button" (use the "ui" alias from components.json), then <Button variant="reward">Harvest</Button>
    - B. import { Button } from "@0xtrou/cozy-ui", then <Button variant="reward">Harvest</Button>
    - C. <button class="cz-button cz-button--reward">Harvest</button>
-   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add @cozy/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
+   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add 0xtrou/cozy-ui/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
    If the app uses Tooltip: wrap the root in <TooltipProvider> (B: from "@0xtrou/cozy-ui"; A: from "@/components/ui/tooltip").
 
 7. Run the project's build and type check: the "build" and "typecheck" scripts in package.json if they exist, otherwise npx tsc --noEmit. Fix any error you caused.

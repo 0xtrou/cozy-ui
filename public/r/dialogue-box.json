@@ -6,9 +6,9 @@
   "dependencies": [],
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/game-core",
-    "@cozy/button"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/game-core",
+    "0xtrou/cozy-ui/button"
   ],
   "files": [
     {

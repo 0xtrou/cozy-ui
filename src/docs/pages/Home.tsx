@@ -34,7 +34,7 @@ import { FARMER_BRANCHES, FARMER_NODES } from "../examples/skill-tree-data";
 import { VillageMapArt } from "@/docs/art/map";
 import { BAG, CARDS, COLLECTION, ITEMS, PARTY } from "../examples/game-data";
 import { KINDS, MAP_H, MAP_W, MARKERS, PLAYER_ICON, REGIONS, ROUTE } from "../examples/map-data";
-import { components, demos, example, REGISTRY_NAMESPACE, SITE } from "../content";
+import { components, demos, example, REGISTRY_NAMESPACE } from "../content";
 import { AgentPrompt } from "../site/AgentPrompt";
 import { CodeBlock } from "../site/CodeBlock";
 import { BrandCta } from "../site/BrandCta";
@@ -44,7 +44,7 @@ import { plots, statusTone, type Plot } from "../examples/data-table-plots";
 
 export const faq: { q: string; a: string }[] = [
   { q: "What is Cozy UI?", a: "Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships " + components.length + " components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system." },
-  { q: "How do I install Cozy UI?", a: `Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or add the registry to components.json ("${REGISTRY_NAMESPACE}": "${SITE.url}/r/{name}.json"), then run npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.` },
+  { q: "How do I install Cozy UI?", a: `Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or install directly from the shadcn GitHub Registry with zero components.json setup: npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.` },
   { q: "Does it work with Next.js, Vite and Remix?", a: "Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind." },
   { q: "Is there a dark mode?", a: "Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette." },
   { q: "Is it accessible?", a: "Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion." },

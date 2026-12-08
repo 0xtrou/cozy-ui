@@ -178,13 +178,12 @@ full.push(`## Installation
 2. In the root entry file (Vite: src/main.tsx; Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Remix / React Router: app/root.tsx): \`import "@0xtrou/cozy-ui/fonts.css";\` and \`import "@0xtrou/cozy-ui/styles.css";\`. On Tailwind CSS v4, import \`@0xtrou/cozy-ui/cozy.css\` instead of \`styles.css\`.
 3. \`import { Button, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";\` (or one component: \`@0xtrou/cozy-ui/button\`). Mount \`<Toaster />\` once for toasts; wrap the app in \`<TooltipProvider>\` for tooltips.
 
-### shadcn registry (shadcn/ui with Tailwind CSS v4; the source is copied into your repo)
+### shadcn GitHub Registry (shadcn/ui with Tailwind CSS v4; zero components.json setup, source copied into your repo)
 
 1. \`npx shadcn@latest init\` if there is no components.json.
-2. In components.json: \`{ "registries": { "${REGISTRY_NAMESPACE}": "${REGISTRY_URL}/{name}.json" } }\`.
-3. \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme\` and \`npm install @fontsource/nunito\`.
-4. In the global CSS file (for example app/globals.css) after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\` (cozy-theme writes styles/cozy.css; use the relative path to it).
-5. Add components: \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/button\`.
+2. \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme\` and \`npm install @fontsource/nunito\`.
+3. In the global CSS file (for example app/globals.css) after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\` (cozy-theme writes styles/cozy.css; use the relative path to it).
+4. Add components directly: \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/button\` (optionally pin a release tag: \`${REGISTRY_NAMESPACE}/button#v0.7.2\`).
 
 ### CSS only (Vue, Svelte, plain HTML)
 
@@ -279,7 +278,7 @@ Every docs page below links to its Markdown version (\`<page>.md\`). The HTML pa
 Quick install:
 
 - npm (React 18 or 19, no Tailwind needed): \`npm install @0xtrou/cozy-ui\`, then in the root entry file \`import "@0xtrou/cozy-ui/fonts.css"\` and \`import "@0xtrou/cozy-ui/styles.css"\` (on Tailwind CSS v4 import \`@0xtrou/cozy-ui/cozy.css\` instead of \`styles.css\`). Components: \`import { Button } from "@0xtrou/cozy-ui"\` or \`from "@0xtrou/cozy-ui/button"\`. Mount \`<Toaster />\` once for \`toast\`; wrap the app in \`<TooltipProvider>\` for tooltips.
-- shadcn registry (components.json and Tailwind CSS v4): add \`"registries": { "${REGISTRY_NAMESPACE}": "${REGISTRY_URL}/{name}.json" }\` to components.json, run \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/<component>\` and \`npm install @fontsource/nunito\`, then in the global CSS after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\`.
+- shadcn GitHub Registry (components.json and Tailwind CSS v4, zero registry config): run \`npx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/<component>\` and \`npm install @fontsource/nunito\`, then in the global CSS after the shadcn variables: \`@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";\`.
 - CSS only (any stack): \`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/fonts.css" />\` and \`<link rel="stylesheet" href="https://unpkg.com/@0xtrou/cozy-ui/dist/cozy.css" />\`, then classes such as \`cz-button cz-button--reward\`.
 - Palettes: \`<html data-palette="village|meadow|lotus|river|lantern">\`. Liquid Glass: \`data-material="glass"\` on the page or a section.
 - MCP server: \`claude mcp add cozy-ui -- npx -y @0xtrou/cozy-ui-mcp\`, or \`{ "command": "npx", "args": ["-y", "@0xtrou/cozy-ui-mcp"] }\` in other clients.

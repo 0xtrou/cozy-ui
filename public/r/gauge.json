@@ -5,8 +5,8 @@
   "description": "SVG Cozy meter (arc, semi-circle or linear) with scale ticks, threshold zones, spring needle, numeric readout and selection sync.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/selection-core"
+    "0xtrou/cozy-ui/cozy-theme",
+    "0xtrou/cozy-ui/selection-core"
   ],
   "files": [
     {

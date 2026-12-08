@@ -5,7 +5,7 @@
   "description": "Item and rarity types, ItemSlot, RarityBadge and StatBar shared by the game components.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme"
+    "0xtrou/cozy-ui/cozy-theme"
   ],
   "files": [
     {
