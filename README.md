@@ -331,4 +331,4 @@ The docs site is built by `.github/workflows/pages.yml` and published to GitHub 
 
 ## License
 
-[MIT](LICENSE). Nunito is under the SIL Open Font License 1.1.
+[MIT](LICENSE). Nunito is under the SIL Open Font License 1.1, see [Third-party notices](THIRD_PARTY_NOTICES.md).
