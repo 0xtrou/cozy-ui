@@ -1,8 +1,10 @@
+import { Badge } from "@/components/ui/badge";
 import { CodeBlock } from "../site/CodeBlock";
 import { Link } from "../site/router";
-import { REGISTRY_NAMESPACE } from "../content";
+import { blocks, components, GAME_SECTIONS, NEW_COMPONENTS, REGISTRY_NAMESPACE } from "../content";
 
 const kit: [slug: string, name: string, what: string, wire: string][] = [
+  ["game-shell", "Game Shell", "Desktop and mobile shell with stage, floating HUD, side panels / touch bottom sheets and stacked overlays with LIFO Escape focus return.", "open, onOpenChange, onStageFocus"],
   ["inventory", "Inventory", "Bag, chest or hotbar: drag and drop with mouse, touch and keyboard, stacking and merging, locked slots, tabs, search and sort.", "items, onItemsChange(next, change)"],
   ["item-info", "Item Info", "Item details and tooltips: rarity, stats, compare against what is equipped (+/- in colour), action buttons.", "item, compareTo, actions"],
   ["character-info", "Character Info", "Character sheet: portrait, level and XP, health and energy bars, attributes with bonuses, status chips, equipment slots.", "character, onEquipmentSelect"],
@@ -30,18 +32,69 @@ const kit: [slug: string, name: string, what: string, wire: string][] = [
 ];
 
 export function GameUi() {
+  const bySlug = new Map(components.map((c) => [c.slug, c]));
   return (
     <article>
-      <h1 className="doc-h1">Build game UI</h1>
+      <h1 className="doc-h1">Cozy Game Kit</h1>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Badge variant="default">Game Kit</Badge>
+        <Badge variant="outline">{kit.length} components · {blocks.length} full screens</Badge>
+      </div>
       <p className="doc-lead">
-        Cozy UI ships ready-made game screens: inventory, item details, character sheet, collection book, collectible cards,
-        a world map, a minimap, a shop with a wallet and purchase dialog, perks, a skill tree and buffs, a quest log and tracker,
-        achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal,
-        a pause menu, crafting, delivery orders and a leaderboard. They hold no game rules. You pass plain data, they draw it and tell you what the player
-        did, so they fit any game state: React state, a store, a server or an ECS.
+        Ready-made screens and HUD widgets for web games and simulations — separate from the core UI primitives.
+        Start with <Link to="/docs/components/game-shell">Game Shell</Link> for desktop and mobile layers, then drop in
+        inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more.
+        Plain data in, events out, so they fit React state, a store, a server or an ECS.
       </p>
 
-      <h2 className="doc-h2" id="kit">What is in the kit</h2>
+      <h2 className="doc-h2" id="showcase">Browse the kit</h2>
+      <div className="grid gap-6">
+        {GAME_SECTIONS.map(([section, slugs]) => (
+          <section key={section} className="grid gap-3">
+            <h3 className="m-0 text-base font-semibold text-[var(--cz-text)]">{section}</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {slugs.map((slug) => {
+                const doc = bySlug.get(slug);
+                if (!doc) return null;
+                const isNew = NEW_COMPONENTS.includes(slug);
+                return (
+                  <Link
+                    key={slug}
+                    to={`/docs/components/${slug}`}
+                    className="cz-card cz-card--interactive"
+                    style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)", textDecoration: "none" }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--cz-text)]">{doc.title}</span>
+                      {isNew && <Badge variant="default">New</Badge>}
+                    </div>
+                    <p className="m-0 text-xs leading-relaxed text-[var(--cz-text-muted)]">{doc.description}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        <section className="grid gap-3">
+          <h3 className="m-0 text-base font-semibold text-[var(--cz-text)]">Full-screen blocks</h3>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {blocks.map((b) => (
+              <Link
+                key={b.slug}
+                to={`/blocks/${b.slug}`}
+                className="cz-card cz-card--interactive"
+                style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)", textDecoration: "none" }}
+              >
+                <span className="font-semibold text-[var(--cz-text)]">{b.title}</span>
+                <p className="m-0 text-xs leading-relaxed text-[var(--cz-text-muted)]">{b.description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <h2 className="doc-h2" id="kit">Quick reference</h2>
       <div className="doc-table-wrap">
         <table className="doc-table">
           <thead><tr><th>Component</th><th>What it does</th><th>Wire it with</th></tr></thead>
@@ -52,18 +105,13 @@ export function GameUi() {
           </tbody>
         </table>
       </div>
-      <p className="doc-p mt-4">
-        Two full screens show them together: the <Link to="/blocks/character-screen">Character Screen</Link> (sheet, bag, item details,
-        equip and sell, collection) and the <Link to="/blocks/village-hud">Village HUD</Link> (resources, harvest button, level-up cards,
-        minimap that opens the map) and the <Link to="/blocks/village-shop">Village Shop</Link> (wallet, shelves, purchase dialog, gem packs).
-      </p>
 
       <h2 className="doc-h2" id="install">Install</h2>
       <p className="doc-p">With npm, everything is in one package:</p>
       <CodeBlock title="Terminal" code={`npm install @0xtrou/cozy-ui`} />
-      <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/styles.css"\nimport { Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
+      <CodeBlock title="main.tsx" code={`import "@0xtrou/cozy-ui/fonts.css"\nimport "@0xtrou/cozy-ui/styles.css"\nimport { GameShell, Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"`} />
       <p className="doc-p mt-4">Or copy the source into your project with the shadcn CLI and change anything:</p>
-      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock", "quest-log", "achievements", "daily-reward"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
+      <CodeBlock title="Terminal" code={`npx shadcn@latest add ${["cozy-theme", "game-shell", "inventory", "item-info", "character-info", "gallery", "item-card", "game-map", "currency-bar", "shop", "purchase-dialog", "perk-picker", "skill-tree", "buff-bar", "crafting", "order-board", "leaderboard", "dialogue-box", "reward-reveal", "game-menu", "plot-grid", "growth-timer", "day-clock", "quest-log", "achievements", "daily-reward"].map((n) => `${REGISTRY_NAMESPACE}/${n}`).join(" ")}`} />
 
       <h2 className="doc-h2" id="data">Data in, events out</h2>
       <p className="doc-p">

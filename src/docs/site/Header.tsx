@@ -6,7 +6,7 @@ import { setMaterial, setPalette, useMaterial, usePalette } from "./palette";
 
 // The palette menu pulls in Radix menu + floating-ui; load it as its own chunk.
 const PaletteMenu = lazy(() => import("./PaletteMenu"));
-import { SITE } from "../content";
+import { GAME_COMPONENTS, SITE } from "../content";
 import { Link, useRouter, withBase } from "./router";
 
 export function GitHubIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -26,11 +26,14 @@ export function Header({ onSearch, menuOpen, onMenu }: {
   const palette = usePalette();
   const material = useMaterial();
   const glass = material === "glass";
+  const compSlug = path.startsWith("/docs/components/") ? path.slice("/docs/components/".length) : "";
+  const isGameKit = path === "/docs/game-ui" || path.startsWith("/blocks") || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
+  const isCoreComp = compSlug !== "" && !GAME_COMPONENTS.includes(compSlug);
   const nav = [
-    { to: "/docs", label: "Docs", active: path === "/docs" || (path.startsWith("/docs/") && !path.startsWith("/docs/components")) },
-    { to: "/docs/components/button", label: "Components", active: path.startsWith("/docs/components") },
+    { to: "/docs", label: "Docs", active: path === "/docs" || (path.startsWith("/docs/") && !path.startsWith("/docs/components") && path !== "/docs/game-ui" && path !== "/docs/palettes") },
+    { to: "/docs/components/button", label: "Components", active: isCoreComp },
+    { to: "/docs/game-ui", label: "Game Kit", active: isGameKit },
     { to: "/demos/tiny-farm", label: "Demos", active: path.startsWith("/demos") },
-    { to: "/blocks/village-hud", label: "Blocks", active: path.startsWith("/blocks") },
     { to: "/docs/palettes", label: "Palettes", active: path === "/docs/palettes" },
     { to: "/docs/installation#agent-prompt", label: "Install with AI", active: false },
   ];

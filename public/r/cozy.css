@@ -13,11 +13,11 @@
   --cz-depth-lift-hover: 9px;
   --cz-depth-lift-sm: 5px;
   --cz-depth-press: 1px; /* what is left of the wall while pressed */
-  --cz-shadow-rim: inset 0 3px 0 rgb(255 255 255 / 0.55); /* rim light on the top edge */
-  --cz-shadow-bevel: inset 0 -5px 0 rgb(0 0 0 / 0.16); /* darker lower lip */
-  --cz-shadow-well: inset 0 4px 0 rgb(0 0 0 / 0.14), inset 0 8px 10px -4px rgb(0 0 0 / 0.12); /* sunken wells: inputs, tracks */
-  --cz-shadow-plastic: linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 48%, rgb(0 0 0 / 0.08) 100%); /* soft plastic face overlay, layered over the face colour */
-  --cz-shadow-specular: rgb(255 255 255 / 0.55); /* small glint, top left */
+  --cz-shadow-rim: inset 0 2px 0 rgb(255 255 255 / 0.65), inset 0 6px 10px -4px rgb(255 255 255 / 0.24); /* sculpted rim light and soft top dome highlight */
+  --cz-shadow-bevel: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 -10px 12px -8px rgb(0 0 0 / 0.14); /* sculpted lower lip curvature */
+  --cz-shadow-well: inset 0 3px 0 rgb(0 0 0 / 0.16), inset 0 8px 14px -4px rgb(0 0 0 / 0.15), inset 0 -1px 0 rgb(255 255 255 / 0.28); /* carved sunken wells: inputs, tracks, slots */
+  --cz-shadow-plastic: linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.12) 32%, rgb(255 255 255 / 0.02) 56%, rgb(0 0 0 / 0.11) 100%); /* satin soft-plastic dome overlay, layered over the face colour */
+  --cz-shadow-specular: linear-gradient(90deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.36) 72%, transparent 100%); /* soft tapered specular glint, top left */
   --cz-space-1: 4px;
   --cz-space-2: 8px;
   --cz-space-3: 12px;
@@ -408,10 +408,10 @@
 }
 
 [data-material="plastic"] {
-  --cz-shadow-plastic: linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 48%, rgb(0 0 0 / 0.08) 100%);
-  --cz-shadow-rim: inset 0 3px 0 rgb(255 255 255 / 0.55);
-  --cz-shadow-bevel: inset 0 -5px 0 rgb(0 0 0 / 0.16);
-  --cz-shadow-specular: rgb(255 255 255 / 0.55);
+  --cz-shadow-plastic: linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.12) 32%, rgb(255 255 255 / 0.02) 56%, rgb(0 0 0 / 0.11) 100%);
+  --cz-shadow-rim: inset 0 2px 0 rgb(255 255 255 / 0.65), inset 0 6px 10px -4px rgb(255 255 255 / 0.24);
+  --cz-shadow-bevel: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 -10px 12px -8px rgb(0 0 0 / 0.14);
+  --cz-shadow-specular: linear-gradient(90deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.36) 72%, transparent 100%);
 }
 
 :root, [data-palette] {
@@ -460,6 +460,7 @@
     --face: var(--cz-surface);
     --wall: var(--cz-surface-wall);
     --fg: var(--cz-text);
+    --glow: transparent;
     --lift: var(--cz-depth-lift);
     position: relative;
     isolation: isolate;
@@ -486,7 +487,8 @@
       var(--cz-shadow-rim), var(--cz-shadow-bevel),
       0 var(--lift) 0 var(--wall),
       0 calc(var(--lift) - 1px) 0 var(--cz-border-thick) var(--cz-outline),
-      0 calc(var(--lift) + 8px) 14px -6px var(--cz-contact);
+      0 calc(var(--lift) + 9px) 18px -6px var(--cz-contact),
+      0 calc(var(--lift) + 4px) 10px -4px color-mix(in srgb, var(--glow) 28%, transparent);
     translate: 0 0;
     scale: 1;
     transition:
@@ -495,13 +497,13 @@
       box-shadow var(--cz-motion-fast) var(--cz-motion-ease-out),
       filter var(--cz-motion-fast) ease-out;
   }
-  .cz-button::before { /* specular glint: soft plastic, not a glossy pill */
+  .cz-button::before { /* specular glint: sculpted satin plastic, tapered smoothly */
     content: "";
     position: absolute;
     z-index: -1;
     top: 4px;
-    left: 8px;
-    width: min(32%, 30px);
+    left: 10px;
+    width: min(38%, 38px);
     height: 4px;
     border-radius: 99px;
     background: var(--cz-shadow-specular);
@@ -512,7 +514,13 @@
   .cz-button[data-force="hover"] {
     --lift: var(--cz-depth-lift-hover);
     translate: 0 -2px;
-    filter: brightness(1.06) saturate(1.05);
+    filter: brightness(1.06) saturate(1.08);
+    box-shadow:
+      var(--cz-shadow-rim), var(--cz-shadow-bevel),
+      0 var(--lift) 0 var(--wall),
+      0 calc(var(--lift) - 1px) 0 var(--cz-border-thick) var(--cz-outline),
+      0 calc(var(--lift) + 12px) 22px -6px var(--cz-contact),
+      0 calc(var(--lift) + 10px) 24px -8px color-mix(in srgb, var(--glow) 52%, transparent);
   }
   .cz-button:active:not(:disabled),
   .cz-button[data-force="active"] {
@@ -528,11 +536,12 @@
       0 3px 4px -2px var(--cz-contact);
   }
   .cz-button[data-force="focus"] { outline: 3px solid var(--cz-ring); outline-offset: 3px; }
-  .cz-button:disabled,
-  .cz-button[aria-disabled="true"] {
+  .cz-button:disabled:not([data-loading="true"]):not([data-pending="true"]),
+  .cz-button[aria-disabled="true"]:not([data-loading="true"]):not([data-pending="true"]) {
     --face: var(--cz-surface-sunken);
     --fg: var(--cz-text-muted);
     --wall: color-mix(in srgb, var(--cz-outline) 30%, var(--cz-surface-sunken));
+    --glow: transparent;
     border-style: dashed;
     border-color: color-mix(in srgb, var(--cz-outline) 50%, var(--cz-surface-sunken));
     background: var(--face);
@@ -540,14 +549,20 @@
     cursor: not-allowed;
     box-shadow: 0 var(--cz-depth-lift-sm) 0 var(--wall);
   }
-  .cz-button:disabled::before { display: none; }
-  .cz-button[data-loading="true"] { cursor: progress; }
+  .cz-button:disabled:not([data-loading="true"]):not([data-pending="true"])::before { display: none; }
+  .cz-button[data-loading="true"],
+  .cz-button[data-pending="true"] {
+    --lift: calc(var(--cz-depth-lift) - 2px);
+    translate: 0 2px;
+    cursor: progress;
+    filter: saturate(0.92);
+  }
 
-  .cz-button--primary { --face: var(--cz-primary); --wall: var(--cz-primary-wall); --fg: var(--cz-primary-text); text-shadow: 0 1px 0 var(--cz-primary-wall); }
+  .cz-button--primary { --face: var(--cz-primary); --wall: var(--cz-primary-wall); --fg: var(--cz-primary-text); --glow: var(--cz-primary); text-shadow: 0 1px 0 var(--cz-primary-wall); }
   .cz-button--secondary { --face: var(--cz-secondary); --wall: var(--cz-secondary-wall); --fg: var(--cz-secondary-text); }
-  .cz-button--success { --face: var(--cz-success); --wall: var(--cz-success-wall); --fg: var(--cz-success-text); text-shadow: 0 1px 0 var(--cz-success-wall); }
-  .cz-button--reward { --face: var(--cz-reward); --wall: var(--cz-reward-wall); --fg: var(--cz-reward-text); }
-  .cz-button--destructive { --face: var(--cz-danger); --wall: var(--cz-danger-wall); --fg: var(--cz-danger-text); text-shadow: 0 1px 0 var(--cz-danger-wall); }
+  .cz-button--success { --face: var(--cz-success); --wall: var(--cz-success-wall); --fg: var(--cz-success-text); --glow: var(--cz-success-bright); text-shadow: 0 1px 0 var(--cz-success-wall); }
+  .cz-button--reward { --face: var(--cz-reward); --wall: var(--cz-reward-wall); --fg: var(--cz-reward-text); --glow: var(--cz-reward); }
+  .cz-button--destructive { --face: var(--cz-danger); --wall: var(--cz-danger-wall); --fg: var(--cz-danger-text); --glow: var(--cz-danger); text-shadow: 0 1px 0 var(--cz-danger-wall); }
   .cz-button--outline { --face: var(--cz-surface); --wall: var(--cz-surface-wall); }
   .cz-button--ghost { /* a painted label until touched */
     --face: transparent;
@@ -653,18 +668,30 @@
     padding: var(--cz-space-5);
     border: var(--cz-border-thick) solid var(--cz-outline);
     border-radius: var(--cz-radius-lg);
-    background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 40%, var(--cz-surface-bottom) 100%);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 38%, var(--cz-surface-bottom) 100%);
     color: var(--cz-text);
     box-shadow:
-      inset 0 4px 0 color-mix(in srgb, var(--cz-surface-top) 80%, transparent),
-      inset 0 -6px 0 rgb(0 0 0 / 0.05),
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff),
+      inset 0 8px 14px -8px rgb(255 255 255 / 0.24),
+      inset 0 -6px 0 rgb(0 0 0 / 0.06),
       0 var(--cz-depth-lift) 0 var(--cz-surface-wall),
       0 var(--cz-depth-lift) 0 var(--cz-border-thick) var(--cz-outline),
-      0 calc(var(--cz-depth-lift) + 10px) 16px -6px var(--cz-contact);
-    transition: translate var(--cz-motion-base) var(--cz-motion-ease-bounce);
+      0 calc(var(--cz-depth-lift) + 12px) 24px -8px var(--cz-contact),
+      0 4px 10px -4px color-mix(in srgb, var(--cz-contact) 55%, transparent);
+    transition: translate var(--cz-motion-base) var(--cz-motion-ease-bounce), box-shadow var(--cz-motion-base) var(--cz-motion-ease-out);
   }
   .cz-card--interactive { cursor: pointer; }
-  .cz-card--interactive:hover { translate: 0 -4px; }
+  .cz-card--interactive:hover {
+    translate: 0 -4px;
+    box-shadow:
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 92%, #fff),
+      inset 0 8px 14px -8px rgb(255 255 255 / 0.28),
+      inset 0 -6px 0 rgb(0 0 0 / 0.06),
+      0 calc(var(--cz-depth-lift) + 2px) 0 var(--cz-surface-wall),
+      0 calc(var(--cz-depth-lift) + 2px) 0 var(--cz-border-thick) var(--cz-outline),
+      0 calc(var(--cz-depth-lift) + 18px) 30px -8px var(--cz-contact),
+      0 6px 14px -4px color-mix(in srgb, var(--cz-contact) 60%, transparent);
+  }
   .cz-card--interactive:active { translate: 0 3px; transition-duration: var(--cz-motion-instant); }
   .cz-card__title { margin: 0; font-size: var(--cz-font-size-lg); line-height: 1.3; }
   .cz-card__description { margin: 0; color: var(--cz-text-muted); font-size: var(--cz-font-size-sm); }
@@ -894,7 +921,12 @@
     inset: 0;
     z-index: 50;
     background: var(--cz-overlay);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     animation: cz-fade-in var(--cz-motion-base) ease-out;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .cz-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   .cz-overlay[data-state="closed"] { animation: cz-fade-out var(--cz-motion-base) ease-in forwards; }
   .cz-dialog {
@@ -911,14 +943,15 @@
     padding: var(--cz-space-6) var(--cz-space-5) var(--cz-space-5);
     border: var(--cz-border-frame) solid var(--cz-outline);
     border-radius: var(--cz-radius-xl);
-    background: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 55%, var(--cz-surface-bottom) 100%);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 52%, var(--cz-surface-bottom) 100%);
     color: var(--cz-text);
     box-shadow:
       inset 0 0 0 4px var(--cz-outline-soft),
-      inset 0 8px 0 4px rgb(255 255 255 / 0.25),
-      inset 0 -8px 0 4px rgb(0 0 0 / 0.12),
+      inset 0 8px 0 4px rgb(255 255 255 / 0.3),
+      inset 0 -8px 0 4px rgb(0 0 0 / 0.14),
       0 10px 0 var(--cz-outline),
-      0 26px 30px -8px var(--cz-contact);
+      0 28px 42px -10px var(--cz-contact),
+      0 8px 16px -6px color-mix(in srgb, var(--cz-contact) 60%, transparent);
     translate: -50% -50%;
     animation: cz-bounce-in var(--cz-motion-slow) var(--cz-motion-ease-out);
   }
@@ -3188,6 +3221,192 @@
     .cz-cal__day { transition: none; }
     .cz-cal__day:hover { translate: none; }
   }
+
+  /* ---------- GameShell: stage, floating HUD, desktop dock / mobile bottom sheet & overlay stack ---------- */
+  .cz-gameshell {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: 100%;
+    min-height: 520px;
+    overflow: hidden;
+    border: var(--cz-border-thick) solid var(--cz-outline);
+    border-radius: var(--cz-radius-xl);
+    background: var(--cz-page);
+    color: var(--cz-text);
+    font-family: var(--cz-font-family);
+    box-shadow:
+      inset 0 2px 0 color-mix(in srgb, var(--cz-surface-top) 75%, transparent),
+      0 var(--cz-depth-lift) 0 var(--cz-surface-wall),
+      0 var(--cz-depth-lift) 0 var(--cz-border-thick) var(--cz-outline),
+      0 calc(var(--cz-depth-lift) + 14px) 28px -8px var(--cz-contact);
+  }
+  .cz-gameshell--viewport {
+    min-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .cz-gameshell__stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    overflow: hidden;
+    outline: none;
+  }
+  .cz-gameshell__stage:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--cz-ring);
+  }
+  .cz-gameshell__hud {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cz-space-2);
+    padding: var(--cz-space-3);
+    pointer-events: none;
+  }
+  .cz-gameshell__hud > * { pointer-events: auto; }
+  .cz-gameshell__hud--top { inset: 0 0 auto 0; justify-content: space-between; }
+  .cz-gameshell__hud--bottom { inset: auto 0 0 0; justify-content: space-between; padding-bottom: max(var(--cz-space-3), env(safe-area-inset-bottom)); }
+  .cz-gameshell__hud--top-left { top: 0; left: 0; }
+  .cz-gameshell__hud--top-right { top: 0; right: 0; justify-content: flex-end; }
+  .cz-gameshell__hud--bottom-left { bottom: 0; left: 0; padding-bottom: max(var(--cz-space-3), env(safe-area-inset-bottom)); }
+  .cz-gameshell__hud--bottom-right { bottom: 0; right: 0; justify-content: flex-end; padding-bottom: max(var(--cz-space-3), env(safe-area-inset-bottom)); }
+  .cz-gameshell__hud--full { inset: 0; align-items: stretch; justify-content: space-between; }
+
+  .cz-gameshell__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--cz-overlay);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: cz-fade-in var(--cz-motion-fast) ease-out;
+  }
+  .cz-gameshell__backdrop--overlay { position: absolute; inset: 0; }
+
+  .cz-gameshell__panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    border: var(--cz-border-thick) solid var(--cz-outline);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 45%, var(--cz-surface-bottom) 100%);
+    color: var(--cz-text);
+    box-shadow:
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 85%, #fff),
+      inset 0 -5px 0 rgb(0 0 0 / 0.08),
+      0 8px 0 var(--cz-surface-wall),
+      0 8px 0 var(--cz-border-thick) var(--cz-outline),
+      0 22px 34px -10px var(--cz-contact);
+    outline: none;
+  }
+  .cz-gameshell__panel:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: -3px; }
+  .cz-gameshell__panel--right {
+    top: var(--cz-space-3);
+    right: var(--cz-space-3);
+    bottom: var(--cz-space-3);
+    width: min(380px, calc(100% - var(--cz-space-6)));
+    border-radius: var(--cz-radius-xl);
+    animation: cz-slide-r var(--cz-motion-base) var(--cz-motion-ease-out);
+  }
+  .cz-gameshell__panel--left {
+    top: var(--cz-space-3);
+    left: var(--cz-space-3);
+    bottom: var(--cz-space-3);
+    width: min(380px, calc(100% - var(--cz-space-6)));
+    border-radius: var(--cz-radius-xl);
+    animation: cz-slide-l var(--cz-motion-base) var(--cz-motion-ease-out);
+  }
+  .cz-gameshell__panel--bottom {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 82%;
+    border-bottom: 0;
+    border-left-width: var(--cz-border-thick);
+    border-right-width: var(--cz-border-thick);
+    border-radius: var(--cz-radius-xl) var(--cz-radius-xl) 0 0;
+    padding-bottom: max(var(--cz-space-3), env(safe-area-inset-bottom));
+    box-shadow:
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 85%, #fff),
+      0 -12px 32px -10px var(--cz-contact);
+    animation: cz-slide-b var(--cz-motion-base) var(--cz-motion-ease-out);
+  }
+  .cz-gameshell__grab {
+    width: 44px;
+    height: 5px;
+    margin: var(--cz-space-2) auto 0;
+    border-radius: var(--cz-radius-full);
+    background: var(--cz-outline-soft);
+    flex-shrink: 0;
+  }
+  .cz-gameshell__panel-head,
+  .cz-gameshell__overlay-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--cz-space-3);
+    padding: var(--cz-space-4) var(--cz-space-4) var(--cz-space-3);
+    border-bottom: 2px solid color-mix(in srgb, var(--cz-outline) 14%, transparent);
+    flex-shrink: 0;
+  }
+  .cz-gameshell__panel-titles { display: grid; gap: 2px; min-width: 0; }
+  .cz-gameshell__panel-title,
+  .cz-gameshell__overlay-title { margin: 0; font-size: var(--cz-font-size-lg); line-height: 1.25; }
+  .cz-gameshell__panel-desc { margin: 0; color: var(--cz-text-muted); font-size: var(--cz-font-size-sm); }
+  .cz-gameshell__panel-actions { display: inline-flex; align-items: center; gap: var(--cz-space-2); flex-shrink: 0; }
+  .cz-gameshell__panel-body,
+  .cz-gameshell__overlay-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--cz-space-4);
+    overscroll-behavior: contain;
+  }
+
+  .cz-gameshell__overlay-wrap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--cz-space-4);
+  }
+  .cz-gameshell__overlay {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100% - var(--cz-space-4));
+    border: var(--cz-border-frame) solid var(--cz-outline);
+    border-radius: var(--cz-radius-xl);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 52%, var(--cz-surface-bottom) 100%);
+    color: var(--cz-text);
+    box-shadow:
+      inset 0 0 0 3px var(--cz-outline-soft),
+      inset 0 7px 0 3px rgb(255 255 255 / 0.28),
+      inset 0 -7px 0 3px rgb(0 0 0 / 0.12),
+      0 10px 0 var(--cz-outline),
+      0 26px 38px -10px var(--cz-contact);
+    outline: none;
+    animation: cz-bounce-in var(--cz-motion-base) var(--cz-motion-ease-out);
+  }
+  .cz-gameshell__overlay:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: 2px; }
+  .cz-gameshell__overlay--sm { max-width: 360px; }
+  .cz-gameshell__overlay--md { max-width: 480px; }
+  .cz-gameshell__overlay--lg { max-width: 660px; }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .cz-gameshell__backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cz-gameshell__panel, .cz-gameshell__overlay, .cz-gameshell__backdrop { animation: none !important; }
+  }
 }
 
 /* Keyframes animate the individual translate / scale / rotate properties so they
@@ -3824,6 +4043,15 @@
     .cz-daily__tile[data-state="today"] { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 40%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)); border-color: color-mix(in srgb, var(--cz-reward) 70%, transparent); box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--cz-reward) 55%, transparent), 0 14px 26px -12px rgb(0 0 0 / 0.35); }
     .cz-daily__tile[data-state="claimed"] { border-color: transparent; background: color-mix(in srgb, var(--cz-surface-sunken) 65%, transparent); box-shadow: var(--cz-glass-rim); }
     .cz-daily__tile[data-state="missed"] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); }
+
+    /* ---------- GameShell: glass panels and overlays float over the stage ---------- */
+    .cz-gameshell__panel, .cz-gameshell__overlay {
+      border-width: 0;
+      background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent);
+      -webkit-backdrop-filter: var(--cz-glass-board-filter);
+      backdrop-filter: var(--cz-glass-board-filter);
+      box-shadow: var(--cz-glass-rim), 0 22px 44px -14px rgb(0 0 0 / 0.34);
+    }
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */

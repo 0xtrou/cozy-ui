@@ -1172,6 +1172,28 @@
       "dependencies": [
         "radix-ui"
       ]
+    },
+    {
+      "name": "game-shell",
+      "type": "registry:ui",
+      "title": "Game Shell",
+      "description": "Playable viewport shell with floating HUD slots, desktop side panels that switch to touch bottom sheets on phones, stacked overlays and LIFO Escape focus restoration.",
+      "registryDependencies": [
+        "utils",
+        "@cozy/cozy-theme",
+        "@cozy/button",
+        "@cozy/glyphs"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/game-shell.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/lib/layer-stack.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }
