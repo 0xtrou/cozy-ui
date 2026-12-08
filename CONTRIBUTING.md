@@ -4,7 +4,7 @@ Thanks for helping! Bug reports, component ideas and pull requests are all welco
 
 ## Issues
 
-Use the templates when you [open an issue](https://github.com/0xtrou/cozy-ui/issues/new/choose):
+Use the templates when you [open an issue](https://github.com/Cozy-UI-Framework/cozy-ui/issues/new/choose):
 
 - **Bug report**: the component, what happened vs what you expected, steps to reproduce (a CodeSandbox or StackBlitz link helps a lot), your browser, framework and versions.
 - **Feature or component request**: the problem it solves, a proposed API, and alternatives you considered.
@@ -52,7 +52,7 @@ pnpm build:package  # the npm package in packages/cozy-ui/dist
 
 Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
 
-The docs deploy by hand, never on push. The workflow `.github/workflows/pages.yml` runs only on `workflow_dispatch`: after your PR is merged, trigger it with `gh api -X POST repos/0xtrou/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main` (or `npm run deploy`, which does the same and waits for the run). It publishes `dist/` to the `gh-pages` branch, served at https://0xtrou.github.io/cozy-ui/ and proxied at https://framework.solo.engineer/cozy-ui/ by a Vercel rewrite in the `solo-framework` project. `npm run deploy:check` diffs the live setup against `deploy/production.json`.
+The docs deploy by hand, never on push. The workflow `.github/workflows/pages.yml` runs only on `workflow_dispatch`: after your PR is merged, trigger it with `gh api -X POST repos/Cozy-UI-Framework/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main` (or `npm run deploy`, which does the same and waits for the run). It publishes `dist/` to the `gh-pages` branch, served at https://cozy-ui-framework.github.io/cozy-ui/ and proxied at https://framework.solo.engineer/cozy-ui/ by a Vercel rewrite in the `solo-framework` project. `npm run deploy:check` diffs the live setup against `deploy/production.json`.
 
 ## Adding a component
 

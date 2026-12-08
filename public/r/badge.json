@@ -9,7 +9,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme"
   ],
   "files": [
     {

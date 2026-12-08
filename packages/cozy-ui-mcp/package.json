@@ -8,11 +8,11 @@
   "homepage": "https://framework.solo.engineer/cozy-ui/docs/mcp/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0xtrou/cozy-ui.git",
+    "url": "git+https://github.com/Cozy-UI-Framework/cozy-ui.git",
     "directory": "packages/cozy-ui-mcp"
   },
   "bugs": {
-    "url": "https://github.com/0xtrou/cozy-ui/issues"
+    "url": "https://github.com/Cozy-UI-Framework/cozy-ui/issues"
   },
   "keywords": [
     "mcp",

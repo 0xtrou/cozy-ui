@@ -5,8 +5,8 @@
   "description": "In-game time HUD with a sky dial, sun and moon, season and weather, plus a season calendar.",
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/game-core"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core"
   ],
   "files": [
     {

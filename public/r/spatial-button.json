@@ -8,7 +8,7 @@
     "@react-three/fiber"
   ],
   "registryDependencies": [
-    "0xtrou/cozy-ui/spatial-core"
+    "Cozy-UI-Framework/cozy-ui/spatial-core"
   ],
   "files": [
     {

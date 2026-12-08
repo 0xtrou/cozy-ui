@@ -5,8 +5,8 @@
   "description": "Board of date tiles: single day or range, marked days, full keyboard support, no date library.",
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/glyphs"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/glyphs"
   ],
   "files": [
     {

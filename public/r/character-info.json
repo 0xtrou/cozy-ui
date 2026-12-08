@@ -8,10 +8,10 @@
   ],
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/game-core",
-    "0xtrou/cozy-ui/item-info",
-    "0xtrou/cozy-ui/tooltip"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core",
+    "Cozy-UI-Framework/cozy-ui/item-info",
+    "Cozy-UI-Framework/cozy-ui/tooltip"
   ],
   "files": [
     {

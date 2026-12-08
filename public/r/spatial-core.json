@@ -9,7 +9,7 @@
     "@react-three/xr"
   ],
   "registryDependencies": [
-    "0xtrou/cozy-ui/sound"
+    "Cozy-UI-Framework/cozy-ui/sound"
   ],
   "files": [
     {

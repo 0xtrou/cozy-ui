@@ -8,13 +8,13 @@
   ],
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/game-core",
-    "0xtrou/cozy-ui/economy-core",
-    "0xtrou/cozy-ui/reward-core",
-    "0xtrou/cozy-ui/button",
-    "0xtrou/cozy-ui/tabs",
-    "0xtrou/cozy-ui/dialog"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core",
+    "Cozy-UI-Framework/cozy-ui/economy-core",
+    "Cozy-UI-Framework/cozy-ui/reward-core",
+    "Cozy-UI-Framework/cozy-ui/button",
+    "Cozy-UI-Framework/cozy-ui/tabs",
+    "Cozy-UI-Framework/cozy-ui/dialog"
   ],
   "files": [
     {

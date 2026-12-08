@@ -3,8 +3,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
-// GitHub Pages serves dist/ at https://0xtrou.github.io/cozy-ui/; the cozy-ui-docs Worker proxies it at
-// https://framework.solo.engineer/cozy-ui/. Both paths start with /cozy-ui/, the base.
+// GitHub Pages serves dist/ at https://cozy-ui-framework.github.io/cozy-ui/; a Vercel rewrite in the solo-framework
+// project proxies it at https://framework.solo.engineer/cozy-ui/. Both paths start with /cozy-ui/, the base.
 export default defineConfig(({ mode }) => ({
   base: mode === "single" ? "./" : "/cozy-ui/",
   plugins: [react(), tailwindcss()],

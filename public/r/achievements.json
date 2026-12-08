@@ -9,10 +9,10 @@
   ],
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/game-core",
-    "0xtrou/cozy-ui/toggle-group",
-    "0xtrou/cozy-ui/sonner"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core",
+    "Cozy-UI-Framework/cozy-ui/toggle-group",
+    "Cozy-UI-Framework/cozy-ui/sonner"
   ],
   "files": [
     {

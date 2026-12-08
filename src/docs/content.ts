@@ -499,7 +499,7 @@ export const blocks = [{ slug: "village-shop", title: "Village Shop", example: "
 export const SITE = {
   name: "Cozy UI",
   url: "https://framework.solo.engineer/cozy-ui",
-  repo: "https://github.com/0xtrou/cozy-ui",
+  repo: "https://github.com/Cozy-UI-Framework/cozy-ui",
   tagline: "Cozy 3D components for shadcn/ui",
   description:
     `Cozy UI is an open-source (MIT) set of ${components.length} chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.`,
@@ -583,6 +583,6 @@ export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator"
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
 /** GitHub Registry address for the shadcn CLI (zero components.json setup required). */
-export const REGISTRY_NAMESPACE = "0xtrou/cozy-ui";
+export const REGISTRY_NAMESPACE = "Cozy-UI-Framework/cozy-ui";
 export const REGISTRY_LEGACY_NAMESPACE = "@cozy";
 export const REGISTRY_URL = `${SITE.url}/r`;

@@ -8,7 +8,7 @@
   "homepage": "https://framework.solo.engineer/cozy-ui/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/0xtrou/cozy-ui.git"
+    "url": "https://github.com/Cozy-UI-Framework/cozy-ui.git"
   },
   "keywords": [
     "shadcn",

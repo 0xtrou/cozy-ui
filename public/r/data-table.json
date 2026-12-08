@@ -8,15 +8,15 @@
   ],
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/button",
-    "0xtrou/cozy-ui/checkbox",
-    "0xtrou/cozy-ui/dropdown-menu",
-    "0xtrou/cozy-ui/glyphs",
-    "0xtrou/cozy-ui/popover",
-    "0xtrou/cozy-ui/select",
-    "0xtrou/cozy-ui/skeleton",
-    "0xtrou/cozy-ui/tooltip"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/button",
+    "Cozy-UI-Framework/cozy-ui/checkbox",
+    "Cozy-UI-Framework/cozy-ui/dropdown-menu",
+    "Cozy-UI-Framework/cozy-ui/glyphs",
+    "Cozy-UI-Framework/cozy-ui/popover",
+    "Cozy-UI-Framework/cozy-ui/select",
+    "Cozy-UI-Framework/cozy-ui/skeleton",
+    "Cozy-UI-Framework/cozy-ui/tooltip"
   ],
   "files": [
     {

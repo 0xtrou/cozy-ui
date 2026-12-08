@@ -5,8 +5,8 @@
   "description": "Field of farming tiles with tools, painting, growth stages, progress rings and drag and drop from an inventory.",
   "registryDependencies": [
     "utils",
-    "0xtrou/cozy-ui/cozy-theme",
-    "0xtrou/cozy-ui/game-core"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/game-core"
   ],
   "files": [
     {
