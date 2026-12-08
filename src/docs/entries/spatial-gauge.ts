@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-gauge",
   title: "Spatial Gauge",
   file: "spatial-gauge",
-  extraFiles: ["gauge", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["gauge", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy beveled circular dial mounted in WebGL, VR and AR scenes. Features a cylindrical Cozy housing, high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout, spring-driven 3D needle and accessible meter DOM mirror.",

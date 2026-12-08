@@ -1327,6 +1327,11 @@
           "target": "spatial/control-state.ts"
         },
         {
+          "path": "src/spatial/material.ts",
+          "type": "registry:file",
+          "target": "spatial/material.ts"
+        },
+        {
           "path": "src/spatial/theme.ts",
           "type": "registry:file",
           "target": "spatial/theme.ts"

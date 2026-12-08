@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-panel",
   title: "Spatial Panel",
   file: "spatial-panel",
-  extraFiles: ["spatial-button", "spatial/control-state.ts", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["spatial-button", "spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "Sculpted 3D Cozy board for machine-mounted or beside-object telemetry and controls in WebGL, VR and AR scenes. Displays title, subtitle, tone-coded metrics, an optional close SpatialButton, child 3D controls mounted flush on its face, real depth occlusion and DOM accessibility mirroring.",

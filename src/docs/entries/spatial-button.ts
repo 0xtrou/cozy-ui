@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-button",
   title: "Spatial Button",
   file: "spatial-button",
-  extraFiles: ["spatial/control-state.ts", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "3D Cozy plastic button mesh mounted directly inside React Three Fiber and WebXR scenes. Depresses physically along its local -Z axis on press, with a generous invisible hit box, hover/focus collar, 3D pending spinner, disabled state, procedural CozySound click and keyboard/screen-reader DOM mirror.",
