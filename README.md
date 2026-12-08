@@ -11,10 +11,10 @@ Built on Radix UI and Tailwind CSS v4.</p>
 
 <p align="center">
   <a href="https://framework.solo.engineer/cozy-ui/"><img alt="Docs" src="https://img.shields.io/badge/docs-framework.solo.engineer%2Fcozy--ui-C65A3A?style=flat-square" /></a>
-  <a href="https://github.com/0xtrou/cozy-ui/actions/workflows/pages.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/0xtrou/cozy-ui/pages.yml?branch=main&style=flat-square&label=deploy" /></a>
+  <a href="https://github.com/Cozy-UI-Framework/cozy-ui/actions/workflows/pages.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/Cozy-UI-Framework/cozy-ui/pages.yml?branch=main&style=flat-square&label=deploy" /></a>
   <a href="https://www.npmjs.com/package/@0xtrou/cozy-ui"><img alt="npm" src="https://img.shields.io/npm/v/@0xtrou/cozy-ui?style=flat-square&color=C65A3A&label=npm" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-4F7330?style=flat-square" /></a>
-  <a href="https://github.com/0xtrou/cozy-ui/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/0xtrou/cozy-ui?style=flat-square&color=E2A93A" /></a>
+  <a href="https://github.com/Cozy-UI-Framework/cozy-ui/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Cozy-UI-Framework/cozy-ui?style=flat-square&color=E2A93A" /></a>
   <a href="https://ui.shadcn.com/docs/registry"><img alt="shadcn registry" src="https://img.shields.io/badge/shadcn-registry-3B2618?style=flat-square" /></a>
   <img alt="React 19" src="https://img.shields.io/badge/React-19-2D6A92?style=flat-square" />
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind_CSS-v4-2D6A92?style=flat-square" />
@@ -52,9 +52,8 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    If React is older than 18, stop and tell me.
 
 3. Install.
-   - A. In components.json, add this key next to the existing ones:
-       "registries": { "@cozy": "https://framework.solo.engineer/cozy-ui/r/{name}.json" }
-     Then run: npx shadcn@latest add @cozy/cozy-theme @cozy/button
+   - A. Run: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button
+     (Cozy UI is a shadcn GitHub Registry — no components.json registries config needed.)
      Then install @fontsource/nunito.
    - B. Install @0xtrou/cozy-ui.
    - C. Nothing to install.
@@ -80,7 +79,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    - A. import { Button } from "@/components/ui/button" (use the "ui" alias from components.json), then <Button variant="reward">Harvest</Button>
    - B. import { Button } from "@0xtrou/cozy-ui", then <Button variant="reward">Harvest</Button>
    - C. <button class="cz-button cz-button--reward">Harvest</button>
-   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add @cozy/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
+   If the app uses toast: mount <Toaster /> once at the root (B: import { Toaster, toast } from "@0xtrou/cozy-ui"; A: run npx shadcn@latest add Cozy-UI-Framework/cozy-ui/sonner, then import { Toaster } from "@/components/ui/sonner" and toast from "sonner").
    If the app uses Tooltip: wrap the root in <TooltipProvider> (B: from "@0xtrou/cozy-ui"; A: from "@/components/ui/tooltip").
 
 7. Run the project's build and type check: the "build" and "typecheck" scripts in package.json if they exist, otherwise npx tsc --noEmit. Fix any error you caused.
@@ -328,7 +327,7 @@ Need Cozy UI in your own colours, type and material, or components your product 
 
 Bug reports, component ideas and pull requests are welcome. Setup, project layout, component rules and releases: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The docs site is built by `.github/workflows/pages.yml` and published to GitHub Pages (`gh-pages` branch, https://0xtrou.github.io/cozy-ui/). It is served at https://framework.solo.engineer/cozy-ui/ through a Vercel rewrite in the `solo-framework` project (github.com/0xtrou/solo.engineer). Nothing deploys on push: after merging to `main`, deploy by hand with `npm run deploy` (or `gh api -X POST repos/0xtrou/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main`) and verify with `npm run deploy:check`. Everything is declared in `deploy/production.json`.
+The docs site is built by `.github/workflows/pages.yml` and published to GitHub Pages (`gh-pages` branch, https://cozy-ui-framework.github.io/cozy-ui/). It is served at https://framework.solo.engineer/cozy-ui/ through a Vercel rewrite in the `solo-framework` project (github.com/0xtrou/solo.engineer). Nothing deploys on push: after merging to `main`, deploy by hand with `npm run deploy` (or `gh api -X POST repos/Cozy-UI-Framework/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main`) and verify with `npm run deploy:check`. Everything is declared in `deploy/production.json`.
 
 ## License
 

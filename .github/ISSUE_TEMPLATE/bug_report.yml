@@ -5,7 +5,7 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for the report! Please check the [open issues](https://github.com/0xtrou/cozy-ui/issues) first.
+      value: Thanks for the report! Please check the [open issues](https://github.com/Cozy-UI-Framework/cozy-ui/issues) first.
   - type: input
     id: component
     attributes:

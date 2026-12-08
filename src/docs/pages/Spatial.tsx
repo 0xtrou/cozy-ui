@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { REGISTRY_NAMESPACE } from "../content";
 import { CodeBlock } from "../site/CodeBlock";
 import { Link } from "../site/router";
 
@@ -111,7 +112,7 @@ export function Spatial() {
       </p>
       <CodeBlock
         title="Terminal"
-        code={`npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr`}
+        code={`npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr\n# or copy the source via the shadcn GitHub Registry\nnpx shadcn@latest add ${REGISTRY_NAMESPACE}/spatial-button ${REGISTRY_NAMESPACE}/spatial-gauge ${REGISTRY_NAMESPACE}/spatial-label ${REGISTRY_NAMESPACE}/spatial-panel`}
       />
       <CodeBlock
         title="PumpControls.tsx"

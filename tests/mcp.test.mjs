@@ -55,6 +55,12 @@ test("MCP data.json matches registry.json and has no stale URLs", () => {
   for (const c of data.components) {
     assert.ok(regNames.has(c.file), `${c.slug} (file=${c.file}) missing from registry.json`);
   }
+  for (const item of registry.items) {
+    for (const dep of item.registryDependencies ?? []) {
+      assert.ok(!dep.startsWith("@cozy/"), `${item.name} uses legacy ${dep} instead of Cozy-UI-Framework/cozy-ui/... GitHub Registry address`);
+      if (dep.includes("/")) assert.ok(dep.startsWith("Cozy-UI-Framework/cozy-ui/"), `${item.name} uses a non-canonical registry address ${dep}`);
+    }
+  }
   const raw = JSON.stringify(data);
   assert.doesNotMatch(raw, /cozy-ui\.solo\.engineer|frameworks\.solo\.engineer|localhost:5173/i);
   assert.equal(serverMeta.version, mcpPkg.version, "server.json version must match package.json");
@@ -129,6 +135,9 @@ test("MCP stdio server tools, resources, lookup, search and error semantics", { 
       ["CardHand", "# Item Card"],
       ["DialogTrigger", "# Dialog"],
       ["@cozy/plot-grid", "# Plot Grid"],
+      ["Cozy-UI-Framework/cozy-ui/plot-grid", "# Plot Grid"],
+      ["Cozy-UI-Framework/cozy-ui/plot-grid#v0.7.2", "# Plot Grid"],
+      ["0xtrou/cozy-ui/plot-grid", "# Plot Grid"],
       ["cozy-ui://components/plot-grid.md", "# Plot Grid"],
     ]) {
       const r = await rpc("tools/call", { name: "get_component", arguments: { name: input } });
@@ -183,8 +192,10 @@ test("MCP stdio server tools, resources, lookup, search and error semantics", { 
     assert.equal(new Set(importList).size, importList.length, `duplicate npm imports: ${importList.join(", ")}`);
 
     const dedupeShadcn = (await rpc("tools/call", { name: "get_install_command", arguments: { components: ["Button", "button", "Toaster", "sonner"], method: "shadcn" } })).result.content[0].text;
-    assert.equal(dedupeShadcn.match(/@cozy\/button/g).length, 1);
-    assert.equal(dedupeShadcn.match(/@cozy\/sonner/g).length, 1);
+    assert.equal(dedupeShadcn.match(/Cozy-UI-Framework\/cozy-ui\/button/g).length, 1);
+    assert.equal(dedupeShadcn.match(/Cozy-UI-Framework\/cozy-ui\/sonner/g).length, 1);
+    assert.ok(dedupeShadcn.includes("Cozy-UI-Framework/cozy-ui/cozy-theme"), "shadcn install starts from cozy-theme");
+    assert.ok(!dedupeShadcn.includes('"registries"'), "shadcn install needs no components.json registries entry");
 
     const badInstall = await rpc("tools/call", { name: "get_install_command", arguments: { components: ["nope"] } });
     assert.equal(badInstall.result.isError, true);

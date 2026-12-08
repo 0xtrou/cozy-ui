@@ -8,7 +8,7 @@
   "homepage": "https://framework.solo.engineer/cozy-ui/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/0xtrou/cozy-ui.git"
+    "url": "https://github.com/Cozy-UI-Framework/cozy-ui.git"
   },
   "keywords": [
     "shadcn",
@@ -29,6 +29,7 @@
     "tokens": "node scripts/build-tokens.mjs",
     "contrast": "node scripts/check-contrast.mjs",
     "registry": "node scripts/build-tokens.mjs && shadcn build",
+    "registry:validate": "shadcn registry validate ./registry.json",
     "typecheck": "tsc -b",
     "build": "node scripts/build-tokens.mjs && shadcn build && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:single": "node scripts/build-tokens.mjs && vite build --mode single && node scripts/inline-single.mjs",

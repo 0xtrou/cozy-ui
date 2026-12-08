@@ -3,7 +3,7 @@
   "name": "io.github.0xtrou/cozy-ui-mcp",
   "description": "Cozy UI React component docs, props, install commands and design tokens for AI assistants.",
   "repository": {
-    "url": "https://github.com/0xtrou/cozy-ui",
+    "url": "https://github.com/Cozy-UI-Framework/cozy-ui",
     "source": "github",
     "subfolder": "packages/cozy-ui-mcp"
   },

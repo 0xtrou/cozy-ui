@@ -4,24 +4,24 @@
     "https://framework.solo.engineer/cozy-ui/"
   ],
   "github_pages": {
-    "repo": "0xtrou/cozy-ui",
+    "repo": "Cozy-UI-Framework/cozy-ui",
     "workflow": "pages.yml",
     "triggers": [
       "workflow_dispatch"
     ],
     "branch": "gh-pages",
     "publish_dir": "dist",
-    "origin": "https://0xtrou.github.io/cozy-ui/",
+    "origin": "https://cozy-ui-framework.github.io/cozy-ui/",
     "custom_domain": null,
     "setup": "Settings > Pages > Source: Deploy from a branch, gh-pages, / (root). The workflow pushes dist/ to gh-pages with peaceiris/actions-gh-pages.",
-    "deploy_command": "gh api -X POST repos/0xtrou/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main"
+    "deploy_command": "gh api -X POST repos/Cozy-UI-Framework/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main"
   },
   "proxy": {
     "type": "vercel rewrite",
     "project": "solo-framework",
     "team_id": "team_8uJP6ydO0XIry6lzBuHU1VDg",
     "repo": "github.com/0xtrou/solo.engineer packages/framework/vercel.json",
-    "rule": "/cozy-ui/:path(.*) -> https://0xtrou.github.io/cozy-ui/:path(.*); /cozy-ui -> /cozy-ui/ (301); slashless paths get a trailing slash (301); /cozy-ui/r/*.json served as application/json",
+    "rule": "/cozy-ui/:path(.*) -> https://cozy-ui-framework.github.io/cozy-ui/:path(.*); /cozy-ui -> /cozy-ui/ (301); slashless paths get a trailing slash (301); /cozy-ui/r/*.json served as application/json",
     "domains": [
       "framework.solo.engineer"
     ]

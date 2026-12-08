@@ -5,8 +5,8 @@
   "description": "Zero-dependency SVG time-series line and area chart with threshold lines, live streaming, pointer/keyboard scrubber and selectedId highlight.",
   "registryDependencies": [
     "utils",
-    "@cozy/cozy-theme",
-    "@cozy/selection-core"
+    "Cozy-UI-Framework/cozy-ui/cozy-theme",
+    "Cozy-UI-Framework/cozy-ui/selection-core"
   ],
   "files": [
     {
