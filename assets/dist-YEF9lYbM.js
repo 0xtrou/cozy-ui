@@ -1,1 +1,0 @@
-import{st as e,ut as t}from"./index-BuUcrGD3.js";var n=t(e(),1),r=globalThis?.document?n.useLayoutEffect:()=>{};export{r as t};
