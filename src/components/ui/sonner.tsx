@@ -1,4 +1,4 @@
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { Toaster as Sonner, toast, type ToasterProps } from "sonner";
 import { InfoGlyph, RainGlyph, RiceGlyph, CloseGlyph, SpinnerGlyph } from "./glyphs";
 
 /** shadcn Toaster: unstyled sonner wearing the cz-toast skin. Warnings use the rain glyph, never red. */
@@ -29,4 +29,4 @@ function Toaster(props: ToasterProps) {
   );
 }
 
-export { Toaster };
+export { Toaster, toast };

@@ -13,11 +13,30 @@ import { z } from "zod";
 
 const data = JSON.parse(readFileSync(new URL("./data.json", import.meta.url), "utf8"));
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+const toSlug = (s) => String(s).trim().replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase().replace(/[\s_]+/g, "-");
 const bySlug = new Map(data.components.map((c) => [c.slug, c]));
-const text = (t) => ({ content: [{ type: "text", text: t }] });
+const byExport = new Map();
+for (const c of data.components) {
+  for (const ex of c.exports ?? []) byExport.set(ex.toLowerCase(), c);
+}
+const text = (t, isError = false) => (isError ? { content: [{ type: "text", text: t }], isError: true } : { content: [{ type: "text", text: t }] });
+const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const findComponent = (name) => {
-  const key = String(name).toLowerCase().trim().replace(/\s+/g, "-");
-  return bySlug.get(key) ?? data.components.find((c) => c.title.toLowerCase() === String(name).toLowerCase().trim() || c.file === key);
+  const cleaned = String(name).trim().replace(/^(?:cozy-ui:\/\/components\/|@cozy\/|@0xtrou\/cozy-ui\/)/i, "").replace(/\.md$/i, "");
+  const raw = cleaned.toLowerCase();
+  if (!raw) return undefined;
+  const slug = toSlug(cleaned);
+  return bySlug.get(slug)
+    ?? data.components.find((c) => c.file === slug || c.title.toLowerCase() === raw)
+    ?? byExport.get(raw);
+};
+const GUIDE_ALIASES = { install: "installation", intro: "introduction", glass: "materials", "liquid-glass": "materials" };
+const findGuide = (name) => {
+  const cleaned = String(name).trim().replace(/^cozy-ui:\/\/guides\//i, "").replace(/\.md$/i, "");
+  const raw = cleaned.toLowerCase();
+  if (!raw) return undefined;
+  const slug = GUIDE_ALIASES[toSlug(cleaned)] ?? toSlug(cleaned);
+  return (data.guides ?? []).find((x) => x.slug === slug || x.title.toLowerCase() === raw);
 };
 
 const server = new McpServer({ name: "cozy-ui", title: "Cozy UI", version: pkg.version });
@@ -41,6 +60,7 @@ server.registerTool("list_components", {
   title: "List components",
   description: "Lists every Cozy UI component, grouped by section (game kit sections first), with a one-line description and its exports.",
   inputSchema: {},
+  annotations: readOnly,
 }, async () => {
   const groups = new Map();
   for (const c of data.components) {
@@ -55,19 +75,20 @@ server.registerTool("get_guide", {
   title: "Get a guide",
   description: `A docs guide as Markdown. Guides: ${(data.guides ?? []).map((g) => `${g.slug} (${g.title})`).join(", ")}.`,
   inputSchema: { name: z.string().describe("Guide slug or title, e.g. \"materials\", \"game-ui\", \"installation\"") },
+  annotations: readOnly,
 }, async ({ name }) => {
-  const key = String(name).toLowerCase().trim();
-  const g = (data.guides ?? []).find((x) => x.slug === key.replace(/\s+/g, "-") || x.title.toLowerCase() === key);
-  return text(g ? g.markdown : `No guide named "${name}". Available: ${(data.guides ?? []).map((x) => x.slug).join(", ")}`);
+  const g = findGuide(name);
+  return g ? text(g.markdown) : text(`No guide named "${name}". Available: ${(data.guides ?? []).map((x) => x.slug).join(", ")}`, true);
 });
 
 server.registerTool("get_component", {
   title: "Get a component",
   description: "Full docs for one component: description, install commands, usage, props, an example and the source.",
-  inputSchema: { name: z.string().describe("Component name or slug, e.g. \"button\", \"Data Table\", \"data-table\"") },
+  inputSchema: { name: z.string().describe("Component name, slug or exported symbol, e.g. \"button\", \"Data Table\", \"data-table\", \"MiniMap\"") },
+  annotations: readOnly,
 }, async ({ name }) => {
   const c = findComponent(name);
-  return c ? text(c.markdown) : text(`No component named "${name}". Available: ${data.components.map((x) => x.slug).join(", ")}`);
+  return c ? text(c.markdown) : text(`No component named "${name}". Available: ${data.components.map((x) => x.slug).join(", ")}`, true);
 });
 
 // ---- Full-text search: BM25 over heading-sized chunks of every document.
@@ -95,12 +116,13 @@ const addDoc = (uri, title, body, { weight = 1, summary = "" } = {}) => {
   }
 };
 const counts = (toks) => { const m = new Map(); for (const t of toks) m.set(t, (m.get(t) ?? 0) + 1); return m; };
+const guideSlugs = new Set((data.guides ?? []).map((g) => g.slug));
 for (const c of data.components) addDoc(`cozy-ui://components/${c.slug}.md`, c.title, c.markdown, { summary: `${c.slug} ${c.section ?? ""} ${c.description}` });
 for (const g of data.guides ?? []) addDoc(`cozy-ui://guides/${g.slug}.md`, g.title, g.markdown, { summary: g.description });
-addDoc("cozy-ui://install.md", "Install", data.install);
-addDoc("cozy-ui://palettes.md", "Palettes", data.palettes);
+if (!guideSlugs.has("installation")) addDoc("cozy-ui://install.md", "Install", data.install);
+if (!guideSlugs.has("palettes")) addDoc("cozy-ui://palettes.md", "Palettes", data.palettes);
 addDoc("cozy-ui://overview.md", "Overview", data.overview, { weight: 0.5 });
-const avgLen = chunks.reduce((s, c) => s + c.len, 0) / chunks.length;
+const avgLen = chunks.length ? chunks.reduce((s, c) => s + c.len, 0) / chunks.length : 1;
 const df = new Map();
 for (const c of chunks) for (const t of new Set([...c.tf.keys(), ...c.head.keys()])) df.set(t, (df.get(t) ?? 0) + 1);
 const idf = (t) => Math.log(1 + (chunks.length - (df.get(t) ?? 0) + 0.5) / ((df.get(t) ?? 0) + 0.5));
@@ -154,6 +176,7 @@ server.registerTool("search_docs", {
     query: z.string().describe("Words or a phrase, e.g. \"farming game plots\", \"pause menu settings\", \"onTileAction\" or \"dark palette\""),
     limit: z.number().int().min(1).max(20).optional().describe("Maximum results (default 5)"),
   },
+  annotations: readOnly,
 }, async ({ query, limit = 5 }) => {
   const results = search(query, limit);
   return text(results.length
@@ -165,18 +188,26 @@ server.registerTool("get_install_command", {
   title: "Install command",
   description: "The command to add one or more components, with the npm package or the shadcn CLI.",
   inputSchema: {
-    components: z.array(z.string()).min(1).describe("Component names or slugs"),
+    components: z.array(z.string()).min(1).describe("Component names, slugs or exported symbols"),
     method: z.enum(["npm", "shadcn"]).optional().describe("npm (prebuilt package) or shadcn (copy source). Default shadcn."),
   },
+  annotations: readOnly,
 }, async ({ components, method = "shadcn" }) => {
   const found = components.map(findComponent);
   const missing = components.filter((_, i) => !found[i]);
-  if (missing.length) return text(`Unknown component(s): ${missing.join(", ")}`);
-  if (method === "npm") {
-    const names = found.flatMap((c) => c.exports).join(", ");
-    return text(`npm install @0xtrou/cozy-ui\n\n// once, at the root\nimport "@0xtrou/cozy-ui/styles.css";\n\nimport { ${names} } from "@0xtrou/cozy-ui";`);
+  if (missing.length) return text(`Unknown component(s): ${missing.join(", ")}`, true);
+  const unique = [];
+  const seen = new Set();
+  for (const c of found) {
+    if (seen.has(c.slug)) continue;
+    seen.add(c.slug);
+    unique.push(c);
   }
-  return text(`# components.json → "registries": { "${data.namespace}": "${data.registryUrl}/{name}.json" }\nnpx shadcn@latest add ${data.namespace}/cozy-theme ${found.map((c) => `${data.namespace}/${c.file}`).join(" ")}`);
+  if (method === "npm") {
+    const names = [...new Set(unique.flatMap((c) => c.exports))].join(", ");
+    return text(`npm install @0xtrou/cozy-ui\n\n// once, at the root\nimport "@0xtrou/cozy-ui/fonts.css";\nimport "@0xtrou/cozy-ui/styles.css"; // or "@0xtrou/cozy-ui/cozy.css" on Tailwind CSS v4\n\nimport { ${names} } from "@0xtrou/cozy-ui";`);
+  }
+  return text(`# components.json → "registries": { "${data.namespace}": "${data.registryUrl}/{name}.json" }\nnpx shadcn@latest add ${data.namespace}/cozy-theme ${unique.map((c) => `${data.namespace}/${c.file}`).join(" ")}`);
 });
 
 await server.connect(new StdioServerTransport());
