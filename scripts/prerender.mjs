@@ -216,21 +216,27 @@ for (const c of components) {
   parts.push(`### Source (components/ui/${c.file}.tsx)\n\n\`\`\`tsx\n${await loadUiSource(c.file)}\n\`\`\``);
   full.push(parts.join("\n\n") + "\n");
   const src = await loadUiSource(c.file);
-  const listed = (src.match(/^export \{([^}]*)\}/m)?.[1] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const exportedName = (spec) => {
+    const parts = spec.trim().split(/\s+as\s+/);
+    return (parts[1] ?? parts[0]).trim();
+  };
+  const listed = [...src.matchAll(/^export \{([^}]*)\}/gm)]
+    .flatMap((m) => m[1].split(",").map((x) => x.trim()).filter(Boolean));
   const exportNames = [
-    ...listed.filter((x) => !x.startsWith("type ")),
+    ...listed.filter((x) => !x.startsWith("type ")).map(exportedName),
     ...[...src.matchAll(/^export (?:function|const) ([A-Za-z]\w*)/gm)].map((m) => m[1]),
   ].filter((x, i, a) => a.indexOf(x) === i);
   const typeNames = [
-    ...listed.filter((x) => x.startsWith("type ")).map((x) => x.slice(5).trim()),
+    ...listed.filter((x) => x.startsWith("type ")).map((x) => exportedName(x.slice(5))),
     ...[...src.matchAll(/^export (?:type|interface) ([A-Z]\w*)/gm)].map((m) => m[1]),
   ].filter((x, i, a) => a.indexOf(x) === i && !/Props$|Labels$/.test(x));
+  const publicExports = exportNames.filter((x) => !/Variants$/.test(x));
   const exportsLine = exportNames.join(", ");
-  exportsBySlug.set(c.slug, { values: exportNames.filter((x) => !/Variants$/.test(x)), types: typeNames });
+  exportsBySlug.set(c.slug, { values: publicExports, types: typeNames });
   mcpComponents.push({
     slug: c.slug, title: c.title, file: c.file, description: c.description, section: sectionBySlug.get(c.slug) ?? "Components",
-    exports: exportNames.filter((x) => !/Variants$/.test(x)).slice(0, 8), types: typeNames,
-    markdown: parts.join("\n\n").replace(/^## /, "# ") + `\n\nnpm: \`import { ${exportsLine} } from "@0xtrou/cozy-ui"\` (after \`npm install @0xtrou/cozy-ui\` and \`import "@0xtrou/cozy-ui/styles.css"\`).` + (typeNames.length ? `\n\nTypes: \`import type { ${typeNames.join(", ")} } from "@0xtrou/cozy-ui"\`` : ""),
+    exports: publicExports, types: typeNames,
+    markdown: parts.join("\n\n").replace(/^## /, "# ") + `\n\nnpm: \`import { ${exportsLine} } from "@0xtrou/cozy-ui"\` (after \`npm install @0xtrou/cozy-ui\`, \`import "@0xtrou/cozy-ui/fonts.css"\` and \`import "@0xtrou/cozy-ui/styles.css"\`, or \`"@0xtrou/cozy-ui/cozy.css"\` on Tailwind CSS v4).` + (typeNames.length ? `\n\nTypes: \`import type { ${typeNames.join(", ")} } from "@0xtrou/cozy-ui"\`` : ""),
   });
 }
 
