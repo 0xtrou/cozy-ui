@@ -14,6 +14,7 @@ const Materials = lazy(() => import("./pages/Materials").then((m) => ({ default:
 const Tokens = lazy(() => import("./pages/Tokens").then((m) => ({ default: m.Tokens })));
 const Sound = lazy(() => import("./pages/Sound").then((m) => ({ default: m.Sound })));
 const Spatial = lazy(() => import("./pages/Spatial").then((m) => ({ default: m.Spatial })));
+const Playground = lazy(() => import("./pages/Playground").then((m) => ({ default: m.Playground })));
 const ExamplePage = lazy(() => import("./pages/ExamplePage").then((m) => ({ default: m.ExamplePage })));
 const Mcp = lazy(() => import("./pages/Mcp").then((m) => ({ default: m.Mcp })));
 const Unity = lazy(() => import("./pages/Unity").then((m) => ({ default: m.Unity })));
@@ -48,6 +49,7 @@ function DocContent({ path }: { path: string }) {
     case "/docs/tokens": return <Tokens />;
     case "/docs/sound": return <Sound />;
     case "/docs/spatial": return <Spatial />;
+    case "/playground": return <Playground />;
     case "/docs/unity": return <Unity />;
     case "/docs/game-ui": return <GameUi />;
     case "/docs/mcp": return <Mcp />;
@@ -93,7 +95,7 @@ function Shell() {
   const prev = idx > 0 ? pages[idx - 1] : undefined;
   const next = idx >= 0 ? pages[idx + 1] : undefined;
   const isHome = path === "/";
-  const isWideDemo = path.startsWith("/demos/") || path.startsWith("/blocks/");
+  const isWideDemo = path === "/playground" || path.startsWith("/demos/") || path.startsWith("/blocks/");
 
   return (
     <>
@@ -115,10 +117,10 @@ function Shell() {
             <main id="main" className={isWideDemo ? "doc-main doc-main--wide" : "doc-main"}>
               <Breadcrumb className="mb-4">
                 <BreadcrumbList>
-                  <BreadcrumbItem><BreadcrumbLink asChild><Link to={path.startsWith("/demos") ? "/demos/tiny-farm" : "/docs"}>{path.startsWith("/demos") ? "Demos" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
-                  {(path.startsWith("/blocks") || (page?.group === "Components" && GAME_COMPONENTS.includes(page.slug))) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/game-ui">Game kit</Link></BreadcrumbLink></BreadcrumbItem></>)}
+                  <BreadcrumbItem><BreadcrumbLink asChild><Link to={path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks") ? "/playground" : "/docs"}>{path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks") ? "Playground" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
+                  {page?.group === "Components" && GAME_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/game-ui">Game kit</Link></BreadcrumbLink></BreadcrumbItem></>)}
                   {page?.group === "Components" && !GAME_COMPONENTS.includes(page.slug) && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbLink asChild><Link to="/docs/components/button">Components</Link></BreadcrumbLink></BreadcrumbItem></>)}
-                  {page && path !== "/docs" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{page.title}</BreadcrumbPage></BreadcrumbItem></>)}
+                  {page && path !== "/docs" && path !== "/playground" && (<><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>{page.title}</BreadcrumbPage></BreadcrumbItem></>)}
                 </BreadcrumbList>
               </Breadcrumb>
               <article className="doc-article">

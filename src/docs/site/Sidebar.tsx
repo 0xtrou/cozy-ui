@@ -3,10 +3,10 @@ import { Link, useRouter } from "./router";
 
 function visibleGroups(path: string, nav: NavGroup[]): NavGroup[] {
   const compSlug = path.startsWith("/docs/components/") ? path.slice("/docs/components/".length) : "";
-  const isSpatial = path === "/docs/spatial" || compSlug.startsWith("spatial-") || path === "/demos/pump-station";
-  const isGameKit = path === "/docs/game-ui" || path.startsWith("/blocks") || path === "/docs/unity" || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
+  const isSpatial = path === "/docs/spatial" || compSlug.startsWith("spatial-");
+  const isGameKit = path === "/docs/game-ui" || path === "/docs/unity" || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
   const isCoreComp = compSlug !== "" && !GAME_COMPONENTS.includes(compSlug) && !compSlug.startsWith("spatial-");
-  const isDemos = path.startsWith("/demos") && !isSpatial;
+  const isPlayground = path === "/playground" || path.startsWith("/demos") || path.startsWith("/blocks");
 
   // Always keep "Getting started" on every docs screen, and scope the remaining groups to the active top-nav area.
   const keep = new Set<string>(["Getting started"]);
@@ -18,8 +18,8 @@ function visibleGroups(path: string, nav: NavGroup[]): NavGroup[] {
     keep.add("Game kit");
   } else if (isCoreComp) {
     keep.add("Core components");
-  } else if (isDemos) {
-    keep.add("Demos");
+  } else if (isPlayground) {
+    keep.add("Playground");
   } else {
     keep.add("Theming");
   }

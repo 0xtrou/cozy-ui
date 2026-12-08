@@ -267,7 +267,7 @@ const demote = (md) => { let fenced = false; return md.split("\n").map((l) => { 
 full.splice(2, 0, `## Guides\n\n${gs.filter((p) => p.path !== "/docs/installation").map((p) => demote(guideMd.get(p.path))).join("\n")}`);
 writeFileSync(join(dist, "llms-full.txt"), full.join("\n"));
 
-const others = pages.filter((p) => p.group === "Demos" || p.group === "Blocks");
+const others = pages.filter((p) => p.group === "Playground" || p.group === "Demos" || p.group === "Blocks");
 const item = (p) => `- [${p.title}](${mdUrl(p.path)}): ${p.description}`;
 const llms = `# ${SITE.name}
 
@@ -306,7 +306,7 @@ ${[...GAME_SECTIONS.map(([section, slugs]) => [`Game kit: ${section}`, slugs]), 
 
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every component with install command, usage, props, an example and source.
 - [Registry index](${REGISTRY_URL}/registry.json)
-${others.map((p) => `- [${p.title} (${p.group === "Demos" ? "demo game" : "block"})](${mdUrl(p.path)}): ${p.description}`).join("\n")}
+${others.map((p) => `- [${p.title} (${p.group === "Playground" ? "playground" : p.group === "Demos" ? "demo" : "screen block"})](${mdUrl(p.path)}): ${p.description}`).join("\n")}
 `;
 writeFileSync(join(dist, "llms.txt"), llms);
 
