@@ -60,6 +60,7 @@ export * from "./components/ui/textarea";
 export * from "./components/ui/toggle-group";
 export * from "./components/ui/tooltip";
 export * from "./components/ui/selection-core";
+export * from "./components/ui/sound";
 export * from "./components/ui/knob";
 export * from "./components/ui/gauge";
 export * from "./components/ui/status-indicator";

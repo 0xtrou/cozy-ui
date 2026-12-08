@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useOptionalSelection } from "./selection-core";
+import { useOptionalCozySound } from "./sound";
 
 export type KnobSize = "sm" | "md" | "lg";
 
@@ -26,6 +27,7 @@ export type KnobProps = Omit<React.ComponentProps<"div">, "onChange" | "defaultV
   pending?: boolean;
   error?: boolean | string;
   disabled?: boolean;
+  sound?: boolean;
   onValueChange?: (value: number) => void;
   onValueCommit?: (value: number) => void;
   "aria-label"?: string;
@@ -72,6 +74,7 @@ function Knob({
   pending = false,
   error = false,
   disabled = false,
+  sound = true,
   onValueChange,
   onValueCommit,
   className,
@@ -79,6 +82,8 @@ function Knob({
   ...props
 }: KnobProps) {
   const sel = useOptionalSelection();
+  const sfx = useOptionalCozySound();
+  const lastTick = React.useRef(0);
   const isSelected = selectedProp ?? (entityId ? sel?.isSelected(entityId) : false);
   const [inner, setInner] = React.useState<number>(() => clampSnap(defaultValue ?? min, min, max, step));
   const value = controlledValue !== undefined ? clampSnap(controlledValue, min, max, step) : inner;
@@ -95,11 +100,18 @@ function Knob({
       const snapped = clampSnap(next, min, max, step);
       if (snapped !== valueRef.current) {
         if (controlledValue === undefined) setInner(snapped);
+        if (sound && sfx) {
+          const now = Date.now();
+          if (now - lastTick.current > 40) {
+            lastTick.current = now;
+            sfx.play("tick");
+          }
+        }
         onValueChange?.(snapped);
       }
       if (isFinal) onValueCommit?.(snapped);
     },
-    [controlledValue, max, min, onValueChange, onValueCommit, step],
+    [controlledValue, max, min, onValueChange, onValueCommit, sfx, sound, step],
   );
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

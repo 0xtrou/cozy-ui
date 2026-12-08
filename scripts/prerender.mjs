@@ -33,7 +33,7 @@ const fontPreload = readdirSync(join(dist, "assets"))
 // ---- modulepreload: the JS chunks a route needs, from the build manifest, so they download in parallel
 const pageFile = {
   "/": "src/docs/pages/Home.tsx", "/docs": "src/docs/pages/Introduction.tsx", "/docs/installation": "src/docs/pages/Installation.tsx",
-  "/docs/palettes": "src/docs/pages/Palettes.tsx", "/docs/motion": "src/docs/pages/Motion.tsx", "/docs/materials": "src/docs/pages/Materials.tsx", "/docs/tokens": "src/docs/pages/Tokens.tsx",
+  "/docs/palettes": "src/docs/pages/Palettes.tsx", "/docs/motion": "src/docs/pages/Motion.tsx", "/docs/materials": "src/docs/pages/Materials.tsx", "/docs/tokens": "src/docs/pages/Tokens.tsx", "/docs/sound": "src/docs/pages/Sound.tsx",
   "/docs/unity": "src/docs/pages/Unity.tsx", "/docs/game-ui": "src/docs/pages/GameUi.tsx", "/docs/mcp": "src/docs/pages/Mcp.tsx",
 };
 function routeFiles(path) {

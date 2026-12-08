@@ -97,9 +97,10 @@
   --cz-tooltip-text: #F3E7C9;
 }
 
-/* follow the system dark setting unless a palette or data-theme="light" is set */
+/* follow the system dark setting unless a palette or a named/light theme pack is set */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-palette]) {
+  :root:not([data-theme]):not([data-palette]),
+  :root[data-theme="cozy"]:not([data-palette]) {
     color-scheme: dark;
     --cz-page: #1B1828;
     --cz-page-sky: #272247;
@@ -407,14 +408,14 @@
   --cz-tooltip-text: #1B1828;
 }
 
-[data-material="plastic"] {
+[data-material="plastic"]:not([data-theme]), [data-material="plastic"][data-theme="cozy"] {
   --cz-shadow-plastic: linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.12) 32%, rgb(255 255 255 / 0.02) 56%, rgb(0 0 0 / 0.11) 100%);
   --cz-shadow-rim: inset 0 2px 0 rgb(255 255 255 / 0.65), inset 0 6px 10px -4px rgb(255 255 255 / 0.24);
   --cz-shadow-bevel: inset 0 -4px 0 rgb(0 0 0 / 0.18), inset 0 -10px 12px -8px rgb(0 0 0 / 0.14);
   --cz-shadow-specular: linear-gradient(90deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.36) 72%, transparent 100%);
 }
 
-:root, [data-palette] {
+:root, [data-palette], [data-theme] {
   --background: var(--cz-page);
   --foreground: var(--cz-text);
   --card: var(--cz-surface);

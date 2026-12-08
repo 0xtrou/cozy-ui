@@ -605,7 +605,7 @@
   }
 
   /* ---------- A soft colour backdrop, so the glass has something to show ---------- */
-  :root, [data-palette], [data-material] {
+  :root, [data-palette], [data-material], [data-theme] {
     --cz-glass-backdrop:
       radial-gradient(30% 40% at 12% 16%, color-mix(in srgb, var(--cz-reward) 40%, transparent), transparent 70%),
       radial-gradient(28% 38% at 88% 22%, color-mix(in srgb, var(--cz-primary) 40%, transparent), transparent 70%),

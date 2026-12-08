@@ -34,9 +34,10 @@ const dark = names.find((n) => tokens.palettes[n].scheme === "dark");
 out.push(`/* default palette: ${names[0]} */`, `:root {`, palette(tokens.palettes[names[0]]), "}", "");
 if (dark) {
   out.push(
-    `/* follow the system dark setting unless a palette or data-theme="light" is set */`,
+    `/* follow the system dark setting unless a palette or a named/light theme pack is set */`,
     `@media (prefers-color-scheme: dark) {`,
-    `  :root:not([data-theme="light"]):not([data-palette]) {`,
+    `  :root:not([data-theme]):not([data-palette]),`,
+    `  :root[data-theme="cozy"]:not([data-palette]) {`,
     palette(tokens.palettes[dark], "  "),
     "  }",
     "}",
@@ -48,12 +49,13 @@ if (dark) {
 }
 for (const n of names) out.push(`[data-palette="${n}"] {`, palette(tokens.palettes[n]), "}", "");
 
-// A nested data-material="plastic" area restores the plastic shading tokens that glass overrides.
-out.push('[data-material="plastic"] {');
+// A nested data-material="plastic" area restores the plastic shading tokens that glass overrides
+// (without overriding named theme packs such as a future data-theme="forge").
+out.push('[data-material="plastic"]:not([data-theme]), [data-material="plastic"][data-theme="cozy"] {');
 for (const k of ["plastic", "rim", "bevel", "specular"]) out.push(decl(`shadow-${k}`, tokens.base.shadow[k].value));
 out.push("}", "");
 
-out.push(":root, [data-palette] {");
+out.push(":root, [data-palette], [data-theme] {");
 for (const [k, v] of Object.entries(bridge)) out.push(`  --${k}: var(--cz-${v});`);
 out.push("}", "");
 

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CloseGlyph } from "./glyphs";
 import { Button } from "./button";
+import { useOptionalCozySound } from "./sound";
 import {
   layerDepth,
   popEscapeLayer,
@@ -88,6 +89,9 @@ function GameShell({
   ...props
 }: GameShellProps) {
   const labels = React.useMemo(() => ({ ...DEFAULT_GAME_SHELL_LABELS, ...labelsProp }), [labelsProp]);
+  const sfx = useOptionalCozySound();
+  const sfxRef = React.useRef(sfx);
+  sfxRef.current = sfx;
   const isMobile = useViewportMobile(mobileBreakpoint);
   const [layers, setLayers] = React.useState<ShellLayer[]>([]);
   const layersRef = React.useRef<ShellLayer[]>([]);
@@ -127,6 +131,7 @@ function GameShell({
         closeOnEscape: entry.closeOnEscape,
         closeOnBackdrop: entry.closeOnBackdrop,
       });
+      if (!existing) sfxRef.current?.play("panelOpen");
       commitLayers(next);
     },
     [commitLayers],
@@ -140,6 +145,7 @@ function GameShell({
       commitLayers(next);
 
       if (!closing) return;
+      sfxRef.current?.play("panelClose");
       const remainingTop = topLayer(next);
       // Restore focus after React finishes unmounting the closed layer.
       const restore = () => {
