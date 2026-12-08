@@ -262,6 +262,7 @@ export type GameShellContextValue = {
   updateLayerNode: (id: string, node: HTMLElement | null) => void;
   stageRef: React.RefObject<HTMLDivElement | null>;
   shellRef: React.RefObject<HTMLDivElement | null>;
+  isKeyboardModality: () => boolean;
 };
 
 const GameShellContext = React.createContext<GameShellContextValue | null>(null);
@@ -318,10 +319,33 @@ function GameShell({
   const metaRef = React.useRef<Map<string, RegisteredLayer>>(new Map());
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const shellRef = React.useRef<HTMLDivElement | null>(null);
+  const modalityRef = React.useRef<"pointer" | "keyboard">("pointer");
+  const isKeyboardModality = React.useCallback(() => modalityRef.current === "keyboard", []);
   const onStageFocusRef = React.useRef(onStageFocus);
   onStageFocusRef.current = onStageFocus;
   const onLayersChangeRef = React.useRef(onLayersChange);
   onLayersChangeRef.current = onLayersChange;
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPointerDown = () => {
+      modalityRef.current = "pointer";
+      shellRef.current?.removeAttribute("data-focus-modality");
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Tab" || e.key === "Escape" || e.key.startsWith("Arrow") || e.key === "Enter" || e.key === " ") {
+        modalityRef.current = "keyboard";
+        shellRef.current?.setAttribute("data-focus-modality", "keyboard");
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, []);
 
   const commitLayers = React.useCallback((next: ShellLayer[]) => {
     layersRef.current = next;
@@ -331,7 +355,7 @@ function GameShell({
 
   const focusStage = React.useCallback(() => {
     const stage = stageRef.current;
-    if (stage && stage.isConnected) {
+    if (modalityRef.current === "keyboard" && stage && stage.isConnected) {
       stage.focus({ preventScroll: true });
     }
     onStageFocusRef.current?.();
@@ -367,8 +391,13 @@ function GameShell({
       if (!closing) return;
       sfxRef.current?.play("panelClose");
       const remainingTop = topLayer(next);
-      // Restore focus after React finishes unmounting the closed layer.
+      // Restore focus after React finishes unmounting the closed layer (only moving DOM focus for keyboard modality
+      // so pointer clicks never trigger auto-focus square rings on 3D stages or panels).
       const restore = () => {
+        if (modalityRef.current !== "keyboard") {
+          if (!remainingTop) onStageFocusRef.current?.();
+          return;
+        }
         if (remainingTop) {
           const topMeta = metaRef.current.get(remainingTop.id);
           if (closing.opener && closing.opener.isConnected && (!topMeta?.node || topMeta.node.contains(closing.opener))) {
@@ -446,8 +475,9 @@ function GameShell({
       updateLayerNode,
       stageRef,
       shellRef,
+      isKeyboardModality,
     }),
-    [layers, top?.id, isMobile, closeTop, focusStage, labels, registerLayer, unregisterLayer, updateLayerNode],
+    [layers, top?.id, isMobile, closeTop, focusStage, labels, registerLayer, unregisterLayer, updateLayerNode, isKeyboardModality],
   );
 
   return (
@@ -518,7 +548,7 @@ function useLayerRegistration(opts: {
   closeOnEscape: boolean;
   closeOnBackdrop: boolean;
 }) {
-  const { registerLayer, unregisterLayer, updateLayerNode, layers } = useGameShell();
+  const { registerLayer, unregisterLayer, updateLayerNode, layers, isKeyboardModality } = useGameShell();
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const onOpenChangeRef = React.useRef(opts.onOpenChange);
   onOpenChangeRef.current = opts.onOpenChange;
@@ -539,7 +569,7 @@ function useLayerRegistration(opts: {
       const node = nodeRef.current;
       if (!node) return;
       updateLayerNode(opts.id, node);
-      if (!node.contains(document.activeElement)) {
+      if (isKeyboardModality() && !node.contains(document.activeElement)) {
         node.focus({ preventScroll: true });
       }
     };
@@ -549,7 +579,7 @@ function useLayerRegistration(opts: {
     return () => {
       unregisterLayer(opts.id);
     };
-  }, [opts.open, opts.id, opts.kind, opts.closeOnEscape, opts.closeOnBackdrop, registerLayer, unregisterLayer, updateLayerNode]);
+  }, [opts.open, opts.id, opts.kind, opts.closeOnEscape, opts.closeOnBackdrop, registerLayer, unregisterLayer, updateLayerNode, isKeyboardModality]);
 
   const depth = layerDepth(layers, opts.id);
   const isTop = depth >= 0 && depth === layers.length - 1;

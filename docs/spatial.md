@@ -1,8 +1,8 @@
 # Cozy Spatial (3D / VR / AR)
 
-@0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system version
+@0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system versionPlastic & Liquid Glass
 
-3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
+3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning, automatic [Liquid Glass](https://framework.solo.engineer/cozy-ui/docs/materials/#spatial-glass) support (`data-material="glass"`), and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
 
 Interactive Pump Station Playground
 

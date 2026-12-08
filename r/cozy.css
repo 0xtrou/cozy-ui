@@ -3290,7 +3290,11 @@
     overflow: hidden;
     outline: none;
   }
-  .cz-gameshell__stage:focus-visible {
+  .cz-gameshell__stage canvas,
+  [data-slot="spatial-stage"] canvas {
+    outline: none;
+  }
+  .cz-gameshell[data-focus-modality="keyboard"] .cz-gameshell__stage:focus-visible {
     box-shadow: inset 0 0 0 3px var(--cz-ring);
   }
   .cz-gameshell__hud {
@@ -3338,7 +3342,7 @@
       0 22px 34px -10px var(--cz-contact);
     outline: none;
   }
-  .cz-gameshell__panel:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: -3px; }
+  .cz-gameshell[data-focus-modality="keyboard"] .cz-gameshell__panel:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: -3px; }
   .cz-gameshell__panel--right {
     top: var(--cz-space-3);
     right: var(--cz-space-3);
@@ -3429,7 +3433,7 @@
     outline: none;
     animation: cz-bounce-in var(--cz-motion-base) var(--cz-motion-ease-out);
   }
-  .cz-gameshell__overlay:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: 2px; }
+  .cz-gameshell[data-focus-modality="keyboard"] .cz-gameshell__overlay:focus-visible { outline: 3px solid var(--cz-ring); outline-offset: 2px; }
   .cz-gameshell__overlay--sm { max-width: 360px; }
   .cz-gameshell__overlay--md { max-width: 480px; }
   .cz-gameshell__overlay--lg { max-width: 660px; }

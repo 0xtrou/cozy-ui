@@ -461,6 +461,11 @@ Glass reads best over colour or a picture. `cz-glass-backdrop` paints soft palet
 | Panels and boards | Plastic boards | Regular glass: stronger blur and luminosity so text reads (cards, alerts, accordions, tables, calendar, dialogs, sheets, menus, popovers, toasts) |
 | Fields | Sunken wells | Clear wells with a soft inner shadow (inputs, search, facets) |
 | Press | Sinks into its wall | Swells and brightens, like a drop |
+| 3D / VR / AR Spatial | Extruded plastic meshes & solid bezels | Glossy MeshPhysicalMaterial capsules, frosted panels with depth occlusion, glass pill labels and watch-crystal gauge lenses (WebXR-safe, no double-pass transmission) |
+
+### 3D, VR & AR (Cozy Spatial)
+
+[Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/) reads `data-material="glass"` automatically (or accepts a `material="glass"` prop on `SpatialProvider` or any individual `SpatialButton`, `SpatialLabel`, `SpatialPanel` or `SpatialGauge`). 3D buttons shift into translucent capsules that swell on press, panels become frosted slabs with real depth occlusion, and gauges gain a glossy watch-crystal lens — tuned for stereo VR/AR frame rates and automatically falling back to solid surfaces under `prefers-reduced-transparency: reduce`. Try it live in the [Pump Station (3D / VR / AR)](https://framework.solo.engineer/cozy-ui/demos/pump-station/) playground.
 
 ### Readable by default
 
@@ -717,9 +722,9 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/sound/
 
 ## Cozy Spatial (3D / VR / AR)
 
-@0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system version
+@0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system versionPlastic & Liquid Glass
 
-3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
+3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning, automatic [Liquid Glass](https://framework.solo.engineer/cozy-ui/docs/materials/#spatial-glass) support (`data-material="glass"`), and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
 
 Interactive Pump Station Playground
 
@@ -12667,6 +12672,7 @@ export type GameShellContextValue = {
   updateLayerNode: (id: string, node: HTMLElement | null) => void;
   stageRef: React.RefObject<HTMLDivElement | null>;
   shellRef: React.RefObject<HTMLDivElement | null>;
+  isKeyboardModality: () => boolean;
 };
 
 const GameShellContext = React.createContext<GameShellContextValue | null>(null);
@@ -12723,10 +12729,33 @@ function GameShell({
   const metaRef = React.useRef<Map<string, RegisteredLayer>>(new Map());
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const shellRef = React.useRef<HTMLDivElement | null>(null);
+  const modalityRef = React.useRef<"pointer" | "keyboard">("pointer");
+  const isKeyboardModality = React.useCallback(() => modalityRef.current === "keyboard", []);
   const onStageFocusRef = React.useRef(onStageFocus);
   onStageFocusRef.current = onStageFocus;
   const onLayersChangeRef = React.useRef(onLayersChange);
   onLayersChangeRef.current = onLayersChange;
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPointerDown = () => {
+      modalityRef.current = "pointer";
+      shellRef.current?.removeAttribute("data-focus-modality");
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Tab" || e.key === "Escape" || e.key.startsWith("Arrow") || e.key === "Enter" || e.key === " ") {
+        modalityRef.current = "keyboard";
+        shellRef.current?.setAttribute("data-focus-modality", "keyboard");
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, []);
 
   const commitLayers = React.useCallback((next: ShellLayer[]) => {
     layersRef.current = next;
@@ -12736,7 +12765,7 @@ function GameShell({
 
   const focusStage = React.useCallback(() => {
     const stage = stageRef.current;
-    if (stage && stage.isConnected) {
+    if (modalityRef.current === "keyboard" && stage && stage.isConnected) {
       stage.focus({ preventScroll: true });
     }
     onStageFocusRef.current?.();
@@ -12772,8 +12801,13 @@ function GameShell({
       if (!closing) return;
       sfxRef.current?.play("panelClose");
       const remainingTop = topLayer(next);
-      // Restore focus after React finishes unmounting the closed layer.
+      // Restore focus after React finishes unmounting the closed layer (only moving DOM focus for keyboard modality
+      // so pointer clicks never trigger auto-focus square rings on 3D stages or panels).
       const restore = () => {
+        if (modalityRef.current !== "keyboard") {
+          if (!remainingTop) onStageFocusRef.current?.();
+          return;
+        }
         if (remainingTop) {
           const topMeta = metaRef.current.get(remainingTop.id);
           if (closing.opener && closing.opener.isConnected && (!topMeta?.node || topMeta.node.contains(closing.opener))) {
@@ -12851,8 +12885,9 @@ function GameShell({
       updateLayerNode,
       stageRef,
       shellRef,
+      isKeyboardModality,
     }),
-    [layers, top?.id, isMobile, closeTop, focusStage, labels, registerLayer, unregisterLayer, updateLayerNode],
+    [layers, top?.id, isMobile, closeTop, focusStage, labels, registerLayer, unregisterLayer, updateLayerNode, isKeyboardModality],
   );
 
   return (
@@ -12923,7 +12958,7 @@ function useLayerRegistration(opts: {
   closeOnEscape: boolean;
   closeOnBackdrop: boolean;
 }) {
-  const { registerLayer, unregisterLayer, updateLayerNode, layers } = useGameShell();
+  const { registerLayer, unregisterLayer, updateLayerNode, layers, isKeyboardModality } = useGameShell();
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const onOpenChangeRef = React.useRef(opts.onOpenChange);
   onOpenChangeRef.current = opts.onOpenChange;
@@ -12944,7 +12979,7 @@ function useLayerRegistration(opts: {
       const node = nodeRef.current;
       if (!node) return;
       updateLayerNode(opts.id, node);
-      if (!node.contains(document.activeElement)) {
+      if (isKeyboardModality() && !node.contains(document.activeElement)) {
         node.focus({ preventScroll: true });
       }
     };
@@ -12954,7 +12989,7 @@ function useLayerRegistration(opts: {
     return () => {
       unregisterLayer(opts.id);
     };
-  }, [opts.open, opts.id, opts.kind, opts.closeOnEscape, opts.closeOnBackdrop, registerLayer, unregisterLayer, updateLayerNode]);
+  }, [opts.open, opts.id, opts.kind, opts.closeOnEscape, opts.closeOnBackdrop, registerLayer, unregisterLayer, updateLayerNode, isKeyboardModality]);
 
   const depth = layerDepth(layers, opts.id);
   const isTop = depth >= 0 && depth === layers.length - 1;
@@ -17097,8 +17132,9 @@ import {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| label | `string` | – | Text rendered on the high-DPI sculpted plastic button face. |
+| label | `string` | – | Text rendered on the high-DPI button face. |
 | variant | `"primary" \| "reward" \| "success" \| "secondary" \| "destructive"` | `"reward"` | Face and wall colours read live from the active Cozy palette. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Surface material: tactile plastic (local -Z press) or Liquid Glass (translucent capsule with press swell). |
 | position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
 | width / height | `number` | `0.42 / 0.18` | Physical button dimensions in scene units. |
 | travel | `number` | `0.036` | Press travel distance along the button's local -Z axis. |
@@ -17110,9 +17146,11 @@ import {
 
 Imports from `@0xtrou/cozy-ui/spatial` share the exact system version with `@0xtrou/cozy-ui` while adding zero Three.js footprint to 2D apps.
 
-Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) and announced to screen readers.
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) with a rounded keyboard-only focus halo — never a square border on hover or pointer click.
 
-Press travel and spinner rotation automatically respect `prefers-reduced-motion`.
+Supports Liquid Glass automatically via `data-material="glass"` or `material="glass"` (falling back to solid opaque surfaces under `prefers-reduced-transparency: reduce`).
+
+Press travel, glass press swell and spinner rotation automatically respect `prefers-reduced-motion`.
 
 ### Example
 
@@ -17129,6 +17167,7 @@ import {
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
 } from "@/spatial";
 
 function ButtonScene({
@@ -17144,9 +17183,10 @@ function ButtonScene({
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[2.8, 4.2, 3.6]} intensity={1.15} castShadow />
-      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.35} />
+      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.42} />
 
       {/* Cozy mounting console */}
       <mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>
@@ -17212,10 +17252,12 @@ function ButtonScene({
 
 export default function SpatialButtonDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [pending, setPending] = React.useState(false);
   const [disabled, setDisabled] = React.useState(false);
   const [pressCount, setPressCount] = React.useState(0);
   const [lastLabel, setLastLabel] = React.useState("Press any 3D button or drag to orbit");
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
@@ -17226,10 +17268,17 @@ export default function SpatialButtonDemo() {
 
   return (
     <CozySoundProvider>
-      <SpatialProvider>
+      <SpatialProvider material={material}>
         <div className="grid w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
+              <Label className="cursor-pointer">
+                <Switch
+                  checked={theme.material === "glass"}
+                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+                />{" "}
+                Liquid Glass
+              </Label>
               <Label className="cursor-pointer">
                 <Switch checked={pending} onCheckedChange={setPending} /> Pending
               </Label>
@@ -17243,7 +17292,10 @@ export default function SpatialButtonDemo() {
             </div>
           </div>
 
-          <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+          <div
+            data-slot="spatial-stage"
+            className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+          >
             {mounted ? (
               <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.52, 2.35], fov: 38 }}>
                 <ButtonScene pending={pending} disabled={disabled} onPress={handlePress} />
@@ -17270,11 +17322,15 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useSpatialControl } from "../input";
 import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
   createRoundedRectShape,
   drawRoundedRect,
   makeCanvasTexture,
   prefersReducedMotion,
   useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
 } from "../theme";
 
 export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary" | "destructive";
@@ -17284,13 +17340,15 @@ export type SpatialButtonProps = {
   id?: string;
   label: string;
   variant?: SpatialButtonVariant;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
   /** Physical width and height in scene units (meters). */
   width?: number;
   height?: number;
-  /** Travel distance along the button's local -Z axis when pressed. */
+  /** Travel distance along the button's local -Z axis when pressed (plastic mode). */
   travel?: number;
   disabled?: boolean;
   pending?: boolean;
@@ -17298,7 +17356,14 @@ export type SpatialButtonProps = {
   onPress?: () => void;
 };
 
-function faceCanvas(label: string, bg: string, fg: string, wall: string, pending: boolean, disabled: boolean) {
+function plasticFaceCanvas(
+  label: string,
+  bg: string,
+  fg: string,
+  outline: string,
+  pending: boolean,
+  disabled: boolean,
+) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
@@ -17334,7 +17399,7 @@ function faceCanvas(label: string, bg: string, fg: string, wall: string, pending
   // Crisp Cozy border
   drawRoundedRect(ctx, 12, 12, 488, 232, 44);
   ctx.lineWidth = 10;
-  ctx.strokeStyle = wall;
+  ctx.strokeStyle = outline;
   if (disabled) ctx.setLineDash([18, 12]);
   ctx.stroke();
   ctx.setLineDash([]);
@@ -17348,11 +17413,77 @@ function faceCanvas(label: string, bg: string, fg: string, wall: string, pending
   return canvas;
 }
 
-/** 3D Cozy button with solid base wall, sculpted plastic cap, generous hit box and local-axis press travel. */
+function glassFaceCanvas(
+  label: string,
+  colors: CozySpatialColors,
+  variant: SpatialButtonVariant,
+  pending: boolean,
+  disabled: boolean,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  const swatch = computeSpatialGlassSwatch(colors, variant);
+  const r = 114;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Capsule translucent tinted glass fill
+  drawRoundedRect(ctx, 12, 12, 488, 232, r);
+  ctx.fillStyle = disabled ? colorWithAlpha(colors.surfaceSunken, 0.52) : swatch.fillRgba;
+  ctx.fill();
+
+  // Liquid Glass luminous top dome sheen
+  const sheen = ctx.createLinearGradient(0, 12, 0, 244);
+  sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.52)");
+  sheen.addColorStop(0.45, "rgba(255,255,255,0.06)");
+  sheen.addColorStop(0.7, "rgba(255,255,255,0)");
+  sheen.addColorStop(1, "rgba(255,255,255,0.16)");
+  drawRoundedRect(ctx, 12, 12, 488, 232, r);
+  ctx.fillStyle = sheen;
+  ctx.fill();
+
+  // Top specular highlight bar
+  if (!disabled) {
+    const spec = ctx.createLinearGradient(88, 0, 320, 0);
+    spec.addColorStop(0, "rgba(255,255,255,0.82)");
+    spec.addColorStop(0.65, "rgba(255,255,255,0.28)");
+    spec.addColorStop(1, "rgba(255,255,255,0)");
+    drawRoundedRect(ctx, 88, 26, 232, 14, 7);
+    ctx.fillStyle = spec;
+    ctx.fill();
+  }
+
+  // Luminous inner glass rim + subtle outer hairline
+  drawRoundedRect(ctx, 16, 16, 480, 224, r - 4);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = disabled ? colorWithAlpha(colors.outline, 0.25) : swatch.rimRgba;
+  if (disabled) ctx.setLineDash([16, 12]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  drawRoundedRect(ctx, 12, 12, 488, 232, r);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = swatch.hairlineRgba;
+  ctx.stroke();
+
+  // Crisp WCAG-AA label typography
+  ctx.fillStyle = disabled ? colors.textMuted : swatch.fg;
+  ctx.font = "800 72px Nunito, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(pending ? `${label}…` : label, 256, 134, 410);
+  return canvas;
+}
+
+/** 3D Cozy button supporting tactile plastic (local -Z press) and Liquid Glass (translucent capsule with press swell). */
 function SpatialButton({
   id,
   label,
   variant = "reward",
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
@@ -17366,7 +17497,8 @@ function SpatialButton({
 }: SpatialButtonProps) {
   const autoId = React.useId();
   const controlId = id ?? `spatial-btn-${autoId}`;
-  const colors = useCozySpatialColors();
+  const colors = useCozySpatialColors(material);
+  const glass = colors.isGlass;
   const { state, pointerHandlers } = useSpatialControl({
     id: controlId,
     label,
@@ -17379,6 +17511,12 @@ function SpatialButton({
   const capRef = React.useRef<THREE.Group>(null);
   const spinnerRef = React.useRef<THREE.Mesh>(null);
   const zOffset = React.useRef(0);
+  const scaleOffset = React.useRef(1);
+
+  const glassSwatch = React.useMemo(
+    () => computeSpatialGlassSwatch(colors, variant),
+    [colors, variant],
+  );
 
   const palette = React.useMemo(() => {
     if (disabled) {
@@ -17393,91 +17531,162 @@ function SpatialButton({
     }
   }, [colors, disabled, variant]);
 
-  const { baseGeo, capGeo } = React.useMemo(() => {
-    const r = Math.min(height * 0.28, 0.045);
+  const { baseGeo, capGeo, focusGeo } = React.useMemo(() => {
+    const r = glass ? height * 0.48 : Math.min(height * 0.28, 0.045);
     const baseShape = createRoundedRectShape(width + 0.022, height + 0.022, r + 0.008);
     const capShape = createRoundedRectShape(width, height, r);
+    const focusShape = createRoundedRectShape(width + 0.042, height + 0.042, r + 0.016);
     return {
-      baseGeo: new THREE.ExtrudeGeometry(baseShape, { depth: 0.028, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3 }),
-      capGeo: new THREE.ExtrudeGeometry(capShape, { depth: 0.042, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 4 }),
+      baseGeo: new THREE.ExtrudeGeometry(baseShape, {
+        depth: glass ? 0.01 : 0.028,
+        bevelEnabled: true,
+        bevelThickness: glass ? 0.004 : 0.006,
+        bevelSize: glass ? 0.004 : 0.006,
+        bevelSegments: 3,
+      }),
+      capGeo: new THREE.ExtrudeGeometry(capShape, {
+        depth: glass ? 0.032 : 0.042,
+        bevelEnabled: true,
+        bevelThickness: glass ? 0.012 : 0.01,
+        bevelSize: glass ? 0.009 : 0.008,
+        bevelSegments: 5,
+      }),
+      focusGeo: new THREE.ExtrudeGeometry(focusShape, {
+        depth: 0.008,
+        bevelEnabled: true,
+        bevelThickness: 0.003,
+        bevelSize: 0.003,
+        bevelSegments: 3,
+      }),
     };
-  }, [width, height]);
+  }, [width, height, glass]);
 
   React.useEffect(() => () => {
     baseGeo.dispose();
     capGeo.dispose();
-  }, [baseGeo, capGeo]);
+    focusGeo.dispose();
+  }, [baseGeo, capGeo, focusGeo]);
 
   const texture = React.useMemo(() => {
     if (typeof document === "undefined") return null;
-    return makeCanvasTexture(faceCanvas(label, palette.face, palette.fg, colors.outline, pending, disabled));
-  }, [label, palette.face, palette.fg, colors.outline, pending, disabled]);
+    const canvas = glass
+      ? glassFaceCanvas(label, colors, variant, pending, disabled)
+      : plasticFaceCanvas(label, palette.face, palette.fg, colors.outline, pending, disabled);
+    return makeCanvasTexture(canvas);
+  }, [label, glass, colors, variant, palette.face, palette.fg, pending, disabled]);
 
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   useFrame((_, delta) => {
     const reduced = prefersReducedMotion();
-    const targetZ = state.phase === "pressed"
-      ? -travel
-      : pending
-        ? -travel * 0.45
+    const targetZ = glass
+      ? state.phase === "hovered" || state.focused
+        ? 0.008
+        : 0
+      : state.phase === "pressed"
+        ? -travel
+        : pending
+          ? -travel * 0.45
+          : state.phase === "hovered" || state.focused
+            ? 0.009
+            : 0;
+
+    // Liquid Glass swells softly on press (matching src/styles/glass.css); plastic stays at 1.0.
+    const targetScale = glass
+      ? state.phase === "pressed"
+        ? 1.06
         : state.phase === "hovered" || state.focused
-          ? 0.009
-          : 0;
+          ? 1.025
+          : 1
+      : 1;
 
     if (reduced) {
       zOffset.current = targetZ;
+      scaleOffset.current = targetScale;
     } else {
       const k = state.phase === "pressed" ? 26 : 16;
-      zOffset.current += (targetZ - zOffset.current) * Math.min(1, delta * k);
+      const alpha = Math.min(1, delta * k);
+      zOffset.current += (targetZ - zOffset.current) * alpha;
+      scaleOffset.current += (targetScale - scaleOffset.current) * alpha;
     }
 
     if (capRef.current) {
-      capRef.current.position.z = 0.022 + zOffset.current;
+      capRef.current.position.z = (glass ? 0.016 : 0.022) + zOffset.current;
+      capRef.current.scale.setScalar(scaleOffset.current);
     }
     if (spinnerRef.current && pending) {
       spinnerRef.current.rotation.z -= reduced ? 0 : delta * 5.2;
     }
   });
 
-  const showFocusRim = state.focused || state.phase === "hovered";
+  // Only show an outer focus halo for keyboard focus (SpatialA11yMirror :focus-visible), never on hover/pointer click.
+  const showKeyboardFocus = state.focused && !disabled;
+  const faceZ = glass ? 0.046 : 0.053;
 
   return (
     <group position={position} rotation={rotation} scale={scale} name={controlId}>
-      {/* Solid Cozy base wall mounted on the surface */}
-      <mesh geometry={baseGeo} castShadow receiveShadow>
-        <meshStandardMaterial color={colors.outline} roughness={0.62} metalness={0.05} />
+      {/* Solid Cozy base wall (plastic) or luminous specular collar (Liquid Glass) */}
+      <mesh geometry={baseGeo} castShadow={!glass} receiveShadow>
+        {glass ? (
+          <meshPhysicalMaterial
+            color="#ffffff"
+            transparent
+            opacity={colors.scheme === "dark" ? 0.2 : 0.34}
+            roughness={0.08}
+            metalness={0}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+            depthWrite={false}
+          />
+        ) : (
+          <meshStandardMaterial color={colors.outline} roughness={0.62} metalness={0.05} />
+        )}
       </mesh>
 
-      {/* Subtle hover/focus highlight collar */}
-      {showFocusRim && !disabled && (
-        <mesh position={[0, 0, 0.012]}>
-          <boxGeometry args={[width + 0.048, height + 0.048, 0.012]} />
-          <meshBasicMaterial color={colors.ring} transparent opacity={0.55} />
+      {/* Rounded keyboard-only focus halo matching the button's exact corner radius (never a sharp square box) */}
+      {showKeyboardFocus && (
+        <mesh geometry={focusGeo} position={[0, 0, 0.004]}>
+          <meshBasicMaterial color={colors.ring} transparent opacity={0.62} depthWrite={false} />
         </mesh>
       )}
 
-      {/* Pressable Cozy plastic cap that moves strictly along local Z */}
-      <group ref={capRef} position={[0, 0, 0.022]}>
-        <mesh geometry={capGeo} castShadow receiveShadow>
-          <meshStandardMaterial
-            color={palette.wall}
-            roughness={0.38}
-            metalness={0.04}
-            emissive={state.phase === "hovered" ? palette.face : "#000000"}
-            emissiveIntensity={state.phase === "hovered" ? 0.14 : 0}
-          />
+      {/* Pressable Cozy plastic cap (sinks along -Z) or Liquid Glass capsule (swells like a drop) */}
+      <group ref={capRef} position={[0, 0, glass ? 0.016 : 0.022]}>
+        <mesh geometry={capGeo} castShadow={!glass} receiveShadow>
+          {glass ? (
+            <meshPhysicalMaterial
+              color={disabled ? colors.surfaceSunken : glassSwatch.tintHex}
+              transparent
+              opacity={disabled ? 0.45 : glassSwatch.meshOpacity}
+              roughness={0.08}
+              metalness={0}
+              clearcoat={1}
+              clearcoatRoughness={0.06}
+              ior={1.45}
+              reflectivity={0.92}
+              emissive={state.phase === "pressed" || state.phase === "hovered" ? glassSwatch.tintHex : "#000000"}
+              emissiveIntensity={state.phase === "pressed" ? 0.24 : state.phase === "hovered" ? 0.14 : 0}
+            />
+          ) : (
+            <meshStandardMaterial
+              color={palette.wall}
+              roughness={0.38}
+              metalness={0.04}
+              emissive={state.phase === "hovered" ? palette.face : "#000000"}
+              emissiveIntensity={state.phase === "hovered" ? 0.14 : 0}
+            />
+          )}
         </mesh>
         {texture && (
-          <mesh position={[0, 0, 0.053]}>
+          <mesh position={[0, 0, faceZ]} renderOrder={2}>
             <planeGeometry args={[width * 0.96, height * 0.94]} />
-            <meshBasicMaterial map={texture} transparent toneMapped={false} />
+            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
           </mesh>
         )}
         {pending && (
-          <mesh ref={spinnerRef} position={[width * 0.36, 0, 0.058]}>
+          <mesh ref={spinnerRef} position={[width * 0.36, 0, faceZ + 0.005]} renderOrder={3}>
             <torusGeometry args={[height * 0.2, 0.007, 8, 24, Math.PI * 1.4]} />
-            <meshBasicMaterial color={palette.fg} />
+            <meshBasicMaterial color={glass ? glassSwatch.fg : palette.fg} />
           </mesh>
         )}
       </group>
@@ -17535,6 +17744,7 @@ import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
 |---|---|---|---|
 | text | `string` | – | Primary label text rendered on the Cozy pill. |
 | subtitle | `string` | – | Optional second line for status, value or unit telemetry. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Surface material: raised Cozy plastic pill or translucent frosted Liquid Glass capsule. |
 | position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D anchor position and fixed-mode Euler rotation. |
 | facing | `"camera" \| "fixed"` | `"camera"` | Billboard toward the active camera or stay locked to rotation. |
 | occlusion | `"depth" \| "hide" \| "fade"` | `"hide"` | Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity. |
@@ -17553,12 +17763,15 @@ Colors read from `--cz-*` CSS variables and update automatically across all five
 import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   SpatialLabel,
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
   type SpatialLabelFacing,
   type SpatialLabelOcclusion,
 } from "@/spatial";
@@ -17578,7 +17791,8 @@ function LabelScene({
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[3, 4, 3.2]} intensity={1.1} castShadow />
 
       {/* Central machine housing marked as a spatialOccluder for hide/fade occlusion */}
@@ -17630,17 +17844,26 @@ function LabelScene({
 
 export default function SpatialLabelDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [facing, setFacing] = React.useState<SpatialLabelFacing>("camera");
   const [occlusion, setOcclusion] = React.useState<SpatialLabelOcclusion>("hide");
   const [selected, setSelected] = React.useState("PUMP");
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider>
+    <SpatialProvider material={material}>
       <div className="grid w-full gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Label className="cursor-pointer">
+              <Switch
+                checked={theme.material === "glass"}
+                onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+              />{" "}
+              Liquid Glass
+            </Label>
             <ToggleGroup
               type="single"
               value={facing}
@@ -17664,7 +17887,10 @@ export default function SpatialLabelDemo() {
           <Badge variant="outline">Selected: {selected} · Drag to orbit behind block</Badge>
         </div>
 
-        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+        <div
+          data-slot="spatial-stage"
+          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+        >
           {mounted ? (
             <Canvas shadows dpr={[1, 2]} camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}>
               <LabelScene
@@ -17692,7 +17918,15 @@ export default function SpatialLabelDemo() {
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { drawRoundedRect, makeCanvasTexture, useCozySpatialColors } from "../theme";
+import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
+  drawRoundedRect,
+  makeCanvasTexture,
+  useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
+} from "../theme";
 
 export type SpatialLabelFacing = "camera" | "fixed";
 export type SpatialLabelOcclusion = "depth" | "hide" | "fade";
@@ -17700,6 +17934,8 @@ export type SpatialLabelOcclusion = "depth" | "hide" | "fade";
 export type SpatialLabelProps = {
   text: string;
   subtitle?: string;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   facing?: SpatialLabelFacing;
@@ -17715,9 +17951,7 @@ export type SpatialLabelProps = {
 function labelCanvas(
   text: string,
   subtitle: string | undefined,
-  bg: string,
-  fg: string,
-  outline: string,
+  colors: CozySpatialColors,
   accent: string,
   selected: boolean,
 ) {
@@ -17728,48 +17962,85 @@ function labelCanvas(
   if (!ctx) return canvas;
 
   const h = canvas.height;
+  const glass = colors.isGlass;
   ctx.clearRect(0, 0, 512, h);
 
-  // Cozy drop wall shadow
-  drawRoundedRect(ctx, 16, 22, 480, h - 32, 34);
-  ctx.fillStyle = outline;
-  ctx.fill();
+  if (glass) {
+    const swatch = computeSpatialGlassSwatch(colors, "surface");
+    const r = (h - 32) / 2;
 
-  // Raised Cozy pill face
-  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-  ctx.fillStyle = bg;
-  ctx.fill();
+    // Soft floating glass shadow (replaces heavy solid wall shadow)
+    drawRoundedRect(ctx, 18, 20, 476, h - 32, r);
+    ctx.fillStyle = colors.scheme === "dark" ? "rgba(0, 0, 0, 0.34)" : "rgba(0, 0, 0, 0.14)";
+    ctx.fill();
 
-  const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
-  sheen.addColorStop(0, "rgba(255,255,255,0.45)");
-  sheen.addColorStop(0.5, "rgba(255,255,255,0)");
-  sheen.addColorStop(1, "rgba(0,0,0,0.08)");
-  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-  ctx.fillStyle = sheen;
-  ctx.fill();
+    // Translucent frosted glass pill fill
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
+    ctx.fillStyle = swatch.fillRgba;
+    ctx.fill();
 
-  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-  ctx.lineWidth = selected ? 12 : 8;
-  ctx.strokeStyle = selected ? accent : outline;
-  ctx.stroke();
+    // Luminous top liquid sheen
+    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
+    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.52)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.04)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    // Crisp specular inner glass rim
+    drawRoundedRect(ctx, 19, 13, 474, h - 38, Math.max(8, r - 3));
+    ctx.lineWidth = selected ? 8 : 4;
+    ctx.strokeStyle = selected ? accent : swatch.rimRgba;
+    ctx.stroke();
+
+    // Subtle hairline outer ring
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = selected ? colorWithAlpha(accent, 0.75) : swatch.hairlineRgba;
+    ctx.stroke();
+  } else {
+    // Cozy drop wall shadow
+    drawRoundedRect(ctx, 16, 22, 480, h - 32, 34);
+    ctx.fillStyle = colors.outline;
+    ctx.fill();
+
+    // Raised Cozy pill face
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+    ctx.fillStyle = colors.surface;
+    ctx.fill();
+
+    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
+    sheen.addColorStop(0, "rgba(255,255,255,0.45)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0)");
+    sheen.addColorStop(1, "rgba(0,0,0,0.08)");
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+    ctx.lineWidth = selected ? 12 : 8;
+    ctx.strokeStyle = selected ? accent : colors.outline;
+    ctx.stroke();
+  }
 
   // Status dot on left
   ctx.beginPath();
   ctx.arc(58, (h - 12) / 2, 14, 0, Math.PI * 2);
   ctx.fillStyle = accent;
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = outline;
+  ctx.lineWidth = glass ? 3 : 4;
+  ctx.strokeStyle = glass ? "rgba(255,255,255,0.75)" : colors.outline;
   ctx.stroke();
 
-  ctx.fillStyle = fg;
+  ctx.fillStyle = colors.text;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   if (subtitle) {
     ctx.font = "800 50px Nunito, system-ui, sans-serif";
     ctx.fillText(text, 92, 68, 386);
     ctx.font = "600 34px Nunito, system-ui, sans-serif";
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.82;
     ctx.fillText(subtitle, 92, 126, 386);
     ctx.globalAlpha = 1;
   } else {
@@ -17779,10 +18050,11 @@ function labelCanvas(
   return canvas;
 }
 
-/** 3D Cozy anchor label supporting camera billboard or fixed orientation and deterministic occlusion rules. */
+/** 3D Cozy anchor label supporting plastic & Liquid Glass, camera billboard or fixed angle, and deterministic occlusion. */
 function SpatialLabel({
   text,
   subtitle,
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   facing = "camera",
@@ -17793,7 +18065,7 @@ function SpatialLabel({
   height,
   onSelect,
 }: SpatialLabelProps) {
-  const colors = useCozySpatialColors();
+  const colors = useCozySpatialColors(material);
   const { camera, scene } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
   const matRef = React.useRef<THREE.MeshBasicMaterial>(null);
@@ -17813,8 +18085,8 @@ function SpatialLabel({
 
   const texture = React.useMemo(() => {
     if (typeof document === "undefined") return null;
-    return makeCanvasTexture(labelCanvas(text, subtitle, colors.surface, colors.text, colors.outline, accent, selected));
-  }, [text, subtitle, colors.surface, colors.text, colors.outline, accent, selected]);
+    return makeCanvasTexture(labelCanvas(text, subtitle, colors, accent, selected));
+  }, [text, subtitle, colors, accent, selected]);
 
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
@@ -17929,6 +18201,7 @@ import {
 |---|---|---|---|
 | title / subtitle | `string` | – | Header title and optional subtitle shown above the divider. |
 | metrics | `SpatialPanelMetric[]` | – | Up to four { label, value, tone? } rows (`normal | success | warning | danger`). |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Surface material: solid Cozy board or glossy frosted Liquid Glass slab (embedded SpatialButton children inherit it automatically). |
 | position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D position and fixed-mode rotation. |
 | size | `[number, number]` | `[0.92, 0.72]` | Physical [width, height] of the sculpted board in scene units. |
 | anchor | `"surface" \| "beside"` | `"surface"` | Metadata tag indicating whether the board is flush on a machine or floating beside an object. |
@@ -17949,6 +18222,8 @@ import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import { CozySoundProvider } from "@/components/ui/sound";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   SpatialA11yMirror,
@@ -17957,6 +18232,7 @@ import {
   SpatialPanel,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
   type SpatialPanelMetric,
 } from "@/spatial";
 
@@ -17979,7 +18255,8 @@ function PanelScene({
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[2.6, 4.0, 3.4]} intensity={1.15} castShadow />
 
       {/* Machine pedestal behind the panel */}
@@ -18023,10 +18300,12 @@ function PanelScene({
 
 export default function SpatialPanelDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [open, setOpen] = React.useState(true);
   const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
   const [testing, setTesting] = React.useState(false);
   const [pressure, setPressure] = React.useState(5.6);
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
@@ -18047,24 +18326,36 @@ export default function SpatialPanelDemo() {
 
   return (
     <CozySoundProvider>
-      <SpatialProvider>
+      <SpatialProvider material={material}>
         <div className="grid w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <ToggleGroup
-              type="single"
-              value={facing}
-              onValueChange={(v) => v && setFacing(v as "fixed" | "camera")}
-              aria-label="Panel facing"
-            >
-              <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
-              <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
-            </ToggleGroup>
+            <div className="flex flex-wrap items-center gap-3">
+              <Label className="cursor-pointer">
+                <Switch
+                  checked={theme.material === "glass"}
+                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+                />{" "}
+                Liquid Glass
+              </Label>
+              <ToggleGroup
+                type="single"
+                value={facing}
+                onValueChange={(v) => v && setFacing(v as "fixed" | "camera")}
+                aria-label="Panel facing"
+              >
+                <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
+                <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
             <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
               {open ? "Close panel" : "Reopen panel"}
             </Button>
           </div>
 
-          <div className="relative h-[360px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+          <div
+            data-slot="spatial-stage"
+            className="relative h-[360px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+          >
             {mounted ? (
               <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}>
                 <PanelScene
@@ -18098,10 +18389,15 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useOptionalSpatialContext } from "../input";
 import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
   createRoundedRectShape,
   drawRoundedRect,
   makeCanvasTexture,
+  SpatialMaterialContext,
   useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
 } from "../theme";
 import { SpatialButton } from "./spatial-button";
 
@@ -18116,6 +18412,8 @@ export type SpatialPanelProps = {
   title: string;
   subtitle?: string;
   metrics?: SpatialPanelMetric[];
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   /** Physical size [width, height] in scene units (meters). */
@@ -18131,7 +18429,7 @@ function panelFaceCanvas(
   title: string,
   subtitle: string | undefined,
   metrics: SpatialPanelMetric[] | undefined,
-  colors: ReturnType<typeof useCozySpatialColors>,
+  colors: CozySpatialColors,
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
@@ -18139,30 +18437,55 @@ function panelFaceCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
+  const glass = colors.isGlass;
+  const swatch = computeSpatialGlassSwatch(colors, "surface");
+  const radius = glass ? 54 : 40;
+
   ctx.clearRect(0, 0, 640, 512);
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
-  ctx.fillStyle = colors.surface;
+  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+  ctx.fillStyle = glass ? swatch.fillRgba : colors.surface;
   ctx.fill();
 
   const grad = ctx.createLinearGradient(0, 10, 0, 502);
-  grad.addColorStop(0, "rgba(255,255,255,0.45)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0)");
-  grad.addColorStop(1, "rgba(0,0,0,0.06)");
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
+  if (glass) {
+    grad.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.52)");
+    grad.addColorStop(0.42, "rgba(255,255,255,0.04)");
+    grad.addColorStop(1, "rgba(255,255,255,0.12)");
+  } else {
+    grad.addColorStop(0, "rgba(255,255,255,0.45)");
+    grad.addColorStop(0.45, "rgba(255,255,255,0)");
+    grad.addColorStop(1, "rgba(0,0,0,0.06)");
+  }
+  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
   ctx.fillStyle = grad;
   ctx.fill();
 
-  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
+  if (glass) {
+    // Specular inner glass rim + subtle outer hairline
+    drawRoundedRect(ctx, 14, 14, 612, 484, radius - 4);
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = swatch.rimRgba;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = swatch.hairlineRgba;
+    ctx.stroke();
+  } else {
+    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = colors.outline;
+    ctx.stroke();
+  }
 
   // Header divider
   ctx.beginPath();
   ctx.moveTo(36, 134);
   ctx.lineTo(604, 134);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = colors.surfaceWall;
+  ctx.lineWidth = glass ? 2.5 : 4;
+  ctx.strokeStyle = glass
+    ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : colorWithAlpha(colors.outline, 0.16))
+    : colors.surfaceWall;
   ctx.stroke();
 
   ctx.fillStyle = colors.text;
@@ -18181,11 +18504,15 @@ function panelFaceCanvas(
   const rows = metrics ?? [];
   rows.slice(0, 4).forEach((m, i) => {
     const y = 166 + i * 64;
-    drawRoundedRect(ctx, 36, y, 568, 52, 18);
-    ctx.fillStyle = colors.surfaceSunken;
+    drawRoundedRect(ctx, 36, y, 568, 52, glass ? 22 : 18);
+    ctx.fillStyle = glass
+      ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.48 : 0.56)
+      : colors.surfaceSunken;
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = colors.surfaceWall;
+    ctx.lineWidth = glass ? 2 : 3;
+    ctx.strokeStyle = glass
+      ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)")
+      : colors.surfaceWall;
     ctx.stroke();
 
     ctx.fillStyle = colors.textMuted;
@@ -18206,12 +18533,13 @@ function panelFaceCanvas(
   return canvas;
 }
 
-/** 3D Cozy rounded panel for machine-mounted or beside-object inspection, with real depth occlusion and close CTA. */
+/** 3D Cozy rounded panel supporting plastic & Liquid Glass, real depth occlusion, metrics and embedded SpatialButton CTAs. */
 function SpatialPanel({
   id,
   title,
   subtitle,
   metrics,
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   size = [0.92, 0.72],
@@ -18223,7 +18551,10 @@ function SpatialPanel({
 }: SpatialPanelProps) {
   const autoId = React.useId();
   const panelId = id ?? `spatial-panel-${autoId}`;
-  const colors = useCozySpatialColors();
+  const parentMaterial = React.useContext(SpatialMaterialContext);
+  const colors = useCozySpatialColors(material);
+  const glass = colors.isGlass;
+  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -18246,9 +18577,15 @@ function SpatialPanel({
   }, [open, panelId, title, hasClose, registerMirror, unregisterMirror]);
 
   const boardGeo = React.useMemo(() => {
-    const shape = createRoundedRectShape(w, h, 0.06);
-    return new THREE.ExtrudeGeometry(shape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 });
-  }, [w, h]);
+    const shape = createRoundedRectShape(w, h, glass ? 0.085 : 0.06);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: glass ? 0.024 : 0.032,
+      bevelEnabled: true,
+      bevelThickness: glass ? 0.009 : 0.008,
+      bevelSize: glass ? 0.009 : 0.008,
+      bevelSegments: glass ? 5 : 3,
+    });
+  }, [w, h, glass]);
 
   React.useEffect(() => () => boardGeo.dispose(), [boardGeo]);
 
@@ -18267,38 +18604,58 @@ function SpatialPanel({
 
   if (!open) return null;
 
+  const inheritedMaterial = material ?? parentMaterial;
+
   return (
-    <group
-      ref={groupRef}
-      position={position}
-      rotation={facing === "fixed" ? rotation : [0, 0, 0]}
-      name={panelId}
-      userData={{ spatialAnchor: anchor }}
-    >
-      {/* Solid 3D Cozy board housing with real depth occlusion */}
-      <mesh geometry={boardGeo} castShadow receiveShadow>
-        <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
-      </mesh>
-      {texture && (
-        <mesh position={[0, 0, 0.042]}>
-          <planeGeometry args={[w * 0.96, h * 0.96]} />
-          <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    <SpatialMaterialContext.Provider value={inheritedMaterial}>
+      <group
+        ref={groupRef}
+        position={position}
+        rotation={facing === "fixed" ? rotation : [0, 0, 0]}
+        name={panelId}
+        userData={{ spatialAnchor: anchor }}
+      >
+        {/* Solid 3D Cozy housing (plastic) or frosted glossy Liquid Glass slab with real depth occlusion */}
+        <mesh geometry={boardGeo} castShadow={!glass} receiveShadow>
+          {glass ? (
+            <meshPhysicalMaterial
+              color={glassSwatch.tintHex}
+              transparent
+              opacity={glassSwatch.meshOpacity}
+              roughness={0.12}
+              metalness={0}
+              clearcoat={1}
+              clearcoatRoughness={0.08}
+              ior={1.45}
+              reflectivity={0.9}
+              depthWrite
+            />
+          ) : (
+            <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
+          )}
         </mesh>
-      )}
-      {onClose && (
-        <SpatialButton
-          id={`${panelId}-close`}
-          label="×"
-          variant="secondary"
-          width={0.13}
-          height={0.11}
-          position={[w / 2 - 0.11, h / 2 - 0.1, 0.032]}
-          onPress={onClose}
-        />
-      )}
-      {/* Child 3D controls mount flush on the panel face */}
-      <group position={[0, 0, 0.036]}>{children}</group>
-    </group>
+        {texture && (
+          <mesh position={[0, 0, glass ? 0.036 : 0.042]} renderOrder={1}>
+            <planeGeometry args={[w * 0.96, h * 0.96]} />
+            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
+          </mesh>
+        )}
+        {onClose && (
+          <SpatialButton
+            id={`${panelId}-close`}
+            label="×"
+            variant="secondary"
+            material={inheritedMaterial}
+            width={0.13}
+            height={0.11}
+            position={[w / 2 - 0.11, h / 2 - 0.1, glass ? 0.028 : 0.032]}
+            onPress={onClose}
+          />
+        )}
+        {/* Child 3D controls mount flush on the panel face */}
+        <group position={[0, 0, glass ? 0.03 : 0.036]}>{children}</group>
+      </group>
+    </SpatialMaterialContext.Provider>
   );
 }
 
@@ -18353,6 +18710,7 @@ const zones: GaugeZone[] = [
 | min / max | `number` | `0 / 10` | Scale range mapped across the 270° dial sweep. |
 | unit | `string` | `"bar"` | Unit suffix displayed next to the label and announced in aria-valuetext. |
 | zones | `GaugeZone[]` | – | { from, to, tone } threshold colour arcs (`primary | success | warning | danger | info`). |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Surface material: solid Cozy housing or Liquid Glass crystal bezel with glossy cover lens over the 3D needle. |
 | position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D position and Euler rotation of the dial housing. |
 | radius | `number` | `0.24` | Outer dial radius in scene units (meters). |
 | id | `string` | `auto` | Stable id registered with SpatialA11yMirror as a `role="meter"` element. |
@@ -18368,13 +18726,16 @@ import * as React from "react";
 import { Canvas } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   SpatialA11yMirror,
   SpatialGauge,
   SpatialOrbitControls,
   SpatialProvider,
   useCozySpatialColors,
+  type CozySpatialMaterial,
 } from "@/spatial";
 
 const ZONES: GaugeZone[] = [
@@ -18388,7 +18749,8 @@ function GaugeScene({ value }: { value: number }) {
   return (
     <>
       <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.88} />
+      <ambientLight intensity={0.8} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
       <directionalLight position={[2.6, 4.0, 3.4]} intensity={1.15} castShadow />
 
       {/* Machine faceplate holding the 3D gauge */}
@@ -18420,15 +18782,24 @@ function GaugeScene({ value }: { value: number }) {
 
 export default function SpatialGaugeDemo() {
   const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [pressure, setPressure] = React.useState(5.4);
+  const theme = useCozySpatialColors(material);
 
   React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider>
+    <SpatialProvider material={material}>
       <div className="grid w-full gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[180px] flex-1">
+          <Label className="cursor-pointer">
+            <Switch
+              checked={theme.material === "glass"}
+              onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
+            />{" "}
+            Liquid Glass
+          </Label>
+          <div className="min-w-[160px] flex-1">
             <Slider
               value={[pressure]}
               min={0}
@@ -18445,7 +18816,10 @@ export default function SpatialGaugeDemo() {
           </div>
         </div>
 
-        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+        <div
+          data-slot="spatial-stage"
+          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
+        >
           {mounted ? (
             <Canvas shadows dpr={[1, 2]} camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}>
               <GaugeScene value={pressure} />
@@ -18471,7 +18845,15 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
-import { makeCanvasTexture, prefersReducedMotion, useCozySpatialColors } from "../theme";
+import {
+  colorWithAlpha,
+  computeSpatialGlassSwatch,
+  makeCanvasTexture,
+  prefersReducedMotion,
+  useCozySpatialColors,
+  type CozySpatialColors,
+  type CozySpatialMaterial,
+} from "../theme";
 
 export type SpatialGaugeProps = {
   id?: string;
@@ -18481,6 +18863,8 @@ export type SpatialGaugeProps = {
   max?: number;
   unit?: string;
   zones?: GaugeZone[];
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
   position?: [number, number, number];
   rotation?: [number, number, number];
   radius?: number;
@@ -18496,7 +18880,7 @@ function gaugeFaceCanvas(
   unit: string | undefined,
   label: string,
   zones: GaugeZone[] | undefined,
-  colors: ReturnType<typeof useCozySpatialColors>,
+  colors: CozySpatialColors,
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -18507,15 +18891,37 @@ function gaugeFaceCanvas(
   const cx = 256;
   const cy = 256;
   const r = 236;
+  const glass = colors.isGlass;
+  const swatch = computeSpatialGlassSwatch(colors, "surface");
 
-  // Dial background with subtle dome highlight
+  ctx.clearRect(0, 0, 512, 512);
+
+  // Dial background: solid plastic face or frosted Liquid Glass dial
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = colors.surface;
+  ctx.fillStyle = glass ? colorWithAlpha(swatch.tintHex, colors.reducedTransparency ? 1 : 0.82) : colors.surface;
   ctx.fill();
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
+
+  if (glass) {
+    const sheen = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.5)");
+    sheen.addColorStop(0.45, "rgba(255,255,255,0.03)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = swatch.rimRgba;
+    ctx.stroke();
+  } else {
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = colors.outline;
+    ctx.stroke();
+  }
 
   const deg2rad = (d: number) => ((d - 90) * Math.PI) / 180;
 
@@ -18524,7 +18930,9 @@ function gaugeFaceCanvas(
   ctx.arc(cx, cy, 184, deg2rad(START_DEG), deg2rad(START_DEG + SWEEP_DEG));
   ctx.lineWidth = 30;
   ctx.lineCap = "round";
-  ctx.strokeStyle = colors.surfaceSunken;
+  ctx.strokeStyle = glass
+    ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.6 : 0.68)
+    : colors.surfaceSunken;
   ctx.stroke();
 
   // Threshold colour zones
@@ -18561,7 +18969,7 @@ function gaugeFaceCanvas(
     ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
     ctx.lineWidth = isMajor ? 7 : 4;
     ctx.lineCap = "round";
-    ctx.strokeStyle = colors.outline;
+    ctx.strokeStyle = glass ? colors.text : colors.outline;
     ctx.stroke();
 
     if (isMajor) {
@@ -18589,7 +18997,7 @@ function gaugeFaceCanvas(
   return canvas;
 }
 
-/** 3D Cozy circular gauge with beveled bezel, high-contrast oblique-readable dial, threshold zones and spring 3D needle. */
+/** 3D Cozy circular gauge supporting tactile plastic & Liquid Glass crystal bezel, oblique-readable dial and spring 3D needle. */
 function SpatialGauge({
   id,
   label,
@@ -18598,13 +19006,16 @@ function SpatialGauge({
   max = 10,
   unit = "bar",
   zones,
+  material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   radius = 0.24,
 }: SpatialGaugeProps) {
   const autoId = React.useId();
   const gaugeId = id ?? `spatial-gauge-${autoId}`;
-  const colors = useCozySpatialColors();
+  const colors = useCozySpatialColors(material);
+  const glass = colors.isGlass;
+  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -18650,21 +19061,45 @@ function SpatialGauge({
 
   return (
     <group position={position} rotation={rotation} name={gaugeId}>
-      {/* Solid beveled Cozy outer housing (cylindrical drum facing +Z) */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+      {/* Outer beveled Cozy housing (plastic drum or glossy Liquid Glass bezel) */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow={!glass} receiveShadow>
         <cylinderGeometry args={[radius * 1.08, radius * 1.12, 0.065, 40]} />
-        <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+        {glass ? (
+          <meshPhysicalMaterial
+            color={glassSwatch.tintHex}
+            transparent
+            opacity={0.78}
+            roughness={0.1}
+            metalness={0}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+            ior={1.45}
+            reflectivity={0.92}
+          />
+        ) : (
+          <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+        )}
       </mesh>
       <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[radius * 1.02, radius * 1.02, 0.055, 40]} />
-        <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
+        {glass ? (
+          <meshPhysicalMaterial
+            color="#ffffff"
+            transparent
+            opacity={colors.scheme === "dark" ? 0.24 : 0.42}
+            roughness={0.08}
+            clearcoat={1}
+          />
+        ) : (
+          <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
+        )}
       </mesh>
 
       {/* High-contrast dial face */}
       {texture && (
-        <mesh position={[0, 0, 0.041]}>
+        <mesh position={[0, 0, 0.041]} renderOrder={1}>
           <circleGeometry args={[radius * 0.96, 48]} />
-          <meshBasicMaterial map={texture} toneMapped={false} />
+          <meshBasicMaterial map={texture} transparent={glass} depthWrite={!glass} toneMapped={false} />
         </mesh>
       )}
 
@@ -18672,7 +19107,7 @@ function SpatialGauge({
       <group ref={needleRef} position={[0, 0, 0.052]}>
         <mesh position={[0, radius * 0.3, 0]}>
           <boxGeometry args={[radius * 0.075, radius * 0.66, 0.014]} />
-          <meshStandardMaterial color={colors.danger} roughness={0.35} />
+          <meshStandardMaterial color={colors.danger} roughness={0.32} />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[radius * 0.14, radius * 0.15, 0.022, 24]} />
@@ -18683,6 +19118,25 @@ function SpatialGauge({
           <meshStandardMaterial color={colors.surfaceTop} roughness={0.3} />
         </mesh>
       </group>
+
+      {/* Subtle watch-crystal glass lens over the needle in Liquid Glass mode */}
+      {glass && (
+        <mesh position={[0, 0, 0.066]} renderOrder={3}>
+          <circleGeometry args={[radius * 0.96, 48]} />
+          <meshPhysicalMaterial
+            color="#ffffff"
+            transparent
+            opacity={colors.scheme === "dark" ? 0.12 : 0.16}
+            roughness={0.05}
+            metalness={0}
+            clearcoat={1}
+            clearcoatRoughness={0.04}
+            ior={1.5}
+            reflectivity={0.95}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
     </group>
   );
 }

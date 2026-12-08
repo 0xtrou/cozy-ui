@@ -25,6 +25,7 @@ import { Gauge, type GaugeZone } from "@/components/ui/gauge";
 import { StatusIndicator } from "@/components/ui/status-indicator";
 import { TimeSeriesChart, type TimeSeries } from "@/components/ui/time-series-chart";
 import { SpatialA11yMirror, SpatialProvider, useSpatialContext } from "@/spatial/input";
+import { useCozySpatialColors, type CozySpatialMaterial } from "@/spatial/theme";
 import type { PumpValve } from "../spatial/pump-station-scene";
 
 // Client-only dynamic import so Node SSR prerendering never touches WebGL or Three.js.
@@ -81,10 +82,17 @@ type XrApi = {
   error: string | null;
 };
 
-function PumpStationInner() {
+function PumpStationInner({
+  material,
+  onMaterialChange,
+}: {
+  material: CozySpatialMaterial | undefined;
+  onMaterialChange: (next: CozySpatialMaterial) => void;
+}) {
   const { selectedId, select } = useSelection();
   const { mode, setMode, arPlacement, dispatchAr } = useSpatialContext();
   const { muted, toggleMuted, play } = useCozySound();
+  const theme = useCozySpatialColors(material);
 
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
@@ -265,6 +273,18 @@ function PumpStationInner() {
           >
             Behind pump
           </Button>
+          <Button
+            size="sm"
+            variant={theme.material === "glass" ? "default" : "outline"}
+            aria-pressed={theme.material === "glass"}
+            onClick={() => {
+              const next: CozySpatialMaterial = theme.material === "glass" ? "plastic" : "glass";
+              onMaterialChange(next);
+              pushLog(`Switched 2D + 3D material to ${next === "glass" ? "Liquid Glass" : "Plastic"}`);
+            }}
+          >
+            {theme.material === "glass" ? "Liquid Glass" : "Plastic"}
+          </Button>
           <Button size="sm" variant="outline" onClick={toggleMuted}>
             {muted ? "Sound off" : "Sound on"}
           </Button>
@@ -275,6 +295,7 @@ function PumpStationInner() {
       </div>
 
       <GameShell
+        data-material={material}
         className="flex-1 min-h-[600px]"
         onStageFocus={() => pushLog("Focus returned to 3D Pump Station stage")}
       >
@@ -432,11 +453,12 @@ function PumpStationInner() {
 }
 
 export default function Demo() {
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   return (
     <CozySoundProvider defaultVolume={0.65}>
       <SelectionProvider defaultSelectedId="V-102">
-        <SpatialProvider defaultMode="desktop">
-          <PumpStationInner />
+        <SpatialProvider defaultMode="desktop" material={material}>
+          <PumpStationInner material={material} onMaterialChange={setMaterial} />
         </SpatialProvider>
       </SelectionProvider>
     </CozySoundProvider>
