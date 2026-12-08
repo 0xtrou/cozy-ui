@@ -1,1 +1,0 @@
-import{Q as e,c as t,lt as n,ot as r}from"./index-D-Yjgol1.js";var i=n(r(),1),a=e();function o(){let[e,n]=(0,i.useState)(!1);return(0,a.jsx)(t,{variant:`success`,loading:e,onClick:()=>{n(!0),setTimeout(()=>n(!1),1600)},children:e?`Threshing…`:`Thresh rice`})}export{o as default};

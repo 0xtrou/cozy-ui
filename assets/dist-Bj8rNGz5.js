@@ -1,1 +1,0 @@
-import{t as e}from"./dist-KP48skZC.js";import{lt as t,ot as n}from"./index-D-Yjgol1.js";var r=t(n(),1),i=Object.defineProperty,a=(e,t)=>i(e,`name`,{value:t,configurable:!0}),o=r.useInsertionEffect;function s(t){let n=r.useRef(t);return typeof o==`function`?o(()=>{n.current=t}):e(()=>{n.current=t}),r.useMemo(()=>((...e)=>n.current?.(...e)),[])}a(s,`useCallbackRef`);export{s as t};

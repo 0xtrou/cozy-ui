@@ -72,6 +72,10 @@
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/gauge/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/status-indicator/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/time-series-chart/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-button/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-label/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-panel/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-gauge/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/pump-station/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/tiny-farm/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/memory-match/</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>

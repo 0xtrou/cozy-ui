@@ -1,8 +1,8 @@
 # Cozy Game Kit
 
-Game Kit25 components · 3 full screens
+Game Kit25 2D components · 3 full screens · 3D / VR / AR Spatial ready
 
-Ready-made screens and HUD widgets for web games and simulations — separate from the core UI primitives. Start with [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) for desktop and mobile layers, then drop in inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more. Plain data in, events out, so they fit React state, a store, a server or an ECS.
+Ready-made screens and HUD widgets for 2D web games, simulations, and 3D / VR / AR worlds — separate from the core UI primitives. Start with [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) for desktop and mobile layers, drop in inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more, or mount matching 3D controls directly in WebGL, VR and AR scenes with [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/). Plain data in, events out, so they fit React state, a store, a server or an ECS.
 
 ## Browse the kit
 
@@ -112,7 +112,7 @@ Ready-made screens and HUD widgets for web games and simulations — separate fr
 
 ## Install
 
-With npm, everything is in one package:
+With npm, the entire Game Kit, simulation controls and UI sound ship in one package (see the full [Installation guide](https://framework.solo.engineer/cozy-ui/docs/installation/) for 3D / VR / AR Spatial setup, styles and palettes):
 
 Terminal:
 
@@ -128,7 +128,7 @@ import "@0xtrou/cozy-ui/styles.css"
 import { GameShell, Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
 ```
 
-Or copy the source into your project with the shadcn CLI and change anything:
+Or copy the source directly from the shadcn GitHub Registry and customise anything:
 
 Terminal:
 
@@ -262,8 +262,8 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 - Changes are announced to screen readers, and every control has a name.
 - Tilt, foil, map glide and other motion turn off for people who ask for reduced motion.
 
-## Game engines
+## 2D, 3D, VR, AR & game engines
 
-For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://framework.solo.engineer/cozy-ui/docs/unity/).
+For 2D web games (React, Phaser or PixiJS with a React overlay) mount Game Kit components inside [GameShell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) over your canvas. For 3D, VR and AR worlds (Three.js, React Three Fiber and WebXR), pair your 2D HUD with in-world 3D controls from [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/) (`@0xtrou/cozy-ui/spatial`) — see them running together in the [Pump Station (3D / VR / AR)](https://framework.solo.engineer/cozy-ui/demos/pump-station/) playground. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://framework.solo.engineer/cozy-ui/docs/unity/).
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/game-ui/

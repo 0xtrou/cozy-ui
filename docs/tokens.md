@@ -66,7 +66,7 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 
 | Variable | Value | Note |
 |---|---|---|
-| `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded, full Vietnamese and Latin coverage |
+| `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded sans with full Latin Extended coverage |
 | `--cz-font-weight-regular` | `400` |  |
 | `--cz-font-weight-thin` | `200` | display only, 24px and up |
 | `--cz-font-size-xs` | `12px` | absolute minimum |
@@ -76,7 +76,7 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-font-size-xl` | `24px` |  |
 | `--cz-font-size-2xl` | `32px` |  |
 | `--cz-font-size-3xl` | `44px` |  |
-| `--cz-font-line-height` | `1.45` | roomy: Vietnamese stacks two diacritics (Ổ, Ấ) |
+| `--cz-font-line-height` | `1.45` | roomy line height for stacked diacritics and multilingual labels |
 
 ## Motion
 

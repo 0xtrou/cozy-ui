@@ -2,13 +2,13 @@
 
 @0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system version
 
-3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped under `@0xtrou/cozy-ui/spatial` with shared versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
+3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
 
-Interactive Pump Station Demo
+Interactive Pump Station Playground
 
 Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2D time-series chart update together, orbit behind the pump for real occlusion, and switch between Desktop 3D, VR and AR placement.
 
-[Open Pump Station Demo →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
+[Open Pump Station →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
 
 ## Spatial controls
 
@@ -28,17 +28,9 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 | **VR** | WebXR immersive-vr session via `@react-three/xr` controller rays driving the exact same `useSpatialControl` state machine. | Generous hit colliders, oblique-readable high-DPI textures and shared callbacks. |
 | **AR** | `SpatialArPlacementRig` preview reticle → tap to place UI cluster in space → reposition anytime, with desktop tabletop preview fallback. | Live region announces placement and telemetry updates. |
 
-## Install
+## Usage
 
-Cozy Spatial ships inside `@0xtrou/cozy-ui` under the `/spatial` subpath, keeping 2D apps completely free of Three.js:
-
-Terminal:
-
-```bash
-npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr
-# or copy the source via the shadcn GitHub Registry
-npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-button Cozy-UI-Framework/cozy-ui/spatial-gauge Cozy-UI-Framework/cozy-ui/spatial-label Cozy-UI-Framework/cozy-ui/spatial-panel
-```
+For npm and shadcn GitHub Registry setup steps, see the unified [Installation guide](https://framework.solo.engineer/cozy-ui/docs/installation/#spatial). Once installed, mount spatial controls directly inside your React Three Fiber `<Canvas>`:
 
 PumpControls.tsx:
 

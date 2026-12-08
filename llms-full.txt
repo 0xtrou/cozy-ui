@@ -1,23 +1,28 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) set of 59 chunky, toy-like React components for shadcn/ui and game UI: buttons you can press, a built-in game kit (inventory with drag and drop, character sheet, collectible cards, world map and minimap, shop and wallet, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, growth timers, a day clock and season calendar, NPC dialogue, a reward reveal, a pause menu, crafting, delivery orders and a leaderboard), five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn CLI.
+Cozy UI is an open-source (MIT) UI kit of 63 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
 
 Registry: https://framework.solo.engineer/cozy-ui/r/{name}.json (namespace Cozy-UI-Framework/cozy-ui). License: MIT.
 
 ## Installation
 
-### npm package (React 18 or 19, no Tailwind needed)
+### npm package (React 18 or 19, no Tailwind needed — core UI, Game Kit, simulation controls, UI sound & optional 3D/VR/AR Spatial)
 
-1. `npm install @0xtrou/cozy-ui`
+1. `npm install @0xtrou/cozy-ui` (for 3D / VR / AR Spatial controls also install optional peers: `npm install three @react-three/fiber @react-three/xr`).
 2. In the root entry file (Vite: src/main.tsx; Next.js App Router: app/layout.tsx; Pages Router: pages/_app.tsx; Remix / React Router: app/root.tsx): `import "@0xtrou/cozy-ui/fonts.css";` and `import "@0xtrou/cozy-ui/styles.css";`. On Tailwind CSS v4, import `@0xtrou/cozy-ui/cozy.css` instead of `styles.css`.
-3. `import { Button, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";` (or one component: `@0xtrou/cozy-ui/button`). Mount `<Toaster />` once for toasts; wrap the app in `<TooltipProvider>` for tooltips.
+3. 2D UI, Game Kit, simulation & sound: `import { Button, GameShell, Knob, Gauge, TimeSeriesChart, SelectionProvider, CozySoundProvider, Toaster, TooltipProvider, toast } from "@0xtrou/cozy-ui";` (or per component: `@0xtrou/cozy-ui/button`, `@0xtrou/cozy-ui/game-shell`).
+4. 3D / VR / AR Spatial: `import { SpatialProvider, SpatialA11yMirror, SpatialButton, SpatialGauge, SpatialLabel, SpatialPanel, SpatialOrbitControls, SpatialArPlacementRig } from "@0xtrou/cozy-ui/spatial";` (zero Three.js footprint in 2D apps).
 
 ### shadcn GitHub Registry (shadcn/ui with Tailwind CSS v4; zero components.json setup, source copied into your repo)
 
 1. `npx shadcn@latest init` if there is no components.json.
 2. `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme` and `npm install @fontsource/nunito`.
 3. In the global CSS file (for example app/globals.css) after the shadcn variables: `@import "@fontsource/nunito/400.css"; @import "@fontsource/nunito/200.css"; @import "./styles/cozy.css";` (cozy-theme writes styles/cozy.css; use the relative path to it).
-4. Add components directly: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/button` (optionally pin a release tag: `Cozy-UI-Framework/cozy-ui/button#v0.7.2`).
+4. Add components directly:
+   - Core UI: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/button Cozy-UI-Framework/cozy-ui/card`
+   - Game Kit & GameShell: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/game-shell Cozy-UI-Framework/cozy-ui/inventory Cozy-UI-Framework/cozy-ui/game-map`
+   - Simulation controls & sound: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/selection-core Cozy-UI-Framework/cozy-ui/knob Cozy-UI-Framework/cozy-ui/gauge Cozy-UI-Framework/cozy-ui/status-indicator Cozy-UI-Framework/cozy-ui/time-series-chart Cozy-UI-Framework/cozy-ui/sound`
+   - Cozy Spatial (3D / VR / AR): `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-button Cozy-UI-Framework/cozy-ui/spatial-gauge Cozy-UI-Framework/cozy-ui/spatial-label Cozy-UI-Framework/cozy-ui/spatial-panel`
 
 ### CSS only (Vue, Svelte, plain HTML)
 
@@ -30,7 +35,7 @@ Give the page the kit's look: `body { background: var(--cz-page); color: var(--c
 ### Agent install prompt
 
 ~~~~text
-Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui component APIs, built on Radix UI. Docs: https://framework.solo.engineer/cozy-ui/ (plain text: https://framework.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
+Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web games, simulations, and 3D / VR / AR scenes (Cozy Spatial), with shadcn/ui component APIs, built on Radix UI. Docs: https://framework.solo.engineer/cozy-ui/ (plain text: https://framework.solo.engineer/cozy-ui/llms.txt). Do the steps in order. Use the project's package manager (from the lock file: pnpm, yarn, bun or npm) for every install. Do not change unrelated code.
 
 1. Detect the stack. Read package.json, the lock file and the config files, then tell me:
    - React version ("react" in package.json), or "no React".
@@ -48,7 +53,9 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
    - A. Run: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button
      (Cozy UI is a shadcn GitHub Registry — no components.json registries config needed.)
      Then install @fontsource/nunito.
+     Only if the project has 3D / VR / AR scenes: also add Cozy-UI-Framework/cozy-ui/spatial-button (and spatial-gauge, spatial-label, spatial-panel as needed).
    - B. Install @0xtrou/cozy-ui.
+     Only if the project has 3D / VR / AR scenes: also install the optional peers of @0xtrou/cozy-ui/spatial: three, @react-three/fiber and @react-three/xr.
    - C. Nothing to install.
 
 4. Add the styles once, at the app root.
@@ -86,24 +93,25 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit with shadcn/ui c
 
 ## Introduction
 
-Chunky, toy-like blocks with a plastic face, a solid wall and a soft shadow. They squash when pressed, bounce into place and come in five palettes. 59 components, from buttons to a full data table, built on Radix and Tailwind and copied into your project the shadcn way.
+Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 63 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
 
 ### What you get
 
-**Blocks you can press**: Every control has depth. Hover lifts it, pressing sinks it into its wall with a little squash.
+**Blocks you can press**: Every control has depth. Hover lifts it, pressing sinks it into its wall with a little squash — and optional procedural Web Audio sound.
 
-**Five palettes**: Village, Meadow, Lotus, River and Lantern (dark). Switch with one attribute, even per section. All pass WCAG AA.
+**3D, VR & AR (Cozy Spatial)**: Mount physical 3D buttons, gauges, labels and panels directly onto objects in WebGL, VR and AR scenes via `@0xtrou/cozy-ui/spatial`, with zero Three.js footprint in 2D apps.
 
-**Motion with manners**: Springy 140–360 ms motion on every interaction, and none at all under reduced motion.
+**Games & simulations**: A full 2D Game Kit (GameShell, inventory, cards, world map, shop, quests, crafting, farming) plus Knob, Gauge, StatusIndicator and TimeSeriesChart.
 
-**Vietnamese-ready type**: Nunito with roomy line height for stacked marks: Ổ rơm, cối xay, giếng khơi.
+**Five palettes & Liquid Glass**: Village, Meadow, Lotus, River and Lantern (dark), plus Liquid Glass and springy motion that respects reduced motion. All text pairs pass WCAG AA.
 
 ### How it is built
 
 - **Tokens** in one JSON file become CSS variables: base sizes, depth, motion, and colour roles per palette.
 - **Skins** are plain classes (`cz-button`, `cz-card`) in one stylesheet, `cozy.css`. Tailwind is optional.
-- **Components** are shadcn/ui components with the same API, pointed at those classes.
-- The class names map one-to-one to [Unity UI Toolkit (USS)](https://framework.solo.engineer/cozy-ui/docs/unity/), for games that share the look.
+- **Components** follow shadcn/ui and Radix UI conventions, paired with optional procedural Web Audio cues via [CozySoundProvider](https://framework.solo.engineer/cozy-ui/docs/sound/).
+- **Cozy Spatial** lives at `@0xtrou/cozy-ui/spatial` on React Three Fiber and WebXR, sharing the exact same design tokens, version and callbacks across Desktop 3D, VR and AR.
+- The class names map one-to-one to [Unity UI Toolkit (USS)](https://framework.solo.engineer/cozy-ui/docs/unity/), for games that share the look across web and native engines.
 
 Cozy UI is open source under the MIT license: use it in any project, commercial or not.
 
@@ -607,7 +615,7 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 
 | Variable | Value | Note |
 |---|---|---|
-| `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded, full Vietnamese and Latin coverage |
+| `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded sans with full Latin Extended coverage |
 | `--cz-font-weight-regular` | `400` |  |
 | `--cz-font-weight-thin` | `200` | display only, 24px and up |
 | `--cz-font-size-xs` | `12px` | absolute minimum |
@@ -617,7 +625,7 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-font-size-xl` | `24px` |  |
 | `--cz-font-size-2xl` | `32px` |  |
 | `--cz-font-size-3xl` | `44px` |  |
-| `--cz-font-line-height` | `1.45` | roomy: Vietnamese stacks two diacritics (Ổ, Ấ) |
+| `--cz-font-line-height` | `1.45` | roomy line height for stacked diacritics and multilingual labels |
 
 ### Motion
 
@@ -711,13 +719,13 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/sound/
 
 @0xtrou/cozy-ui/spatialReact Three Fiber + WebXR · Shared system version
 
-3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped under `@0xtrou/cozy-ui/spatial` with shared versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
+3D Cozy UI controls mounted directly on objects inside your WebGL, VR and AR scenes — shipped inside `@0xtrou/cozy-ui/spatial` with shared system versioning and zero Three.js footprint for 2D apps. Mouse, touch, VR controller rays and AR taps share one press/release/cancel rule set and a synchronized keyboard/screen-reader DOM mirror.
 
-Interactive Pump Station Demo
+Interactive Pump Station Playground
 
 Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2D time-series chart update together, orbit behind the pump for real occlusion, and switch between Desktop 3D, VR and AR placement.
 
-[Open Pump Station Demo →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
+[Open Pump Station →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
 
 ### Spatial controls
 
@@ -737,17 +745,9 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 | **VR** | WebXR immersive-vr session via `@react-three/xr` controller rays driving the exact same `useSpatialControl` state machine. | Generous hit colliders, oblique-readable high-DPI textures and shared callbacks. |
 | **AR** | `SpatialArPlacementRig` preview reticle → tap to place UI cluster in space → reposition anytime, with desktop tabletop preview fallback. | Live region announces placement and telemetry updates. |
 
-### Install
+### Usage
 
-Cozy Spatial ships inside `@0xtrou/cozy-ui` under the `/spatial` subpath, keeping 2D apps completely free of Three.js:
-
-Terminal:
-
-```bash
-npm install @0xtrou/cozy-ui three @react-three/fiber @react-three/xr
-# or copy the source via the shadcn GitHub Registry
-npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-button Cozy-UI-Framework/cozy-ui/spatial-gauge Cozy-UI-Framework/cozy-ui/spatial-label Cozy-UI-Framework/cozy-ui/spatial-panel
-```
+For npm and shadcn GitHub Registry setup steps, see the unified [Installation guide](https://framework.solo.engineer/cozy-ui/docs/installation/#spatial). Once installed, mount spatial controls directly inside your React Three Fiber `<Canvas>`:
 
 PumpControls.tsx:
 
@@ -785,9 +785,9 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/spatial/
 
 ## Cozy Game Kit
 
-Game Kit25 components · 3 full screens
+Game Kit25 2D components · 3 full screens · 3D / VR / AR Spatial ready
 
-Ready-made screens and HUD widgets for web games and simulations — separate from the core UI primitives. Start with [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) for desktop and mobile layers, then drop in inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more. Plain data in, events out, so they fit React state, a store, a server or an ECS.
+Ready-made screens and HUD widgets for 2D web games, simulations, and 3D / VR / AR worlds — separate from the core UI primitives. Start with [Game Shell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) for desktop and mobile layers, drop in inventory, character sheet, cards, world map, shop, quests, farming, crafting, dialogue and more, or mount matching 3D controls directly in WebGL, VR and AR scenes with [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/). Plain data in, events out, so they fit React state, a store, a server or an ECS.
 
 ### Browse the kit
 
@@ -897,7 +897,7 @@ Ready-made screens and HUD widgets for web games and simulations — separate fr
 
 ### Install
 
-With npm, everything is in one package:
+With npm, the entire Game Kit, simulation controls and UI sound ship in one package (see the full [Installation guide](https://framework.solo.engineer/cozy-ui/docs/installation/) for 3D / VR / AR Spatial setup, styles and palettes):
 
 Terminal:
 
@@ -913,7 +913,7 @@ import "@0xtrou/cozy-ui/styles.css"
 import { GameShell, Inventory, ItemCard, GameMap, MiniMap } from "@0xtrou/cozy-ui"
 ```
 
-Or copy the source into your project with the shadcn CLI and change anything:
+Or copy the source directly from the shadcn GitHub Registry and customise anything:
 
 Terminal:
 
@@ -1047,9 +1047,9 @@ import { PerkPicker, SkillTree, BuffBar, spentPoints } from "@0xtrou/cozy-ui"
 - Changes are announced to screen readers, and every control has a name.
 - Tilt, foil, map glide and other motion turn off for people who ask for reduced motion.
 
-### Game engines
+### 2D, 3D, VR, AR & game engines
 
-For web games (React, Phaser or PixiJS with a React overlay, Three.js) use the components directly over your canvas. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://framework.solo.engineer/cozy-ui/docs/unity/).
+For 2D web games (React, Phaser or PixiJS with a React overlay) mount Game Kit components inside [GameShell](https://framework.solo.engineer/cozy-ui/docs/components/game-shell/) over your canvas. For 3D, VR and AR worlds (Three.js, React Three Fiber and WebXR), pair your 2D HUD with in-world 3D controls from [Cozy Spatial](https://framework.solo.engineer/cozy-ui/docs/spatial/) (`@0xtrou/cozy-ui/spatial`) — see them running together in the [Pump Station (3D / VR / AR)](https://framework.solo.engineer/cozy-ui/demos/pump-station/) playground. For Unity, the same tokens and class names map to UI Toolkit: see the [Unity guide](https://framework.solo.engineer/cozy-ui/docs/unity/).
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/game-ui/
 
@@ -1104,7 +1104,7 @@ fusermount3 -u -- /tmp/cozy
 | `cozy-ui://install.md` | npm and shadcn CLI install steps |
 | `cozy-ui://palettes.md` | The five palettes and their colour roles |
 | `cozy-ui://tokens.json` | All design tokens |
-| `cozy-ui://guides/<slug>.md` | One per guide: installation, palettes, materials (Liquid Glass), motion, tokens, game UI, Unity, MCP |
+| `cozy-ui://guides/<slug>.md` | One per guide: installation, palettes, materials (Liquid Glass), motion, tokens, sound, spatial (3D / VR / AR), game UI, Unity, MCP |
 | `cozy-ui://components/<slug>.md` | One per component: description, install, usage, props, example and source |
 
 ### Tools
@@ -1113,7 +1113,7 @@ fusermount3 -u -- /tmp/cozy
 |---|---|---|
 | `list_components` | `–` | Every component grouped by section (game kit first), with a one-line description and its exports |
 | `get_component` | `name` | The full docs of one component |
-| `get_guide` | `name` | One guide, e.g. materials, game-ui, installation |
+| `get_guide` | `name` | One guide, e.g. spatial, sound, materials, game-ui, installation |
 | `search_docs` | `query, limit?` | Full-text search (BM25) over components and guides: the best pages, the matching section and an excerpt |
 | `get_install_command` | `components[], method? (npm \| shadcn)` | The exact install command and import |
 
@@ -1173,11 +1173,15 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/unity/
 
 ### What is Cozy UI?
 
-Cozy UI is a free, MIT-licensed set of React components for shadcn/ui with a chunky, toy-like 3D look: each control has a plastic face, a solid side wall and a soft contact shadow, and it sinks when pressed. It ships 59 components, including game UI (inventory, character sheet, item info, gallery), five palettes, a Liquid Glass material and a motion system.
+Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 63 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
+
+### Does Cozy UI support 3D, VR, and AR?
+
+Yes. Cozy Spatial ships inside @0xtrou/cozy-ui/spatial with the exact same system version and design tokens — zero Three.js code is bundled into 2D apps. Mount SpatialButton, SpatialGauge, SpatialLabel and SpatialPanel directly onto 3D objects in React Three Fiber + WebXR scenes with shared Desktop 3D, VR controller ray and AR placement input, real geometric occlusion and synchronized keyboard/screen-reader DOM mirrors.
 
 ### How do I install Cozy UI?
 
-Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css", or install directly from the shadcn GitHub Registry with zero components.json setup: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button. The CLI copies the source into your project; nothing is installed from npm except the usual Radix and Tailwind dependencies.
+Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css" (add three, @react-three/fiber and @react-three/xr for 3D / VR / AR), or install directly from the shadcn GitHub Registry with zero components.json setup: npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-theme Cozy-UI-Framework/cozy-ui/button. Everything is documented in one unified Installation guide.
 
 ### Does it work with Next.js, Vite and Remix?
 
@@ -1189,11 +1193,11 @@ Yes. The Lantern palette is dark and is used automatically when the system is in
 
 ### Is it accessible?
 
-Components are built on Radix UI primitives with keyboard support and ARIA. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion.
+2D components are built on Radix UI primitives with keyboard support and ARIA; 3D / VR / AR Spatial controls pair with SpatialA11yMirror for keyboard and screen-reader access. Every palette's text pairs pass WCAG AA (4.5:1), touch targets are at least 44 px, and all motion stops under prefers-reduced-motion.
 
-### Is it made for games?
+### Is it made for games and simulations?
 
-Yes. It has a built-in game kit: an inventory with drag and drop and stacking, item info with stat compare, a character sheet with equipment, a collection gallery, collectible cards with foil, tilt and flip, a world map with pins, clusters, search and waypoints, a HUD minimap, a shop, perks and a skill tree, and (new in 0.7) a quest log, achievements, daily rewards, farm plots, growth timers, a day clock, dialogue, a reward chest, a pause menu, crafting, delivery orders and a leaderboard. They take plain data and emit events, so any game state works. See the Build game UI guide. Tokens and class names also map to Unity UI Toolkit (USS).
+Yes. It ships a built-in Game Kit (GameShell with desktop/mobile layers and LIFO Escape focus return, inventory, item info, character sheet, collection gallery, collectible cards, world map, minimap, shop, perks, skill tree, buffs, quest log, achievements, daily rewards, farm plots, growth timers, day clock, dialogue, reward chest, pause menu, crafting, delivery orders, leaderboard), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart, SelectionProvider), procedural Web Audio sound, and 3D / VR / AR Spatial controls. Plain data in, events out. Tokens and class names also map to Unity UI Toolkit (USS).
 
 ## Button
 
@@ -3759,7 +3763,7 @@ import { CheckGlyph, SearchGlyph } from "./glyphs";
 /* ---------- Full-text search ----------
    Put <DropdownMenuSearch /> first in the content. Items whose text (plus their
    `keywords`) does not contain every typed word are left out; matching ignores
-   case and accents (Vietnamese "Đà Lạt" matches "da lat"). Labels and
+   case and accents (for example "Café" matches "cafe"). Labels and
    separators hide while a query is typed. */
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
@@ -12044,7 +12048,7 @@ const SETTINGS: GameSetting[] = [
   { id: "mute", section: "Sound", label: "Mute when unfocused", type: "switch" },
   { id: "quality", section: "Graphics", label: "Quality", type: "segmented", options: [{ value: "low", label: "Low" }, { value: "mid", label: "Medium" }, { value: "high", label: "High" }] },
   { id: "shake", section: "Graphics", label: "Screen shake", description: "Turn off if it makes you dizzy.", type: "switch" },
-  { id: "lang", section: "Game", label: "Language", type: "select", options: [{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }, { value: "ja", label: "日本語" }] },
+  { id: "lang", section: "Game", label: "Language", type: "select", options: [{ value: "en", label: "English" }, { value: "fr", label: "Français" }, { value: "ja", label: "日本語" }] },
   { id: "hints", section: "Game", label: "Show hints", type: "switch" },
 ];
 
@@ -17050,4 +17054,1638 @@ function TimeSeriesChart({
 }
 
 export { TimeSeriesChart };
+```
+
+## Spatial Button
+
+3D Cozy plastic button mesh mounted directly inside React Three Fiber and WebXR scenes. Depresses physically along its local -Z axis on press, with a generous invisible hit box, hover/focus collar, 3D pending spinner, disabled state, procedural CozySound click and keyboard/screen-reader DOM mirror.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-button/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-button`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { CozySoundProvider } from "@0xtrou/cozy-ui"
+import {
+  SpatialProvider,
+  SpatialA11yMirror,
+  SpatialButton,
+  SpatialOrbitControls,
+} from "@0xtrou/cozy-ui/spatial"
+
+<CozySoundProvider>
+  <SpatialProvider>
+    <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+      <SpatialButton
+        label="Test"
+        variant="reward"
+        position={[0, 0.3, 0]}
+        pending={testing}
+        onPress={runTest}
+      />
+      <SpatialOrbitControls />
+    </Canvas>
+    <SpatialA11yMirror />
+  </SpatialProvider>
+</CozySoundProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | – | Text rendered on the high-DPI sculpted plastic button face. |
+| variant | `"primary" \| "reward" \| "success" \| "secondary" \| "destructive"` | `"reward"` | Face and wall colours read live from the active Cozy palette. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| width / height | `number` | `0.42 / 0.18` | Physical button dimensions in scene units. |
+| travel | `number` | `0.036` | Press travel distance along the button's local -Z axis. |
+| pending | `boolean` | `false` | Holds the cap half-depressed, shows a 3D spinning ring, sets aria-busy on the DOM mirror and blocks presses. |
+| disabled | `boolean` | `false` | Flattens the face with a dashed outline and disables pointer, VR ray and keyboard activation. |
+| sound | `boolean` | `true` | Plays CozySound press and release cues when wrapped in CozySoundProvider. |
+| onPress | `() => void` | – | Called on release inside the hit area (mouse, touch, VR controller ray or keyboard Enter/Space on SpatialA11yMirror). |
+| id | `string` | `auto` | Stable control id for SpatialA11yMirror focus sync. |
+
+Imports from `@0xtrou/cozy-ui/spatial` share the exact system version with `@0xtrou/cozy-ui` while adding zero Three.js footprint to 2D apps.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) and announced to screen readers.
+
+Press travel and spinner rotation automatically respect `prefers-reduced-motion`.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Canvas } from "@react-three/fiber";
+import { CozySoundProvider } from "@/components/ui/sound";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import {
+  SpatialA11yMirror,
+  SpatialButton,
+  SpatialOrbitControls,
+  SpatialProvider,
+  useCozySpatialColors,
+} from "@/spatial";
+
+function ButtonScene({
+  pending,
+  disabled,
+  onPress,
+}: {
+  pending: boolean;
+  disabled: boolean;
+  onPress: (name: string) => void;
+}) {
+  const colors = useCozySpatialColors();
+  return (
+    <>
+      <color attach="background" args={[colors.page]} />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[2.8, 4.2, 3.6]} intensity={1.15} castShadow />
+      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.35} />
+
+      {/* Cozy mounting console */}
+      <mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>
+        <boxGeometry args={[2.15, 0.92, 0.14]} />
+        <meshStandardMaterial color={colors.surface} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, -0.26, 0.04]} receiveShadow>
+        <boxGeometry args={[2.4, 0.1, 0.72]} />
+        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
+      </mesh>
+
+      {/* Top row: primary, reward, success */}
+      <SpatialButton
+        id="demo-btn-primary"
+        label="Start"
+        variant="primary"
+        position={[-0.62, 0.44, 0.02]}
+        pending={pending}
+        disabled={disabled}
+        onPress={() => onPress("Start (primary)")}
+      />
+      <SpatialButton
+        id="demo-btn-reward"
+        label="Test"
+        variant="reward"
+        position={[0, 0.44, 0.02]}
+        pending={pending}
+        disabled={disabled}
+        onPress={() => onPress("Test (reward)")}
+      />
+      <SpatialButton
+        id="demo-btn-success"
+        label="Ready"
+        variant="success"
+        position={[0.62, 0.44, 0.02]}
+        pending={pending}
+        disabled={disabled}
+        onPress={() => onPress("Ready (success)")}
+      />
+
+      {/* Bottom row: secondary, destructive */}
+      <SpatialButton
+        id="demo-btn-secondary"
+        label="Reset"
+        variant="secondary"
+        position={[-0.32, 0.08, 0.02]}
+        disabled={disabled}
+        onPress={() => onPress("Reset (secondary)")}
+      />
+      <SpatialButton
+        id="demo-btn-danger"
+        label="Stop"
+        variant="destructive"
+        position={[0.32, 0.08, 0.02]}
+        disabled={disabled}
+        onPress={() => onPress("Stop (destructive)")}
+      />
+
+      <SpatialOrbitControls target={[0, 0.24, 0]} minDistance={1.4} maxDistance={4.8} />
+    </>
+  );
+}
+
+export default function SpatialButtonDemo() {
+  const [mounted, setMounted] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const [disabled, setDisabled] = React.useState(false);
+  const [pressCount, setPressCount] = React.useState(0);
+  const [lastLabel, setLastLabel] = React.useState("Press any 3D button or drag to orbit");
+
+  React.useEffect(() => setMounted(true), []);
+
+  const handlePress = (name: string) => {
+    setPressCount((n) => n + 1);
+    setLastLabel(`Pressed ${name}`);
+  };
+
+  return (
+    <CozySoundProvider>
+      <SpatialProvider>
+        <div className="grid w-full gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4">
+              <Label className="cursor-pointer">
+                <Switch checked={pending} onCheckedChange={setPending} /> Pending
+              </Label>
+              <Label className="cursor-pointer">
+                <Switch checked={disabled} onCheckedChange={setDisabled} /> Disabled
+              </Label>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[var(--cz-text-muted)]">
+              <Badge variant="outline">Presses: {pressCount}</Badge>
+              <span aria-live="polite">{lastLabel}</span>
+            </div>
+          </div>
+
+          <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+            {mounted ? (
+              <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.52, 2.35], fov: 38 }}>
+                <ButtonScene pending={pending} disabled={disabled} onPress={handlePress} />
+              </Canvas>
+            ) : (
+              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
+                Loading 3D Cozy Spatial scene…
+              </div>
+            )}
+          </div>
+          <SpatialA11yMirror />
+        </div>
+      </SpatialProvider>
+    </CozySoundProvider>
+  );
+}
+```
+
+### Source (spatial/components/spatial-button.tsx)
+
+```tsx
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { useSpatialControl } from "../input";
+import {
+  createRoundedRectShape,
+  drawRoundedRect,
+  makeCanvasTexture,
+  prefersReducedMotion,
+  useCozySpatialColors,
+} from "../theme";
+
+export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary" | "destructive";
+
+export type SpatialButtonProps = {
+  /** Unique control id used for A11y DOM mirror & focus sync. */
+  id?: string;
+  label: string;
+  variant?: SpatialButtonVariant;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Physical width and height in scene units (meters). */
+  width?: number;
+  height?: number;
+  /** Travel distance along the button's local -Z axis when pressed. */
+  travel?: number;
+  disabled?: boolean;
+  pending?: boolean;
+  sound?: boolean;
+  onPress?: () => void;
+};
+
+function faceCanvas(label: string, bg: string, fg: string, wall: string, pending: boolean, disabled: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
+  ctx.fillStyle = bg;
+  ctx.fill();
+
+  // Soft Cozy plastic dome sheen
+  const grad = ctx.createLinearGradient(0, 12, 0, 244);
+  grad.addColorStop(0, "rgba(255,255,255,0.38)");
+  grad.addColorStop(0.35, "rgba(255,255,255,0.08)");
+  grad.addColorStop(0.65, "rgba(0,0,0,0)");
+  grad.addColorStop(1, "rgba(0,0,0,0.14)");
+  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Tapered Cozy top-left specular glint
+  if (!disabled) {
+    const spec = ctx.createLinearGradient(44, 0, 210, 0);
+    spec.addColorStop(0, "rgba(255,255,255,0.72)");
+    spec.addColorStop(0.7, "rgba(255,255,255,0.32)");
+    spec.addColorStop(1, "rgba(255,255,255,0)");
+    drawRoundedRect(ctx, 44, 30, 166, 16, 8);
+    ctx.fillStyle = spec;
+    ctx.fill();
+  }
+
+  // Crisp Cozy border
+  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = wall;
+  if (disabled) ctx.setLineDash([18, 12]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label typography
+  ctx.fillStyle = fg;
+  ctx.font = "800 72px Nunito, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(pending ? `${label}…` : label, 256, 134, 430);
+  return canvas;
+}
+
+/** 3D Cozy button with solid base wall, sculpted plastic cap, generous hit box and local-axis press travel. */
+function SpatialButton({
+  id,
+  label,
+  variant = "reward",
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  width = 0.42,
+  height = 0.18,
+  travel = 0.036,
+  disabled = false,
+  pending = false,
+  sound = true,
+  onPress,
+}: SpatialButtonProps) {
+  const autoId = React.useId();
+  const controlId = id ?? `spatial-btn-${autoId}`;
+  const colors = useCozySpatialColors();
+  const { state, pointerHandlers } = useSpatialControl({
+    id: controlId,
+    label,
+    disabled,
+    pending,
+    sound,
+    onPress,
+  });
+
+  const capRef = React.useRef<THREE.Group>(null);
+  const spinnerRef = React.useRef<THREE.Mesh>(null);
+  const zOffset = React.useRef(0);
+
+  const palette = React.useMemo(() => {
+    if (disabled) {
+      return { face: colors.surfaceSunken, wall: colors.surfaceWall, fg: colors.textMuted };
+    }
+    switch (variant) {
+      case "primary": return { face: colors.primary, wall: colors.primaryWall, fg: colors.primaryText };
+      case "success": return { face: colors.success, wall: colors.successWall, fg: colors.successText };
+      case "secondary": return { face: colors.secondary, wall: colors.secondaryWall, fg: colors.secondaryText };
+      case "destructive": return { face: colors.danger, wall: colors.dangerWall, fg: colors.dangerText };
+      default: return { face: colors.reward, wall: colors.rewardWall, fg: colors.rewardText };
+    }
+  }, [colors, disabled, variant]);
+
+  const { baseGeo, capGeo } = React.useMemo(() => {
+    const r = Math.min(height * 0.28, 0.045);
+    const baseShape = createRoundedRectShape(width + 0.022, height + 0.022, r + 0.008);
+    const capShape = createRoundedRectShape(width, height, r);
+    return {
+      baseGeo: new THREE.ExtrudeGeometry(baseShape, { depth: 0.028, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3 }),
+      capGeo: new THREE.ExtrudeGeometry(capShape, { depth: 0.042, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 4 }),
+    };
+  }, [width, height]);
+
+  React.useEffect(() => () => {
+    baseGeo.dispose();
+    capGeo.dispose();
+  }, [baseGeo, capGeo]);
+
+  const texture = React.useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return makeCanvasTexture(faceCanvas(label, palette.face, palette.fg, colors.outline, pending, disabled));
+  }, [label, palette.face, palette.fg, colors.outline, pending, disabled]);
+
+  React.useEffect(() => () => texture?.dispose(), [texture]);
+
+  useFrame((_, delta) => {
+    const reduced = prefersReducedMotion();
+    const targetZ = state.phase === "pressed"
+      ? -travel
+      : pending
+        ? -travel * 0.45
+        : state.phase === "hovered" || state.focused
+          ? 0.009
+          : 0;
+
+    if (reduced) {
+      zOffset.current = targetZ;
+    } else {
+      const k = state.phase === "pressed" ? 26 : 16;
+      zOffset.current += (targetZ - zOffset.current) * Math.min(1, delta * k);
+    }
+
+    if (capRef.current) {
+      capRef.current.position.z = 0.022 + zOffset.current;
+    }
+    if (spinnerRef.current && pending) {
+      spinnerRef.current.rotation.z -= reduced ? 0 : delta * 5.2;
+    }
+  });
+
+  const showFocusRim = state.focused || state.phase === "hovered";
+
+  return (
+    <group position={position} rotation={rotation} scale={scale} name={controlId}>
+      {/* Solid Cozy base wall mounted on the surface */}
+      <mesh geometry={baseGeo} castShadow receiveShadow>
+        <meshStandardMaterial color={colors.outline} roughness={0.62} metalness={0.05} />
+      </mesh>
+
+      {/* Subtle hover/focus highlight collar */}
+      {showFocusRim && !disabled && (
+        <mesh position={[0, 0, 0.012]}>
+          <boxGeometry args={[width + 0.048, height + 0.048, 0.012]} />
+          <meshBasicMaterial color={colors.ring} transparent opacity={0.55} />
+        </mesh>
+      )}
+
+      {/* Pressable Cozy plastic cap that moves strictly along local Z */}
+      <group ref={capRef} position={[0, 0, 0.022]}>
+        <mesh geometry={capGeo} castShadow receiveShadow>
+          <meshStandardMaterial
+            color={palette.wall}
+            roughness={0.38}
+            metalness={0.04}
+            emissive={state.phase === "hovered" ? palette.face : "#000000"}
+            emissiveIntensity={state.phase === "hovered" ? 0.14 : 0}
+          />
+        </mesh>
+        {texture && (
+          <mesh position={[0, 0, 0.053]}>
+            <planeGeometry args={[width * 0.96, height * 0.94]} />
+            <meshBasicMaterial map={texture} transparent toneMapped={false} />
+          </mesh>
+        )}
+        {pending && (
+          <mesh ref={spinnerRef} position={[width * 0.36, 0, 0.058]}>
+            <torusGeometry args={[height * 0.2, 0.007, 8, 24, Math.PI * 1.4]} />
+            <meshBasicMaterial color={palette.fg} />
+          </mesh>
+        )}
+      </group>
+
+      {/* Generous invisible hit area for mouse, touch and VR controller rays */}
+      <mesh position={[0, 0, 0.045]} {...pointerHandlers}>
+        <boxGeometry args={[width + 0.06, height + 0.06, 0.09]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+export { SpatialButton };
+```
+
+## Spatial Label
+
+High-DPI 3D Cozy anchor pill pinned to objects in WebGL, VR and AR scenes. Supports camera billboarding or fixed orientation, deterministic occlusion rules (hide, fade or depth) when geometry blocks the view, status tones and click selection.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-label/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-label`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
+
+<Canvas camera={{ position: [0.6, 0.9, 2.5], fov: 40 }}>
+  {/* Mark solid scene meshes with userData.spatialOccluder for hide/fade occlusion */}
+  <mesh position={[0, 0.45, 0]} userData={{ spatialOccluder: true }}>
+    <boxGeometry args={[1, 0.9, 0.6]} />
+    <meshStandardMaterial color="#c9a979" />
+  </mesh>
+
+  <SpatialLabel
+    text="V-102"
+    subtitle="5.8 bar · Open"
+    position={[0, 0.8, 0.45]}
+    facing="camera"
+    occlusion="hide"
+    tone="reward"
+    selected={selectedId === "V-102"}
+    onSelect={() => setSelectedId("V-102")}
+  />
+  <SpatialOrbitControls />
+</Canvas>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| text | `string` | – | Primary label text rendered on the Cozy pill. |
+| subtitle | `string` | – | Optional second line for status, value or unit telemetry. |
+| position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D anchor position and fixed-mode Euler rotation. |
+| facing | `"camera" \| "fixed"` | `"camera"` | Billboard toward the active camera or stay locked to rotation. |
+| occlusion | `"depth" \| "hide" \| "fade"` | `"hide"` | Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity. |
+| tone | `"surface" \| "primary" \| "reward" \| "success" \| "danger" \| "info"` | `"surface"` | Status dot and selected border accent tone from the active Cozy palette. |
+| selected | `boolean` | `false` | Emphasises the pill outline with the tone accent colour. |
+| width / height | `number` | `0.54 / auto` | Physical pill size in scene units (height auto-sizes for subtitle). |
+| onSelect | `() => void` | – | Called when the user clicks or taps the 3D label. |
+
+Set `userData={{ spatialOccluder: true }}` on machine housings or walls so `occlusion="hide"` and `occlusion="fade"` raycast cleanly against them.
+
+Colors read from `--cz-*` CSS variables and update automatically across all five Cozy palettes including Lantern dark.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Canvas } from "@react-three/fiber";
+import { Badge } from "@/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  SpatialLabel,
+  SpatialOrbitControls,
+  SpatialProvider,
+  useCozySpatialColors,
+  type SpatialLabelFacing,
+  type SpatialLabelOcclusion,
+} from "@/spatial";
+
+function LabelScene({
+  facing,
+  occlusion,
+  selected,
+  onSelect,
+}: {
+  facing: SpatialLabelFacing;
+  occlusion: SpatialLabelOcclusion;
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const colors = useCozySpatialColors();
+  return (
+    <>
+      <color attach="background" args={[colors.page]} />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[3, 4, 3.2]} intensity={1.1} castShadow />
+
+      {/* Central machine housing marked as a spatialOccluder for hide/fade occlusion */}
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow userData={{ spatialOccluder: true }}>
+        <boxGeometry args={[0.96, 0.86, 0.62]} />
+        <meshStandardMaterial color={colors.surfaceWall} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, -0.02, 0]} receiveShadow>
+        <boxGeometry args={[2.3, 0.08, 1.5]} />
+        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
+      </mesh>
+
+      <SpatialLabel
+        text="V-101 Intake"
+        subtitle="3.4 bar · Open"
+        position={[-0.78, 0.72, 0.24]}
+        facing={facing}
+        occlusion={occlusion}
+        tone="info"
+        selected={selected === "V-101"}
+        onSelect={() => onSelect("V-101")}
+      />
+      <SpatialLabel
+        text="Pump Core"
+        subtitle="5.8 bar · Active"
+        position={[0, 0.78, 0.46]}
+        facing={facing}
+        occlusion={occlusion}
+        tone="reward"
+        selected={selected === "PUMP"}
+        onSelect={() => onSelect("PUMP")}
+      />
+      <SpatialLabel
+        text="V-103 Bypass"
+        subtitle="Rear manifold"
+        position={[0.76, 0.54, -0.34]}
+        rotation={[0, Math.PI, 0]}
+        facing={facing}
+        occlusion={occlusion}
+        tone="success"
+        selected={selected === "V-103"}
+        onSelect={() => onSelect("V-103")}
+      />
+
+      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.6} maxDistance={5.2} />
+    </>
+  );
+}
+
+export default function SpatialLabelDemo() {
+  const [mounted, setMounted] = React.useState(false);
+  const [facing, setFacing] = React.useState<SpatialLabelFacing>("camera");
+  const [occlusion, setOcclusion] = React.useState<SpatialLabelOcclusion>("hide");
+  const [selected, setSelected] = React.useState("PUMP");
+
+  React.useEffect(() => setMounted(true), []);
+
+  return (
+    <SpatialProvider>
+      <div className="grid w-full gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ToggleGroup
+              type="single"
+              value={facing}
+              onValueChange={(v) => v && setFacing(v as SpatialLabelFacing)}
+              aria-label="Label facing"
+            >
+              <ToggleGroupItem value="camera">Camera</ToggleGroupItem>
+              <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup
+              type="single"
+              value={occlusion}
+              onValueChange={(v) => v && setOcclusion(v as SpatialLabelOcclusion)}
+              aria-label="Occlusion mode"
+            >
+              <ToggleGroupItem value="hide">Hide</ToggleGroupItem>
+              <ToggleGroupItem value="fade">Fade</ToggleGroupItem>
+              <ToggleGroupItem value="depth">Depth</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+          <Badge variant="outline">Selected: {selected} · Drag to orbit behind block</Badge>
+        </div>
+
+        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+          {mounted ? (
+            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}>
+              <LabelScene
+                facing={facing}
+                occlusion={occlusion}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            </Canvas>
+          ) : (
+            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
+              Loading 3D Cozy Spatial scene…
+            </div>
+          )}
+        </div>
+      </div>
+    </SpatialProvider>
+  );
+}
+```
+
+### Source (spatial/components/spatial-label.tsx)
+
+```tsx
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
+import { drawRoundedRect, makeCanvasTexture, useCozySpatialColors } from "../theme";
+
+export type SpatialLabelFacing = "camera" | "fixed";
+export type SpatialLabelOcclusion = "depth" | "hide" | "fade";
+
+export type SpatialLabelProps = {
+  text: string;
+  subtitle?: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  facing?: SpatialLabelFacing;
+  /** How the label behaves when scene geometry lies between it and the camera. */
+  occlusion?: SpatialLabelOcclusion;
+  selected?: boolean;
+  tone?: "surface" | "primary" | "reward" | "success" | "danger" | "info";
+  width?: number;
+  height?: number;
+  onSelect?: () => void;
+};
+
+function labelCanvas(
+  text: string,
+  subtitle: string | undefined,
+  bg: string,
+  fg: string,
+  outline: string,
+  accent: string,
+  selected: boolean,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = subtitle ? 192 : 140;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  const h = canvas.height;
+  ctx.clearRect(0, 0, 512, h);
+
+  // Cozy drop wall shadow
+  drawRoundedRect(ctx, 16, 22, 480, h - 32, 34);
+  ctx.fillStyle = outline;
+  ctx.fill();
+
+  // Raised Cozy pill face
+  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+  ctx.fillStyle = bg;
+  ctx.fill();
+
+  const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
+  sheen.addColorStop(0, "rgba(255,255,255,0.45)");
+  sheen.addColorStop(0.5, "rgba(255,255,255,0)");
+  sheen.addColorStop(1, "rgba(0,0,0,0.08)");
+  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+  ctx.fillStyle = sheen;
+  ctx.fill();
+
+  drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
+  ctx.lineWidth = selected ? 12 : 8;
+  ctx.strokeStyle = selected ? accent : outline;
+  ctx.stroke();
+
+  // Status dot on left
+  ctx.beginPath();
+  ctx.arc(58, (h - 12) / 2, 14, 0, Math.PI * 2);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = outline;
+  ctx.stroke();
+
+  ctx.fillStyle = fg;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  if (subtitle) {
+    ctx.font = "800 50px Nunito, system-ui, sans-serif";
+    ctx.fillText(text, 92, 68, 386);
+    ctx.font = "600 34px Nunito, system-ui, sans-serif";
+    ctx.globalAlpha = 0.78;
+    ctx.fillText(subtitle, 92, 126, 386);
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.font = "800 54px Nunito, system-ui, sans-serif";
+    ctx.fillText(text, 92, (h - 12) / 2, 386);
+  }
+  return canvas;
+}
+
+/** 3D Cozy anchor label supporting camera billboard or fixed orientation and deterministic occlusion rules. */
+function SpatialLabel({
+  text,
+  subtitle,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  facing = "camera",
+  occlusion = "hide",
+  selected = false,
+  tone = "surface",
+  width = 0.54,
+  height,
+  onSelect,
+}: SpatialLabelProps) {
+  const colors = useCozySpatialColors();
+  const { camera, scene } = useThree();
+  const groupRef = React.useRef<THREE.Group>(null);
+  const matRef = React.useRef<THREE.MeshBasicMaterial>(null);
+  const raycaster = React.useMemo(() => new THREE.Raycaster(), []);
+  const worldPos = React.useMemo(() => new THREE.Vector3(), []);
+  const dir = React.useMemo(() => new THREE.Vector3(), []);
+  const frameCounter = React.useRef(0);
+
+  const resolvedHeight = height ?? (subtitle ? 0.2 : 0.15);
+  const accent =
+    tone === "primary" ? colors.primary
+    : tone === "reward" ? colors.reward
+    : tone === "success" ? colors.successBright
+    : tone === "danger" ? colors.danger
+    : tone === "info" ? colors.info
+    : colors.ring;
+
+  const texture = React.useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return makeCanvasTexture(labelCanvas(text, subtitle, colors.surface, colors.text, colors.outline, accent, selected));
+  }, [text, subtitle, colors.surface, colors.text, colors.outline, accent, selected]);
+
+  React.useEffect(() => () => texture?.dispose(), [texture]);
+
+  useFrame(() => {
+    const grp = groupRef.current;
+    if (!grp) return;
+    if (facing === "camera") {
+      grp.quaternion.copy(camera.quaternion);
+    }
+
+    if (occlusion === "depth" || !matRef.current) return;
+    // Raycast against scene occluders every 4 frames to determine visibility cleanly.
+    frameCounter.current++;
+    if (frameCounter.current % 4 !== 0) return;
+
+    grp.getWorldPosition(worldPos);
+    dir.copy(worldPos).sub(camera.position);
+    const dist = dir.length();
+    if (dist < 0.05) return;
+    dir.normalize();
+    raycaster.set(camera.position, dir);
+    raycaster.near = 0.05;
+    raycaster.far = dist - 0.08;
+
+    const occluders: THREE.Object3D[] = [];
+    scene.traverse((obj) => {
+      if (obj.userData?.spatialOccluder) occluders.push(obj);
+    });
+    const hits = occluders.length ? raycaster.intersectObjects(occluders, false) : [];
+    const occluded = hits.length > 0;
+    if (occlusion === "hide") {
+      grp.visible = !occluded;
+    } else if (occlusion === "fade") {
+      grp.visible = true;
+      matRef.current.opacity = occluded ? 0.22 : 1;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
+      {texture && (
+        <mesh
+          onClick={(e) => {
+            if (!onSelect) return;
+            e.stopPropagation();
+            onSelect();
+          }}
+        >
+          <planeGeometry args={[width, resolvedHeight]} />
+          <meshBasicMaterial
+            ref={matRef}
+            map={texture}
+            transparent
+            depthTest={occlusion === "depth" || occlusion === "hide"}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+export { SpatialLabel };
+```
+
+## Spatial Panel
+
+Sculpted 3D Cozy board for machine-mounted or beside-object telemetry and controls in WebGL, VR and AR scenes. Displays title, subtitle, tone-coded metrics, an optional close SpatialButton, child 3D controls mounted flush on its face, real depth occlusion and DOM accessibility mirroring.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-panel/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-panel`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import {
+  SpatialProvider,
+  SpatialA11yMirror,
+  SpatialPanel,
+  SpatialButton,
+  SpatialOrbitControls,
+} from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0.3, 0.7, 2.2], fov: 38 }}>
+    <SpatialPanel
+      title="Valve V-102"
+      subtitle="Main manifold"
+      metrics={[
+        { label: "Pressure", value: "5.6 bar", tone: "success" },
+        { label: "Flow rate", value: "134 L/m" },
+      ]}
+      position={[0, 0.55, 0]}
+      size={[1.08, 0.86]}
+      open={open}
+      onClose={() => setOpen(false)}
+    >
+      <SpatialButton label="Run test" variant="reward" width={0.42} height={0.14} position={[0, -0.29, 0.01]} onPress={runTest} />
+    </SpatialPanel>
+    <SpatialOrbitControls />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| title / subtitle | `string` | – | Header title and optional subtitle shown above the divider. |
+| metrics | `SpatialPanelMetric[]` | – | Up to four { label, value, tone? } rows (`normal | success | warning | danger`). |
+| position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D position and fixed-mode rotation. |
+| size | `[number, number]` | `[0.92, 0.72]` | Physical [width, height] of the sculpted board in scene units. |
+| anchor | `"surface" \| "beside"` | `"surface"` | Metadata tag indicating whether the board is flush on a machine or floating beside an object. |
+| facing | `"fixed" \| "camera"` | `"fixed"` | Keep fixed rotation or rotate smoothly around Y to face the camera. |
+| open | `boolean` | `true` | Controls visibility and SpatialA11yMirror registration. |
+| onClose | `() => void` | – | When provided, mounts a 3D × SpatialButton in the top-right corner and a Close button in SpatialA11yMirror. |
+| children | `ReactNode` | – | Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face. |
+| id | `string` | `auto` | Stable id for the 3D group and SpatialA11yMirror region. |
+
+The board mesh uses solid geometry with `depthTest: true`, so physical machines or walls cleanly occlude it when orbiting behind.
+
+Embedded `SpatialButton` children automatically share `SpatialProvider` and `CozySoundProvider`.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Canvas } from "@react-three/fiber";
+import { CozySoundProvider } from "@/components/ui/sound";
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  SpatialA11yMirror,
+  SpatialButton,
+  SpatialOrbitControls,
+  SpatialPanel,
+  SpatialProvider,
+  useCozySpatialColors,
+  type SpatialPanelMetric,
+} from "@/spatial";
+
+function PanelScene({
+  open,
+  facing,
+  testing,
+  metrics,
+  onRunTest,
+  onClose,
+}: {
+  open: boolean;
+  facing: "fixed" | "camera";
+  testing: boolean;
+  metrics: SpatialPanelMetric[];
+  onRunTest: () => void;
+  onClose: () => void;
+}) {
+  const colors = useCozySpatialColors();
+  return (
+    <>
+      <color attach="background" args={[colors.page]} />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[2.6, 4.0, 3.4]} intensity={1.15} castShadow />
+
+      {/* Machine pedestal behind the panel */}
+      <mesh position={[-0.78, 0.42, -0.18]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.24, 0.28, 0.84, 28]} />
+        <meshStandardMaterial color={colors.info} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, -0.02, 0]} receiveShadow>
+        <boxGeometry args={[2.5, 0.08, 1.3]} />
+        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
+      </mesh>
+
+      <SpatialPanel
+        id="demo-valve-panel"
+        title="Valve V-102"
+        subtitle="Main manifold · Telemetry"
+        metrics={metrics}
+        position={[0.12, 0.54, 0.05]}
+        size={[1.08, 0.86]}
+        anchor="beside"
+        facing={facing}
+        open={open}
+        onClose={onClose}
+      >
+        <SpatialButton
+          id="demo-panel-cta"
+          label={testing ? "Testing" : "Run test"}
+          variant="reward"
+          width={0.42}
+          height={0.14}
+          position={[0, -0.29, 0.01]}
+          pending={testing}
+          onPress={onRunTest}
+        />
+      </SpatialPanel>
+
+      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.5} maxDistance={4.8} />
+    </>
+  );
+}
+
+export default function SpatialPanelDemo() {
+  const [mounted, setMounted] = React.useState(false);
+  const [open, setOpen] = React.useState(true);
+  const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
+  const [testing, setTesting] = React.useState(false);
+  const [pressure, setPressure] = React.useState(5.6);
+
+  React.useEffect(() => setMounted(true), []);
+
+  const runTest = () => {
+    if (testing) return;
+    setTesting(true);
+    setTimeout(() => {
+      setPressure((p) => Number((p >= 8 ? 5.4 : p + 1.4).toFixed(1)));
+      setTesting(false);
+    }, 650);
+  };
+
+  const metrics: SpatialPanelMetric[] = [
+    { label: "Pressure", value: `${pressure.toFixed(1)} bar`, tone: pressure >= 8 ? "danger" : pressure >= 6.8 ? "warning" : "success" },
+    { label: "Flow rate", value: `${Math.round(pressure * 24)} L/m`, tone: "normal" },
+    { label: "Seal status", value: testing ? "Checking…" : "Nominal", tone: testing ? "warning" : "success" },
+  ];
+
+  return (
+    <CozySoundProvider>
+      <SpatialProvider>
+        <div className="grid w-full gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ToggleGroup
+              type="single"
+              value={facing}
+              onValueChange={(v) => v && setFacing(v as "fixed" | "camera")}
+              aria-label="Panel facing"
+            >
+              <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
+              <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
+            </ToggleGroup>
+            <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
+              {open ? "Close panel" : "Reopen panel"}
+            </Button>
+          </div>
+
+          <div className="relative h-[360px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+            {mounted ? (
+              <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}>
+                <PanelScene
+                  open={open}
+                  facing={facing}
+                  testing={testing}
+                  metrics={metrics}
+                  onRunTest={runTest}
+                  onClose={() => setOpen(false)}
+                />
+              </Canvas>
+            ) : (
+              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
+                Loading 3D Cozy Spatial scene…
+              </div>
+            )}
+          </div>
+          <SpatialA11yMirror />
+        </div>
+      </SpatialProvider>
+    </CozySoundProvider>
+  );
+}
+```
+
+### Source (spatial/components/spatial-panel.tsx)
+
+```tsx
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useOptionalSpatialContext } from "../input";
+import {
+  createRoundedRectShape,
+  drawRoundedRect,
+  makeCanvasTexture,
+  useCozySpatialColors,
+} from "../theme";
+import { SpatialButton } from "./spatial-button";
+
+export type SpatialPanelMetric = {
+  label: string;
+  value: string;
+  tone?: "normal" | "success" | "warning" | "danger";
+};
+
+export type SpatialPanelProps = {
+  id?: string;
+  title: string;
+  subtitle?: string;
+  metrics?: SpatialPanelMetric[];
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  /** Physical size [width, height] in scene units (meters). */
+  size?: [number, number];
+  anchor?: "surface" | "beside";
+  facing?: "fixed" | "camera";
+  open?: boolean;
+  onClose?: () => void;
+  children?: React.ReactNode;
+};
+
+function panelFaceCanvas(
+  title: string,
+  subtitle: string | undefined,
+  metrics: SpatialPanelMetric[] | undefined,
+  colors: ReturnType<typeof useCozySpatialColors>,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  ctx.clearRect(0, 0, 640, 512);
+  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
+  ctx.fillStyle = colors.surface;
+  ctx.fill();
+
+  const grad = ctx.createLinearGradient(0, 10, 0, 502);
+  grad.addColorStop(0, "rgba(255,255,255,0.45)");
+  grad.addColorStop(0.45, "rgba(255,255,255,0)");
+  grad.addColorStop(1, "rgba(0,0,0,0.06)");
+  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  drawRoundedRect(ctx, 10, 10, 620, 492, 40);
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = colors.outline;
+  ctx.stroke();
+
+  // Header divider
+  ctx.beginPath();
+  ctx.moveTo(36, 134);
+  ctx.lineTo(604, 134);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = colors.surfaceWall;
+  ctx.stroke();
+
+  ctx.fillStyle = colors.text;
+  ctx.font = "800 44px Nunito, system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, 40, 64, 460);
+
+  if (subtitle) {
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = "600 28px Nunito, system-ui, sans-serif";
+    ctx.fillText(subtitle, 40, 106, 520);
+  }
+
+  // Metrics rows
+  const rows = metrics ?? [];
+  rows.slice(0, 4).forEach((m, i) => {
+    const y = 166 + i * 64;
+    drawRoundedRect(ctx, 36, y, 568, 52, 18);
+    ctx.fillStyle = colors.surfaceSunken;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = colors.surfaceWall;
+    ctx.stroke();
+
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = "600 26px Nunito, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(m.label, 56, y + 27, 300);
+
+    ctx.fillStyle =
+      m.tone === "danger" ? colors.danger
+      : m.tone === "warning" ? colors.rewardWall
+      : m.tone === "success" ? colors.success
+      : colors.text;
+    ctx.font = "800 30px Nunito, system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(m.value, 582, y + 27, 230);
+  });
+
+  return canvas;
+}
+
+/** 3D Cozy rounded panel for machine-mounted or beside-object inspection, with real depth occlusion and close CTA. */
+function SpatialPanel({
+  id,
+  title,
+  subtitle,
+  metrics,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  size = [0.92, 0.72],
+  anchor = "surface",
+  facing = "fixed",
+  open = true,
+  onClose,
+  children,
+}: SpatialPanelProps) {
+  const autoId = React.useId();
+  const panelId = id ?? `spatial-panel-${autoId}`;
+  const colors = useCozySpatialColors();
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  const onCloseRef = React.useRef(onClose);
+  onCloseRef.current = onClose;
+  const hasClose = Boolean(onClose);
+  const { camera } = useThree();
+  const groupRef = React.useRef<THREE.Group>(null);
+  const [w, h] = size;
+
+  React.useEffect(() => {
+    if (!open || !registerMirror || !unregisterMirror) return;
+    registerMirror({
+      id: panelId,
+      kind: "panel",
+      label: title,
+      onClose: hasClose ? () => onCloseRef.current?.() : undefined,
+    });
+    return () => unregisterMirror(panelId);
+  }, [open, panelId, title, hasClose, registerMirror, unregisterMirror]);
+
+  const boardGeo = React.useMemo(() => {
+    const shape = createRoundedRectShape(w, h, 0.06);
+    return new THREE.ExtrudeGeometry(shape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 });
+  }, [w, h]);
+
+  React.useEffect(() => () => boardGeo.dispose(), [boardGeo]);
+
+  const texture = React.useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return makeCanvasTexture(panelFaceCanvas(title, subtitle, metrics, colors));
+  }, [title, subtitle, metrics, colors]);
+
+  React.useEffect(() => () => texture?.dispose(), [texture]);
+
+  useFrame(() => {
+    if (facing === "camera" && groupRef.current) {
+      groupRef.current.lookAt(camera.position.x, groupRef.current.position.y, camera.position.z);
+    }
+  });
+
+  if (!open) return null;
+
+  return (
+    <group
+      ref={groupRef}
+      position={position}
+      rotation={facing === "fixed" ? rotation : [0, 0, 0]}
+      name={panelId}
+      userData={{ spatialAnchor: anchor }}
+    >
+      {/* Solid 3D Cozy board housing with real depth occlusion */}
+      <mesh geometry={boardGeo} castShadow receiveShadow>
+        <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
+      </mesh>
+      {texture && (
+        <mesh position={[0, 0, 0.042]}>
+          <planeGeometry args={[w * 0.96, h * 0.96]} />
+          <meshBasicMaterial map={texture} transparent toneMapped={false} />
+        </mesh>
+      )}
+      {onClose && (
+        <SpatialButton
+          id={`${panelId}-close`}
+          label="×"
+          variant="secondary"
+          width={0.13}
+          height={0.11}
+          position={[w / 2 - 0.11, h / 2 - 0.1, 0.032]}
+          onPress={onClose}
+        />
+      )}
+      {/* Child 3D controls mount flush on the panel face */}
+      <group position={[0, 0, 0.036]}>{children}</group>
+    </group>
+  );
+}
+
+export { SpatialPanel };
+```
+
+## Spatial Gauge
+
+3D Cozy beveled circular dial mounted in WebGL, VR and AR scenes. Features a cylindrical Cozy housing, high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout, spring-driven 3D needle and accessible meter DOM mirror.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-gauge/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-gauge`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import type { GaugeZone } from "@0xtrou/cozy-ui"
+import { SpatialProvider, SpatialA11yMirror, SpatialGauge, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
+
+const zones: GaugeZone[] = [
+  { from: 0, to: 6, tone: "success" },
+  { from: 6, to: 8.5, tone: "warning" },
+  { from: 8.5, to: 10, tone: "danger" },
+]
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0.4, 0.6, 1.85], fov: 38 }}>
+    <SpatialGauge
+      label="PRESSURE"
+      value={pressure}
+      min={0}
+      max={10}
+      unit="bar"
+      zones={zones}
+      position={[0, 0.46, 0]}
+      radius={0.34}
+    />
+    <SpatialOrbitControls />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | – | Caption shown beneath the numeric readout and used as the meter's aria-label. |
+| value | `number` | – | Current reading (clamped between min and max). |
+| min / max | `number` | `0 / 10` | Scale range mapped across the 270° dial sweep. |
+| unit | `string` | `"bar"` | Unit suffix displayed next to the label and announced in aria-valuetext. |
+| zones | `GaugeZone[]` | – | { from, to, tone } threshold colour arcs (`primary | success | warning | danger | info`). |
+| position / rotation | `[number, number, number]` | `[0, 0, 0]` | 3D position and Euler rotation of the dial housing. |
+| radius | `number` | `0.24` | Outer dial radius in scene units (meters). |
+| id | `string` | `auto` | Stable id registered with SpatialA11yMirror as a `role="meter"` element. |
+
+Shares the `GaugeZone` type with the 2D `Gauge` component so your 2D HUD and 3D machine dials use one threshold configuration.
+
+Under `prefers-reduced-motion`, the 3D needle snaps directly to the target value without spring damping.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Canvas } from "@react-three/fiber";
+import type { GaugeZone } from "@/components/ui/gauge";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import {
+  SpatialA11yMirror,
+  SpatialGauge,
+  SpatialOrbitControls,
+  SpatialProvider,
+  useCozySpatialColors,
+} from "@/spatial";
+
+const ZONES: GaugeZone[] = [
+  { from: 0, to: 6, tone: "success" },
+  { from: 6, to: 8.5, tone: "warning" },
+  { from: 8.5, to: 10, tone: "danger" },
+];
+
+function GaugeScene({ value }: { value: number }) {
+  const colors = useCozySpatialColors();
+  return (
+    <>
+      <color attach="background" args={[colors.page]} />
+      <ambientLight intensity={0.88} />
+      <directionalLight position={[2.6, 4.0, 3.4]} intensity={1.15} castShadow />
+
+      {/* Machine faceplate holding the 3D gauge */}
+      <mesh position={[0, 0.45, -0.1]} castShadow receiveShadow>
+        <boxGeometry args={[1.25, 1.05, 0.16]} />
+        <meshStandardMaterial color={colors.surfaceWall} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, -0.1, 0]} receiveShadow>
+        <boxGeometry args={[1.8, 0.08, 0.9]} />
+        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
+      </mesh>
+
+      <SpatialGauge
+        id="demo-pressure-gauge"
+        label="PRESSURE"
+        value={value}
+        min={0}
+        max={10}
+        unit="bar"
+        zones={ZONES}
+        position={[0, 0.46, 0.02]}
+        radius={0.34}
+      />
+
+      <SpatialOrbitControls target={[0, 0.45, 0]} minDistance={1.35} maxDistance={4.4} />
+    </>
+  );
+}
+
+export default function SpatialGaugeDemo() {
+  const [mounted, setMounted] = React.useState(false);
+  const [pressure, setPressure] = React.useState(5.4);
+
+  React.useEffect(() => setMounted(true), []);
+
+  return (
+    <SpatialProvider>
+      <div className="grid w-full gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-[180px] flex-1">
+            <Slider
+              value={[pressure]}
+              min={0}
+              max={10}
+              step={0.1}
+              aria-label="Pressure in bar"
+              onValueChange={([v]) => setPressure(v)}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setPressure(2.4)}>2.4 bar</Button>
+            <Button size="sm" variant="reward" onClick={() => setPressure(7.2)}>7.2 bar</Button>
+            <Button size="sm" variant="destructive" onClick={() => setPressure(9.3)}>9.3 bar</Button>
+          </div>
+        </div>
+
+        <div className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]">
+          {mounted ? (
+            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}>
+              <GaugeScene value={pressure} />
+            </Canvas>
+          ) : (
+            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
+              Loading 3D Cozy Spatial scene…
+            </div>
+          )}
+        </div>
+        <SpatialA11yMirror />
+      </div>
+    </SpatialProvider>
+  );
+}
+```
+
+### Source (spatial/components/spatial-gauge.tsx)
+
+```tsx
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import type { GaugeZone } from "@/components/ui/gauge";
+import { useOptionalSpatialContext } from "../input";
+import { makeCanvasTexture, prefersReducedMotion, useCozySpatialColors } from "../theme";
+
+export type SpatialGaugeProps = {
+  id?: string;
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  unit?: string;
+  zones?: GaugeZone[];
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  radius?: number;
+};
+
+const START_DEG = -135;
+const SWEEP_DEG = 270;
+
+function gaugeFaceCanvas(
+  value: number,
+  min: number,
+  max: number,
+  unit: string | undefined,
+  label: string,
+  zones: GaugeZone[] | undefined,
+  colors: ReturnType<typeof useCozySpatialColors>,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  const cx = 256;
+  const cy = 256;
+  const r = 236;
+
+  // Dial background with subtle dome highlight
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = colors.surface;
+  ctx.fill();
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = colors.outline;
+  ctx.stroke();
+
+  const deg2rad = (d: number) => ((d - 90) * Math.PI) / 180;
+
+  // Base scale track
+  ctx.beginPath();
+  ctx.arc(cx, cy, 184, deg2rad(START_DEG), deg2rad(START_DEG + SWEEP_DEG));
+  ctx.lineWidth = 30;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = colors.surfaceSunken;
+  ctx.stroke();
+
+  // Threshold colour zones
+  const toneColor = (t: GaugeZone["tone"]) =>
+    t === "success" ? colors.successBright
+    : t === "warning" ? colors.reward
+    : t === "danger" ? colors.danger
+    : t === "info" ? colors.info
+    : colors.primary;
+
+  for (const z of zones ?? []) {
+    const a0 = START_DEG + ((Math.max(min, z.from) - min) / (max - min || 1)) * SWEEP_DEG;
+    const a1 = START_DEG + ((Math.min(max, z.to) - min) / (max - min || 1)) * SWEEP_DEG;
+    if (a1 <= a0) continue;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 184, deg2rad(a0), deg2rad(a1));
+    ctx.lineWidth = 26;
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = toneColor(z.tone);
+    ctx.stroke();
+  }
+
+  // Major & minor ticks + bold oblique-readable scale numbers
+  const major = 5;
+  for (let i = 0; i <= (major - 1) * 2; i++) {
+    const t = i / ((major - 1) * 2);
+    const deg = START_DEG + t * SWEEP_DEG;
+    const rad = deg2rad(deg);
+    const isMajor = i % 2 === 0;
+    const rOuter = 168;
+    const rInner = isMajor ? 140 : 154;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(rad) * rInner, cy + Math.sin(rad) * rInner);
+    ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
+    ctx.lineWidth = isMajor ? 7 : 4;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = colors.outline;
+    ctx.stroke();
+
+    if (isMajor) {
+      const val = Math.round((min + t * (max - min)) * 10) / 10;
+      ctx.fillStyle = colors.text;
+      ctx.font = "800 32px Nunito, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(val), cx + Math.cos(rad) * 110, cy + Math.sin(rad) * 110);
+    }
+  }
+
+  // Large high-contrast numeric readout readable at oblique viewing angles
+  const rounded = (Math.round(value * 10) / 10).toFixed(1);
+  ctx.fillStyle = colors.text;
+  ctx.font = "900 72px Nunito, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(rounded, cx, 354);
+
+  ctx.fillStyle = colors.textMuted;
+  ctx.font = "800 30px Nunito, system-ui, sans-serif";
+  ctx.fillText(unit ? `${unit} · ${label}` : label, cx, 412, 340);
+
+  return canvas;
+}
+
+/** 3D Cozy circular gauge with beveled bezel, high-contrast oblique-readable dial, threshold zones and spring 3D needle. */
+function SpatialGauge({
+  id,
+  label,
+  value,
+  min = 0,
+  max = 10,
+  unit = "bar",
+  zones,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  radius = 0.24,
+}: SpatialGaugeProps) {
+  const autoId = React.useId();
+  const gaugeId = id ?? `spatial-gauge-${autoId}`;
+  const colors = useCozySpatialColors();
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  const needleRef = React.useRef<THREE.Group>(null);
+  const currentAngle = React.useRef(0);
+
+  const clamped = Math.min(max, Math.max(min, value));
+  const roundedReadout = Math.round(clamped * 10) / 10;
+  const ratio = max === min ? 0 : (clamped - min) / (max - min);
+  // Three.js Z rotation is CCW; gauge sweeps CW from +135° to -135°.
+  const targetRad = ((-START_DEG - ratio * SWEEP_DEG) * Math.PI) / 180;
+
+  React.useEffect(() => {
+    if (!registerMirror || !unregisterMirror) return;
+    registerMirror({
+      id: gaugeId,
+      kind: "gauge",
+      label,
+      value: roundedReadout,
+      min,
+      max,
+      unit,
+    });
+    return () => unregisterMirror(gaugeId);
+  }, [gaugeId, label, roundedReadout, min, max, unit, registerMirror, unregisterMirror]);
+
+  const texture = React.useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return makeCanvasTexture(gaugeFaceCanvas(roundedReadout, min, max, unit, label, zones, colors));
+  }, [roundedReadout, min, max, unit, label, zones, colors]);
+
+  React.useEffect(() => () => texture?.dispose(), [texture]);
+
+  useFrame((_, delta) => {
+    if (!needleRef.current) return;
+    if (prefersReducedMotion()) {
+      currentAngle.current = targetRad;
+    } else {
+      currentAngle.current += (targetRad - currentAngle.current) * Math.min(1, delta * 9);
+    }
+    needleRef.current.rotation.z = currentAngle.current;
+  });
+
+  return (
+    <group position={position} rotation={rotation} name={gaugeId}>
+      {/* Solid beveled Cozy outer housing (cylindrical drum facing +Z) */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[radius * 1.08, radius * 1.12, 0.065, 40]} />
+        <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[radius * 1.02, radius * 1.02, 0.055, 40]} />
+        <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
+      </mesh>
+
+      {/* High-contrast dial face */}
+      {texture && (
+        <mesh position={[0, 0, 0.041]}>
+          <circleGeometry args={[radius * 0.96, 48]} />
+          <meshBasicMaterial map={texture} toneMapped={false} />
+        </mesh>
+      )}
+
+      {/* Real 3D tapered needle pivoting cleanly over the dial */}
+      <group ref={needleRef} position={[0, 0, 0.052]}>
+        <mesh position={[0, radius * 0.3, 0]}>
+          <boxGeometry args={[radius * 0.075, radius * 0.66, 0.014]} />
+          <meshStandardMaterial color={colors.danger} roughness={0.35} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[radius * 0.14, radius * 0.15, 0.022, 24]} />
+          <meshStandardMaterial color={colors.outline} roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0, 0.008]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[radius * 0.065, radius * 0.065, 0.012, 16]} />
+          <meshStandardMaterial color={colors.surfaceTop} roughness={0.3} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+export { SpatialGauge };
 ```
