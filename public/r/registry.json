@@ -1306,6 +1306,116 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "spatial-core",
+      "type": "registry:lib",
+      "title": "Spatial Core",
+      "description": "Shared Desktop 3D / VR ray / AR placement input state machine, Cozy --cz-* spatial theme reader, WebXR store helpers and DOM accessibility mirror.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber",
+        "@react-three/xr"
+      ],
+      "registryDependencies": [
+        "@cozy/sound"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/control-state.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/spatial/theme.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/spatial/input.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/spatial/xr.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "spatial-button",
+      "type": "registry:ui",
+      "title": "Spatial Button",
+      "description": "3D Cozy plastic button mesh with dedicated hit area, local-axis press travel, pending spinner, focus rim and CozySound feedback.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "@cozy/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spatial-label",
+      "type": "registry:ui",
+      "title": "Spatial Label",
+      "description": "3D Cozy anchor pill label with camera billboard or fixed orientation and depth/hide/fade occlusion rules.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "@cozy/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spatial-panel",
+      "type": "registry:ui",
+      "title": "Spatial Panel",
+      "description": "3D Cozy rounded panel for machine-mounted or beside-object inspection with metrics, embedded SpatialButton CTAs, close callback and real depth occlusion.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "@cozy/spatial-core",
+        "@cozy/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-panel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spatial-gauge",
+      "type": "registry:ui",
+      "title": "Spatial Gauge",
+      "description": "3D Cozy beveled circular dial with oblique-readable scale ticks, threshold zones, unit readout and spring-driven 3D needle.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "@cozy/spatial-core",
+        "@cozy/gauge"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-gauge.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

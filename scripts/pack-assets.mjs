@@ -1,5 +1,5 @@
 // Copies the non-JS assets into packages/cozy-ui/dist and checks the package layout.
-import { copyFileSync, mkdirSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +16,11 @@ writeFileSync(join(dist, "fonts.css"), `/* Nunito (SIL OFL 1.1, fonts/OFL.txt), 
 @font-face { font-family: "Nunito"; src: url("./fonts/Nunito-ExtraLight.woff2") format("woff2"); font-weight: 200; font-display: swap; }
 `);
 copyFileSync(join(root, "LICENSE"), join(pkg, "LICENSE"));
-for (const f of ["index.js", "components/ui/button.js", "components/ui/data-table.js", "lib/utils.js", "styles.css", "cozy.css", "fonts.css", "tokens.json", "types/index.d.ts", "types/components/ui/button.d.ts"]) {
+for (const f of ["index.js", "spatial/index.js", "components/ui/button.js", "components/ui/data-table.js", "lib/utils.js", "styles.css", "cozy.css", "fonts.css", "tokens.json", "types/index.d.ts", "types/spatial/index.d.ts", "types/components/ui/button.d.ts"]) {
   if (!existsSync(join(dist, f))) throw new Error(`missing dist/${f}`);
+}
+const rootEntry = readFileSync(join(dist, "index.js"), "utf8");
+if (/\bfrom\s+["'](?:three|@react-three\/)/.test(rootEntry) || rootEntry.includes("./spatial/")) {
+  throw new Error("dist/index.js must not import Three.js, @react-three/* or spatial/* (keep 2D apps lightweight)");
 }
 console.log("package assets ready in packages/cozy-ui/dist");

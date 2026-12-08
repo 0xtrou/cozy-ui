@@ -488,6 +488,7 @@ const columns: ColumnDef<Plot>[] = [
 ];
 
 export const demos = [
+  { slug: "pump-station", title: "Pump Station (3D / VR / AR)", example: "demo-pump-station", description: "Interactive 3D pump station combining GameShell, synced 2D/3D valve selection, 3D SpatialButton & SpatialGauge mounted on the pump body, live TimeSeriesChart, CozySound feedback, geometric occlusion and Desktop 3D / VR / AR modes." },
   { slug: "tiny-farm", title: "Tiny Farm", example: "demo-farm", description: "A small idle farming game built only from Cozy UI: plant, wait, harvest, buy upgrades in a sheet and pick a reward card when you level up." },
   { slug: "memory-match", title: "Memory Match", example: "demo-memory", description: "Flip cards to find the pairs. Cards flip in 3D, matches wobble, and a dialog scores you with stars." },
   { slug: "bop-the-mole", title: "Bop the Mole", example: "demo-mole", description: "Tap the moles before they hide: 30 seconds a round, three difficulties, a timer bar and a score dialog." },
@@ -519,6 +520,7 @@ export const pages: Page[] = [
   gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
   gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
   gs("sound", "UI Sound & Theme Packs", "Optional procedural Web Audio tactile cues (press, panel, drag/drop, tick, success, error) with mute, volume, per-cue overrides and theme pack hooks."),
+  gs("spatial", "Cozy Spatial (3D / VR / AR)", "3D Cozy UI components on React Three Fiber + WebXR (@0xtrou/cozy-ui/spatial): SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge, shared Desktop/VR/AR input and accessible DOM mirrors."),
   gs("game-ui", "Game Kit", "Dedicated Game Kit showcase: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard. Plain data in, events out."),
   gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with component docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
@@ -566,8 +568,15 @@ export const NAV: NavGroup[] = [
       { title: "Engines", paths: ["/docs/unity"] },
     ],
   },
+  {
+    title: "Spatial (3D / VR / AR)",
+    sections: [
+      { paths: ["/docs/spatial"] },
+      { title: "Interactive demo", paths: ["/demos/pump-station"] },
+    ],
+  },
   { title: "Theming", sections: [{ paths: ["/docs/palettes", "/docs/materials", "/docs/motion", "/docs/tokens", "/docs/sound"] }] },
-  { title: "Demos", sections: [{ paths: demos.map((d) => `/demos/${d.slug}`) }] },
+  { title: "Demos", sections: [{ paths: demos.filter((d) => d.slug !== "pump-station").map((d) => `/demos/${d.slug}`) }] },
 ];
 export const NEW_COMPONENTS = ["game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 

@@ -13,6 +13,7 @@ const Motion = lazy(() => import("./pages/Motion").then((m) => ({ default: m.Mot
 const Materials = lazy(() => import("./pages/Materials").then((m) => ({ default: m.Materials })));
 const Tokens = lazy(() => import("./pages/Tokens").then((m) => ({ default: m.Tokens })));
 const Sound = lazy(() => import("./pages/Sound").then((m) => ({ default: m.Sound })));
+const Spatial = lazy(() => import("./pages/Spatial").then((m) => ({ default: m.Spatial })));
 const ExamplePage = lazy(() => import("./pages/ExamplePage").then((m) => ({ default: m.ExamplePage })));
 const Mcp = lazy(() => import("./pages/Mcp").then((m) => ({ default: m.Mcp })));
 const Unity = lazy(() => import("./pages/Unity").then((m) => ({ default: m.Unity })));
@@ -46,6 +47,7 @@ function DocContent({ path }: { path: string }) {
     case "/docs/materials": return <Materials />;
     case "/docs/tokens": return <Tokens />;
     case "/docs/sound": return <Sound />;
+    case "/docs/spatial": return <Spatial />;
     case "/docs/unity": return <Unity />;
     case "/docs/game-ui": return <GameUi />;
     case "/docs/mcp": return <Mcp />;
@@ -91,6 +93,7 @@ function Shell() {
   const prev = idx > 0 ? pages[idx - 1] : undefined;
   const next = idx >= 0 ? pages[idx + 1] : undefined;
   const isHome = path === "/";
+  const isWideDemo = path.startsWith("/demos/") || path.startsWith("/blocks/");
 
   return (
     <>
@@ -107,9 +110,9 @@ function Shell() {
             </Suspense>
           </main>
         ) : (
-          <div className="site-container doc-layout">
+          <div className={isWideDemo ? "site-container doc-layout doc-layout--wide" : "site-container doc-layout"}>
             <Sidebar open={menu} onNavigate={() => setMenu(false)} />
-            <main id="main" className="doc-main">
+            <main id="main" className={isWideDemo ? "doc-main doc-main--wide" : "doc-main"}>
               <Breadcrumb className="mb-4">
                 <BreadcrumbList>
                   <BreadcrumbItem><BreadcrumbLink asChild><Link to={path.startsWith("/demos") ? "/demos/tiny-farm" : "/docs"}>{path.startsWith("/demos") ? "Demos" : "Docs"}</Link></BreadcrumbLink></BreadcrumbItem>
@@ -128,7 +131,7 @@ function Shell() {
                 {next ? <Link className="doc-pager__card doc-pager__card--next" to={next.path}><span>Next</span>{next.title}</Link> : <span />}
               </nav>
             </main>
-            <Toc />
+            {!isWideDemo && <Toc />}
           </div>
         )}
         <Footer />

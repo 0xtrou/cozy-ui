@@ -7,7 +7,19 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
-const external = [/^react($|\/)/, /^react-dom($|\/)/, /^radix-ui/, /^@radix-ui\//, "class-variance-authority", "clsx", "tailwind-merge", "sonner", /^@tanstack\/react-table/];
+const external = [
+  /^react($|\/)/,
+  /^react-dom($|\/)/,
+  /^radix-ui/,
+  /^@radix-ui\//,
+  "class-variance-authority",
+  "clsx",
+  "tailwind-merge",
+  "sonner",
+  /^@tanstack\/react-table/,
+  /^three($|\/)/,
+  /^@react-three\//,
+];
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -20,14 +32,14 @@ export default defineConfig({
     minify: false,
     cssMinify: true,
     cssCodeSplit: false,
-    lib: { entry: { index: "src/index.ts", "__styles": "src/lib-styles.ts" }, formats: ["es"], cssFileName: "styles" },
+    lib: { entry: { index: "src/index.ts", "spatial/index": "src/spatial/index.ts", "__styles": "src/lib-styles.ts" }, formats: ["es"], cssFileName: "styles" },
     rollupOptions: {
       external,
       output: {
         preserveModules: true,
         preserveModulesRoot: "src",
         entryFileNames: "[name].js",
-        banner: (chunk) => (chunk.fileName.endsWith(".js") && chunk.fileName.includes("components/") ? '"use client";' : ""),
+        banner: (chunk) => (chunk.fileName.endsWith(".js") && (chunk.fileName.includes("components/") || chunk.fileName.startsWith("spatial/")) ? '"use client";' : ""),
       },
     },
   },
