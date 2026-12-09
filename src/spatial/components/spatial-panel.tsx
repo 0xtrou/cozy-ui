@@ -96,13 +96,14 @@ function PanelFace({ layout, title, subtitle, metrics, fit }: PanelFaceProps) {
           <SpatialUnlitMaterial color={glass ? colors.outline : colors.outlineSoft} opacity={glass ? GLASS_SEPARATOR : 1} />
         </mesh>
       )}
-      {/* One sunken block for every row (.cz-iteminfo__stats), each a muted label with its value at the right. */}
+      {/* One sunken block for every row (.cz-iteminfo__stats): flat --cz-surface-sunken with the well shadows, each a muted label with its value at the right. */}
       {stats && (
         <SpatialSurface
           size={[stats.width * px, stats.height * fit.scale * px]}
           position={frame.place(box(stats))}
           tone="sunken"
           relief="sunken"
+          finish="plain"
           radius={tokens.radius.md * fit.scale}
           animate={false}
         >

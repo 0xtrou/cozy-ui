@@ -105,7 +105,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 
 Mount tactile Cozy controls directly onto objects inside your WebGL, VR and AR scenes with **`@0xtrou/cozy-ui/spatial`** (React Three Fiber + WebXR) — sharing the exact same system version and design tokens while keeping 2D apps completely free of Three.js.
 
-- **Components:** `SpatialButton` (physical local `-Z` press), `SpatialGauge` (beveled 3D dial with spring needle & threshold zones), `SpatialLabel` (high-DPI camera/fixed anchor with real depth occlusion), `SpatialPanel` (sculpted 3D board with embedded buttons).
+- **Components:** `SpatialButton` (physical local `-Z` press), `SpatialGauge` (beveled 3D dial with spring needle & threshold zones), `SpatialLabel` (high-DPI camera/fixed anchor with real depth occlusion), `SpatialPanel` (sculpted 3D board with embedded buttons), and the kit's choice controls with real depth: `SpatialCheckbox`, `SpatialSwitch`, `SpatialRadioGroup`, `SpatialToggleGroup`, `SpatialSlider`.
 - **One input model across 3D, VR & AR:** mouse/touch `OrbitControls`, WebXR VR controller rays, AR placement reticle (`SpatialArPlacementRig`), and a synchronized keyboard/screen-reader DOM mirror (`SpatialA11yMirror`).
 - **Live Playground:** [Pump Station (3D / VR / AR)](https://framework.solo.engineer/cozy-ui/demos/pump-station/) · [Cozy Spatial docs](https://framework.solo.engineer/cozy-ui/docs/spatial/)
 

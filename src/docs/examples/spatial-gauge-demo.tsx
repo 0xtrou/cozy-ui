@@ -1,18 +1,9 @@
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import {
-  SpatialA11yMirror,
-  SpatialGauge,
-  SpatialOrbitControls,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-} from "@/spatial";
+import { SpatialGauge, useCozySpatialColors } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 const ZONES: GaugeZone[] = [
   { from: 0, to: 6, tone: "success" },
@@ -39,75 +30,40 @@ function GaugeScene({ value }: { value: number }) {
         <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
       </mesh>
 
-      <SpatialGauge
-        id="demo-pressure-gauge"
-        label="PRESSURE"
-        value={value}
-        min={0}
-        max={10}
-        unit="bar"
-        zones={ZONES}
-        position={[0, 0.46, 0.02]}
-        radius={0.34}
-      />
-
-      <SpatialOrbitControls target={[0, 0.45, 0]} minDistance={1.35} maxDistance={4.4} />
+      <SpatialGauge id="demo-pressure-gauge" label="PRESSURE" value={value} min={0} max={10} unit="bar" zones={ZONES} position={[0, 0.46, 0.02]} radius={0.34} />
     </>
   );
 }
 
-export default function SpatialGaugeDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
-  const [pressure, setPressure] = React.useState(5.4);
-  const theme = useCozySpatialColors(material);
 
-  React.useEffect(() => setMounted(true), []);
+export default function SpatialGaugeDemo() {
+  const [pressure, setPressure] = React.useState(5.4);
+  const zone = pressure >= 8.5 ? "danger" : pressure >= 6 ? "warning" : "in range";
 
   return (
-    <SpatialProvider material={material}>
-      <div className="grid w-full gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Label className="cursor-pointer">
-            <Switch
-              checked={theme.material === "glass"}
-              onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-            />{" "}
-            Liquid Glass
-          </Label>
-          <div className="min-w-[160px] flex-1">
-            <Slider
-              value={[pressure]}
-              min={0}
-              max={10}
-              step={0.1}
-              aria-label="Pressure in bar"
-              onValueChange={([v]) => setPressure(v)}
-            />
+    <SpatialDemoFrame
+      controls={
+        <DemoField label="Pressure">
+          <div className="w-44">
+            <Slider value={[pressure]} min={0} max={10} step={0.1} aria-label="Pressure in bar" onValueChange={([v]) => setPressure(v)} />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setPressure(2.4)}>2.4 bar</Button>
-            <Button size="sm" variant="reward" onClick={() => setPressure(7.2)}>7.2 bar</Button>
-            <Button size="sm" variant="destructive" onClick={() => setPressure(9.3)}>9.3 bar</Button>
-          </div>
-        </div>
-
-        <div
-          data-slot="spatial-stage"
-          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-        >
-          {mounted ? (
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}>
-              <GaugeScene value={pressure} />
-            </Canvas>
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-              Loading 3D Cozy Spatial scene…
-            </div>
-          )}
-        </div>
-        <SpatialA11yMirror />
-      </div>
-    </SpatialProvider>
+          <Button size="sm" variant="secondary" onClick={() => setPressure(2.4)}>
+            2.4 bar
+          </Button>
+          <Button size="sm" variant="reward" onClick={() => setPressure(7.2)}>
+            7.2 bar
+          </Button>
+          <Button size="sm" variant="destructive" onClick={() => setPressure(9.3)}>
+            9.3 bar
+          </Button>
+        </DemoField>
+      }
+      status={`Pressure: ${pressure.toFixed(1)} bar · ${zone}`}
+      camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}
+      target={[0, 0.45, 0]}
+      orbit={{ minDistance: 1.35, maxDistance: 4.4 }}
+    >
+      <GaugeScene value={pressure} />
+    </SpatialDemoFrame>
   );
 }

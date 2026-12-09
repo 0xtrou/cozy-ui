@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-gauge",
   title: "Spatial Gauge",
   file: "spatial-gauge",
-  extraFiles: ["\"gauge\"", "spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
+  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy beveled circular dial mounted in WebGL, VR and AR scenes. Features a cylindrical Cozy housing, high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout, spring-driven 3D needle and accessible meter DOM mirror.",

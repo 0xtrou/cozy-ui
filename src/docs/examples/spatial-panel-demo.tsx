@@ -1,20 +1,8 @@
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
-import { CozySoundProvider } from "@/components/ui/sound";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  SpatialA11yMirror,
-  SpatialButton,
-  SpatialOrbitControls,
-  SpatialPanel,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-  type SpatialPanelMetric,
-} from "@/spatial";
+import { SpatialButton, SpatialPanel, useCozySpatialColors, type SpatialPanelMetric } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 function PanelScene({
   open,
@@ -72,22 +60,16 @@ function PanelScene({
           onPress={onRunTest}
         />
       </SpatialPanel>
-
-      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.5} maxDistance={4.8} />
     </>
   );
 }
 
+
 export default function SpatialPanelDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [open, setOpen] = React.useState(true);
   const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
   const [testing, setTesting] = React.useState(false);
   const [pressure, setPressure] = React.useState(5.6);
-  const theme = useCozySpatialColors(material);
-
-  React.useEffect(() => setMounted(true), []);
 
   const runTest = () => {
     if (testing) return;
@@ -105,57 +87,26 @@ export default function SpatialPanelDemo() {
   ];
 
   return (
-    <CozySoundProvider>
-      <SpatialProvider material={material}>
-        <div className="grid w-full gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <Label className="cursor-pointer">
-                <Switch
-                  checked={theme.material === "glass"}
-                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-                />{" "}
-                Liquid Glass
-              </Label>
-              <ToggleGroup
-                type="single"
-                value={facing}
-                onValueChange={(v) => v && setFacing(v as "fixed" | "camera")}
-                aria-label="Panel facing"
-              >
-                <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
-                <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-            <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
-              {open ? "Close panel" : "Reopen panel"}
-            </Button>
-          </div>
-
-          <div
-            data-slot="spatial-stage"
-            className="relative h-[360px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-          >
-            {mounted ? (
-              <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}>
-                <PanelScene
-                  open={open}
-                  facing={facing}
-                  testing={testing}
-                  metrics={metrics}
-                  onRunTest={runTest}
-                  onClose={() => setOpen(false)}
-                />
-              </Canvas>
-            ) : (
-              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-                Loading 3D Cozy Spatial scene…
-              </div>
-            )}
-          </div>
-          <SpatialA11yMirror />
-        </div>
-      </SpatialProvider>
-    </CozySoundProvider>
+    <SpatialDemoFrame
+      controls={
+        <>
+          <DemoField label="Facing">
+            <ToggleGroup type="single" value={facing} onValueChange={(v) => v && setFacing(v as "fixed" | "camera")} aria-label="Panel facing">
+              <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
+              <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
+            </ToggleGroup>
+          </DemoField>
+          <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
+            {open ? "Close panel" : "Reopen panel"}
+          </Button>
+        </>
+      }
+      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}`}
+      camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}
+      target={[0, 0.48, 0]}
+      orbit={{ minDistance: 1.5, maxDistance: 4.8 }}
+    >
+      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} />
+    </SpatialDemoFrame>
   );
 }

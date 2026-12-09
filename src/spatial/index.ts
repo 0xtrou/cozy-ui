@@ -6,6 +6,10 @@ export {
   reduceSpatialControl,
   createArPlacementState,
   reduceArPlacement,
+  sliderFractionOf,
+  sliderValueAt,
+  sliderStepped,
+  reduceSpatialSliderDrag,
 } from "./control-state";
 export type {
   SpatialInputMode,
@@ -13,6 +17,9 @@ export type {
   SpatialControlState,
   SpatialControlEvent,
   SpatialControlTransition,
+  SpatialSliderKey,
+  SpatialSliderDrag,
+  SpatialSliderDragEvent,
   ArPlacementStatus,
   ArPlacementState,
   ArPlacementEvent,
@@ -41,12 +48,17 @@ export {
   useSpatialContext,
   useOptionalSpatialContext,
   useSpatialControl,
+  useSpatialGroup,
+  useSpatialToggle,
+  useSpatialSlider,
 } from "./input";
 export type {
   SpatialMirrorItem,
   SpatialContextValue,
   SpatialProviderProps,
   UseSpatialControlOptions,
+  UseSpatialToggleOptions,
+  UseSpatialSliderOptions,
 } from "./input";
 
 export {
@@ -64,13 +76,27 @@ export type {
 } from "./xr";
 
 export { SpatialButton } from "./components/spatial-button";
+export { SpatialCheckbox } from "./components/spatial-checkbox";
 export type { SpatialButtonProps, SpatialButtonVariant } from "./components/spatial-button";
+export type { SpatialCheckboxProps } from "./components/spatial-checkbox";
+
+export { SpatialRadioGroup, SpatialRadioGroupItem } from "./components/spatial-radio-group";
+export { SpatialSwitch } from "./components/spatial-switch";
+export { SpatialSlider } from "./components/spatial-slider";
+export { SpatialToggleGroup, SpatialToggleGroupItem } from "./components/spatial-toggle-group";
+export type { SpatialRadioGroupProps, SpatialRadioGroupItemProps } from "./components/spatial-radio-group";
+export type { SpatialSwitchProps } from "./components/spatial-switch";
+export type { SpatialSliderProps } from "./components/spatial-slider";
+export type { SpatialToggleGroupProps, SpatialToggleGroupItemProps } from "./components/spatial-toggle-group";
 
 export { SpatialLabel } from "./components/spatial-label";
 export type { SpatialLabelProps, SpatialLabelFacing, SpatialLabelOcclusion } from "./components/spatial-label";
 
 export { SpatialPanel } from "./components/spatial-panel";
 export type { SpatialPanelProps, SpatialPanelMetric } from "./components/spatial-panel";
+
+export { SpatialText, useSpatialMeasure } from "./text";
+export type { SpatialTextProps, SpatialTextAnchor } from "./text";
 
 export { SpatialGauge } from "./components/spatial-gauge";
 export type { SpatialGaugeProps } from "./components/spatial-gauge";

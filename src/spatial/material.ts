@@ -1,6 +1,6 @@
 // Materials for Cozy Spatial: palette roles, tactile plastic skins and Liquid Glass recipes.
 // Every number comes from src/tokens/tokens.json through ./tokens, the same source as the 2D stylesheets.
-// Dependency-free (only ./tokens): the PR workflow runs the tests without node_modules.
+// Dependency-free (only ./tokens, ./motion and ./units): the PR workflow runs the tests without node_modules.
 import {
   SPATIAL_DEFAULT_PALETTE,
   SPATIAL_DEFAULT_SCHEME,
@@ -9,6 +9,8 @@ import {
   type SpatialScheme,
   type SpatialTokens,
 } from "./tokens";
+import { easeProgress } from "./motion";
+import type { Bezier } from "./units";
 
 export type CozySpatialMaterial = "plastic" | "glass";
 /** Kept for the public API: the scheme of the active palette. */
@@ -269,6 +271,107 @@ export function resolveSpatialFeedback(
   return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: tokens.depth.lift };
 }
 
+/** What .cz-slider__thumb does when it is used, and cz-pulse-soft, which a pending thumb runs. */
+const THUMB = { hover: 1.1, dragScaleX: 1.12, dragScaleY: 0.92, dragDrop: 2, pulseScale: 0.92, pulseMs: 1100 } as const;
+
+/**
+ * The feedback of a slider thumb (.cz-slider__thumb): scale 1.1 while hovered, 1.12 by 0.92 while it is dragged.
+ * It never lifts or brightens; its wall is its own depth.
+ */
+export function resolveSpatialThumbFeedback(state: SpatialSurfaceState): SpatialFeedback {
+  if (state === "pressed") return { brightness: 1, saturate: 1, scaleX: THUMB.dragScaleX, scaleY: THUMB.dragScaleY, lift: null };
+  if (state === "hover") return { brightness: 1, saturate: 1, scaleX: THUMB.hover, scaleY: THUMB.hover, lift: null };
+  return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: null };
+}
+
+/** How far a thumb sinks while it is dragged (.cz-slider__thumb:active, translate: 0 2px), in design px. */
+export const SPATIAL_THUMB_DRAG_DROP = THUMB.dragDrop;
+
+/** The scale of cz-pulse-soft at `ms` into its loop: 1, 0.92 at half way, back to 1, easing in and out. */
+export function spatialPulseScale(ms: number): number {
+  const phase = (((ms % THUMB.pulseMs) + THUMB.pulseMs) % THUMB.pulseMs) / THUMB.pulseMs;
+  return 1 - (1 - THUMB.pulseScale) * (1 - Math.cos(phase * 2 * Math.PI)) / 2;
+}
+
+/** A press that only scales, as .cz-checkbox:active does (scale: 0.9): no sink, no filter. */
+export function scaledSpatialFeedback(scale: number): SpatialFeedback {
+  return { brightness: 1, saturate: 1, scaleX: scale, scaleY: scale, lift: null };
+}
+
+/** ------------------------------------------------------------------ one-shot animations */
+
+/** How far a piece is from how it rests, while a one-shot animation of the kit carries it. */
+export type SpatialPose = {
+  scaleX: number;
+  scaleY: number;
+  /** Slide in design px, y up. */
+  x: number;
+  y: number;
+  opacity: number;
+  /** Turn about its centre in degrees. */
+  turn: number;
+};
+
+/** A piece at rest. */
+export const SPATIAL_REST: SpatialPose = { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0 };
+
+/** One keyframe of the kit: at a share of the run, the parts it moves written as the CSS keyframes write them. */
+export type SpatialKey = Partial<SpatialPose> & { at: number };
+
+/** A one-shot animation: its keyframes, and the duration and easing its rule gives it. */
+export type SpatialKeyframes = { keys: SpatialKey[]; durationMs: number; ease: Bezier };
+
+/** The one-shot animations components.css defines, each as the rule that plays it times it. */
+export type SpatialAnimation = "jelly" | "squish" | "stamp" | "shake";
+
+/**
+ * @keyframes cz-jelly (a checkbox and a radio dot when they are chosen, --cz-motion-slow on ease-out), cz-squish
+ * (the switch thumb landing, --cz-motion-base on ease-out), cz-stamp (the check mark appearing, --cz-motion-base
+ * on ease-bounce) and cz-shake (an invalid switch, 360ms on ease-out: the --cz-motion-slow duration).
+ */
+export function resolveSpatialKeyframes(name: SpatialAnimation, tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS): SpatialKeyframes {
+  const m = tokens.motion;
+  const whole: SpatialPose = { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0 };
+  const rest = (at: number): SpatialKey => ({ ...whole, at });
+  switch (name) {
+    case "jelly":
+      return {
+        keys: [rest(0), { at: 0.3, scaleX: 1.18, scaleY: 0.86 }, { at: 0.5, scaleX: 0.9, scaleY: 1.1 }, { at: 0.7, scaleX: 1.05, scaleY: 0.96 }, rest(1)],
+        durationMs: m.slow,
+        ease: m.easeOut,
+      };
+    case "squish":
+      return { keys: [rest(0), { at: 0.4, scaleX: 1.35, scaleY: 0.8 }, rest(1)], durationMs: m.base, ease: m.easeOut };
+    case "stamp":
+      return { keys: [{ at: 0, opacity: 0, scaleX: 1.8, scaleY: 1.8, turn: -12 }, rest(1)], durationMs: m.base, ease: m.easeBounce };
+    case "shake":
+      return { keys: [rest(0), { at: 0.2, x: -6 }, { at: 0.4, x: 5 }, { at: 0.6, x: -3 }, { at: 0.8, x: 2 }, rest(1)], durationMs: m.slow, ease: m.easeOut };
+  }
+}
+
+/**
+ * The pose of a piece `ms` into an animation. As a CSS animation does, the easing runs inside every step from one
+ * keyframe to the next; a keyframe that leaves a part out leaves that part where the piece rests. Past the end
+ * the piece is at rest.
+ */
+export function spatialPoseAt(animation: SpatialKeyframes, ms: number): SpatialPose {
+  const { keys } = animation;
+  if (ms < 0 || keys.length === 0) return SPATIAL_REST;
+  const share = Math.min(1, ms / animation.durationMs);
+  let index = 0;
+  while (index < keys.length - 2 && keys[index + 1].at <= share) index++;
+  const from = keys[index];
+  const to = keys[Math.min(index + 1, keys.length - 1)];
+  const span = to.at - from.at;
+  const progress = ms >= animation.durationMs ? 1 : span > 0 ? easeProgress((share - from.at) / span, 1, animation.ease) : 1;
+  const pose = { ...SPATIAL_REST };
+  for (const part of Object.keys(SPATIAL_REST) as (keyof SpatialPose)[]) {
+    const start = from[part] ?? SPATIAL_REST[part];
+    pose[part] = start + ((to[part] ?? SPATIAL_REST[part]) - start) * progress;
+  }
+  return pose;
+}
+
 /** ------------------------------------------------------------------ tactile plastic */
 
 export type SpatialPlasticSkin = {
@@ -360,6 +463,9 @@ export type SpatialGlassSwatch = {
  */
 const GLASS_MESH_OPACITY = { prominent: 0.76, soft: 0.66, board: 0.72 } as const;
 
+/** The ink a dark palette dims with instead of the white veil (glass.css, --cz-glass-fill). */
+const GLASS_VEIL_INK = "#0c0a14";
+
 export type SpatialGlassFill = {
   /** Tint of the glass before transparency. */
   tintHex: string;
@@ -425,6 +531,85 @@ export function computeSpatialGlassSwatch(
     hairlineRgba: dark ? "rgba(255, 255, 255, 0.22)" : colorWithAlpha(colors.outline, 0.22),
     meshOpacity: fill.alpha === 1 ? 1 : GLASS_MESH_OPACITY[body === "tint" ? "prominent" : body === "tintSoft" ? "soft" : "board"],
   };
+}
+
+/** ------------------------------------------------------------------ faces the 2D rules paint over a tone */
+
+/**
+ * A linear gradient painted over the face colour of a surface: the backgrounds 2D gives a tone in one state.
+ * `angle` is the CSS one: 180 runs top to bottom.
+ */
+export type SpatialShade = { stops: { at: number; color: string }[]; angle: number };
+
+/** The shades the kit paints: the track of a checked switch and the filled range of a slider. */
+export type SpatialShadeName = "switch-on" | "range";
+
+/** The shades, as .cz-switch[data-state="checked"] and .cz-slider__range write them; the white and black are the rule's own. */
+const SHADES: Record<SpatialShadeName, (colors: CozySpatialColors) => SpatialShade> = {
+  "switch-on": (colors) => ({
+    angle: 180,
+    stops: [
+      { at: 0, color: mixHexColors(colors.successBright, "#000000", 0.7) },
+      { at: 0.45, color: colors.successBright },
+    ],
+  }),
+  range: () => ({
+    angle: 180,
+    stops: [
+      { at: 0, color: colorWithAlpha("#ffffff", 0.5) },
+      { at: 0.25, color: colorWithAlpha("#ffffff", 0.5) },
+      { at: 0.55, color: colorWithAlpha("#ffffff", 0) },
+      { at: 1, color: colorWithAlpha("#000000", 0.15) },
+    ],
+  }),
+};
+
+/** One of the kit's shades over a face, for a palette. */
+export function resolveSpatialShade(colors: CozySpatialColors, shade: SpatialShadeName): SpatialShade {
+  return SHADES[shade](colors);
+}
+
+/** A round piece of the kit as a radial gradient, centred where its light is (percentages of the piece). */
+export type SpatialJewel = { at: { x: number; y: number }; stops: { at: number; color: string }[] };
+
+/**
+ * The backgrounds of the kit's round pieces:
+ * - "surface", .cz-switch__thumb and .cz-slider__thumb in plastic: the light at 35% 28%, a white catchlight
+ *   to 18%, --cz-surface from 42% and --cz-surface-sunken at the rim.
+ * - "success", .cz-radio__dot: the light at 35% 30%, --cz-success-bright 40% toward white to 20%,
+ *   --cz-success-bright from 60% and --cz-success at the rim.
+ * - "highlight", the same thumbs under Liquid Glass (glass.css): a white catchlight at 90% to 14%, run out
+ *   by 42%, over the clear veil the face is filled with.
+ */
+export function resolveSpatialJewel(colors: CozySpatialColors, tone: "surface" | "success" | "highlight"): SpatialJewel {
+  if (tone === "success") {
+    const highlight = mixHexColors(colors.successBright, "#ffffff", 0.4);
+    return { at: { x: 0.35, y: 0.3 }, stops: [{ at: 0, color: highlight }, { at: 0.2, color: highlight }, { at: 0.6, color: colors.successBright }, { at: 1, color: colors.success }] };
+  }
+  if (tone === "highlight") {
+    return { at: { x: 0.35, y: 0.28 }, stops: [{ at: 0, color: colorWithAlpha("#ffffff", 0.9) }, { at: 0.14, color: colorWithAlpha("#ffffff", 0.9) }, { at: 0.42, color: colorWithAlpha("#ffffff", 0) }] };
+  }
+  return { at: { x: 0.35, y: 0.28 }, stops: [{ at: 0, color: "#ffffff" }, { at: 0.18, color: "#ffffff" }, { at: 0.42, color: colors.surface }, { at: 1, color: colors.surfaceSunken }] };
+}
+
+/** The veil, and how solid the 3D body under it is. */
+export type SpatialGlassVeil = SpatialGlassFill & { meshOpacity: number };
+
+/**
+ * A clear glass veil: --cz-glass-fill, or --cz-glass-fill-hover for "hover" (glass.css). White over the backdrop
+ * in a light palette; in a dark one --cz-glass-fill is the ink that dims instead, and the hover veil a faint
+ * white. With transparency reduced both are the opaque surfaces the 2D rule falls back to. The 3D body keeps the
+ * veil's own share: a clear control stays clear.
+ */
+export function resolveSpatialGlassVeil(colors: CozySpatialColors, veil: "fill" | "hover", tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS): SpatialGlassVeil {
+  if (colors.reducedTransparency) {
+    return { tintHex: veil === "fill" ? colors.surface : colors.surfaceTop, alpha: 1, fg: colors.text, meshOpacity: 1 };
+  }
+  const g = tokens.glass;
+  const dark = colors.scheme === "dark";
+  const alpha = veil === "fill" ? (dark ? g.fillAlphaDark : g.fillAlpha) : dark ? g.fillHoverAlphaDark : g.fillHoverAlpha;
+  const tintHex = dark && veil === "fill" ? GLASS_VEIL_INK : "#ffffff";
+  return { tintHex, alpha, fg: colors.text, meshOpacity: alpha };
 }
 
 /** ------------------------------------------------------------------ surface looks */

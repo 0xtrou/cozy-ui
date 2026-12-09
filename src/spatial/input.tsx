@@ -6,11 +6,14 @@ import {
   createSpatialControlState,
   reduceArPlacement,
   reduceSpatialControl,
+  reduceSpatialSliderDrag,
+  sliderStepped,
   type ArPlacementEvent,
   type ArPlacementState,
   type SpatialControlEvent,
   type SpatialControlState,
   type SpatialInputMode,
+  type SpatialSliderKey,
 } from "./control-state";
 
 export type SpatialMirrorItem =
@@ -37,6 +40,40 @@ export type SpatialMirrorItem =
       kind: "panel";
       label: string;
       onClose?: () => void;
+    }
+  | {
+      id: string;
+      /** A control that is on or off: a checkbox, a switch, a radio, or the pressed state of a toggle. */
+      kind: "checkbox" | "switch" | "radio" | "toggle";
+      label: string;
+      checked: boolean;
+      /** The group the option belongs to, when it is one of a radio group or a toggle group. */
+      group?: string;
+      disabled?: boolean;
+      pending?: boolean;
+      onActivate: () => void;
+      onFocusChange?: (focused: boolean) => void;
+    }
+  | {
+      id: string;
+      /** Options that belong together, read as one set: a radio group, or the segments of a toggle group. */
+      kind: "group";
+      role: "radiogroup" | "group";
+      label: string;
+      disabled?: boolean;
+    }
+  | {
+      id: string;
+      /** A slider thumb: a value between its ends, moved by the arrow keys and its pages. */
+      kind: "slider";
+      label: string;
+      value: number;
+      min: number;
+      max: number;
+      disabled?: boolean;
+      pending?: boolean;
+      onKey: (key: SpatialSliderKey, shift: boolean) => void;
+      onFocusChange?: (focused: boolean) => void;
     };
 
 export type SpatialContextValue = {
@@ -197,6 +234,9 @@ export function useOptionalSpatialContext(): SpatialContextValue | null {
   return React.useContext(SpatialContext);
 }
 
+/** What a control is to a screen reader: a button, or one of the kit's choice controls. */
+export type SpatialControlRole = "button" | "checkbox" | "switch" | "radio" | "toggle";
+
 export type UseSpatialControlOptions = {
   id: string;
   label: string;
@@ -204,6 +244,12 @@ export type UseSpatialControlOptions = {
   pending?: boolean;
   sound?: boolean;
   onPress?: () => void;
+  /** The role the DOM mirror gives the control. A button by default. */
+  role?: SpatialControlRole;
+  /** Whether a checkbox, switch, radio or toggle is on. */
+  checked?: boolean;
+  /** The group the control is an option of (useSpatialGroup). */
+  group?: string;
 };
 
 /** Unified press / release / cancel hook shared across mouse, touch, VR ray and DOM keyboard mirror. */
@@ -214,6 +260,9 @@ export function useSpatialControl({
   pending = false,
   sound = true,
   onPress,
+  role = "button",
+  checked = false,
+  group,
 }: UseSpatialControlOptions) {
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
@@ -250,12 +299,17 @@ export function useSpatialControl({
     dispatch({ type: "sync", disabled, pending });
   }, [disabled, pending, dispatch]);
 
+  // Registered once, and updated in place: a control that changes state keeps its place in the tab order.
+  React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
+
   React.useEffect(() => {
-    if (!registerMirror || !unregisterMirror) return;
+    if (!registerMirror) return;
     registerMirror({
       id,
-      kind: "button",
+      kind: role,
       label,
+      checked,
+      group,
       disabled,
       pending,
       onActivate: () => {
@@ -264,8 +318,7 @@ export function useSpatialControl({
       },
       onFocusChange: (focused) => dispatch({ type: focused ? "focus" : "blur" }),
     });
-    return () => unregisterMirror(id);
-  }, [id, label, disabled, pending, sound, playSfx, registerMirror, unregisterMirror, dispatch]);
+  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -297,9 +350,199 @@ export function useSpatialControl({
   return { state, pointerHandlers, dispatch };
 }
 
+export type UseSpatialToggleOptions = {
+  id: string;
+  /** The accessible name of the control; a checkbox, a switch and a radio show no text of their own. */
+  label: string;
+  checked: boolean;
+  role: "checkbox" | "switch" | "radio" | "toggle";
+  disabled?: boolean;
+  pending?: boolean;
+  sound?: boolean;
+  /** Called with the state the control turns to. */
+  onChange?: (checked: boolean) => void;
+  /** The group the control is an option of, so the DOM mirror reads them together. */
+  group?: string;
+};
+
+/** A control that is on or off: the press control with a choice role, which turns over when activated. */
+export function useSpatialToggle({ id, label, checked, role, group, disabled = false, pending = false, sound = true, onChange }: UseSpatialToggleOptions) {
+  const checkedRef = React.useRef(checked);
+  checkedRef.current = checked;
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
+  return useSpatialControl({
+    id,
+    label,
+    role,
+    checked,
+    group,
+    disabled,
+    pending,
+    sound,
+    onPress: () => onChangeRef.current?.(!checkedRef.current),
+  });
+}
+
+/**
+ * A set of options that belong together, as one group in the DOM mirror: a radio group is one tab stop whose
+ * arrow keys move inside it, and screen readers read the set under its name.
+ */
+export function useSpatialGroup(id: string, label: string, role: "radiogroup" | "group", disabled = false) {
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
+  React.useEffect(() => {
+    registerMirror?.({ id, kind: "group", role, label, disabled });
+  }, [id, role, label, disabled, registerMirror]);
+}
+
+export type UseSpatialSliderOptions = {
+  id: string;
+  /** The accessible name of the slider; it shows no text of its own. */
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  disabled?: boolean;
+  pending?: boolean;
+  sound?: boolean;
+  /** Called with the value the thumb is put on, by a drag or by a key. */
+  onChange: (value: number) => void;
+};
+
+/** The shortest time between two of the kit's ticks while a slider moves (.cz-slider: 45ms). */
+const SLIDER_TICK_MS = 45;
+
+/** The key of a slider on a keyboard, as Radix Slider reads it: arrows step, Page keys step ten, Home and End go to the ends. */
+function sliderKey(event: { key: string }): SpatialSliderKey | null {
+  switch (event.key) {
+    case "ArrowLeft":
+    case "ArrowDown":
+      return "decrement";
+    case "ArrowRight":
+    case "ArrowUp":
+      return "increment";
+    case "PageDown":
+      return "pageDown";
+    case "PageUp":
+      return "pageUp";
+    case "Home":
+      return "min";
+    case "End":
+      return "max";
+    default:
+      return null;
+  }
+}
+
+/**
+ * A slider thumb: it is a role="slider" in the DOM mirror (arrow keys, Page Up and Down, Home and End), it knows
+ * which pointer holds it, and it tells the scene while it is dragged so that nothing else is orbited meanwhile.
+ */
+export function useSpatialSlider({ id, label, value, min, max, step, disabled = false, pending = false, sound = true, onChange }: UseSpatialSliderOptions) {
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  const setDraggingControl = spatial?.setDraggingControl;
+  const sfx = useOptionalCozySound();
+  const playSfx = sfx?.play;
+  const [drag, dispatch] = React.useReducer(reduceSpatialSliderDrag, { dragging: false, pointerId: null });
+  const [focused, setFocused] = React.useState(false);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
+  const lastTick = React.useRef(0);
+
+  // The thumb lands on a value once: dragging across the same step again changes nothing and says nothing.
+  const put = React.useCallback(
+    (next: number) => {
+      if (next === valueRef.current) return;
+      onChangeRef.current(next);
+      if (!sound) return;
+      const now = Date.now();
+      if (now - lastTick.current <= SLIDER_TICK_MS) return;
+      lastTick.current = now;
+      playSfx?.("tick");
+    },
+    [playSfx, sound],
+  );
+
+  // A slider that is blocked while its thumb is held lets go of it.
+  const blocked = disabled || pending;
+  React.useEffect(() => {
+    if (blocked && drag.dragging) dispatch({ type: "cancel" });
+  }, [blocked, drag.dragging]);
+
+  React.useEffect(() => {
+    setDraggingControl?.(drag.dragging);
+  }, [drag.dragging, setDraggingControl]);
+
+  // Registered once, and updated in place: the thumb keeps its place in the tab order as it moves.
+  React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
+
+  React.useEffect(() => {
+    if (!registerMirror) return;
+    registerMirror({
+      id,
+      kind: "slider",
+      label,
+      value,
+      min,
+      max,
+      disabled,
+      pending,
+      onKey: (key, shift) => put(sliderStepped(valueRef.current, key, min, max, step, shift)),
+      onFocusChange: (on) => setFocused(on && !disabled),
+    });
+  }, [id, label, value, min, max, step, disabled, pending, registerMirror, put]);
+
+  return { drag, focused, put, dispatch };
+}
+
+/** An option of a group, as the DOM mirror draws it: a button with the role it is named after. */
+type MirrorOption = Extract<SpatialMirrorItem, { checked: boolean }>;
+
+/** Anything pressed to be activated: a button, or an option of a group. */
+type MirrorPress = Pick<Extract<SpatialMirrorItem, { onActivate: () => void }>, "id" | "kind" | "label" | "disabled" | "pending" | "onActivate" | "onFocusChange"> & { checked?: boolean };
+
+const isOptionOf = (item: SpatialMirrorItem, group: string): item is MirrorOption => item.kind !== "button" && item.kind !== "group" && item.kind !== "slider" && item.kind !== "gauge" && item.kind !== "panel" && item.group === group;
+
+/** Whether a focus came from the keyboard (:focus-visible), never from a pointer click. */
+function focusIsKeyboard(event: React.FocusEvent<HTMLElement>): boolean {
+  return typeof event.currentTarget.matches === "function" ? event.currentTarget.matches(":focus-visible") : true;
+}
+
 /** Keyboard & screen-reader DOM mirror for all mounted 3D Spatial controls. */
 function SpatialA11yMirror({ className }: { className?: string }) {
   const { mirrors, announcement } = React.useContext(SpatialMirrorContext);
+
+  const checked = (m: MirrorPress) => m.checked ?? false;
+  const option = (m: MirrorPress, tabIndex: number) => (
+    // A toggle is a button that is pressed or not; the others are the role they are named after.
+    <button
+      key={m.id}
+      type="button"
+      data-spatial-mirror={m.id}
+      role={m.kind !== "toggle" ? m.kind : undefined}
+      aria-checked={m.kind !== "toggle" ? checked(m) : undefined}
+      aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
+      tabIndex={tabIndex}
+      disabled={m.disabled || m.pending}
+      aria-busy={m.pending || undefined}
+      onClick={m.onActivate}
+      onFocus={(e) => {
+        if (focusIsKeyboard(e)) m.onFocusChange?.(true);
+      }}
+      onBlur={() => m.onFocusChange?.(false)}
+    >
+      {m.label}
+    </button>
+  );
+
   return (
     <div
       data-slot="spatial-a11y-mirror"
@@ -308,26 +551,63 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       aria-label="3D spatial controls"
     >
       {mirrors.map((m) => {
-        if (m.kind === "button") {
+        if (m.kind === "group") {
+          const options = mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id));
+          const open = options.filter((item) => !item.disabled && !m.disabled);
+          // A radio group is one tab stop: the chosen option, or the first that can be chosen.
+          const stop = m.role === "radiogroup" ? (open.find((item) => item.checked) ?? open[0]) : undefined;
           return (
-            <button
+            <div
               key={m.id}
-              type="button"
               data-spatial-mirror={m.id}
-              disabled={m.disabled || m.pending}
+              role={m.role}
+              aria-label={m.label}
+              onKeyDown={(e) => {
+                if (m.role !== "radiogroup") return;
+                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                if (!step || open.length === 0) return;
+                e.preventDefault();
+                const here = open.findIndex((item) => item.id === document.activeElement?.getAttribute("data-spatial-mirror"));
+                const next = open[(here + step + open.length) % open.length];
+                const node = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-spatial-mirror]")].find((el) => el.dataset.spatialMirror === next.id);
+                // Chosen as the keyboard chooses it: the same cue and the same press, then the focus follows.
+                node?.click();
+                node?.focus();
+              }}
+            >
+              {options.map((item) => option(item, m.role === "radiogroup" ? (item === stop ? 0 : -1) : 0))}
+            </div>
+          );
+        }
+        if (m.kind === "button") return option(m, 0);
+        // An option is drawn inside its group.
+        if (m.kind === "checkbox" || m.kind === "switch" || m.kind === "radio" || m.kind === "toggle") return m.group ? null : option(m, 0);
+        if (m.kind === "slider") {
+          return (
+            <div
+              key={m.id}
+              data-spatial-mirror={m.id}
+              role="slider"
+              tabIndex={m.disabled || m.pending ? -1 : 0}
+              aria-label={m.label}
+              aria-valuemin={m.min}
+              aria-valuemax={m.max}
+              aria-valuenow={m.value}
+              aria-disabled={m.disabled || undefined}
               aria-busy={m.pending || undefined}
-              onClick={m.onActivate}
+              onKeyDown={(e) => {
+                const key = sliderKey(e);
+                if (!key) return;
+                e.preventDefault();
+                m.onKey(key, e.shiftKey);
+              }}
               onFocus={(e) => {
-                // Only show the 3D focus ring for keyboard navigation (:focus-visible), never on pointer clicks.
-                const keyboardVisible = typeof e.currentTarget.matches === "function"
-                  ? e.currentTarget.matches(":focus-visible")
-                  : true;
-                if (keyboardVisible) m.onFocusChange?.(true);
+                if (focusIsKeyboard(e)) m.onFocusChange?.(true);
               }}
               onBlur={() => m.onFocusChange?.(false)}
             >
-              {m.label}
-            </button>
+              {m.label}: {m.value}
+            </div>
           );
         }
         if (m.kind === "gauge") {
@@ -340,12 +620,13 @@ function SpatialA11yMirror({ className }: { className?: string }) {
               aria-valuemin={m.min}
               aria-valuemax={m.max}
               aria-valuenow={m.value}
-              aria-valuetext={`${m.value}${m.unit ? ` ${m.unit}` : ""}`}
+              aria-valuetext={`${m.value}${m.unit ? ` ` + m.unit : ""}`}
             >
-              {m.label}: {m.value}{m.unit ? ` ${m.unit}` : ""}
+              {m.label}: {m.value}{m.unit ? ` ` + m.unit : ""}
             </div>
           );
         }
+        if (m.kind !== "panel") return null;
         return (
           <div key={m.id} data-spatial-mirror={m.id} role="region" aria-label={m.label}>
             {m.onClose && (

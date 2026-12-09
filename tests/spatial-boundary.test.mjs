@@ -16,7 +16,11 @@ const COMPONENT_IMPORTS = /^(react|three|@react-three\/fiber|@\/components\/ui\/
 
 test("a component assembles surfaces, text and parts and decides no look of its own", () => {
   const files = list(COMPONENTS).filter((file) => file.endsWith(".tsx"));
-  assert.deepEqual(files, ["spatial-button.tsx", "spatial-gauge.tsx", "spatial-label.tsx", "spatial-panel.tsx"], "the components this PR migrates");
+  assert.deepEqual(
+    files,
+    ["spatial-button.tsx", "spatial-checkbox.tsx", "spatial-gauge.tsx", "spatial-label.tsx", "spatial-panel.tsx", "spatial-radio-group.tsx", "spatial-slider.tsx", "spatial-switch.tsx", "spatial-toggle-group.tsx"],
+    "the components the kit has in 3D so far",
+  );
 
   const forbidden = [
     [/\bnew THREE\.\w*Material\b/, "a three.js material"],
@@ -59,7 +63,7 @@ test("the registry and every spatial docs page carry each foundation file", () =
   const core = registry.items.find((item) => item.name === "spatial-core");
   assert.deepEqual(core.files.map((file) => file.target).sort(), foundation);
 
-  for (const name of ["spatial-button", "spatial-label", "spatial-panel", "spatial-gauge"]) {
+  for (const name of ["spatial-button", "spatial-checkbox", "spatial-gauge", "spatial-label", "spatial-panel", "spatial-radio-group", "spatial-slider", "spatial-switch", "spatial-toggle-group"]) {
     const entry = read(`../src/docs/entries/${name}.ts`);
     const listed = JSON.parse(`[${entry.match(/extraFiles: \[([^\]]*)\]/)[1]}]`);
     for (const file of foundation) assert.ok(listed.includes(file), `${name} docs page does not list ${file}`);

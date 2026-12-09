@@ -1,7 +1,7 @@
 // Frame-loop motion for Cozy Spatial: durations and easings come from the motion tokens.
 import * as React from "react";
 import { useFrame } from "@react-three/fiber";
-import { prefersReducedMotion } from "./material";
+import { prefersReducedMotion, SPATIAL_REST, spatialPoseAt, type SpatialKeyframes, type SpatialPose } from "./material";
 import { easeProgress } from "./motion";
 import type { Bezier } from "./units";
 
@@ -39,4 +39,35 @@ export function useSpatialTween(target: number, durationMs: number, ease: Bezier
   });
 
   return value;
+}
+
+/**
+ * A piece playing a one-shot animation of the kit: cz-jelly when a checkbox is chosen, cz-squish as a switch
+ * thumb lands, cz-stamp as a check mark appears. It runs from the first frame the piece is on stage and again
+ * whenever `take` changes while `when` holds (a checkbox is not carried while it empties). Read the pose on the
+ * frame loop. Honors prefers-reduced-motion: the piece then only rests.
+ */
+export function useSpatialPose(animation: SpatialKeyframes | null, take: unknown, when = true): React.RefObject<SpatialPose> {
+  const pose = React.useRef<SpatialPose>(SPATIAL_REST);
+  const elapsed = React.useRef<number | null>(animation && when ? 0 : null);
+  const seen = React.useRef(take);
+  const held = React.useRef(when);
+
+  if (seen.current !== take || held.current !== when) {
+    seen.current = take;
+    held.current = when;
+    elapsed.current = animation && when ? 0 : null;
+  }
+
+  useFrame((_, delta) => {
+    if (!animation || elapsed.current === null) {
+      pose.current = SPATIAL_REST;
+      return;
+    }
+    elapsed.current = Math.min(animation.durationMs, elapsed.current + Math.min(delta, MAX_FRAME_MS / 1000) * 1000);
+    pose.current = prefersReducedMotion() ? SPATIAL_REST : spatialPoseAt(animation, elapsed.current);
+    if (elapsed.current >= animation.durationMs) elapsed.current = null;
+  });
+
+  return pose;
 }

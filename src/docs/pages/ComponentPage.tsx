@@ -24,7 +24,7 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
       <h1 className="doc-h1">{doc.title}</h1>
       <p className="doc-lead">{doc.description}</p>
       <CopyMarkdown path={`/docs/components/${doc.slug}`} />
-      <Preview ex={first} />
+      <Preview ex={first} stageClassName={isSpatial ? "doc-stage--flush" : undefined} />
 
       <h2 className="doc-h2" id="installation">Installation</h2>
       <div className="doc-seg mb-3" role="tablist" aria-label="Install method">

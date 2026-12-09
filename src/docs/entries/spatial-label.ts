@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-label",
   title: "Spatial Label",
   file: "spatial-label",
-  extraFiles: ["spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
+  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "High-DPI 3D Cozy anchor pill pinned to objects in WebGL, VR and AR scenes. Supports camera billboarding or fixed orientation, deterministic occlusion rules (hide, fade or depth) when geometry blocks the view, status tones and click selection.",

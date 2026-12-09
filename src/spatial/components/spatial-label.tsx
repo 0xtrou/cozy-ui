@@ -2,8 +2,9 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
+import { SpatialDimContext } from "../materials";
 import { fitText } from "../layout";
-import { setSpatialOpacity, SpatialSurface } from "../surface";
+import { SpatialSurface } from "../surface";
 import { SpatialText, useSpatialMeasure, type SpatialTextAnchor } from "../text";
 import { useCozySpatialTheme } from "../theme";
 import { paintLamp } from "../paint";
@@ -67,6 +68,9 @@ function SpatialLabel({
   const worldPos = React.useMemo(() => new THREE.Vector3(), []);
   const dir = React.useMemo(() => new THREE.Vector3(), []);
   const frameCounter = React.useRef(0);
+  // A faded label is dimmed through the tree, not mesh by mesh, so it is restored exactly as it was.
+  const [occluded, setOccluded] = React.useState(false);
+  const occludedRef = React.useRef(false);
 
   const resolvedHeight = height ?? (subtitle ? 0.2 : 0.15);
   const accent = spatialAccent(colors, tone);
@@ -127,12 +131,15 @@ function SpatialLabel({
     scene.traverse((obj) => {
       if (obj.userData?.spatialOccluder) occluders.push(obj);
     });
-    const occluded = occluders.length ? raycaster.intersectObjects(occluders, false).length > 0 : false;
+    const hidden = occluders.length ? raycaster.intersectObjects(occluders, false).length > 0 : false;
     if (occlusion === "hide") {
-      group.visible = !occluded;
+      group.visible = !hidden;
     } else {
       group.visible = true;
-      setSpatialOpacity(group, occluded ? FADED : 1);
+      if (occludedRef.current !== hidden) {
+        occludedRef.current = hidden;
+        setOccluded(hidden);
+      }
     }
   });
 
@@ -146,30 +153,32 @@ function SpatialLabel({
     : undefined;
 
   return (
-    <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
-      <SpatialSurface
-        size={[width, resolvedHeight]}
-        tone="surface"
-        material={material}
-        radius={tokens.radius.full}
-        animate={false}
-        selected={selected}
-        paint={paint}
-        handlers={handlers}
-      >
-        {lines.map((line, i) => (
-          <SpatialText
-            key={i}
-            variant={i === 0 ? "status" : "small"}
-            tone={i === 0 || !mutedSecond ? "auto" : "muted"}
-            scale={scale}
-            box={line.anchor}
-          >
-            {i === 0 ? text : (subtitle ?? "")}
-          </SpatialText>
-        ))}
-      </SpatialSurface>
-    </group>
+    <SpatialDimContext.Provider value={occluded ? FADED : 1}>
+      <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
+        <SpatialSurface
+          size={[width, resolvedHeight]}
+          tone="surface"
+          material={material}
+          radius={tokens.radius.full}
+          animate={false}
+          selected={selected}
+          paint={paint}
+          handlers={handlers}
+        >
+          {lines.map((line, i) => (
+            <SpatialText
+              key={i}
+              variant={i === 0 ? "status" : "small"}
+              tone={i === 0 || !mutedSecond ? "auto" : "muted"}
+              scale={scale}
+              box={line.anchor}
+            >
+              {i === 0 ? text : (subtitle ?? "")}
+            </SpatialText>
+          ))}
+        </SpatialSurface>
+      </group>
+    </SpatialDimContext.Provider>
   );
 }
 
