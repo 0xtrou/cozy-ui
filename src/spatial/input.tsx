@@ -16,7 +16,15 @@ import {
   type SpatialSliderKey,
 } from "./control-state";
 
-export type SpatialMirrorItem =
+/** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
+export type SpatialLayerRole = "dialog" | "menu" | "listbox" | "tooltip";
+
+/**
+ * What the DOM mirror shows for one 3D control. `layer` names the floating layer (SpatialLayer) the control sits
+ * in, when it sits in one: the mirror draws it inside that layer's own node, so a screen reader reads a dialog's
+ * buttons as the dialog's.
+ */
+export type SpatialMirrorItem = (
   | {
       id: string;
       kind: "button";
@@ -43,8 +51,8 @@ export type SpatialMirrorItem =
     }
   | {
       id: string;
-      /** A control that is on or off: a checkbox, a switch, a radio, or the pressed state of a toggle. */
-      kind: "checkbox" | "switch" | "radio" | "toggle";
+      /** A control that is on or off: a checkbox, a switch, a radio, or the pressed state of a toggle. A tab is the chosen one of its list. */
+      kind: "checkbox" | "switch" | "radio" | "toggle" | "tab";
       label: string;
       checked: boolean;
       /** The group the option belongs to, when it is one of a radio group or a toggle group. */
@@ -55,12 +63,38 @@ export type SpatialMirrorItem =
       onFocusChange?: (focused: boolean) => void;
     }
   | {
+      /** An item of a floating layer's own: one row of a menu, one option of a listbox. */
       id: string;
-      /** Options that belong together, read as one set: a radio group, or the segments of a toggle group. */
+      kind: "menuitem" | "option";
+      label: string;
+      /** A menu item of the checkbox or radio kind: whether it is marked. */
+      checked?: boolean;
+      /** The set the item belongs to, when the component groups its items (a listbox reads as one set). */
+      group?: string;
+      disabled?: boolean;
+      pending?: boolean;
+      onActivate: () => void;
+      onFocusChange?: (focused: boolean) => void;
+    }
+  | {
+      id: string;
+      /** Options that belong together, read as one set: a radio group, the segments of a toggle group, the tabs of a tab list, the options of a listbox. */
       kind: "group";
-      role: "radiogroup" | "group";
+      role: SpatialGroupRole;
       label: string;
       disabled?: boolean;
+    }
+  | {
+      /** A floating layer: its node holds the nodes of the controls inside it. */
+      id: string;
+      kind: "layer";
+      role: SpatialLayerRole;
+      label: string;
+      /** Whether the rest of the page is out of reach while the layer is open (a dialog, a sheet). */
+      modal?: boolean;
+      onClose?: () => void;
+      /** Whether the focus comes into the layer when it opens. A tooltip cannot take it; everything else can. */
+      autoFocus?: boolean;
     }
   | {
       id: string;
@@ -74,7 +108,11 @@ export type SpatialMirrorItem =
       pending?: boolean;
       onKey: (key: SpatialSliderKey, shift: boolean) => void;
       onFocusChange?: (focused: boolean) => void;
-    };
+    }
+) & { layer?: string };
+
+/** The sets of options a control can belong to, as the roles the DOM mirror gives them. */
+export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid";
 
 export type SpatialContextValue = {
   mode: SpatialInputMode;
@@ -86,6 +124,12 @@ export type SpatialContextValue = {
   registerMirror: (item: SpatialMirrorItem) => void;
   unregisterMirror: (id: string) => void;
   mirrors: readonly SpatialMirrorItem[];
+  /** Puts the keyboard focus on the DOM mirror of a control, as a pointer highlight does: the two read as one highlight. */
+  focusMirror: (id: string) => void;
+  /** Tells every open floating layer that a 3D control was pressed: the layers that control sits in, outermost first, and the control's id, so a layer can tell its own trigger from the rest. */
+  reportPress: (layers: readonly string[], id: string) => void;
+  /** Listens to what reportPress tells. Returns what stops listening. */
+  subscribePress: (listener: (layers: readonly string[], id: string) => void) => () => void;
   announce: (text: string) => void;
   announcement: string;
 };
@@ -95,6 +139,15 @@ const SpatialMirrorContext = React.createContext<{
   mirrors: readonly SpatialMirrorItem[];
   announcement: string;
 }>({ mirrors: [], announcement: "" });
+
+/**
+ * The id of the floating layer (SpatialLayer) a control sits in. A control reads it and gives it to its mirror
+ * item as `layer`, so the mirror draws the control inside the layer's own node.
+ */
+export const SpatialLayerMirrorContext = React.createContext<string | null>(null);
+
+/** Every floating layer a control sits in, outermost first: what a layer reads to know whether a press was inside it. */
+export const SpatialLayerStackContext = React.createContext<readonly string[]>([]);
 
 export type SpatialProviderProps = {
   mode?: SpatialInputMode;
@@ -182,6 +235,24 @@ function SpatialProvider({
   const announcementRef = React.useRef(announcement);
   announcementRef.current = announcement;
 
+  // The keyboard focus follows a pointer highlight, and presses reach the open layers, without a render: both
+  // are read from these on the frame they happen.
+  const pressListeners = React.useRef(new Set<(layers: readonly string[], id: string) => void>());
+  const reportPress = React.useCallback((layers: readonly string[], id: string) => {
+    for (const listener of pressListeners.current) listener(layers, id);
+  }, []);
+  const subscribePress = React.useCallback((listener: (layers: readonly string[], id: string) => void) => {
+    pressListeners.current.add(listener);
+    return () => {
+      pressListeners.current.delete(listener);
+    };
+  }, []);
+  const focusMirror = React.useCallback((id: string) => {
+    if (typeof document === "undefined") return;
+    const node = document.querySelector<HTMLElement>(`[data-spatial-mirror="${CSS.escape(id)}"]`);
+    node?.focus();
+  }, []);
+
   // Keep core spatial context decoupled from mirror list churn so registering 3D controls
   // never triggers a re-render cascade across the R3F tree.
   const value = React.useMemo<SpatialContextValue>(
@@ -197,12 +268,15 @@ function SpatialProvider({
       get mirrors() {
         return mirrorsRef.current;
       },
+      focusMirror,
+      reportPress,
+      subscribePress,
       announce: setAnnouncement,
       get announcement() {
         return announcementRef.current;
       },
     }),
-    [mode, setMode, arPlacement, isDraggingControl, registerMirror, unregisterMirror],
+    [mode, setMode, arPlacement, isDraggingControl, registerMirror, unregisterMirror, focusMirror, reportPress, subscribePress],
   );
 
   const mirrorValue = React.useMemo(() => ({ mirrors, announcement }), [mirrors, announcement]);
@@ -234,8 +308,11 @@ export function useOptionalSpatialContext(): SpatialContextValue | null {
   return React.useContext(SpatialContext);
 }
 
-/** What a control is to a screen reader: a button, or one of the kit's choice controls. */
-export type SpatialControlRole = "button" | "checkbox" | "switch" | "radio" | "toggle";
+/**
+ * What a control is to a screen reader: a button, one of the kit's choice controls, an item of a menu or an
+ * option of a listbox (inside a SpatialLayer), or a tab.
+ */
+export type SpatialControlRole = Extract<SpatialMirrorItem, { onActivate: () => void }>["kind"];
 
 export type UseSpatialControlOptions = {
   id: string;
@@ -246,7 +323,7 @@ export type UseSpatialControlOptions = {
   onPress?: () => void;
   /** The role the DOM mirror gives the control. A button by default. */
   role?: SpatialControlRole;
-  /** Whether a checkbox, switch, radio or toggle is on. */
+  /** Whether a checkbox, a switch, a radio or a toggle is on, or whether a tab is the chosen one. */
   checked?: boolean;
   /** The group the control is an option of (useSpatialGroup). */
   group?: string;
@@ -268,6 +345,9 @@ export function useSpatialControl({
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const setDraggingControl = spatial?.setDraggingControl;
+  const reportPress = spatial?.reportPress;
+  const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
+  const stack = React.useContext(SpatialLayerStackContext);
   const sfx = useOptionalCozySound();
   const playSfx = sfx?.play;
   const [state, setState] = React.useState<SpatialControlState>(() => createSpatialControlState(disabled, pending));
@@ -304,6 +384,7 @@ export function useSpatialControl({
 
   React.useEffect(() => {
     if (!registerMirror) return;
+    // The role decides which kind of mirror item this is; every kind takes the same presses and the same focus.
     registerMirror({
       id,
       kind: role,
@@ -312,13 +393,14 @@ export function useSpatialControl({
       group,
       disabled,
       pending,
+      layer,
       onActivate: () => {
         if (sound) playSfx?.("press");
         dispatch({ type: "keyActivate" });
       },
       onFocusChange: (focused) => dispatch({ type: focused ? "focus" : "blur" }),
-    });
-  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch]);
+    } as SpatialMirrorItem);
+  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -334,6 +416,8 @@ export function useSpatialControl({
       },
       onPointerDown: (e: { stopPropagation: () => void; pointerId?: number }) => {
         e.stopPropagation();
+        // An open floating layer hears of the press, and whether it was on anything inside it or on its own trigger.
+        reportPress?.(stack, id);
         dispatch({ type: "pointerDown", pointerId: e.pointerId });
       },
       onPointerUp: (e: { stopPropagation: () => void; pointerId?: number }) => {
@@ -344,7 +428,7 @@ export function useSpatialControl({
         dispatch({ type: "pointerCancel" });
       },
     }),
-    [dispatch, disabled, pending],
+    [dispatch, disabled, pending, reportPress, stack],
   );
 
   return { state, pointerHandlers, dispatch };
@@ -388,14 +472,15 @@ export function useSpatialToggle({ id, label, checked, role, group, disabled = f
  * A set of options that belong together, as one group in the DOM mirror: a radio group is one tab stop whose
  * arrow keys move inside it, and screen readers read the set under its name.
  */
-export function useSpatialGroup(id: string, label: string, role: "radiogroup" | "group", disabled = false) {
+export function useSpatialGroup(id: string, label: string, role: SpatialGroupRole, disabled = false) {
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
+  const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
   React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
   React.useEffect(() => {
-    registerMirror?.({ id, kind: "group", role, label, disabled });
-  }, [id, role, label, disabled, registerMirror]);
+    registerMirror?.({ id, kind: "group", role, label, disabled, layer });
+  }, [id, role, label, disabled, layer, registerMirror]);
 }
 
 export type UseSpatialSliderOptions = {
@@ -447,6 +532,7 @@ export function useSpatialSlider({ id, label, value, min, max, step, disabled = 
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const setDraggingControl = spatial?.setDraggingControl;
+  const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
   const sfx = useOptionalCozySound();
   const playSfx = sfx?.play;
   const [drag, dispatch] = React.useReducer(reduceSpatialSliderDrag, { dragging: false, pointerId: null });
@@ -497,30 +583,138 @@ export function useSpatialSlider({ id, label, value, min, max, step, disabled = 
       pending,
       onKey: (key, shift) => put(sliderStepped(valueRef.current, key, min, max, step, shift)),
       onFocusChange: (on) => setFocused(on && !disabled),
+      layer,
     });
-  }, [id, label, value, min, max, step, disabled, pending, registerMirror, put]);
+  }, [id, label, value, min, max, step, disabled, pending, registerMirror, put, layer]);
 
   return { drag, focused, put, dispatch };
 }
 
-/** An option of a group, as the DOM mirror draws it: a button with the role it is named after. */
-type MirrorOption = Extract<SpatialMirrorItem, { checked: boolean }>;
+/** A control the mirror draws as a button with the role it is named after. */
+type MirrorPress = Extract<SpatialMirrorItem, { onActivate: () => void }>;
 
-/** Anything pressed to be activated: a button, or an option of a group. */
-type MirrorPress = Pick<Extract<SpatialMirrorItem, { onActivate: () => void }>, "id" | "kind" | "label" | "disabled" | "pending" | "onActivate" | "onFocusChange"> & { checked?: boolean };
+/** A choice control that is one of a set (useSpatialGroup): the mirror draws it inside the set's node. */
+type MirrorOption = Extract<MirrorPress, { group?: string }>;
 
-const isOptionOf = (item: SpatialMirrorItem, group: string): item is MirrorOption => item.kind !== "button" && item.kind !== "group" && item.kind !== "slider" && item.kind !== "gauge" && item.kind !== "panel" && item.group === group;
+const isOptionOf = (item: SpatialMirrorItem, group: string): item is MirrorOption => "group" in item && item.group === group;
 
 /** Whether a focus came from the keyboard (:focus-visible), never from a pointer click. */
 function focusIsKeyboard(event: React.FocusEvent<HTMLElement>): boolean {
   return typeof event.currentTarget.matches === "function" ? event.currentTarget.matches(":focus-visible") : true;
 }
 
+/** The controls inside a node that take the focus, in the order the page reads them. */
+function focusable(node: HTMLElement): HTMLElement[] {
+  return [...node.querySelectorAll<HTMLElement>("button:not([disabled]), [tabindex='0']")];
+}
+
+/** The id of the mirror node that has the focus, if one has. */
+function focusedId(): string | undefined {
+  return document.activeElement?.closest("[data-spatial-mirror]")?.getAttribute("data-spatial-mirror") ?? undefined;
+}
+
+/** Whether a role is marked on or off with aria-checked: the choice controls, a checkbox or radio item of a menu, an option of a listbox. */
+const CHECKED_ROLES = new Set(["checkbox", "switch", "radio", "menuitem", "option"]);
+
+type LayerItem = Extract<SpatialMirrorItem, { kind: "layer" }>;
+
+/** Whether the arrows of a role step down and up (a menu, a listbox) or along (a tab list). */
+const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => role !== "tablist" && role !== "grid" && role !== "group" && role !== "dialog";
+
+/**
+ * The node of a floating layer in the mirror. When the layer opens the focus comes into it, as it does into a
+ * Radix overlay (the 2D dialog focuses its own content, so nothing is selected by surprise), and when the layer
+ * closes it goes back to what had it before. A modal layer keeps the focus inside while it is open. Escape closes
+ * what can be closed, and the keys of a menu and a listbox walk their items.
+ */
+function LayerNode({ item, children }: { item: LayerItem; children?: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const close = React.useRef(item.onClose);
+  close.current = item.onClose;
+
+  React.useEffect(() => {
+    const node = ref.current;
+    // A tooltip is read, not entered; a layer that opens under the pointer already inside it is left alone.
+    if (!node || item.role === "tooltip" || node.contains(document.activeElement)) return;
+    const before = document.activeElement as HTMLElement | null;
+    if (item.autoFocus !== false) node.focus({ preventScroll: true });
+    return () => {
+      // Back to what had the focus, unless it went elsewhere in the meantime (the node is gone by now).
+      const gone = !node.isConnected;
+      const active = document.activeElement;
+      if (gone && before?.isConnected && (active === document.body || active === null)) before.focus({ preventScroll: true });
+    };
+  }, [item.role, item.autoFocus]);
+
+  if (item.role === "tooltip") {
+    return (
+      <div ref={ref as React.RefObject<HTMLDivElement>} data-spatial-mirror={item.id} role="tooltip">
+        {item.label}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={ref}
+      data-spatial-mirror={item.id}
+      role={item.role}
+      aria-label={item.label}
+      aria-modal={item.modal || undefined}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          if (!close.current) return;
+          e.preventDefault();
+          // Only the layer the focus is in closes: a menu open over a dialog leaves the dialog open.
+          e.stopPropagation();
+          close.current();
+          return;
+        }
+        const items = focusable(e.currentTarget);
+        if (item.role === "menu" || item.role === "listbox") {
+          // The arrows walk the items; Home and End go to the first and the last. Tab leaves the layer, and
+          // closes a menu as Radix does.
+          const at = items.findIndex((node) => node.dataset.spatialMirror === focusedId());
+          const target =
+            e.key === "ArrowDown" || (item.role === "listbox" && e.key === "ArrowRight")
+              ? items[(at + 1 + items.length) % items.length]
+              : e.key === "ArrowUp" || (item.role === "listbox" && e.key === "ArrowLeft")
+                ? items[(at - 1 + items.length) % items.length]
+                : e.key === "Home"
+                  ? items[0]
+                  : e.key === "End"
+                    ? items[items.length - 1]
+                    : undefined;
+          if (target) {
+            e.preventDefault();
+            target.focus();
+            return;
+          }
+          if (e.key === "Tab" && item.role === "menu") close.current?.();
+          return;
+        }
+        if (e.key === "Tab" && item.modal && items.length > 0) {
+          // While the layer is open the focus stays inside it: off the last it comes back to the first, and back.
+          const at = items.findIndex((node) => node.dataset.spatialMirror === focusedId());
+          if (e.shiftKey ? at <= 0 : at === -1 || at === items.length - 1) {
+            e.preventDefault();
+            (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+          }
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Keyboard & screen-reader DOM mirror for all mounted 3D Spatial controls. */
 function SpatialA11yMirror({ className }: { className?: string }) {
   const { mirrors, announcement } = React.useContext(SpatialMirrorContext);
 
-  const checked = (m: MirrorPress) => m.checked ?? false;
+  /** Whether a choice control is on. A plain button is not one. */
+  const checked = (m: MirrorPress) => ("checked" in m ? m.checked : undefined) ?? false;
   const option = (m: MirrorPress, tabIndex: number) => (
     // A toggle is a button that is pressed or not; the others are the role they are named after.
     <button
@@ -528,7 +722,8 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       type="button"
       data-spatial-mirror={m.id}
       role={m.kind !== "toggle" ? m.kind : undefined}
-      aria-checked={m.kind !== "toggle" ? checked(m) : undefined}
+      aria-checked={CHECKED_ROLES.has(m.kind) ? checked(m) : undefined}
+      aria-selected={m.kind === "tab" ? checked(m) : undefined}
       aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
       tabIndex={tabIndex}
       disabled={m.disabled || m.pending}
@@ -543,6 +738,110 @@ function SpatialA11yMirror({ className }: { className?: string }) {
     </button>
   );
 
+  /** What stands directly inside a layer: the controls, the sets and the layers that name it, in the order they registered. */
+  const inside = (layer?: string) => mirrors.filter((item) => item.layer === layer);
+
+  const draw = (layer?: string) =>
+    inside(layer).map((m) => {
+      if (m.kind === "group") {
+        const options = mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id) && item.layer === layer);
+        const open = options.filter((item) => !item.disabled && !item.pending && !m.disabled);
+        // A radio group, a tab list and a listbox are one tab stop: the chosen option, or the first that can be chosen.
+        const one = m.role === "radiogroup" || m.role === "tablist" || m.role === "listbox";
+        const stop = one ? (open.find((item) => item.checked) ?? open[0]) : undefined;
+        const vertical = stepsVertically(m.role);
+        return (
+          <div
+            key={m.id}
+            data-spatial-mirror={m.id}
+            role={m.role}
+            aria-label={m.label}
+            onKeyDown={(e) => {
+              if (!vertical) return;
+              const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+              if (!step || open.length === 0) return;
+              e.preventDefault();
+              const here = open.findIndex((item) => item.id === focusedId());
+              const next = open[(here + step + open.length) % open.length];
+              const node = [...e.currentTarget.querySelectorAll<HTMLElement>("button[data-spatial-mirror]")].find((el) => el.dataset.spatialMirror === next.id);
+              if (m.role === "radiogroup" || m.role === "tablist") {
+                // Chosen as the keyboard chooses it: the same cue and the same press, then the focus follows.
+                node?.click();
+              }
+              node?.focus();
+            }}
+          >
+            {options.map((item) => option(item, one ? (item === stop ? 0 : -1) : 0))}
+          </div>
+        );
+      }
+      if (m.kind === "layer") {
+        return (
+          <LayerNode key={m.id} item={m}>
+            {draw(m.id)}
+          </LayerNode>
+        );
+      }
+      // An option is drawn inside its group.
+      if ("group" in m && m.group !== undefined) return null;
+      if (m.kind === "button") return option(m, 0);
+      if ("onActivate" in m) return option(m, 0);
+      if (m.kind === "slider") {
+        return (
+          <div
+            key={m.id}
+            data-spatial-mirror={m.id}
+            role="slider"
+            tabIndex={m.disabled || m.pending ? -1 : 0}
+            aria-label={m.label}
+            aria-valuemin={m.min}
+            aria-valuemax={m.max}
+            aria-valuenow={m.value}
+            aria-disabled={m.disabled || undefined}
+            aria-busy={m.pending || undefined}
+            onKeyDown={(e) => {
+              const key = sliderKey(e);
+              if (!key) return;
+              e.preventDefault();
+              m.onKey(key, e.shiftKey);
+            }}
+            onFocus={(e) => {
+              if (focusIsKeyboard(e)) m.onFocusChange?.(true);
+            }}
+            onBlur={() => m.onFocusChange?.(false)}
+          >
+            {m.label}: {m.value}
+          </div>
+        );
+      }
+      if (m.kind === "gauge") {
+        return (
+          <div
+            key={m.id}
+            data-spatial-mirror={m.id}
+            role="meter"
+            aria-label={m.label}
+            aria-valuemin={m.min}
+            aria-valuemax={m.max}
+            aria-valuenow={m.value}
+            aria-valuetext={`${m.value}${m.unit ? ` ` + m.unit : ""}`}
+          >
+            {m.label}: {m.value}{m.unit ? ` ` + m.unit : ""}
+          </div>
+        );
+      }
+      if (m.kind !== "panel") return null;
+      return (
+        <div key={m.id} data-spatial-mirror={m.id} role="region" aria-label={m.label}>
+          {m.onClose && (
+            <button type="button" onClick={m.onClose}>
+              Close {m.label}
+            </button>
+          )}
+        </div>
+      );
+    });
+
   return (
     <div
       data-slot="spatial-a11y-mirror"
@@ -550,96 +849,11 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       role="region"
       aria-label="3D spatial controls"
     >
-      {mirrors.map((m) => {
-        if (m.kind === "group") {
-          const options = mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id));
-          const open = options.filter((item) => !item.disabled && !m.disabled);
-          // A radio group is one tab stop: the chosen option, or the first that can be chosen.
-          const stop = m.role === "radiogroup" ? (open.find((item) => item.checked) ?? open[0]) : undefined;
-          return (
-            <div
-              key={m.id}
-              data-spatial-mirror={m.id}
-              role={m.role}
-              aria-label={m.label}
-              onKeyDown={(e) => {
-                if (m.role !== "radiogroup") return;
-                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-                if (!step || open.length === 0) return;
-                e.preventDefault();
-                const here = open.findIndex((item) => item.id === document.activeElement?.getAttribute("data-spatial-mirror"));
-                const next = open[(here + step + open.length) % open.length];
-                const node = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-spatial-mirror]")].find((el) => el.dataset.spatialMirror === next.id);
-                // Chosen as the keyboard chooses it: the same cue and the same press, then the focus follows.
-                node?.click();
-                node?.focus();
-              }}
-            >
-              {options.map((item) => option(item, m.role === "radiogroup" ? (item === stop ? 0 : -1) : 0))}
-            </div>
-          );
-        }
-        if (m.kind === "button") return option(m, 0);
-        // An option is drawn inside its group.
-        if (m.kind === "checkbox" || m.kind === "switch" || m.kind === "radio" || m.kind === "toggle") return m.group ? null : option(m, 0);
-        if (m.kind === "slider") {
-          return (
-            <div
-              key={m.id}
-              data-spatial-mirror={m.id}
-              role="slider"
-              tabIndex={m.disabled || m.pending ? -1 : 0}
-              aria-label={m.label}
-              aria-valuemin={m.min}
-              aria-valuemax={m.max}
-              aria-valuenow={m.value}
-              aria-disabled={m.disabled || undefined}
-              aria-busy={m.pending || undefined}
-              onKeyDown={(e) => {
-                const key = sliderKey(e);
-                if (!key) return;
-                e.preventDefault();
-                m.onKey(key, e.shiftKey);
-              }}
-              onFocus={(e) => {
-                if (focusIsKeyboard(e)) m.onFocusChange?.(true);
-              }}
-              onBlur={() => m.onFocusChange?.(false)}
-            >
-              {m.label}: {m.value}
-            </div>
-          );
-        }
-        if (m.kind === "gauge") {
-          return (
-            <div
-              key={m.id}
-              data-spatial-mirror={m.id}
-              role="meter"
-              aria-label={m.label}
-              aria-valuemin={m.min}
-              aria-valuemax={m.max}
-              aria-valuenow={m.value}
-              aria-valuetext={`${m.value}${m.unit ? ` ` + m.unit : ""}`}
-            >
-              {m.label}: {m.value}{m.unit ? ` ` + m.unit : ""}
-            </div>
-          );
-        }
-        if (m.kind !== "panel") return null;
-        return (
-          <div key={m.id} data-spatial-mirror={m.id} role="region" aria-label={m.label}>
-            {m.onClose && (
-              <button type="button" onClick={m.onClose}>
-                Close {m.label}
-              </button>
-            )}
-          </div>
-        );
-      })}
+      {draw()}
       <div aria-live="polite">{announcement}</div>
     </div>
   );
 }
+
 
 export { SpatialProvider, SpatialA11yMirror };

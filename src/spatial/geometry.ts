@@ -62,8 +62,13 @@ export function traceFace(
 
 /** Rounded rectangle path with quadratic corners, the curve createRoundedRectShape uses. Starts a new path. */
 export function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
+  pathRoundedRect(ctx, x, y, w, h, r);
+}
+
+/** The same path added to whatever path is being built, for a shape with a hole in it. */
+export function pathRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.moveTo(x + rr, y);
   ctx.lineTo(x + w - rr, y);
   ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
@@ -73,6 +78,7 @@ export function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: nu
   ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
   ctx.lineTo(x, y + rr);
   ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
 }
 
 /**

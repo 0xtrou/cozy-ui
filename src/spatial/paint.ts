@@ -3,7 +3,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
 import { colorWithAlpha } from "./material";
-import { traceDisc, traceRoundedRect } from "./geometry";
+import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
 
 /** Rounded rectangle path with circular corners. */
@@ -147,6 +147,35 @@ export function paintInsetShadows(
     ctx.fillStyle = gradient;
     ctx.fillRect(box.x, Math.min(edge, far), box.w, Math.abs(far - edge));
   }
+}
+
+/** One inset box shadow of the kit, in design px: as CSS box-shadow writes it. */
+export type InsetFrame = { x: number; y: number; spread: number; color: string; alpha: number };
+
+/**
+ * An inset box shadow that has no blur, the way the browser draws it: everything of the face its own shape
+ * leaves when shrunk by `spread` and moved by the offset (x, y; y down, as in CSS). The kit's frames are of
+ * this kind: .cz-dialog and .cz-sheet carry `inset 0 0 0 4px var(--cz-outline-soft)` and a light and a shade
+ * band under their top and bottom edges. `box` and `radius` are canvas px; the shadow is design px at `scale`.
+ */
+export function paintInsetFrame(
+  ctx: CanvasRenderingContext2D,
+  box: { x: number; y: number; w: number; h: number },
+  radius: number,
+  shadow: InsetFrame,
+  scale: number,
+) {
+  const { x, y, w, h } = box;
+  const inset = shadow.spread * scale;
+  ctx.save();
+  traceRoundedRect(ctx, x, y, w, h, radius);
+  ctx.clip();
+  traceRoundedRect(ctx, x, y, w, h, radius);
+  // The hole: the same shape shrunk and moved. Its corners are rounder by what was taken off each side.
+  pathRoundedRect(ctx, x + inset + shadow.x * scale, y + inset + shadow.y * scale, w - 2 * inset, h - 2 * inset, Math.max(0, radius - inset));
+  ctx.fillStyle = colorWithAlpha(shadow.color, shadow.alpha);
+  ctx.fill("evenodd");
+  ctx.restore();
 }
 
 /* ------------------------------------------------------------------ text */

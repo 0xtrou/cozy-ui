@@ -45,6 +45,8 @@ export type {
 export {
   SpatialProvider,
   SpatialA11yMirror,
+  SpatialLayerMirrorContext,
+  SpatialLayerStackContext,
   useSpatialContext,
   useOptionalSpatialContext,
   useSpatialControl,
@@ -59,7 +61,58 @@ export type {
   UseSpatialControlOptions,
   UseSpatialToggleOptions,
   UseSpatialSliderOptions,
+  SpatialControlRole,
+  SpatialGroupRole,
+  SpatialLayerRole,
 } from "./input";
+
+export {
+  createSpatialOpenState,
+  reduceSpatialOpen,
+  spatialLayerMounted,
+} from "./open-state";
+export type {
+  SpatialOpenPhase,
+  SpatialOpenState,
+  SpatialOpenEvent,
+  SpatialOpenTiming,
+} from "./open-state";
+
+export {
+  placeSpatialLayer,
+  placeSpatialLayerInView,
+  keepInside,
+  layerRoom,
+} from "./layer-layout";
+export type {
+  LayerRect,
+  LayerMargin,
+  SpatialLayerSide,
+  SpatialLayerAlign,
+  SpatialLayerView,
+  SpatialLayerPlacement,
+  SpatialLayerAnchorOptions,
+  SpatialLayerViewOptions,
+} from "./layer-layout";
+
+export { layerMarkOf, layersFirst } from "./layer-order";
+export type { LayerMark, LayeredNode } from "./layer-order";
+
+export {
+  resolveSpatialLayerMotion,
+  SPATIAL_EASE_IN,
+} from "./material";
+export type { SpatialAnimation, SpatialLayerMotion, SpatialPose, SpatialKey, SpatialKeyframes } from "./material";
+
+export {
+  SpatialLayer,
+  useSpatialLayerSpace,
+  SpatialLayerSpaceContext,
+  SpatialSessionContext,
+} from "./layer";
+export type { SpatialLayerProps, SpatialLayerAnchor } from "./layer";
+export { SPATIAL_LAYER_DISTANCE, LAYER_LOOK, LAYER_RULE } from "./layer-rule";
+export type { SpatialLayerKind, SpatialLayerRule } from "./layer-rule";
 
 export {
   XR,

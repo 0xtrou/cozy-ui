@@ -15,6 +15,8 @@ export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary
 export type SpatialButtonProps = {
   /** Unique control id used for A11y DOM mirror & focus sync. */
   id?: string;
+  /** The group the button is in: what a floating layer (SpatialLayer) anchors to. */
+  ref?: React.Ref<THREE.Group>;
   label: string;
   variant?: SpatialButtonVariant;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
@@ -118,6 +120,7 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
  */
 function SpatialButton({
   id,
+  ref,
   label,
   variant = "reward",
   material,
@@ -151,6 +154,7 @@ function SpatialButton({
 
   return (
     <SpatialSurface
+      ref={ref}
       size={[width, height]}
       tone={TONE[variant]}
       state={surfaceState}

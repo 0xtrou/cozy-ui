@@ -1410,6 +1410,31 @@
           "path": "src/spatial/use-motion.ts",
           "type": "registry:file",
           "target": "spatial/use-motion.ts"
+        },
+        {
+          "path": "src/spatial/layer-layout.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-layout.ts"
+        },
+        {
+          "path": "src/spatial/layer-rule.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-rule.ts"
+        },
+        {
+          "path": "src/spatial/layer.tsx",
+          "type": "registry:file",
+          "target": "spatial/layer.tsx"
+        },
+        {
+          "path": "src/spatial/open-state.ts",
+          "type": "registry:file",
+          "target": "spatial/open-state.ts"
+        },
+        {
+          "path": "src/spatial/layer-order.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-order.ts"
         }
       ]
     },

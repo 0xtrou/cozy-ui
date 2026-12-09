@@ -1,0 +1,389 @@
+// The floating layer of Cozy Spatial: when it is on stage, where it goes, how it moves, and the numbers of its
+// boards, held against components.css, glass.css and the 2D components the layer mirrors.
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createSpatialOpenState, reduceSpatialOpen, spatialLayerMounted } from "../src/spatial/open-state.ts";
+import { keepInside, placeSpatialLayer, placeSpatialLayerInView } from "../src/spatial/layer-layout.ts";
+import { LAYER_LOOK, LAYER_ORIGIN, LAYER_RULE } from "../src/spatial/layer-rule.ts";
+import { layerMarkOf, layersFirst } from "../src/spatial/layer-order.ts";
+import { SPATIAL_EASE_IN, SPATIAL_REST, resolveSpatialKeyframes, resolveSpatialLayerMotion, resolveSpatialShade } from "../src/spatial/material.ts";
+import { SPATIAL_DEFAULT_PALETTE, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const css = source("../src/styles/components.css");
+const glass = source("../src/styles/glass.css");
+
+/** The body of the rule whose selector starts a line of the stylesheet, exactly as written. */
+function rule(text, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const at = text.search(new RegExp(`\\n\\s+${escaped} \\{`));
+  assert.ok(at >= 0, `${selector} { is not a rule of the stylesheet`);
+  return text.slice(text.indexOf("{", at) + 1, text.indexOf("}", at));
+}
+
+/** How an animation is written in a test: its stops, how long it takes, on what easing. */
+const named = (animation) => `${animation.keys.length} keys, ${animation.durationMs}ms, ${animation.ease.join(",")}`;
+
+/** What a rule declares, checked one declaration at a time. */
+function declares(text, selector, ...declarations) {
+  const body = rule(text, selector);
+  for (const declaration of declarations) assert.ok(body.includes(declaration), `${selector} no longer says "${declaration}". It says:${body}`);
+}
+
+/**
+ * The @keyframes of components.css, each stop as the share of the run it stands at and what it declares. A stop
+ * written for two moments ("0%, 100%") is two stops; from and to are 0 and 1. A run that says nothing about its
+ * first or its last moment gets a stop there that declares nothing: a browser makes one from the element's own
+ * values, which for the pose is rest.
+ */
+function keyframes(name) {
+  const at = css.indexOf(`@keyframes ${name} {`);
+  assert.ok(at >= 0, `components.css has no @keyframes ${name}`);
+  const end = css.indexOf("\n", at);
+  const stops = [];
+  for (const [, selectors, declarations] of css.slice(at, end < 0 ? undefined : end).matchAll(/([\d.]+%(?:\s*,\s*[\d.]+%)*|from|to)\s*\{([^}]*)\}/g)) {
+    for (const selector of selectors.split(",")) {
+      const moment = selector.trim();
+      stops.push({ at: moment === "from" ? 0 : moment === "to" ? 1 : Number(moment.replace("%", "")) / 100, declarations });
+    }
+  }
+  for (const moment of [0, 1]) if (!stops.some((stop) => stop.at === moment)) stops.push({ at: moment, declarations: "" });
+  return stops.sort((a, b) => a.at - b.at);
+}
+
+/** One CSS stop as the pose it holds: CSS rotate is clockwise and CSS translate runs down, as the pose's turn and y are. */
+function poseAt(stop) {
+  const d = stop.declarations;
+  const number = (property) => d.match(new RegExp(`(?:^|;)\\s*${property}:\\s*(-?[\\d.]+)`))?.[1];
+  const pose = { ...SPATIAL_REST, at: stop.at };
+  if (number("opacity") !== undefined) pose.opacity = Number(number("opacity"));
+  const scale = d.match(/scale:\s*(-?[\d.]+)(?:\s+(-?[\d.]+))?/);
+  if (scale) {
+    pose.scaleX = Number(scale[1]);
+    pose.scaleY = scale[2] === undefined ? Number(scale[1]) : Number(scale[2]);
+  }
+  if (number("rotate") !== undefined) pose.turn = Number(number("rotate"));
+  // CSS leaves the unit off a zero: "translate: -6px 0".
+  const translate = d.match(/translate:\s*(-?[\d.]+)px\s+(-?[\d.]+)(?:px)?/);
+  if (translate) {
+    pose.x = Number(translate[1]);
+    pose.y = 0 - Number(translate[2]);
+  }
+  return pose;
+}
+
+/** A keyframe with every part filled in from rest, to compare with a CSS stop. */
+const whole = (key) => ({ ...SPATIAL_REST, ...key });
+
+/* ------------------------------------------------------------------ on stage */
+
+const timing = { enterMs: 220, exitMs: 140 };
+
+test("a layer is on stage from the moment it is told to open until its exit has run", () => {
+  const closed = createSpatialOpenState(false, timing);
+  assert.deepEqual(closed, { open: false, phase: "closed", elapsed: 0 });
+  assert.equal(spatialLayerMounted(closed), false, "a layer that starts closed is not there");
+
+  let state = createSpatialOpenState(true, timing);
+  assert.deepEqual(state, { open: true, phase: "enter", elapsed: 0 });
+  assert.equal(spatialLayerMounted(state), true);
+  state = reduceSpatialOpen(state, { type: "tick", ms: 100 }, timing);
+  assert.equal(state.phase, "enter", "still coming in");
+  assert.equal(state.elapsed, 100);
+  state = reduceSpatialOpen(state, { type: "tick", ms: 200 }, timing);
+  assert.deepEqual(state, { open: true, phase: "open", elapsed: 0 }, "open once the entrance has run");
+  assert.equal(reduceSpatialOpen(state, { type: "tick", ms: 500 }, timing), state, "an open layer is not moved by time");
+
+  state = reduceSpatialOpen(state, { type: "set", open: false }, timing);
+  assert.deepEqual(state, { open: false, phase: "exit", elapsed: 0 });
+  assert.equal(spatialLayerMounted(state), true, "on stage while it goes out");
+  state = reduceSpatialOpen(state, { type: "tick", ms: 139 }, timing);
+  assert.equal(state.phase, "exit");
+  state = reduceSpatialOpen(state, { type: "tick", ms: 1 }, timing);
+  assert.deepEqual(state, { open: false, phase: "closed", elapsed: 0 });
+  assert.equal(spatialLayerMounted(state), false);
+});
+
+test("a layer told the way it is already going is left alone, and one told the other way turns around at once", () => {
+  const open = reduceSpatialOpen(createSpatialOpenState(true, timing), { type: "set", open: true }, timing);
+  assert.deepEqual(open, { open: true, phase: "enter", elapsed: 0 });
+  let closing = reduceSpatialOpen({ open: false, phase: "exit", elapsed: 60 }, { type: "set", open: true }, timing);
+  assert.deepEqual(closing, { open: true, phase: "enter", elapsed: 0 }, "a quick tap closes a popover that is still closing: it opens again from the start");
+  closing = reduceSpatialOpen(closing, { type: "set", open: false }, timing);
+  assert.deepEqual(closing, { open: false, phase: "exit", elapsed: 0 });
+  const gone = { open: false, phase: "closed", elapsed: 0 };
+  assert.equal(reduceSpatialOpen(gone, { type: "set", open: false }, timing), gone, "a closed layer stays closed");
+  assert.equal(reduceSpatialOpen(gone, { type: "tick", ms: 1000 }, timing), gone);
+});
+
+test("nothing moves for someone who asked for less motion: a duration of 0 ends the animation at once", () => {
+  const still = { enterMs: 0, exitMs: 0 };
+  assert.deepEqual(createSpatialOpenState(true, still), { open: true, phase: "open", elapsed: 0 });
+  assert.deepEqual(reduceSpatialOpen({ open: true, phase: "open", elapsed: 0 }, { type: "set", open: false }, still), { open: false, phase: "closed", elapsed: 0 });
+});
+
+/* ------------------------------------------------------------------ where it goes */
+
+const frame = { x: 0, y: 0, width: 800, height: 600 };
+
+test("a layer stands on the side asked for, an offset away, lined up with its anchor as align says", () => {
+  const anchor = { x: 100, y: 100, width: 50, height: 20 };
+  const size = { width: 100, height: 40 };
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame), { side: "bottom", box: { x: 75, y: 60, width: 100, height: 40 } });
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { side: "top", sideOffset: 6 }), { side: "top", box: { x: 75, y: 126, width: 100, height: 40 } });
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { side: "left" }), { side: "left", box: { x: 0, y: 90, width: 100, height: 40 } });
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { side: "right", sideOffset: 8 }), { side: "right", box: { x: 158, y: 90, width: 100, height: 40 } });
+  // start is the anchor's left edge above and below it, its top edge beside it; end the other one.
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { align: "start" }).box.x, 100);
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { align: "end" }).box.x, 50);
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { side: "right", align: "start" }).box.y, 80);
+  assert.deepEqual(placeSpatialLayer(anchor, size, frame, { side: "right", align: "end" }).box.y, 100);
+});
+
+test("a layer that would leave the frame moves to the other side when it fits there, and is then slid inside the padding", () => {
+  const nearFloor = { x: 300, y: 10, width: 50, height: 20 };
+  const size = { width: 100, height: 40 };
+  const flipped = placeSpatialLayer(nearFloor, size, frame);
+  assert.equal(flipped.side, "top");
+  assert.deepEqual(flipped.box, { x: 275, y: 30, width: 100, height: 40 });
+  // A menu lined up with its trigger at the right edge of the view is slid left, as far as the padding allows.
+  const atEdge = placeSpatialLayer({ x: 750, y: 300, width: 40, height: 20 }, { width: 200, height: 60 }, frame, { align: "start", collisionPadding: 8 });
+  assert.equal(atEdge.side, "bottom");
+  assert.equal(atEdge.box.x, 800 - 8 - 200);
+  assert.equal(atEdge.box.y, 300 - 60);
+});
+
+test("with no room on either side the layer keeps its side and is held inside the frame; with collisions allowed it stays where it was put", () => {
+  const lowCeiling = { x: 0, y: 0, width: 800, height: 50 };
+  const anchor = { x: 300, y: 20, width: 50, height: 10 };
+  const size = { width: 100, height: 40 };
+  const squeezed = placeSpatialLayer(anchor, size, lowCeiling);
+  assert.equal(squeezed.side, "bottom");
+  assert.deepEqual(squeezed.box, { x: 275, y: 0, width: 100, height: 40 });
+  const loose = placeSpatialLayer(anchor, size, lowCeiling, { avoidCollisions: false });
+  assert.deepEqual(loose, { side: "bottom", box: { x: 275, y: -20, width: 100, height: 40 } });
+});
+
+test("a layer larger than the room is centred on it, on the axis it is too long for", () => {
+  const room = { x: 100, y: 100, width: 200, height: 100 };
+  assert.deepEqual(keepInside({ x: 0, y: 0, width: 300, height: 40 }, room), { x: 50, y: 100, width: 300, height: 40 });
+  assert.deepEqual(keepInside({ x: 150, y: 140, width: 50, height: 40 }, room), { x: 150, y: 140, width: 50, height: 40 }, "a layer already inside does not move");
+});
+
+/* ------------------------------------------------------------------ what the pointer reaches */
+
+/** A stand-in for an object of the scene: the mark of its layer is on the nearest group above it that has one. */
+const node = (mark, parent = null) => ({ parent, userData: mark ? { spatialLayer: mark } : {} });
+const names = (hits) => hits.map((hit) => hit.name);
+
+test("the pointer reaches the layer drawn last first, whatever stands nearest along its way, and nothing that a layer holds out of reach", () => {
+  const scene = node(null);
+  const trigger = node(null, scene);
+  const popover = node({ order: 100, solid: true });
+  const scrim = node({ order: 100, solid: false });
+  const item = node(null, popover);
+  // A popover over its own trigger: the trigger is the nearer of the two, and is under the board.
+  const overTrigger = layersFirst([
+    { name: "trigger", distance: 0.8, object: trigger },
+    { name: "item", distance: 0.9, object: item },
+    { name: "board", distance: 1, object: popover },
+  ]);
+  assert.deepEqual(names(overTrigger), ["item", "board"]);
+  assert.deepEqual(layerMarkOf(item), { order: 100, solid: true }, "what stands in a layer has the mark of the layer");
+  assert.equal(layerMarkOf(trigger), null, "and what stands outside every layer has none");
+  // Inside one layer the hits keep the order they came in (the nearest first); the trigger they were over is
+  // held back like the board it all stands on: the pointer cannot be on a board's content without being over its board.
+  const farther = node(null, popover);
+  assert.deepEqual(names(layersFirst([{ name: "trigger", distance: 0.8, object: trigger }, { name: "item", distance: 0.9, object: item }, { name: "farther", distance: 1.2, object: farther }])), ["item", "farther"]);
+
+  // A modal dialog opened from the popover, and a tooltip over the dialog: the tooltip is what the pointer is
+  // on, so it is all that is left: the dialog's scrim, the popover and the scene are under it.
+  const dialog = node({ order: 300, solid: true });
+  const tooltip = node({ order: 500, solid: true });
+  assert.deepEqual(names(layersFirst([{ name: "dialog scrim", distance: -300, object: dialog }, { name: "trigger", distance: 0.8, object: trigger }, { name: "item", distance: 0.9, object: item }, { name: "tooltip", distance: 1, object: tooltip }])), ["tooltip"]);
+  // The scrim of a modal dialog alone holds the scene back, and is reached first.
+  assert.deepEqual(names(layersFirst([{ name: "dialog scrim", distance: -300, object: dialog }, { name: "trigger", distance: 0.8, object: trigger }, { name: "item", distance: 0.9, object: item }])), ["dialog scrim"]);
+
+  // The scrim of a layer that is not modal holds nothing back: the scene under it is still reached, after the
+  // layer, and in the order it came.
+  const wall = node(null, scene);
+  assert.deepEqual(names(layersFirst([{ name: "trigger", distance: 0.8, object: trigger }, { name: "scrim", distance: 0.9, object: scrim }, { name: "wall", distance: 2, object: wall }])), ["scrim", "trigger", "wall"]);
+  // With no layer in what was hit, the hits come back in the order they came.
+  assert.deepEqual(names(layersFirst([{ name: "trigger", distance: 0.8, object: trigger }, { name: "wall", distance: 2, object: wall }])), ["trigger", "wall"]);
+});
+
+test("a layer of the view stands in the middle, or along an edge, inside the margins its rule leaves", () => {
+  const margin = { top: 24, right: 16, bottom: 24, left: 16 };
+  // .cz-dialog: width calc(100% - 32px), max-width 440px, max-height calc(100dvh - 48px)
+  const wide = { x: 0, y: 0, width: 1200, height: 900 };
+  assert.deepEqual(placeSpatialLayerInView({ width: 440, height: 300 }, wide, { view: "center", margin }), { x: 380, y: 300, width: 440, height: 300 });
+  const narrow = { x: 0, y: 0, width: 300, height: 100 };
+  assert.deepEqual(placeSpatialLayerInView({ width: 440, height: 300 }, narrow, { view: "center", margin }), { x: 16, y: 24, width: 268, height: 52 }, "cut down to the room");
+  // .cz-sheet--right: top 8px, right 8px, bottom 8px, width min(400px, calc(100vw - 16px))
+  const edge = { top: 8, right: 8, bottom: 8, left: 8 };
+  assert.deepEqual(placeSpatialLayerInView({ width: 400, height: 0 }, wide, { view: "right", margin: edge, stretch: true }), { x: 792, y: 8, width: 400, height: 884 });
+  assert.deepEqual(placeSpatialLayerInView({ width: 400, height: 0 }, narrow, { view: "left", margin: edge, stretch: true }), { x: 8, y: 8, width: 284, height: 84 });
+  // A toast keeps its own size: at the bottom, toward the right (.cz-toast: width min(360px, calc(100vw - 32px))).
+  const toast = { top: 16, right: 16, bottom: 16, left: 16 };
+  assert.deepEqual(placeSpatialLayerInView({ width: 360, height: 60 }, wide, { view: "bottom", margin: toast, align: "end" }), { x: 824, y: 16, width: 360, height: 60 });
+  assert.deepEqual(placeSpatialLayerInView({ width: 360, height: 60 }, wide, { view: "top", margin: toast, align: "start" }), { x: 16, y: 824, width: 360, height: 60 });
+});
+
+/* ------------------------------------------------------------------ how it moves */
+
+const CSS_NAME = { jelly: "cz-jelly", squish: "cz-squish", stamp: "cz-stamp", shake: "cz-shake", pop: "cz-pop", "bounce-in": "cz-bounce-in", "drop-out": "cz-drop-out", "fade-in": "cz-fade-in", "fade-out": "cz-fade-out", swing: "cz-swing" };
+
+test("every animation of a layer is the keyframes components.css defines, stop for stop", () => {
+  for (const [name, cssName] of Object.entries(CSS_NAME)) {
+    assert.deepEqual(resolveSpatialKeyframes(name).keys.map(whole), keyframes(cssName).map(poseAt), `${name} is not @keyframes ${cssName}`);
+  }
+});
+
+test("each animation takes the duration and the easing of the rule that first plays it", () => {
+  const m = tokens.motion;
+  const timingOf = (name) => {
+    const { durationMs, ease } = resolveSpatialKeyframes(name);
+    return `${durationMs}:${ease.join(",")}`;
+  };
+  assert.equal(timingOf("pop"), `${m.base}:${m.easeOut.join(",")}`, ".cz-popover, .cz-menu");
+  assert.equal(timingOf("bounce-in"), `${m.slow}:${m.easeOut.join(",")}`, ".cz-dialog");
+  assert.equal(timingOf("drop-out"), `${m.base}:${SPATIAL_EASE_IN.join(",")}`, ".cz-dialog[data-state=\"closed\"]");
+  assert.equal(timingOf("fade-in"), `${m.base}:${m.easeOut.join(",")}`, ".cz-overlay");
+  assert.equal(timingOf("fade-out"), `${m.fast}:${SPATIAL_EASE_IN.join(",")}`, ".cz-popover[data-state=\"closed\"]");
+  assert.equal(timingOf("swing"), `${m.slow}:${m.easeOut.join(",")}`, ".cz-tooltip");
+  // The CSS keyword ease-in, which the kit's close animations are timed with, is cubic-bezier(0.42, 0, 1, 1).
+  assert.deepEqual(SPATIAL_EASE_IN, [0.42, 0, 1, 1]);
+});
+
+test("a layer comes in and goes out as its 2D rule plays it", () => {
+  const m = tokens.motion;
+  const popover = resolveSpatialLayerMotion("popover");
+  assert.equal(named(popover.enter), `${keyframes("cz-pop").length} keys, ${m.base}ms, ${m.easeOut.join(",")}`);
+  assert.equal(named(popover.exit), `${keyframes("cz-fade-out").length} keys, ${m.fast}ms, ${SPATIAL_EASE_IN.join(",")}`);
+  const dialog = resolveSpatialLayerMotion("dialog");
+  assert.equal(named(dialog.enter), `${keyframes("cz-bounce-in").length} keys, ${m.slow}ms, ${m.easeOut.join(",")}`);
+  assert.equal(named(dialog.exit), `${keyframes("cz-drop-out").length} keys, ${m.base}ms, ${SPATIAL_EASE_IN.join(",")}`);
+  const tooltip = resolveSpatialLayerMotion("tooltip");
+  assert.equal(named(tooltip.enter), `${keyframes("cz-swing").length} keys, ${m.slow}ms, ${m.easeOut.join(",")}`);
+  const overlay = resolveSpatialLayerMotion("overlay");
+  assert.equal(named(overlay.enter), `${keyframes("cz-fade-in").length} keys, ${m.base}ms, ${m.easeOut.join(",")}`);
+  assert.equal(named(overlay.exit), `${keyframes("cz-fade-out").length} keys, ${m.base}ms, ${SPATIAL_EASE_IN.join(",")}`, "the overlay closes on --cz-motion-base, a popover on --cz-motion-fast");
+  // A toast comes in on cz-pop at the slow duration.
+  assert.equal(named(resolveSpatialLayerMotion("toast").enter), `${keyframes("cz-pop").length} keys, ${m.slow}ms, ${m.easeOut.join(",")}`);
+});
+
+test("a sheet slides in from its own edge, 110% of its own size, and out the same way", () => {
+  const m = tokens.motion;
+  const size = { width: 400, height: 300 };
+  const right = resolveSpatialLayerMotion("sheet-right", tokens, size);
+  assert.deepEqual(right.enter.keys.map(whole), [{ ...SPATIAL_REST, at: 0, x: 440 }, { ...SPATIAL_REST, at: 1 }], "cz-slide-r: from translate 110% 0");
+  assert.deepEqual(right.exit.keys.map(whole), [{ ...SPATIAL_REST, at: 0 }, { ...SPATIAL_REST, at: 1, x: 440 }], "cz-slide-r-out: to translate 110% 0");
+  assert.equal(named(right.enter), `2 keys, ${m.slow}ms, ${m.easeBounce.join(",")}`);
+  assert.equal(named(right.exit), `2 keys, ${m.base}ms, ${SPATIAL_EASE_IN.join(",")}`);
+  const top = resolveSpatialLayerMotion("sheet-top", tokens, size);
+  assert.deepEqual(top.enter.keys.map(whole), [{ ...SPATIAL_REST, at: 0, y: 330 }, { ...SPATIAL_REST, at: 1 }], "cz-slide-t: from translate 0 -110%, which is up");
+  assert.equal(resolveSpatialLayerMotion("sheet-bottom", tokens, size).enter.keys[0].y, -330);
+  assert.equal(resolveSpatialLayerMotion("sheet-left", tokens, size).enter.keys[0].x, -440);
+});
+
+/* ------------------------------------------------------------------ the boards */
+
+const palette = SPATIAL_DEFAULT_PALETTE;
+
+test("the faces of the boards are the gradients their rules paint", () => {
+  // .cz-popover, .cz-menu: linear-gradient(180deg, var(--cz-surface-top), var(--cz-surface) 50%, var(--cz-surface-bottom))
+  assert.deepEqual(resolveSpatialShade(palette, "popover"), { angle: 180, stops: [{ at: 0, color: palette.surfaceTop }, { at: 0.5, color: palette.surface }, { at: 1, color: palette.surfaceBottom }] });
+  // .cz-dialog: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 52%, var(--cz-surface-bottom) 100%)
+  assert.deepEqual(resolveSpatialShade(palette, "dialog"), { angle: 180, stops: [{ at: 0, color: palette.surfaceTop }, { at: 0.52, color: palette.page }, { at: 1, color: palette.surfaceBottom }] });
+  // .cz-sheet: linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) 40%, var(--cz-surface-bottom) 100%)
+  assert.deepEqual(resolveSpatialShade(palette, "sheet"), { angle: 180, stops: [{ at: 0, color: palette.surfaceTop }, { at: 0.4, color: palette.page }, { at: 1, color: palette.surfaceBottom }] });
+  // .cz-tooltip: linear-gradient(180deg, color-mix(in srgb, var(--cz-tooltip) 82%, #fff) 0, var(--cz-tooltip) 60%)
+  const tag = resolveSpatialShade(palette, "tag");
+  assert.deepEqual(tag.stops.map((stop) => stop.at), [0, 0.6]);
+  assert.equal(tag.stops[1].color, palette.tooltip);
+  assert.notEqual(tag.stops[0].color, palette.tooltip, "the top of the tag is mixed toward white");
+});
+
+test("each board stands as far off what is behind it as the solid drop of its rule", () => {
+  declares(css, ".cz-tooltip", "0 4px 0 var(--cz-outline)");
+  declares(css, ".cz-popover, .cz-menu", "0 6px 0 var(--cz-outline)");
+  declares(css, ".cz-dialog", "0 10px 0 var(--cz-outline)");
+  declares(css, ".cz-toast", "0 6px 0 var(--cz-outline)");
+  declares(css, ".cz-sheet", "box-shadow: inset 0 0 0 4px var(--cz-outline-soft), 0 0 30px -6px var(--cz-contact)");
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(LAYER_LOOK).map(([kind, look]) => [kind, look.depth])),
+    { tooltip: 4, popover: 6, menu: 6, dialog: 10, sheet: "frame", toast: 6 },
+  );
+});
+
+test("each board wears its rule's border and radius, and its frame is the one the dialog paints", () => {
+  declares(css, ".cz-popover, .cz-menu", "border: var(--cz-border-thick) solid var(--cz-outline);", "border-radius: var(--cz-radius-lg);");
+  declares(css, ".cz-dialog", "border: var(--cz-border-frame) solid var(--cz-outline);", "border-radius: var(--cz-radius-xl);", "inset 0 0 0 4px var(--cz-outline-soft),", "inset 0 8px 0 4px rgb(255 255 255 / 0.3),", "inset 0 -8px 0 4px rgb(0 0 0 / 0.14),");
+  // The radius is each edge's own (.cz-sheet--right, -l, -t, -b); the bottom sheet rounds its top corners only.
+  declares(css, ".cz-sheet", "border: var(--cz-border-frame) solid var(--cz-outline);");
+  declares(css, ".cz-sheet--right", "border-radius: var(--cz-radius-xl);");
+  declares(css, ".cz-tooltip", "border: var(--cz-border-thin) solid var(--cz-outline);", "border-radius: var(--cz-radius-sm);", "inset 0 2px 0 rgb(255 255 255 / 0.18)", "color: var(--cz-tooltip-text);");
+  declares(css, ".cz-toast", "border: var(--cz-border-thick) solid var(--cz-outline);", "border-radius: var(--cz-radius-lg);", "inset 0 -4px 0 rgb(0 0 0 / 0.07)");
+  assert.equal(LAYER_LOOK.tooltip.finish, "tag");
+  assert.equal(LAYER_LOOK.popover.finish, LAYER_LOOK.menu.finish, "a menu and a popover are the same board (.cz-popover, .cz-menu)");
+});
+
+test("each layer is placed, sized and dismissed as its 2D component is", () => {
+  // Radix defaults and the 2D content components.
+  const popover = source("../src/components/ui/popover.tsx");
+  assert.ok(popover.includes("align = \"center\", sideOffset = 8"));
+  assert.ok(popover.includes('className="cz-popover__arrow" width={16} height={8}'));
+  const tooltip = source("../src/components/ui/tooltip.tsx");
+  assert.ok(tooltip.includes("sideOffset = 6"));
+  assert.ok(tooltip.includes('className="cz-tooltip__arrow" width={14} height={7}'));
+  const dropdown = source("../src/components/ui/dropdown-menu.tsx");
+  assert.ok(!/Primitive\.Arrow/.test(dropdown), "the 2D menu draws no arrow");
+  const dialog = source("../src/components/ui/dialog.tsx");
+  assert.ok(dialog.includes("<DialogOverlay />"), "a dialog is modal: it draws an overlay under its content");
+  assert.ok(dialog.includes("tabIndex={-1}"), "the 2D dialog takes the focus itself when it opens");
+
+  // The widths and offsets of the rules.
+  declares(css, ".cz-popover", "width: 300px;");
+  declares(css, ".cz-menu", "min-width: 200px;");
+  declares(css, ".cz-tooltip", "max-width: 260px;", "padding: var(--cz-space-2) var(--cz-space-3);");
+  declares(css, ".cz-dialog", "width: calc(100% - 32px);", "max-width: 440px;", "max-height: calc(100dvh - 48px);");
+  declares(css, ".cz-sheet--right", "top: 8px; right: 8px; bottom: 8px; width: min(400px, calc(100vw - 16px));", "animation: cz-slide-r var(--cz-motion-slow) var(--cz-motion-ease-bounce);");
+  declares(css, ".cz-toast", "width: min(360px, calc(100vw - 32px));");
+
+  const { tooltip: tip, popover: pop, menu, dialog: dlg, sheet, toast } = LAYER_RULE;
+  assert.deepEqual([tip.side, tip.offset, tip.width, tip.arrow], ["top", 6, 260, [14, 7]]);
+  assert.deepEqual([pop.side, pop.align, pop.offset, pop.width, pop.arrow], ["bottom", "center", 8, 300, [16, 8]]);
+  assert.deepEqual([menu.side, menu.align, menu.width, menu.arrow], ["bottom", "start", 200, null]);
+  assert.deepEqual([dlg.view, dlg.side, dlg.width, dlg.modal, dlg.margin], [true, "center", 440, true, { top: 24, right: 16, bottom: 24, left: 16 }], "32px in from the sides and 48px from the top and bottom");
+  assert.deepEqual([sheet.view, sheet.side, sheet.width, sheet.stretch, sheet.modal, sheet.margin.right], [true, "right", 400, true, true, 8]);
+  assert.deepEqual([toast.view, toast.side, toast.align, toast.width, toast.dismissible, toast.margin.left], [true, "bottom", "end", 360, false, 16]);
+  assert.deepEqual([tip.dismissible, pop.dismissible, menu.dismissible, dlg.dismissible], [false, true, true, true]);
+  assert.deepEqual([tip.role, pop.role, menu.role, dlg.role, sheet.role, toast.role], ["tooltip", "dialog", "menu", "dialog", "dialog", null]);
+
+  // How each comes in.
+  declares(css, ".cz-popover, .cz-menu", "animation: cz-pop var(--cz-motion-base) var(--cz-motion-ease-out);");
+  declares(css, '.cz-popover[data-state="closed"], .cz-menu[data-state="closed"]', "animation: cz-fade-out var(--cz-motion-fast) ease-in forwards;");
+  declares(css, ".cz-tooltip", "animation: cz-swing var(--cz-motion-slow) var(--cz-motion-ease-out);", "transform-origin: var(--radix-tooltip-content-transform-origin, top center);");
+  declares(css, ".cz-dialog", "animation: cz-bounce-in var(--cz-motion-slow) var(--cz-motion-ease-out);");
+  declares(css, '.cz-dialog[data-state="closed"]', "animation: cz-drop-out var(--cz-motion-base) ease-in forwards;");
+  declares(css, ".cz-overlay", "animation: cz-fade-in var(--cz-motion-base) ease-out;", "background: var(--cz-overlay);");
+  declares(css, '.cz-overlay[data-state="closed"]', "animation: cz-fade-out var(--cz-motion-base) ease-in forwards;");
+  declares(css, '[data-sonner-toast][data-mounted="true"].cz-toast', "animation: cz-pop var(--cz-motion-slow) var(--cz-motion-ease-out);");
+  declares(css, ".cz-sheet--right[data-state=\"closed\"]", "animation: cz-slide-r-out var(--cz-motion-base) ease-in forwards;");
+});
+
+test("under Liquid Glass the boards lose their borders, the tooltip becomes a capsule and the arrows go", () => {
+  declares(glass, ".cz-dialog, .cz-sheet, .cz-popover, .cz-menu, .cz-toast", "border-width: 0;", "background: var(--cz-glass-sheen), color-mix(in srgb, var(--tone, var(--cz-surface)) var(--cz-glass-board), transparent);");
+  declares(glass, ".cz-overlay", "background: color-mix(in srgb, var(--cz-overlay) 70%, transparent);");
+  declares(glass, ".cz-tooltip", "border-width: 0; border-radius: var(--cz-radius-full);", "box-shadow: var(--cz-glass-rim), var(--cz-glass-float);");
+  declares(glass, ".cz-popover__arrow, .cz-tooltip__arrow", "opacity: 0;");
+  // glass.css gives .cz-tooltip no sheen of its own: the tag keeps the background of components.css.
+  assert.ok(!rule(glass, ".cz-tooltip").includes("cz-glass-sheen"));
+});
+
+test("a layer scales and turns from the edge that faces its anchor, as the Radix content's transform-origin does", () => {
+  declares(css, ".cz-popover, .cz-menu", "transform-origin: var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, top)));");
+  assert.deepEqual(LAYER_ORIGIN, { top: { x: 0.5, y: 0 }, bottom: { x: 0.5, y: 1 }, left: { x: 1, y: 0.5 }, right: { x: 0, y: 0.5 } });
+});
