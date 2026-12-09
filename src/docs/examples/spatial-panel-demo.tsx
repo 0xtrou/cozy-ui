@@ -55,7 +55,7 @@ function PanelScene({
         subtitle="Main manifold · Telemetry"
         metrics={metrics}
         position={[0.12, 0.54, 0.05]}
-        size={[1.08, 0.86]}
+        size={[1.08, 1.04]}
         anchor="beside"
         facing={facing}
         open={open}
@@ -67,7 +67,7 @@ function PanelScene({
           variant="reward"
           width={0.42}
           height={0.14}
-          position={[0, -0.29, 0.01]}
+          position={[0, -0.355, 0.01]}
           pending={testing}
           onPress={onRunTest}
         />

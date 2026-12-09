@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-button",
   title: "Spatial Button",
   file: "spatial-button",
-  extraFiles: ["spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "3D Cozy plastic button mesh mounted directly inside React Three Fiber and WebXR scenes. Depresses physically along its local -Z axis on press, with a generous invisible hit box, hover/focus collar, 3D pending spinner, disabled state, procedural CozySound click and keyboard/screen-reader DOM mirror.",
@@ -12,7 +12,7 @@ export const doc: ComponentDoc = {
     {
       id: "spatial-button-demo",
       description:
-        "All five variants mounted on a 3D console. Click or tap any button, orbit with the pointer, or toggle Pending and Disabled.",
+        "All six variants mounted on a 3D console. Click or tap any button, orbit with the pointer, or toggle Pending and Disabled.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"
@@ -41,12 +41,12 @@ import {
 </CozySoundProvider>`,
   props: [
     { name: "label", type: "string", default: "", description: "Text rendered on the high-DPI button face." },
-    { name: "variant", type: '"primary" | "reward" | "success" | "secondary" | "destructive"', default: '"reward"', description: "Face and wall colours read live from the active Cozy palette." },
+    { name: "variant", type: '"primary" | "reward" | "success" | "secondary" | "destructive" | "outline"', default: '"reward"', description: "Face and wall colours read live from the active Cozy palette. `outline` is the kit's quiet button: the surface colour on its wall, as `.cz-button--outline`." },
     { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Surface material: tactile plastic (local -Z press) or Liquid Glass (translucent capsule with press swell)." },
     { name: "position / rotation / scale", type: "[number, number, number] / number", default: "[0, 0, 0] / 1", description: "3D transform in scene units (meters)." },
     { name: "width / height", type: "number", default: "0.42 / 0.18", description: "Physical button dimensions in scene units." },
-    { name: "travel", type: "number", default: "0.036", description: "Press travel distance along the button's local -Z axis." },
-    { name: "pending", type: "boolean", default: "false", description: "Holds the cap half-depressed, shows a 3D spinning ring, sets aria-busy on the DOM mirror and blocks presses." },
+    { name: "travel", type: "number", default: "lift - press", description: "How far the pressed block sinks along the button's local -Z axis, in scene units. Default: --cz-depth-lift minus --cz-depth-press, so a pressed block keeps exactly the wall the kit leaves it." },
+    { name: "pending", type: "boolean", default: "false", description: "Holds the cap half-depressed, shows the kit's .cz-spinner ring before the label, sets aria-busy on the DOM mirror and blocks presses." },
     { name: "disabled", type: "boolean", default: "false", description: "Flattens the face with a dashed outline and disables pointer, VR ray and keyboard activation." },
     { name: "sound", type: "boolean", default: "true", description: "Plays CozySound press and release cues when wrapped in CozySoundProvider." },
     { name: "onPress", type: "() => void", default: "", description: "Called on release inside the hit area (mouse, touch, VR controller ray or keyboard Enter/Space on SpatialA11yMirror)." },
@@ -57,5 +57,8 @@ import {
     "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so every `SpatialButton` is keyboard-focusable (`Tab`/`Enter`/`Space`) with a rounded keyboard-only focus halo — never a square border on hover or pointer click.",
     "Supports Liquid Glass automatically via `data-material=\"glass\"` or `material=\"glass\"` (falling back to solid opaque surfaces under `prefers-reduced-transparency: reduce`).",
     "Press travel, glass press swell and spinner rotation automatically respect `prefers-reduced-motion`.",
+    "The block is built from the same numbers as the 2D `.cz-button`: its outline band, the wall it stands on, the glint bar and the pressed squash all come from the tokens.",
+    "A pending button shows the kit's `.cz-spinner` before its label: 1.1em across, a `--cz-border-thick` line, three quarters of a turn in 0.8s, its head round and its tail running out.",
+    "A label is set in the kit's font at `.cz-button` size and never wraps or squeezes. One too wide for the room the padding and the ring leave shrinks in both directions alike, so it keeps its letterforms.",
   ],
 };

@@ -1311,7 +1311,7 @@
       "name": "spatial-core",
       "type": "registry:lib",
       "title": "Spatial Core",
-      "description": "Shared Desktop 3D / VR ray / AR placement input state machine, Cozy --cz-* spatial theme reader, WebXR store helpers and DOM accessibility mirror.",
+      "description": "Shared Desktop 3D / VR ray / AR placement input state machine, Cozy --cz-* spatial theme reader, WebXR store helpers, DOM accessibility mirror, and the foundation every Cozy Spatial component is assembled from: the tokens as design px, kit materials, SpatialSurface, SpatialText and layout.",
       "dependencies": [
         "three",
         "@react-three/fiber",
@@ -1345,6 +1345,61 @@
           "path": "src/spatial/xr.tsx",
           "type": "registry:file",
           "target": "spatial/xr.tsx"
+        },
+        {
+          "path": "src/spatial/geometry.ts",
+          "type": "registry:file",
+          "target": "spatial/geometry.ts"
+        },
+        {
+          "path": "src/spatial/layout.ts",
+          "type": "registry:file",
+          "target": "spatial/layout.ts"
+        },
+        {
+          "path": "src/spatial/materials.tsx",
+          "type": "registry:file",
+          "target": "spatial/materials.tsx"
+        },
+        {
+          "path": "src/spatial/motion.ts",
+          "type": "registry:file",
+          "target": "spatial/motion.ts"
+        },
+        {
+          "path": "src/spatial/paint.ts",
+          "type": "registry:file",
+          "target": "spatial/paint.ts"
+        },
+        {
+          "path": "src/spatial/surface.tsx",
+          "type": "registry:file",
+          "target": "spatial/surface.tsx"
+        },
+        {
+          "path": "src/spatial/text-style.ts",
+          "type": "registry:file",
+          "target": "spatial/text-style.ts"
+        },
+        {
+          "path": "src/spatial/text.tsx",
+          "type": "registry:file",
+          "target": "spatial/text.tsx"
+        },
+        {
+          "path": "src/spatial/tokens.ts",
+          "type": "registry:file",
+          "target": "spatial/tokens.ts"
+        },
+        {
+          "path": "src/spatial/units.ts",
+          "type": "registry:file",
+          "target": "spatial/units.ts"
+        },
+        {
+          "path": "src/spatial/use-motion.ts",
+          "type": "registry:file",
+          "target": "spatial/use-motion.ts"
         }
       ]
     },

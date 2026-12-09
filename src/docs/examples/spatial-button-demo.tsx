@@ -70,20 +70,28 @@ function ButtonScene({
         onPress={() => onPress("Ready (success)")}
       />
 
-      {/* Bottom row: secondary, destructive */}
+      {/* Bottom row: secondary, outline, destructive */}
       <SpatialButton
         id="demo-btn-secondary"
         label="Reset"
         variant="secondary"
-        position={[-0.32, 0.08, 0.02]}
+        position={[-0.62, 0.08, 0.02]}
         disabled={disabled}
         onPress={() => onPress("Reset (secondary)")}
+      />
+      <SpatialButton
+        id="demo-btn-outline"
+        label="Details"
+        variant="outline"
+        position={[0, 0.08, 0.02]}
+        disabled={disabled}
+        onPress={() => onPress("Details (outline)")}
       />
       <SpatialButton
         id="demo-btn-danger"
         label="Stop"
         variant="destructive"
-        position={[0.32, 0.08, 0.02]}
+        position={[0.62, 0.08, 0.02]}
         disabled={disabled}
         onPress={() => onPress("Stop (destructive)")}
       />

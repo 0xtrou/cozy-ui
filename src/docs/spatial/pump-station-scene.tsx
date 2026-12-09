@@ -258,7 +258,7 @@ function PumpStationAssembly({
             anchor="beside"
             facing="camera"
             position={[activeValve.position[0] > 0 ? 1.24 : activeValve.position[0] < 0 ? -1.24 : 1.18, 1.24, 0.35]}
-            size={[0.94, 0.74]}
+            size={[0.94, 1.04]}
             metrics={[
               {
                 label: "Pressure",
@@ -275,7 +275,7 @@ function PumpStationAssembly({
               variant="primary"
               width={0.44}
               height={0.14}
-              position={[0, -0.24, 0.012]}
+              position={[0, -0.355, 0.012]}
               pending={testing}
               onPress={onTest}
             />

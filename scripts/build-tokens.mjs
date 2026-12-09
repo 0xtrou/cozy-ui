@@ -1,12 +1,14 @@
-// Turns src/tokens/tokens.json into CSS:
-//   src/styles/tokens.css  — base tokens, every palette, shadcn variable bridge (imported by the docs)
-//   public/r/cozy.css      — tokens.css + components.css + glass.css in one file (what users copy or install)
+// Turns src/tokens/tokens.json into CSS and TypeScript:
+//   src/styles/tokens.css   — base tokens, every palette, shadcn variable bridge (imported by the docs)
+//   public/r/cozy.css       — tokens.css + components.css + glass.css in one file (what users copy or install)
+//   src/spatial/tokens.ts   — the same tokens as typed defaults for Cozy Spatial (3D/AR/VR)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadTokens, renderSpatialTokens } from "./tokens.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const tokens = JSON.parse(readFileSync(join(root, "src/tokens/tokens.json"), "utf8"));
+const tokens = loadTokens();
 const out = [];
 const decl = (name, value, note) => `  --cz-${name}: ${value};${note ? ` /* ${note} */` : ""}`;
 
@@ -64,4 +66,5 @@ writeFileSync(join(root, "src/styles/tokens.css"), css);
 const components = readFileSync(join(root, "src/styles/components.css"), "utf8") + "\n" + readFileSync(join(root, "src/styles/glass.css"), "utf8");
 mkdirSync(join(root, "public/r"), { recursive: true });
 writeFileSync(join(root, "public/r/cozy.css"), `${css}\n${components}`);
-console.log(`tokens: ${names.length} palettes -> src/styles/tokens.css, public/r/cozy.css`);
+writeFileSync(join(root, "src/spatial/tokens.ts"), renderSpatialTokens(tokens));
+console.log(`tokens: ${names.length} palettes -> src/styles/tokens.css, public/r/cozy.css, src/spatial/tokens.ts`);

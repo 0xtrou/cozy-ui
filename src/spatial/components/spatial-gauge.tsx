@@ -3,15 +3,21 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
+import { colorWithAlpha, spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
+import { createPointerShape, extrudeShape } from "../geometry";
+import { fitDialMarks, fitDialRows, type LayoutBox } from "../layout";
 import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  makeCanvasTexture,
-  prefersReducedMotion,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+  SPATIAL_PLANE_GAP,
+  SpatialOrderContext,
+  SpatialSurface,
+  SpatialSurfaceFrameContext,
+  offsetFrame,
+  useSpatialFrame,
+} from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { SPATIAL_MATERIAL, SpatialGlassMaterial, SpatialLitMaterial } from "../materials";
+import { useCozySpatialTheme } from "../theme";
+import { useSpatialTween } from "../use-motion";
 
 export type SpatialGaugeProps = {
   id?: string;
@@ -28,134 +34,124 @@ export type SpatialGaugeProps = {
   radius?: number;
 };
 
-const START_DEG = -135;
-const SWEEP_DEG = 270;
+/**
+ * The dial of the 2D gauge, in the 200 x 176 viewBox units of components/ui/gauge.tsx: a 72-unit track
+ * 14 wide, 5 ticks 2 wide, tick numbers 22 units inside the track, a needle reaching to r - 10 and a
+ * 9-unit hub. One unit is radius * 0.96 / 100 metres here.
+ */
+const DIAL = {
+  startDeg: -135,
+  sweepDeg: 270,
+  track: { radius: 72, width: 14, edge: 79 },
+  zoneOpacity: 0.42,
+  valueWidth: 8,
+  ticks: 5,
+  tick: { inner: 61, outer: 69, width: 2 },
+  tickText: 50,
+  needle: { halfBase: 4, base: 8, tip: 62 },
+  hub: { radius: 9, ring: 2.5, dot: 3.5 },
+  /** How much of the drum the dial fills. */
+  faceShare: 0.96,
+  /** The drum is this much wider than the dial. */
+  drumShare: 1.08,
+} as const;
 
-function gaugeFaceCanvas(
-  value: number,
-  min: number,
-  max: number,
-  unit: string | undefined,
-  label: string,
-  zones: GaugeZone[] | undefined,
-  colors: CozySpatialColors,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+const ZONE_ACCENT = {
+  success: "success",
+  warning: "reward",
+  danger: "danger",
+  info: "info",
+  primary: "primary",
+} as const satisfies Record<GaugeZone["tone"], SpatialAccent>;
 
-  const cx = 256;
-  const cy = 256;
-  const r = 236;
-  const glass = colors.isGlass;
-  const swatch = computeSpatialGlassSwatch(colors, "surface");
+const toRad = (deg: number) => ((deg - 90) * Math.PI) / 180;
 
-  ctx.clearRect(0, 0, 512, 512);
+type GaugeTextProps = {
+  face: number;
+  unit: number;
+  tickValues: { deg: number; text: string }[];
+  readout: string;
+  caption: string;
+};
 
-  // Dial background: solid plastic face or frosted Liquid Glass dial
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = glass ? colorWithAlpha(swatch.tintHex, colors.reducedTransparency ? 1 : 0.82) : colors.surface;
-  ctx.fill();
+/**
+ * The scale numbers at their 2D positions, then the readout in the wedge under the hub: the value over
+ * "unit · label", centred. Both keep kit sizes as far as the dial allows and shrink only as far as it takes
+ * to stay inside the rim and off the numbers.
+ */
+function GaugeText({ face, unit, tickValues, readout, caption }: GaugeTextProps) {
+  const frame = useSpatialFrame();
+  const theme = useCozySpatialTheme();
+  const { tokens } = theme;
+  const measure = useSpatialMeasure();
+  if (!frame) return null;
+  const c = face / 2;
 
-  if (glass) {
-    const sheen = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.5)");
-    sheen.addColorStop(0.45, "rgba(255,255,255,0.03)");
-    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = sheen;
-    ctx.fill();
+  const clear = tokens.border.thin;
+  // Scale numbers sit where the 2D dial puts them. On a small dial the type is large for that room, so they
+  // shrink about their own centres until none touches the track or its neighbour.
+  const ticks = tickValues.map((tick) => {
+    const rad = toRad(tick.deg);
+    const block = measure(tick.text, "caption");
+    return { ...tick, block, x: c + Math.cos(rad) * DIAL.tickText * unit, y: c + Math.sin(rad) * DIAL.tickText * unit };
+  });
+  const tickFit = fitDialMarks(
+    ticks.map(({ block, x, y }) => ({ at: { x, y }, width: block.width, height: block.height })),
+    { centre: { x: c, y: c }, radius: (DIAL.track.radius - DIAL.track.width / 2) * unit - clear, margin: clear },
+  );
+  const tickBoxes = ticks.map(({ block, x, y }) => ({
+    x: x - (block.width * tickFit) / 2,
+    y: y - (block.height * tickFit) / 2,
+    width: block.width * tickFit,
+    height: block.height * tickFit,
+  }));
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = swatch.rimRgba;
-    ctx.stroke();
-  } else {
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = colors.outline;
-    ctx.stroke();
-  }
+  const value = measure(readout, "value");
+  const label = measure(caption, "small");
+  const top = (DIAL.hub.radius + DIAL.hub.ring) * unit + tokens.border.thin / 2;
+  const fit = fitDialRows([value, label], {
+    centre: { x: c, y: c },
+    radius: c - tokens.border.thick - tokens.border.thin / 2,
+    top,
+    gap: tokens.space["1"],
+    margin: clear,
+    obstacles: tickBoxes,
+  });
 
-  const deg2rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const stack = offsetFrame(frame, frame.place({ x: c, y: c + top, width: 0, height: 0 }));
+  const valueBox: LayoutBox = { x: c - value.width / 2, y: c + top, width: value.width, height: value.height };
+  const labelBox: LayoutBox = {
+    x: c - label.width / 2,
+    y: c + top + value.height + tokens.space["1"],
+    width: label.width,
+    height: label.height,
+  };
 
-  // Base scale track
-  ctx.beginPath();
-  ctx.arc(cx, cy, 184, deg2rad(START_DEG), deg2rad(START_DEG + SWEEP_DEG));
-  ctx.lineWidth = 30;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = glass
-    ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.6 : 0.68)
-    : colors.surfaceSunken;
-  ctx.stroke();
-
-  // Threshold colour zones
-  const toneColor = (t: GaugeZone["tone"]) =>
-    t === "success" ? colors.successBright
-    : t === "warning" ? colors.reward
-    : t === "danger" ? colors.danger
-    : t === "info" ? colors.info
-    : colors.primary;
-
-  for (const z of zones ?? []) {
-    const a0 = START_DEG + ((Math.max(min, z.from) - min) / (max - min || 1)) * SWEEP_DEG;
-    const a1 = START_DEG + ((Math.min(max, z.to) - min) / (max - min || 1)) * SWEEP_DEG;
-    if (a1 <= a0) continue;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 184, deg2rad(a0), deg2rad(a1));
-    ctx.lineWidth = 26;
-    ctx.lineCap = "butt";
-    ctx.strokeStyle = toneColor(z.tone);
-    ctx.stroke();
-  }
-
-  // Major & minor ticks + bold oblique-readable scale numbers
-  const major = 5;
-  for (let i = 0; i <= (major - 1) * 2; i++) {
-    const t = i / ((major - 1) * 2);
-    const deg = START_DEG + t * SWEEP_DEG;
-    const rad = deg2rad(deg);
-    const isMajor = i % 2 === 0;
-    const rOuter = 168;
-    const rInner = isMajor ? 140 : 154;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * rInner, cy + Math.sin(rad) * rInner);
-    ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
-    ctx.lineWidth = isMajor ? 7 : 4;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = glass ? colors.text : colors.outline;
-    ctx.stroke();
-
-    if (isMajor) {
-      const val = Math.round((min + t * (max - min)) * 10) / 10;
-      ctx.fillStyle = colors.text;
-      ctx.font = "800 32px Nunito, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(val), cx + Math.cos(rad) * 110, cy + Math.sin(rad) * 110);
-    }
-  }
-
-  // Large high-contrast numeric readout readable at oblique viewing angles
-  const rounded = (Math.round(value * 10) / 10).toFixed(1);
-  ctx.fillStyle = colors.text;
-  ctx.font = "900 72px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(rounded, cx, 354);
-
-  ctx.fillStyle = colors.textMuted;
-  ctx.font = "800 30px Nunito, system-ui, sans-serif";
-  ctx.fillText(unit ? `${unit} · ${label}` : label, cx, 412, 340);
-
-  return canvas;
+  return (
+    <>
+      {ticks.map((tick) => (
+        <SpatialText key={tick.deg} variant="caption" tone="muted" scale={tickFit} box={{ x: tick.x, y: tick.y }}>
+          {tick.text}
+        </SpatialText>
+      ))}
+      <group position={frame.place({ x: c, y: c + top, width: 0, height: 0 })} scale={[fit, fit, 1]}>
+        <SpatialSurfaceFrameContext.Provider value={stack}>
+          <SpatialText variant="value" box={valueBox}>
+            {readout}
+          </SpatialText>
+          <SpatialText variant="small" tone="muted" box={labelBox}>
+            {caption}
+          </SpatialText>
+        </SpatialSurfaceFrameContext.Provider>
+      </group>
+    </>
+  );
 }
 
-/** 3D Cozy circular gauge supporting tactile plastic & Liquid Glass crystal bezel, oblique-readable dial and spring 3D needle. */
+/**
+ * 3D Cozy circular gauge, the 2D .cz-gauge as a shallow drum: the dial painted from the same geometry,
+ * a real needle turning on a hub with the kit's slow bounce, and a watch crystal over it in Liquid Glass.
+ */
 function SpatialGauge({
   id,
   label,
@@ -171,130 +167,148 @@ function SpatialGauge({
 }: SpatialGaugeProps) {
   const autoId = React.useId();
   const gaugeId = id ?? `spatial-gauge-${autoId}`;
-  const colors = useCozySpatialColors(material);
-  const glass = colors.isGlass;
-  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
+  const theme = useCozySpatialTheme(material);
+  const { colors, tokens, px } = theme;
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const needleRef = React.useRef<THREE.Group>(null);
-  const currentAngle = React.useRef(0);
+  const gap = SPATIAL_PLANE_GAP;
+  const order = React.useContext(SpatialOrderContext);
 
   const clamped = Math.min(max, Math.max(min, value));
   const roundedReadout = Math.round(clamped * 10) / 10;
   const ratio = max === min ? 0 : (clamped - min) / (max - min);
-  // Three.js Z rotation is CCW; gauge sweeps CW from +135° to -135°.
-  const targetRad = ((-START_DEG - ratio * SWEEP_DEG) * Math.PI) / 180;
+  // The needle points up at rotation 0; the dial reads clockwise, so the turn is the dial angle negated.
+  const targetRad = (-(DIAL.startDeg + ratio * DIAL.sweepDeg) * Math.PI) / 180;
+  const needle = useSpatialTween(targetRad, tokens.motion.slow, tokens.motion.easeBounce);
 
   React.useEffect(() => {
     if (!registerMirror || !unregisterMirror) return;
-    registerMirror({
-      id: gaugeId,
-      kind: "gauge",
-      label,
-      value: roundedReadout,
-      min,
-      max,
-      unit,
-    });
+    registerMirror({ id: gaugeId, kind: "gauge", label, value: roundedReadout, min, max, unit });
     return () => unregisterMirror(gaugeId);
   }, [gaugeId, label, roundedReadout, min, max, unit, registerMirror, unregisterMirror]);
 
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(gaugeFaceCanvas(roundedReadout, min, max, unit, label, zones, colors));
-  }, [roundedReadout, min, max, unit, label, zones, colors]);
-
-  React.useEffect(() => () => texture?.dispose(), [texture]);
-
-  useFrame((_, delta) => {
-    if (!needleRef.current) return;
-    if (prefersReducedMotion()) {
-      currentAngle.current = targetRad;
-    } else {
-      currentAngle.current += (targetRad - currentAngle.current) * Math.min(1, delta * 9);
-    }
-    needleRef.current.rotation.z = currentAngle.current;
+  useFrame(() => {
+    if (needleRef.current) needleRef.current.rotation.z = needle.current;
   });
+
+  const glass = colors.isGlass;
+  const drum = radius * DIAL.drumShare;
+  const unitM = (radius * DIAL.faceShare) / 100;
+  const unitPx = unitM / px(1);
+  const facePx = (drum * 2) / px(1);
+  const activeTone = zones?.find((z) => clamped >= z.from && clamped <= z.to)?.tone ?? "primary";
+  const accentOf = React.useCallback((tone: GaugeZone["tone"]) => spatialAccent(colors, ZONE_ACCENT[tone]), [colors]);
+
+  const tickValues = React.useMemo(
+    () =>
+      Array.from({ length: DIAL.ticks }, (_, i) => {
+        const t = i / (DIAL.ticks - 1);
+        return {
+          deg: DIAL.startDeg + t * DIAL.sweepDeg,
+          text: String(Math.round((min + t * (max - min)) * 10) / 10),
+        };
+      }),
+    [min, max],
+  );
+
+  const needleGeometry = React.useMemo(
+    () => extrudeShape(createPointerShape(DIAL.needle.halfBase * unitM, DIAL.needle.base * unitM, DIAL.needle.tip * unitM), px(tokens.border.frame)),
+    [unitM, px, tokens.border.frame],
+  );
+  React.useEffect(() => () => needleGeometry.dispose(), [needleGeometry]);
+
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      const c = (facePx * k) / 2;
+      const u = unitPx * k;
+      const arc = (r: number, fromDeg: number, toDeg: number, width: number, color: string, cap: CanvasLineCap) => {
+        if (toDeg <= fromDeg) return;
+        ctx.beginPath();
+        ctx.arc(c, c, r, toRad(fromDeg), toRad(toDeg));
+        ctx.lineWidth = width;
+        ctx.lineCap = cap;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      };
+      const at = (share: number) => DIAL.startDeg + share * DIAL.sweepDeg;
+
+      // Track, threshold zones, then the value arc in the tone of the zone the needle is in.
+      const trackR = DIAL.track.radius * u;
+      const trackW = DIAL.track.width * u;
+      arc(trackR, DIAL.startDeg, DIAL.startDeg + DIAL.sweepDeg, trackW, glass ? colorWithAlpha(colors.surfaceSunken, tokens.glass.board) : colors.surfaceSunken, "round");
+      for (const zone of zones ?? []) {
+        arc(
+          trackR,
+          at((Math.max(min, zone.from) - min) / (max - min || 1)),
+          at((Math.min(max, zone.to) - min) / (max - min || 1)),
+          DIAL.track.width * u,
+          colorWithAlpha(accentOf(zone.tone), DIAL.zoneOpacity),
+          "butt",
+        );
+      }
+      if (ratio > 0.002) arc(trackR, DIAL.startDeg, at(ratio), DIAL.valueWidth * u, accentOf(activeTone), "round");
+
+      // Scale ticks, two units wide, just inside the track.
+      ctx.lineCap = "round";
+      ctx.lineWidth = DIAL.tick.width * u;
+      ctx.strokeStyle = glass ? colors.text : colors.outline;
+      for (const tick of tickValues) {
+        const rad = toRad(tick.deg);
+        ctx.beginPath();
+        ctx.moveTo(c + Math.cos(rad) * DIAL.tick.inner * u, c + Math.sin(rad) * DIAL.tick.inner * u);
+        ctx.lineTo(c + Math.cos(rad) * DIAL.tick.outer * u, c + Math.sin(rad) * DIAL.tick.outer * u);
+        ctx.stroke();
+      }
+    },
+    [facePx, unitPx, glass, colors, tokens.glass.board, zones, accentOf, min, max, ratio, activeTone, tickValues],
+  );
+
+  const hub = DIAL.hub.radius * unitM;
+  const bladeThickness = px(tokens.border.frame);
 
   return (
     <group position={position} rotation={rotation} name={gaugeId}>
-      {/* Outer beveled Cozy housing (plastic drum or glossy Liquid Glass bezel) */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow={!glass} receiveShadow>
-        <cylinderGeometry args={[radius * 1.08, radius * 1.12, 0.065, 40]} />
-        {glass ? (
-          <meshPhysicalMaterial
-            color={glassSwatch.tintHex}
-            transparent
-            opacity={0.78}
-            roughness={0.1}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            ior={1.45}
-            reflectivity={0.92}
-          />
-        ) : (
-          <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+      <SpatialSurface
+        size={[drum * 2, drum * 2]}
+        shape="circle"
+        tone="surface"
+        finish="card"
+        material={material}
+        depth={tokens.depth.liftSm}
+        animate={false}
+        paint={paint}
+      >
+        <GaugeText face={facePx} unit={unitPx} tickValues={tickValues} readout={String(roundedReadout)} caption={unit ? `${unit} · ${label}` : label} />
+        {/* The needle turns about the hub: its outline ring, the blade, the hub and its dot. */}
+        <group ref={needleRef} position={[0, 0, 2 * gap]}>
+          <mesh position={[0, 0, -gap]}>
+            <circleGeometry args={[hub + DIAL.hub.ring * unitM, 40]} />
+            <SpatialLitMaterial color={colors.outline} />
+          </mesh>
+          <mesh geometry={needleGeometry} castShadow>
+            <SpatialLitMaterial color={colors.danger} />
+          </mesh>
+          <mesh position={[0, 0, bladeThickness + gap]}>
+            <circleGeometry args={[hub, 40]} />
+            <SpatialLitMaterial color={colors.surfaceTop} />
+          </mesh>
+          <mesh position={[0, 0, bladeThickness + 2 * gap]}>
+            <circleGeometry args={[DIAL.hub.dot * unitM, 24]} />
+            <SpatialLitMaterial color={colors.outline} />
+          </mesh>
+        </group>
+        {glass && (
+          <mesh position={[0, 0, bladeThickness + 4 * gap]} renderOrder={order + 6}>
+            <circleGeometry args={[radius * DIAL.faceShare, 56]} />
+            <SpatialGlassMaterial
+              opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.lens.opacity.dark : SPATIAL_MATERIAL.lens.opacity.light}
+              depthWrite={false}
+            />
+          </mesh>
         )}
-      </mesh>
-      <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius * 1.02, radius * 1.02, 0.055, 40]} />
-        {glass ? (
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={colors.scheme === "dark" ? 0.24 : 0.42}
-            roughness={0.08}
-            clearcoat={1}
-          />
-        ) : (
-          <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
-        )}
-      </mesh>
-
-      {/* High-contrast dial face */}
-      {texture && (
-        <mesh position={[0, 0, 0.041]} renderOrder={1}>
-          <circleGeometry args={[radius * 0.96, 48]} />
-          <meshBasicMaterial map={texture} transparent={glass} depthWrite={!glass} toneMapped={false} />
-        </mesh>
-      )}
-
-      {/* Real 3D tapered needle pivoting cleanly over the dial */}
-      <group ref={needleRef} position={[0, 0, 0.052]}>
-        <mesh position={[0, radius * 0.3, 0]}>
-          <boxGeometry args={[radius * 0.075, radius * 0.66, 0.014]} />
-          <meshStandardMaterial color={colors.danger} roughness={0.32} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.14, radius * 0.15, 0.022, 24]} />
-          <meshStandardMaterial color={colors.outline} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0, 0.008]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.065, radius * 0.065, 0.012, 16]} />
-          <meshStandardMaterial color={colors.surfaceTop} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* Subtle watch-crystal glass lens over the needle in Liquid Glass mode */}
-      {glass && (
-        <mesh position={[0, 0, 0.066]} renderOrder={3}>
-          <circleGeometry args={[radius * 0.96, 48]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={colors.scheme === "dark" ? 0.12 : 0.16}
-            roughness={0.05}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.04}
-            ior={1.5}
-            reflectivity={0.95}
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      </SpatialSurface>
     </group>
   );
 }
