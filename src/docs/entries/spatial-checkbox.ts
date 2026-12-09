@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-checkbox",
   title: "Spatial Checkbox",
   file: "spatial-checkbox",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Forms",
+  order: 10,
+  short: "3D Cozy checkbox with real depth: a well that turns into a raised success block with the check mark, playing the kit's jelly and stamp; keyboard and screen-reader mirror.",
+  card: {
+    what: "The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.",
+    props: "label, checked, defaultChecked, onCheckedChange, disabled, size",
+  },
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy checkbox, the .cz-checkbox of the kit with real depth: a well in the surface that turns into a raised success block carrying the check mark. Press it with the pointer, a touch or a controller ray; Enter and Space work on its SpatialA11yMirror checkbox. Tactile plastic or Liquid Glass, coloured by the active Cozy palette.",

@@ -1420,7 +1420,8 @@
       "description": "3D Cozy plastic button mesh with dedicated hit area, local-axis press travel, pending spinner, focus rim and CozySound feedback.",
       "dependencies": [
         "three",
-        "@react-three/fiber"
+        "@react-three/fiber",
+        "@react-three/xr"
       ],
       "registryDependencies": [
         "Cozy-UI-Framework/cozy-ui/spatial-core"
@@ -1460,7 +1461,8 @@
       "description": "3D Cozy rounded panel for machine-mounted or beside-object inspection with metrics, embedded SpatialButton CTAs, close callback and real depth occlusion.",
       "dependencies": [
         "three",
-        "@react-three/fiber"
+        "@react-three/fiber",
+        "@react-three/xr"
       ],
       "registryDependencies": [
         "Cozy-UI-Framework/cozy-ui/spatial-core",

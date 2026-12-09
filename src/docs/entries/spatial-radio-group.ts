@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-radio-group",
   title: "Spatial Radio Group",
   file: "spatial-radio-group",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Forms",
+  order: 30,
+  short: "3D Cozy radio group with real depth: round wells in a row or a column, the chosen one holding the success jewel; one keyboard tab stop with arrow keys.",
+  card: {
+    what: "Round wells in a row or a column, the chosen one holding the success jewel. One keyboard tab stop with arrow keys.",
+    props: "label, value, onValueChange, orientation, gap, disabled",
+  },
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy radio group, the .cz-radio-group of the kit with real depth: round wells in a row or a column, one of which holds the success jewel. Press an option with the pointer, a touch or a controller ray; on the keyboard it is one tab stop whose arrow keys move inside it. Tactile plastic or Liquid Glass.",
