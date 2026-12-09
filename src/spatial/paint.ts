@@ -3,6 +3,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
 import { colorWithAlpha } from "./material";
+import { traceDisc, traceRoundedRect } from "./geometry";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
 
 /** Rounded rectangle path with circular corners. */
@@ -237,6 +238,140 @@ export function makeSpinnerTexture(diameter: number, border: number, arc: number
     ctx.fillRect(0, 0, made.canvas.width, made.canvas.height);
   }
   return makeCanvasTexture(made.canvas);
+}
+
+/* ------------------------------------------------------------------ round pieces and shades */
+
+/**
+ * A round piece of the kit as its radial gradient (.cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot):
+ * a circle `radius` canvas px wide centred at (x, y) canvas px, the light at `jewel.at` of the piece and the
+ * gradient running to its farthest corner, as `radial-gradient(circle at x% y%, …)` does. `adjust` is the
+ * surface's feedback filter.
+ */
+export function paintJewel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  jewel: { at: { x: number; y: number }; stops: { at: number; color: string }[] },
+  adjust: (color: string) => string,
+) {
+  const cx = x + (jewel.at.x - 0.5) * 2 * radius;
+  const cy = y + (jewel.at.y - 0.5) * 2 * radius;
+  const reach = Math.max(...[x - radius, x + radius].flatMap((cornerX) => [y - radius, y + radius].map((cornerY) => Math.hypot(cornerX - cx, cornerY - cy))));
+  const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
+  for (const stop of jewel.stops) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));
+  ctx.fillStyle = gradient;
+  traceDisc(ctx, x, y, radius);
+  ctx.fill();
+}
+
+/** Fills `box`, in canvas px, with one of the kit's shades over whatever is already there. */
+export function paintShade(ctx: CanvasRenderingContext2D, shade: { stops: readonly { at: number; color: string }[]; angle: number }, box: { x: number; y: number; w: number; h: number }) {
+  const gradient = canvasGradient(ctx, shade.stops, shade.angle, box);
+  if (!gradient) return;
+  ctx.fillStyle = gradient;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+}
+
+/**
+ * .cz-slider__range: the filled run of a slider track, from the track's left inner edge as far as the thumb.
+ * The track clips what it holds inside its border (overflow: hidden), so the run is painted last, over the well
+ * and inside the outline: `box` is the whole track face in canvas px, `inset` its border, `radius` its corner,
+ * `width` the run, `colour` --cz-reward (or --cz-danger on its own when the slider is invalid).
+ */
+export function paintSliderRange(
+  ctx: CanvasRenderingContext2D,
+  box: { x: number; y: number; w: number; h: number },
+  inset: number,
+  radius: number,
+  width: number,
+  colour: string,
+  shade: { stops: readonly { at: number; color: string }[]; angle: number } | null,
+) {
+  if (!(width > 0) || !(box.w > 2 * inset) || !(box.h > 2 * inset)) return;
+  ctx.save();
+  traceRoundedRect(ctx, box.x + inset, box.y + inset, box.w - 2 * inset, box.h - 2 * inset, Math.max(0, radius - inset));
+  ctx.clip();
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, inset + width, box.h);
+  ctx.clip();
+  ctx.fillStyle = colour;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  if (shade) paintShade(ctx, shade, box);
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ glyphs */
+
+/** The kit's glyphs (components/ui/glyphs.tsx): a 24-unit box and a 3.2 wide round stroke, no fill. */
+export const GLYPH = { box: 24, stroke: 3.2 } as const;
+
+/** The glyph paths, each a list of strokes, in the kit's 24-unit box. */
+export const GLYPH_PATHS = {
+  /** CheckGlyph */
+  check: [[[5, 12.6], [10, 17.2], [19.2, 7]]],
+  /** ChevronGlyph, pointing right */
+  chevron: [[[9, 5.5], [15.5, 12], [9, 18.5]]],
+  /** CloseGlyph */
+  close: [
+    [
+      [6.5, 6.8],
+      [17.3, 17.4],
+    ],
+    [
+      [17.4, 6.6],
+      [6.6, 17.2],
+    ],
+  ],
+  /** PlusGlyph */
+  plus: [
+    [
+      [12, 5.5],
+      [12, 18.5],
+    ],
+    [
+      [5.5, 12],
+      [18.5, 12],
+    ],
+  ],
+} as const;
+
+export type SpatialGlyphName = keyof typeof GLYPH_PATHS;
+
+/**
+ * Draws a kit glyph: a box `size` design px across centred on (x, y) design px, the glyph's 24 units in it, as
+ * the 2D components place their <svg>. A stroke `stroke` design px wide in `colour`, round caps and joins, turned
+ * by `rotation` degrees about its centre (the chevron of a select). `k` is canvas px per design px.
+ */
+export function paintGlyph(
+  ctx: CanvasRenderingContext2D,
+  k: number,
+  glyph: SpatialGlyphName,
+  x: number,
+  y: number,
+  size: number,
+  stroke: number,
+  colour: string,
+  rotation = 0,
+) {
+  const unit = (size / GLYPH.box) * k;
+  ctx.save();
+  ctx.translate(x * k, y * k);
+  if (rotation) ctx.rotate((rotation * Math.PI) / 180);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = stroke * k;
+  ctx.strokeStyle = colour;
+  for (const line of GLYPH_PATHS[glyph]) {
+    ctx.beginPath();
+    line.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo((px - GLYPH.box / 2) * unit, (py - GLYPH.box / 2) * unit);
+      else ctx.lineTo((px - GLYPH.box / 2) * unit, (py - GLYPH.box / 2) * unit);
+    });
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export type TextBlock = {

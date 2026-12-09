@@ -95,7 +95,9 @@ function Shell() {
   const prev = idx > 0 ? pages[idx - 1] : undefined;
   const next = idx >= 0 ? pages[idx + 1] : undefined;
   const isHome = path === "/";
-  const isWideDemo = path === "/playground" || path.startsWith("/demos/") || path.startsWith("/blocks/");
+  // A Spatial component page is a 3D playground like the Pump Station: it takes the wide column, so the stage and
+  // every control on it are drawn larger.
+  const isWideDemo = path === "/playground" || path.startsWith("/demos/") || path.startsWith("/blocks/") || path.startsWith("/docs/components/spatial-");
 
   return (
     <>

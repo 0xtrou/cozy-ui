@@ -28,6 +28,36 @@ const SPATIAL_COMPONENTS = [
     what: "3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.",
     props: "label, value, min, max, unit, zones, position, radius",
   },
+  {
+    slug: "spatial-checkbox",
+    name: "SpatialCheckbox",
+    what: "The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.",
+    props: "label, checked, defaultChecked, onCheckedChange, disabled, size",
+  },
+  {
+    slug: "spatial-switch",
+    name: "SpatialSwitch",
+    what: "The kit's switch with real depth: a jewel thumb sliding across its well, with pending, error and disabled states.",
+    props: "label, checked, onCheckedChange, pending, error, disabled, size",
+  },
+  {
+    slug: "spatial-radio-group",
+    name: "SpatialRadioGroup",
+    what: "Round wells in a row or a column, the chosen one holding the success jewel. One keyboard tab stop with arrow keys.",
+    props: "label, value, onValueChange, orientation, gap, disabled",
+  },
+  {
+    slug: "spatial-toggle-group",
+    name: "SpatialToggleGroup",
+    what: "A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.",
+    props: "label, type, value, onValueChange, gap, disabled",
+  },
+  {
+    slug: "spatial-slider",
+    name: "SpatialSlider",
+    what: "A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.",
+    props: "label, value, min, max, step, onValueChange, pending, error, disabled, width",
+  },
 ];
 
 export function Spatial() {

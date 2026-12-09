@@ -260,7 +260,7 @@ kbd { padding: 1px 6px; border: 1.5px solid color-mix(in srgb, var(--cz-outline)
 }
 @media (max-width: 420px) {
   .site-logo span { display: none; }
-  .doc-stage { padding: 32px 12px 24px; }
+  .doc-stage:not(.doc-stage--flush) { padding: 32px 12px 24px; }
   .doc-pager { grid-template-columns: minmax(0, 1fr); }
 }
 .home-demos { margin-top: 40px; }

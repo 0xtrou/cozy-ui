@@ -1,0 +1,47 @@
+import type { ComponentDoc } from "../content";
+
+export const doc: ComponentDoc = {
+  slug: "spatial-radio-group",
+  title: "Spatial Radio Group",
+  file: "spatial-radio-group",
+  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  dependencies: ["three", "@react-three/fiber"],
+  description:
+    "3D Cozy radio group, the .cz-radio-group of the kit with real depth: round wells in a row or a column, one of which holds the success jewel. Press an option with the pointer, a touch or a controller ray; on the keyboard it is one tab stop whose arrow keys move inside it. Tactile plastic or Liquid Glass.",
+  examples: [
+    {
+      id: "spatial-radio-group-demo",
+      description: "One group in a row and one in a column on a 3D console. Pick an option, orbit with the pointer, or toggle Disabled and Liquid Glass.",
+    },
+  ],
+  usage: `import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialRadioGroup, SpatialRadioGroupItem } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialRadioGroup label="Speed" value={speed} onValueChange={setSpeed} position={[0, 0.2, 0]}>
+      <SpatialRadioGroupItem value="slow" label="Slow" />
+      <SpatialRadioGroupItem value="fast" label="Fast" />
+    </SpatialRadioGroup>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>`,
+  props: [
+    { name: "SpatialRadioGroup: label", type: "string", default: "required", description: "The accessible name of the group; it shows no text of its own." },
+    { name: "SpatialRadioGroup: value / defaultValue", type: "string", default: '""', description: "The chosen option: controlled with `value`, kept by the group with `defaultValue`." },
+    { name: "SpatialRadioGroup: onValueChange", type: "(value: string) => void", default: "", description: "Called with the option that was chosen. A radio only switches on: choosing the chosen option again changes nothing." },
+    { name: "SpatialRadioGroup: orientation", type: '"row" | "column"', default: '"row"', description: "Lines the options up to the right, or stacks them downwards." },
+    { name: "SpatialRadioGroup: gap", type: "number", default: "0.045", description: "Space between two options in scene units. Default: the 12px of .cz-radio-group." },
+    { name: "SpatialRadioGroup: disabled", type: "boolean", default: "false", description: "Disables every option of the group." },
+    { name: "SpatialRadioGroup: material / position / rotation / scale / id / children", type: "", default: "", description: "As every Spatial control takes them. Children are SpatialRadioGroupItem elements; the group places them." },
+    { name: "SpatialRadioGroupItem: value", type: "string", default: "required", description: "What the option is worth to the group." },
+    { name: "SpatialRadioGroupItem: label", type: "string", default: "required", description: "The accessible name of the option: a radio shows no text of its own." },
+    { name: "SpatialRadioGroupItem: disabled / size / sound", type: "boolean / number / boolean", default: "false / 0.105 / true", description: "Disables this option alone; its physical side (the 28px of .cz-radio); CozySound cues." },
+  ],
+  notes: [
+    "Built from the same numbers as the 2D `.cz-radio`: a 28px circle with the well shadows inside a `--cz-border-thick` outline, 12px apart. The chosen one holds the 16px success jewel, lifted 1px on 2px of outline, which arrives with the kit's `cz-jelly`.",
+    "In Liquid Glass each option is a clear chip (`--cz-glass-fill`, a dimming ink in a dark palette) and the chosen jewel keeps its radial success gradient under the glass rim.",
+    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` and the group is a real `role=\"radiogroup\"`: one tab stop, Left, Right, Up and Down move the choice (skipping disabled options and wrapping around), and the focus ring in `--cz-ring` shows for the keyboard only.",
+    "A disabled option dims to 0.55, as `.cz-radio:disabled` does, and cannot be chosen.",
+  ],
+};

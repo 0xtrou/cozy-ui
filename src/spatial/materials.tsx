@@ -37,12 +37,27 @@ export function createSpatialGlassMaterial(): THREE.MeshPhysicalMaterial {
   });
 }
 
+/**
+ * Share of its strength everything under it keeps: 1, or less under a control that is disabled as a whole
+ * (.cz-checkbox:disabled) or a label faded behind scene geometry. Every material folds it into its own opacity,
+ * so a dimmed piece cannot be un-dimmed by the surface it sits on and nothing dimmed writes depth.
+ */
+export const SpatialDimContext = React.createContext(1);
+
 export type SpatialLitMaterialProps = { ref?: React.Ref<THREE.MeshStandardMaterial>; color: string; finish?: SpatialLitFinish };
 
 /** Kit plastic under the scene lights. */
 function SpatialLitMaterial({ ref, color, finish = "plastic" }: SpatialLitMaterialProps) {
+  const dim = React.useContext(SpatialDimContext);
   return (
-    <meshStandardMaterial ref={ref} color={color} roughness={SPATIAL_MATERIAL[finish].roughness} metalness={SPATIAL_MATERIAL[finish].metalness} />
+    <meshStandardMaterial
+      ref={ref}
+      color={color}
+      roughness={SPATIAL_MATERIAL[finish].roughness}
+      metalness={SPATIAL_MATERIAL[finish].metalness}
+      transparent={dim < 1}
+      opacity={dim}
+    />
   );
 }
 
@@ -56,19 +71,20 @@ export type SpatialGlassMaterialProps = {
 /** Liquid Glass: clear, wet and clearcoated; what light does to it comes from the scene. */
 function SpatialGlassMaterial({ ref, color = "#ffffff", opacity, depthWrite = true }: SpatialGlassMaterialProps) {
   const g = SPATIAL_MATERIAL.glass;
+  const dim = React.useContext(SpatialDimContext);
   return (
     <meshPhysicalMaterial
       ref={ref}
       color={color}
       transparent
-      opacity={opacity}
+      opacity={opacity * dim}
       roughness={g.roughness}
       metalness={g.metalness}
       clearcoat={g.clearcoat}
       clearcoatRoughness={g.clearcoatRoughness}
       ior={g.ior}
       reflectivity={g.reflectivity}
-      depthWrite={depthWrite}
+      depthWrite={dim < 1 ? false : depthWrite}
     />
   );
 }
@@ -87,15 +103,17 @@ export type SpatialUnlitMaterialProps = {
  * volume. Anything translucent or textured is drawn in the transparent pass.
  */
 function SpatialUnlitMaterial({ ref, color = "#ffffff", opacity = 1, map = null, depthWrite }: SpatialUnlitMaterialProps) {
-  const translucent = opacity < 1 || Boolean(map);
+  const dim = React.useContext(SpatialDimContext);
+  const strength = opacity * dim;
+  const translucent = strength < 1 || Boolean(map);
   return (
     <meshBasicMaterial
       ref={ref}
       color={color}
       map={map ?? undefined}
       transparent={translucent}
-      opacity={opacity}
-      depthWrite={depthWrite ?? !translucent}
+      opacity={strength}
+      depthWrite={dim < 1 ? false : (depthWrite ?? !translucent)}
       toneMapped={false}
     />
   );

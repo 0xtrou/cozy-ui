@@ -1,0 +1,364 @@
+// Docs only. The shell every Spatial component demo shares, the one the Pump Station playground has: the
+// Desktop 3D / VR / AR switch above the stage, and a canvas that owns the WebXR store, wraps what is on stage in
+// the AR placement rig and shows a controller ray while VR is previewed on a desktop.
+import * as React from "react";
+import * as THREE from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Button } from "@/components/ui/button";
+import { CozySoundProvider } from "@/components/ui/sound";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  SpatialA11yMirror,
+  SpatialArPlacementRig,
+  SpatialOrbitControls,
+  SpatialProvider,
+  useCozySpatialColors,
+  useCozyXR,
+  useSpatialContext,
+  XR,
+  type CozySpatialMaterial,
+} from "@/spatial";
+import { StageLens } from "./stage-lens";
+
+/** What the canvas can do with WebXR, as the Pump Station playground reports it. */
+export type SpatialXrApi = {
+  enterVR: () => Promise<boolean>;
+  enterAR: () => Promise<boolean>;
+  exitXR: () => Promise<void>;
+  supportedVR: boolean;
+  supportedAR: boolean;
+  sessionMode: "none" | "immersive-vr" | "immersive-ar";
+  error: string | null;
+};
+
+
+const MODES = [
+  { id: "desktop", label: "Desktop 3D", hint: "Pointer: click or drag a control; drag empty space to orbit." },
+  { id: "vr", label: "VR", hint: "VR: point at a control with the controller ray. Enter a WebXR session on a headset." },
+  { id: "ar", label: "AR", hint: "AR: tap the tabletop to place the controls. Enter a WebXR session on an AR device." },
+] as const;
+
+/** The label of a row of the toolbar, and of a field on it. */
+export function DemoField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs font-semibold text-[var(--cz-text-muted)]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** How the controls are driven: Desktop 3D, VR or AR, one segmented control. VR and AR then offer a real WebXR
+ * session; until one is entered (and on a desktop, where there is none) the stage shows what the mode does: a
+ * controller ray to point with, or a tabletop to place the controls on. */
+function SpatialModeBar({ xr, onLog }: { xr: SpatialXrApi | null; onLog: (message: string) => void }) {
+  const { mode, setMode, arPlacement, dispatchAr } = useSpatialContext();
+  const choose = (id: string) => {
+    setMode(id as typeof mode);
+    onLog(MODES.find((m) => m.id === id)!.hint);
+  };
+
+  return (
+    <DemoField label="Mode">
+      <ToggleGroup type="single" value={mode} onValueChange={(id) => id && choose(id)} aria-label="Spatial input mode">
+        {MODES.map((m) => (
+          <ToggleGroupItem key={m.id} value={m.id}>
+            {m.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {mode === "vr" && (
+        <Button
+          size="sm"
+          variant="reward"
+          onClick={() => {
+            xr?.enterVR().then((ok) => onLog(ok ? "In a WebXR VR session." : "No WebXR headset found: the stage keeps the controller ray preview."));
+          }}
+        >
+          {xr?.sessionMode === "immersive-vr" ? "In VR" : "Enter WebXR VR"}
+        </Button>
+      )}
+      {mode === "ar" && (
+        <>
+          {arPlacement.status === "preview" ? (
+            <Button
+              size="sm"
+              variant="success"
+              onClick={() => {
+                // Put down in the middle of the table, where the preview starts, not wherever the pointer last brushed it.
+                dispatchAr({ type: "movePreview", position: [0, 0, 0] });
+                dispatchAr({ type: "confirmPlace" });
+                onLog("Controls placed on the tabletop. Drag empty space to orbit around them.");
+              }}
+            >
+              Place controls
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                dispatchAr({ type: "reposition" });
+                onLog("AR: tap the tabletop to place the controls again.");
+              }}
+            >
+              Reposition
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              xr?.enterAR().then((ok) => onLog(ok ? "In a WebXR AR session." : "No WebXR AR device found: the stage keeps the tabletop placement preview."));
+            }}
+          >
+            Enter WebXR AR
+          </Button>
+        </>
+      )}
+    </DemoField>
+  );
+}
+
+export type SpatialDemoCanvasProps = {
+  /** Where the desktop camera starts, and its vertical field of view. */
+  camera: { position: [number, number, number]; fov: number };
+  /** What the camera orbits around. */
+  target: [number, number, number];
+  /** How near and how far the camera may orbit. */
+  orbit?: { minDistance: number; maxDistance: number };
+  /** Receives the WebXR handle once the canvas is up, for SpatialModeBar. */
+  onXrApi?: (api: SpatialXrApi) => void;
+  /** The scene: its lights, what it stands on, and the controls. It is placed by the AR rig. */
+  children: React.ReactNode;
+};
+
+/** Where the controller is held, in camera space: the lower right of the view, 0.55 m in front of the camera. */
+const HELD = new THREE.Vector3(0.27, -0.15, -0.55);
+const FORWARD = new THREE.Vector3(0, 0, -1);
+
+/**
+ * A controller and its ray while VR is previewed on a desktop, as the Pump Station shows it: held at the lower
+ * right of the view whatever the demo's camera, and aimed at what the demo shows. It is not drawn in a WebXR
+ * session, where the headset draws its own controllers, and it never takes the pointer.
+ */
+function VrRayHint({ target, inSession }: { target: THREE.Vector3; inSession: boolean }) {
+  const { mode } = useSpatialContext();
+  const colors = useCozySpatialColors();
+  const held = React.useRef<THREE.Group>(null);
+  const beam = React.useRef<THREE.Group>(null);
+  const aim = React.useMemo(() => new THREE.Vector3(), []);
+  const turn = React.useMemo(() => new THREE.Quaternion(), []);
+  const { camera } = useThree();
+
+  useFrame(() => {
+    const hand = held.current;
+    const ray = beam.current;
+    if (!hand || !ray) return;
+    hand.position.copy(HELD).applyMatrix4(camera.matrixWorld);
+    turn.setFromUnitVectors(FORWARD, aim.copy(target).sub(hand.position).normalize());
+    hand.quaternion.copy(turn);
+    // The beam is a unit rod along the controller's forward axis, stretched to reach what it points at.
+    const reach = hand.position.distanceTo(target);
+    ray.scale.y = reach;
+    ray.position.z = -reach / 2;
+  });
+
+  if (mode !== "vr" || inSession) return null;
+  return (
+    <group ref={held}>
+      <group ref={beam} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh raycast={() => null}>
+          <cylinderGeometry args={[0.0015, 0.0015, 1, 8]} />
+          <meshBasicMaterial color={colors.ring} transparent opacity={0.85} depthWrite={false} />
+        </mesh>
+      </group>
+      <mesh position={[0, 0, 0.045]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+        <capsuleGeometry args={[0.013, 0.07, 8, 16]} />
+        <meshStandardMaterial color={colors.outline} roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+/** How much of its size a demo scene keeps on the AR tabletop, so it stands inside the placement ring. */
+const AR_SCALE = 0.6;
+
+/**
+ * The canvas of a Spatial demo: one WebXR store, the AR placement rig around the scene, and the orbit of the
+ * desktop. In AR the scene is set down on the tabletop (y = 0), whatever height it was modelled at, and the
+ * camera steps back and up from the desktop's close view, so the table it is placed on is in view.
+ */
+export function SpatialDemoCanvas({ camera, target, orbit, onXrApi, children }: SpatialDemoCanvasProps) {
+  const { store, xrState, enterVR, enterAR, exitXR } = useCozyXR();
+  const { mode } = useSpatialContext();
+  const table = mode === "ar";
+  const cluster = React.useRef<THREE.Group>(null);
+  const [foot, setFoot] = React.useState(0);
+  const aim = React.useMemo(() => new THREE.Vector3(...target), [target[0], target[1], target[2]]);
+
+  // Where the scene is put down, and what is looked at there: low on the scene, so the ring it is placed inside
+  // is in the middle of the view. The camera keeps the direction of the desktop view, 2.1 m away and 0.85 m higher.
+  const placed: [number, number, number] = [target[0] * AR_SCALE, target[1] * AR_SCALE + foot, target[2] * AR_SCALE];
+  const look: [number, number, number] = [placed[0], placed[1] * 0.45, placed[2]];
+  const sight = Math.hypot(camera.position[0] - target[0], camera.position[1] - target[1], camera.position[2] - target[2]) || 1;
+  const tabletop: [number, number, number] = [
+    look[0] + ((camera.position[0] - target[0]) / sight) * 2.1,
+    look[1] + ((camera.position[1] - target[1]) / sight) * 2.1 + 0.85,
+    look[2] + ((camera.position[2] - target[2]) / sight) * 2.1,
+  ];
+  const far = orbit?.maxDistance ?? 4.8;
+  const maxDistance = table ? Math.max(far, Math.hypot(tabletop[0] - look[0], tabletop[1] - look[1], tabletop[2] - look[2]) + 0.6) : far;
+
+  React.useLayoutEffect(() => {
+    const scene = cluster.current;
+    if (!table || !scene) return;
+    // The lowest point of the scene, in world space so its tabletop scale is already in it. The lift the group
+    // has from an earlier visit to the tabletop is taken back out.
+    scene.updateWorldMatrix(true, false);
+    const box = new THREE.Box3().setFromObject(scene);
+    const base = box.min.y - scene.position.y;
+    if (Number.isFinite(base) && Math.abs(base) > 1e-3) setFoot(-base);
+  }, [table]);
+
+  React.useEffect(() => {
+    onXrApi?.({
+      enterVR,
+      enterAR,
+      exitXR,
+      supportedVR: xrState.supportedVR,
+      supportedAR: xrState.supportedAR,
+      sessionMode: xrState.sessionMode,
+      error: xrState.error,
+    });
+  }, [enterVR, enterAR, exitXR, xrState, onXrApi]);
+
+  return (
+    // Never below 2 device px per CSS px: on a 1x display the scene is drawn at twice the resolution and scaled
+    // down, so type and 1px edges stay as crisp as on a Retina screen.
+    <Canvas shadows dpr={[2, 3]} camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 40 }}>
+      <StageLens fov={camera.fov} />
+      <XR store={store}>
+        <SpatialArPlacementRig>
+          <group ref={cluster} scale={table ? AR_SCALE : 1} position={[0, table ? foot : 0, 0]}>
+            {children}
+          </group>
+          <VrRayHint target={aim} inSession={xrState.sessionMode !== "none"} />
+        </SpatialArPlacementRig>
+        <SpatialOrbitControls target={table ? look : target} cameraPosition={table ? tabletop : camera.position} minDistance={orbit?.minDistance} maxDistance={maxDistance} />
+      </XR>
+    </Canvas>
+  );
+}
+
+/** The lights and the console the form controls are demonstrated on. */
+export function CozyConsole() {
+  const colors = useCozySpatialColors();
+  return (
+    <>
+      <color attach="background" args={[colors.page]} />
+      <ambientLight intensity={0.78} />
+      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
+      <directionalLight position={[2.8, 4.2, 3.6]} intensity={1.15} castShadow />
+      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.42} />
+      <mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>
+        <boxGeometry args={[2.15, 0.92, 0.14]} />
+        <meshStandardMaterial color={colors.surface} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, -0.26, 0.04]} receiveShadow>
+        <boxGeometry args={[2.4, 0.1, 0.72]} />
+        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
+      </mesh>
+    </>
+  );
+}
+
+/** An on/off option of a demo, drawn as one key of the options bar. */
+export type SpatialDemoToggle = {
+  id: string;
+  label: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+};
+
+export type SpatialDemoFrameProps = {
+  /** The demo's on/off options. Liquid Glass is always the first key of the bar. */
+  toggles?: SpatialDemoToggle[];
+  /** What the demo chooses between or triggers beyond on and off: segmented controls, presets, an action. */
+  controls?: React.ReactNode;
+  /** The values the demo is holding now, in one short line on the right of the toolbar. */
+  status: React.ReactNode;
+  camera: SpatialDemoCanvasProps["camera"];
+  target: SpatialDemoCanvasProps["target"];
+  orbit?: SpatialDemoCanvasProps["orbit"];
+  /** The scene: its lights, what it stands on, and the controls. */
+  children: React.ReactNode;
+};
+
+/**
+ * The page of a Spatial component demo, as wide as the Pump Station playground: a toolbar over the stage. The
+ * toolbar is a panel of two rows, the first how the controls are driven and the values the demo holds on the
+ * right, the second what the demo shows, and under them what just happened. Everything is inside one
+ * SpatialProvider, so the mirror and the controls share one input mode. In fullscreen the stage takes the height
+ * the toolbar leaves.
+ */
+export function SpatialDemoFrame({ toggles = [], controls, status, camera, target, orbit, children }: SpatialDemoFrameProps) {
+  const [mounted, setMounted] = React.useState(false);
+  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
+  const [xr, setXr] = React.useState<SpatialXrApi | null>(null);
+  const [log, setLog] = React.useState("");
+  const theme = useCozySpatialColors(material);
+
+  React.useEffect(() => setMounted(true), []);
+
+  const options: SpatialDemoToggle[] = [{ id: "glass", label: "Liquid Glass", checked: theme.material === "glass", onChange: (on) => setMaterial(on ? "glass" : "plastic") }, ...toggles];
+  const pressed = options.filter((option) => option.checked).map((option) => option.id);
+
+  return (
+    <CozySoundProvider>
+      <SpatialProvider material={material}>
+        <div className="flex h-full w-full flex-col gap-3">
+          <div className="grid gap-2 rounded-2xl border-2 border-[var(--cz-outline)] bg-[var(--cz-surface)] px-3 py-2 shadow-sm">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <SpatialModeBar xr={xr} onLog={setLog} />
+              <div className="ml-auto text-xs text-[var(--cz-text-muted)]">
+                <span aria-live="polite">{status}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <DemoField label="Options">
+                <ToggleGroup
+                  type="multiple"
+                  value={pressed}
+                  onValueChange={(next) => options.forEach((option) => option.onChange(next.includes(option.id)))}
+                  aria-label="What the demo shows"
+                >
+                  {options.map((option) => (
+                    <ToggleGroupItem key={option.id} value={option.id}>
+                      {option.label}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </DemoField>
+              {controls}
+            </div>
+            <p className="m-0 min-h-4 text-xs text-[var(--cz-text-muted)]" aria-live="polite">
+              {log || MODES.find((m) => m.id === "desktop")!.hint}
+            </p>
+          </div>
+
+          <div data-slot="spatial-stage" className="relative min-h-[380px] flex-1 overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)] md:min-h-[520px]">
+            {mounted ? (
+              <SpatialDemoCanvas camera={camera} target={target} orbit={orbit} onXrApi={setXr}>
+                {children}
+              </SpatialDemoCanvas>
+            ) : (
+              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">Loading 3D Cozy Spatial scene…</div>
+            )}
+          </div>
+          <SpatialA11yMirror />
+        </div>
+      </SpatialProvider>
+    </CozySoundProvider>
+  );
+}

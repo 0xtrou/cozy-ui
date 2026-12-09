@@ -68,7 +68,7 @@ export function Playground() {
             <Badge variant="outline">Guide</Badge>
           </div>
           <p className="m-0 text-sm leading-relaxed text-[var(--cz-text-muted)]">
-            Overview of SpatialButton, SpatialLabel, SpatialPanel and SpatialGauge with Desktop 3D, VR ray and AR placement APIs.
+            Overview of SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge and the Spatial choice controls with Desktop 3D, VR ray and AR placement APIs.
           </p>
           <span className="mt-1 text-sm font-semibold text-[var(--cz-text)]">Explore Spatial →</span>
         </Link>
