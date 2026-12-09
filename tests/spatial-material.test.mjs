@@ -294,3 +294,53 @@ test("status ink is AA on every surface a panel is made of, in every palette, an
     }
   }
 });
+
+test("a sunken strip is --cz-surface-sunken in plastic and a glass track over it in Liquid Glass", () => {
+  const plastic = resolveSpatialSurface({ ...light, isGlass: false }, "sunken", "rest");
+  assert.deepEqual([plastic.face, plastic.wall, plastic.fg, plastic.glint], [light.surfaceSunken, light.surfaceWall, light.text, false]);
+
+  const track = resolveSpatialSurface(light, "sunken", "rest");
+  assert.equal(track.material, "glass");
+  assert.equal(track.face, light.surfaceSunken, "a track is not deepened toward --cz-text");
+  assert.equal(track.fg, light.text);
+  assert.deepEqual([track.fillRgba, track.fillAlpha], [colorWithAlpha(light.surfaceSunken, t.glass.track), t.glass.track]);
+  assert.equal(computeSpatialGlassSwatch(light, "track", t).tintHex, light.surfaceSunken);
+});
+
+test("the numbers the surfaces and the dial restate are still the 2D kit's", () => {
+  const css = read("../src/styles/components.css");
+  for (const text of [
+    // the well of a sunken field (.cz-input)
+    "background: linear-gradient(180deg, var(--cz-surface-sunken) 0, var(--cz-surface) 14px);",
+    // the face of a card
+    "background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 38%, var(--cz-surface-bottom) 100%);",
+    // the glint of a raised block (.cz-button::before)
+    "top: 4px;\n    left: 10px;\n    width: min(38%, 38px);\n    height: 4px;",
+    // the dial (.cz-gauge): a 14-wide track, zones at 0.42, an 8-wide value arc, 2-wide ticks
+    ".cz-gauge__track { fill: none; stroke: var(--cz-surface-sunken); stroke-width: 14; stroke-linecap: round; }",
+    ".cz-gauge__zone { fill: none; stroke-width: 14; stroke-linecap: butt; opacity: 0.42; }",
+    ".cz-gauge__value-arc { fill: none; stroke: var(--gauge-tone); stroke-width: 8; stroke-linecap: round; }",
+    ".cz-gauge__tick { stroke: var(--cz-outline); stroke-width: 2; stroke-linecap: round; }",
+    ".cz-gauge__hub { fill: var(--cz-surface-top); stroke: var(--cz-outline); stroke-width: 2.5; }",
+    ".cz-gauge__label { font-size: var(--cz-font-size-sm); color: var(--cz-text-muted); }",
+  ]) {
+    assert.ok(css.includes(text), `components.css no longer contains: ${text}`);
+  }
+
+  const gauge = read("../src/components/ui/gauge.tsx");
+  for (const text of [
+    'const startDeg = variant === "semi" ? -90 : -135;',
+    'const sweepDeg = variant === "semi" ? 180 : 270;',
+    "const r = 72;",
+    "const p1 = polar(cx, cy, r - 11, deg);",
+    "const p2 = polar(cx, cy, r - 3, deg);",
+    "const pt = polar(cx, cy, r - 22, deg);",
+    '<polygon points={`${cx - 4},${cy + 8} ${cx + 4},${cy + 8} ${cx},${cy - r + 10}`} className="cz-gauge__needle-blade" />',
+    '<circle cx={cx} cy={cy} r="9" className="cz-gauge__hub" />',
+    '<circle cx={cx} cy={cy} r="3.5" className="cz-gauge__hub-dot" />',
+    "ticks = 5,",
+    "{label != null && <div className=\"cz-gauge__label\">{label}</div>}",
+  ]) {
+    assert.ok(gauge.includes(text), `gauge.tsx no longer contains: ${text}`);
+  }
+});

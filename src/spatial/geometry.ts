@@ -31,6 +31,16 @@ export function createFaceShape(shape: "rect" | "circle", width: number, height:
   return shape === "circle" ? createCircleShape(width / 2) : createRoundedRectShape(width, height, radius);
 }
 
+/**
+ * A band around a face outline, running from `from` to `to` metres out from where the outline is: what a
+ * 2D outline and a selection ring are made of. `from` 0 makes a band flush with the face.
+ */
+export function createRingShape(shape: "rect" | "circle", width: number, height: number, radius: number, from: number, to: number): THREE.Shape {
+  const outer = createFaceShape(shape, width + 2 * to, height + 2 * to, radius + to);
+  outer.holes.push(new THREE.Path(createFaceShape(shape, width + 2 * from, height + 2 * from, radius + from).getPoints(72)));
+  return outer;
+}
+
 /** Path for the face outline on a canvas, in the same place createFaceShape puts it in 3D. */
 export function traceFace(
   ctx: CanvasRenderingContext2D,
@@ -50,9 +60,10 @@ export function traceFace(
   ctx.closePath();
 }
 
-/** Rounded rectangle path with quadratic corners, the curve createRoundedRectShape uses. */
+/** Rounded rectangle path with quadratic corners, the curve createRoundedRectShape uses. Starts a new path. */
 export function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
   ctx.moveTo(x + rr, y);
   ctx.lineTo(x + w - rr, y);
   ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
@@ -70,4 +81,40 @@ export function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: nu
  */
 export function disposeGpu(...objects: Array<{ dispose?: () => void } | null | undefined>) {
   for (const object of objects) object?.dispose?.();
+}
+
+/** A flat shape given thickness along +Z, from z = 0 to z = depth. */
+export function extrudeShape(shape: THREE.Shape, depth: number, bevel = 0): THREE.ExtrudeGeometry {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0, depth - 2 * bevel),
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+  });
+  geometry.translate(0, 0, bevel);
+  return geometry;
+}
+
+/** Segments per curve when a face shape is extruded: a circle needs many, a rounded corner few. */
+export const FACE_CURVE_SEGMENTS = { rect: 16, circle: 72 } as const;
+
+/**
+ * A pointer: a blade that runs from its base (a segment `halfWidth * 2` wide, `base` below the pivot, -y)
+ * to its tip (`length` above the pivot, +y). At rotation 0 it points up, so a needle on a dial that reads
+ * clockwise from the top turns by -(angle) about the pivot at the origin.
+ */
+export function createPointerShape(halfWidth: number, base: number, length: number): THREE.Shape {
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfWidth, -base);
+  shape.lineTo(halfWidth, -base);
+  shape.lineTo(0, length);
+  shape.closePath();
+  return shape;
+ }
+
+/** Path of a disc, the circle createCircleShape puts in 3D. */
+export function traceDisc(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, Math.max(0, radius), 0, Math.PI * 2);
 }

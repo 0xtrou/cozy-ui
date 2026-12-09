@@ -15,8 +15,10 @@ test("each role takes size, weight and line height from the tokens its 2D counte
   assert.deepEqual(resolveTextStyle(t, "body"), { size: 16, weight: 400, lineHeight: 1.45 });
   assert.deepEqual(resolveTextStyle(t, "small"), { size: 14, weight: 400, lineHeight: 1.45 });
   assert.deepEqual(resolveTextStyle(t, "caption"), { size: 12, weight: 700, lineHeight: 1.45 });
+  assert.deepEqual(resolveTextStyle(t, "strong"), { size: 16, weight: 700, lineHeight: 1.2 });
+  assert.deepEqual(resolveTextStyle(t, "status"), { size: 14, weight: 700, lineHeight: 1.2 });
   assert.deepEqual(resolveTextStyle(t, "display"), { size: 44, weight: 200, lineHeight: 1.3 });
-  for (const variant of ["title", "label", "value", "body", "small", "caption", "display"]) {
+  for (const variant of ["title", "label", "value", "strong", "body", "small", "status", "caption", "display"]) {
     assert.ok(resolveTextStyle(t, variant).size >= t.font.sizeXs, `${variant} stays at or above the kit minimum`);
   }
 });
@@ -32,8 +34,15 @@ test("the ramp stays in step with the 2D rules it mirrors", () => {
     // value and caption: the 2D gauge
     ".cz-gauge__readout { display: inline-flex; align-items: baseline; gap: 4px; font-size: var(--cz-font-size-xl);",
     ".cz-gauge__tick-text { fill: var(--cz-text-muted); font-size: 10px; font-weight: 700;",
-    // small: .cz-card__description
+    // small: .cz-card__description and every line of a block of stats
     ".cz-card__description { margin: 0; color: var(--cz-text-muted); font-size: var(--cz-font-size-sm); }",
+    ".cz-iteminfo {",
+    "font-size: var(--cz-font-size-sm);",
+    // strong: the weight the kit gives a <strong>
+    ".cz-iteminfo__value { color: var(--cz-text); font-variant-numeric: tabular-nums; }",
+    // status: the label of a status pill, size-sm and half-bold; the kit's nearest weight token is weight-strong
+    "gap: var(--cz-space-2);\n    font-size: var(--cz-font-size-sm);\n    line-height: 1.25;",
+    ".cz-status__label { font-weight: 600; white-space: nowrap; }",
   ];
   for (const text of expects) assert.ok(css.includes(text), `components.css no longer contains: ${text}`);
   assert.ok(read("../src/components/ui/gauge.tsx").includes("<strong>{displayValue}</strong>"), "the gauge readout is a <strong>, so it is bold");

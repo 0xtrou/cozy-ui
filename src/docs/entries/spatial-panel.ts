@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-panel",
   title: "Spatial Panel",
   file: "spatial-panel",
-  extraFiles: ["spatial-button", "spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["\"spatial-button\"", "spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "Sculpted 3D Cozy board for machine-mounted or beside-object telemetry and controls in WebGL, VR and AR scenes. Displays title, subtitle, tone-coded metrics, an optional close SpatialButton, child 3D controls mounted flush on its face, real depth occlusion and DOM accessibility mirroring.",
@@ -34,11 +34,11 @@ import {
         { label: "Flow rate", value: "134 L/m" },
       ]}
       position={[0, 0.55, 0]}
-      size={[1.08, 0.86]}
+      size={[1.08, 1.04]}
       open={open}
       onClose={() => setOpen(false)}
     >
-      <SpatialButton label="Run test" variant="reward" width={0.42} height={0.14} position={[0, -0.29, 0.01]} onPress={runTest} />
+      <SpatialButton label="Run test" variant="reward" width={0.42} height={0.14} position={[0, -0.355, 0.01]} onPress={runTest} />
     </SpatialPanel>
     <SpatialOrbitControls />
   </Canvas>
@@ -54,11 +54,13 @@ import {
     { name: "facing", type: '"fixed" | "camera"', default: '"fixed"', description: "Keep fixed rotation or rotate smoothly around Y to face the camera." },
     { name: "open", type: "boolean", default: "true", description: "Controls visibility and SpatialA11yMirror registration." },
     { name: "onClose", type: "() => void", default: "", description: "When provided, mounts a 3D × SpatialButton in the top-right corner and a Close button in SpatialA11yMirror." },
-    { name: "children", type: "ReactNode", default: "", description: "Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face." },
+    { name: "children", type: "ReactNode", default: "", description: "Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face, in metres from its centre. A footer one control-md tall is kept free for them above the bottom padding: a control sits in its middle at y = -height / 2 + 0.075 + 0.09." },
     { name: "id", type: "string", default: "auto", description: "Stable id for the 3D group and SpatialA11yMirror region." },
   ],
   notes: [
     "The board mesh uses solid geometry with `depthTest: true`, so physical machines or walls cleanly occlude it when orbiting behind.",
     "Embedded `SpatialButton` children automatically share `SpatialProvider` and `CozySoundProvider`.",
+    "The board is laid out like a 2D card at the kit's own sizes: 20px padding, 16px between the header, the separator and one sunken block of rows, the type of `.cz-card`, `.cz-card__description` and `.cz-iteminfo__stats`. When the board is too short for that, the type and the vertical spacing shrink together and the content keeps the full width; when it is taller, the rows share out the spare height above and below them.",
+    "Text is the kit's font and is never squeezed: a title, a description or a label wider than the room left to it shrinks in both directions alike, keeping clear of the close control and of its value.",
   ],
 };

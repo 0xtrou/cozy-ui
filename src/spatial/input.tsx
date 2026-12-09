@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useOptionalCozySound } from "@/components/ui/sound";
-import { SpatialMaterialContext, type CozySpatialMaterial } from "./theme";
+import { SpatialMaterialContext, SpatialScaleContext, type CozySpatialMaterial } from "./theme";
 import {
   createArPlacementState,
   createSpatialControlState,
@@ -66,6 +66,11 @@ export type SpatialProviderProps = {
   initialArPosition?: [number, number, number];
   /** Override surface material ("plastic" | "glass") for all spatial controls inside this provider. */
   material?: CozySpatialMaterial;
+  /**
+   * How many metres one design px spans inside this provider. 1 (the default) makes a 48 px control 0.18 m
+   * tall, sized for a hand in VR; a smaller value packs more kit-sized content into the same space.
+   */
+  scale?: number;
   children: React.ReactNode;
 };
 
@@ -76,6 +81,7 @@ function SpatialProvider({
   onModeChange,
   initialArPosition = [0, 0, 0],
   material,
+  scale = 1,
   children,
 }: SpatialProviderProps) {
   const [innerMode, setInnerMode] = React.useState<SpatialInputMode>(defaultMode);
@@ -168,13 +174,15 @@ function SpatialProvider({
 
   return (
     <SpatialMaterialContext.Provider value={effectiveMaterial}>
-      <SpatialContext.Provider value={value}>
-        <SpatialMirrorContext.Provider value={mirrorValue}>
-          <span ref={hostRef} style={{ display: "contents" }}>
-            {children}
-          </span>
-        </SpatialMirrorContext.Provider>
-      </SpatialContext.Provider>
+      <SpatialScaleContext.Provider value={scale}>
+        <SpatialContext.Provider value={value}>
+          <SpatialMirrorContext.Provider value={mirrorValue}>
+            <span ref={hostRef} style={{ display: "contents" }}>
+              {children}
+            </span>
+          </SpatialMirrorContext.Provider>
+        </SpatialContext.Provider>
+      </SpatialScaleContext.Provider>
     </SpatialMaterialContext.Provider>
   );
 }

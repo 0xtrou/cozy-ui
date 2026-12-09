@@ -14,8 +14,12 @@ export type SpatialTextVariant =
   | "label"
   /** size-md: body copy. */
   | "body"
+  /** size-md, weight-strong: emphasised text, the weight a 2D <strong> gets. */
+  | "strong"
   /** size-sm: descriptions and secondary text (.cz-card__description). */
   | "small"
+  /** size-sm, weight-strong: the label of a status pill (.cz-status__label, whose 600 the kit has no token for). */
+  | "status"
   /** size-xs, weight-strong: the smallest permitted text (.cz-gauge__tick-text). */
   | "caption";
 
@@ -39,8 +43,12 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.sizeMd, weight: f.weightRegular, lineHeight: f.lineHeightTight };
     case "body":
       return { size: f.sizeMd, weight: f.weightRegular, lineHeight: f.lineHeight };
+    case "strong":
+      return { size: f.sizeMd, weight: f.weightStrong, lineHeight: f.lineHeightTight };
     case "small":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeight };
+    case "status":
+      return { size: f.sizeSm, weight: f.weightStrong, lineHeight: f.lineHeightTight };
     default:
       return { size: f.sizeXs, weight: f.weightStrong, lineHeight: f.lineHeight };
   }

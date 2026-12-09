@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-gauge",
   title: "Spatial Gauge",
   file: "spatial-gauge",
-  extraFiles: ["gauge", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx"],
+  extraFiles: ["\"gauge\"", "spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy beveled circular dial mounted in WebGL, VR and AR scenes. Features a cylindrical Cozy housing, high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout, spring-driven 3D needle and accessible meter DOM mirror.",
@@ -55,5 +55,6 @@ const zones: GaugeZone[] = [
   notes: [
     "Shares the `GaugeZone` type with the 2D `Gauge` component so your 2D HUD and 3D machine dials use one threshold configuration.",
     "Under `prefers-reduced-motion`, the 3D needle snaps directly to the target value without spring damping.",
+    "The dial is the 2D gauge's own geometry: the same 270-degree track, ticks and needle, and the same value arc in the tone of the zone the needle is in. Scale numbers and the readout are set in the kit's type and shrink only as far as the dial makes necessary, so a wider dial keeps them at full size.",
   ],
 };

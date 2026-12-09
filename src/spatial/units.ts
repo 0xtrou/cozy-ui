@@ -17,6 +17,9 @@ export const SPATIAL_METERS_PER_PX = 0.00375;
 export const SPATIAL_TEXTURE_PX_PER_METER = 1280;
 
 /** Longest canvas side Cozy Spatial allocates for one face. */
+/** Canvas px per metre for glyph edges and fine strokes: twice a face, which only needs resolution for its border. */
+export const SPATIAL_FINE_PX_PER_METER = SPATIAL_TEXTURE_PX_PER_METER * 2;
+
 export const SPATIAL_TEXTURE_MAX_PX = 2048;
 
 export type Bezier = readonly [number, number, number, number];

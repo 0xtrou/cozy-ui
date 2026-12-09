@@ -2,17 +2,13 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useOptionalSpatialContext } from "../input";
-import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  createRoundedRectShape,
-  drawRoundedRect,
-  makeCanvasTexture,
-  SpatialMaterialContext,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+import type { CozySpatialMaterial } from "../material";
+import { fitCard, fitText, layoutCard, scaleRows, squashBox, type CardFit, type CardLayout, type LayoutBox } from "../layout";
+import { SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { SpatialUnlitMaterial } from "../materials";
+import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
+import type { SpatialTokens } from "../tokens";
 import { SpatialButton } from "./spatial-button";
 
 export type SpatialPanelMetric = {
@@ -36,118 +32,109 @@ export type SpatialPanelProps = {
   facing?: "fixed" | "camera";
   open?: boolean;
   onClose?: () => void;
+  /**
+   * 3D controls mounted on the face, in metres from its centre. A footer one control-md tall is kept free for
+   * them above the bottom padding: a control sits in its middle at y = -height / 2 + padding + control-md / 2.
+   */
   children?: React.ReactNode;
 };
 
-function panelFaceCanvas(
-  title: string,
-  subtitle: string | undefined,
-  metrics: SpatialPanelMetric[] | undefined,
-  colors: CozySpatialColors,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+type MetricTone = NonNullable<SpatialPanelMetric["tone"]>;
 
+/** Ink of a metric value: the face's own text colour, or the AA ink of its status tone. */
+const METRIC_INK: Record<MetricTone, "auto" | "success" | "reward" | "danger"> = {
+  normal: "auto",
+  success: "success",
+  warning: "reward",
+  danger: "danger",
+};
+
+/** Share of --cz-outline in a glass separator (.cz-separator under glass). */
+const GLASS_SEPARATOR = 0.18;
+
+type PanelFaceProps = {
+  layout: CardLayout;
+  title: string;
+  subtitle?: string;
+  metrics: SpatialPanelMetric[];
+  fit: CardFit;
+};
+
+/**
+ * Title, description, divider and the block of rows, laid out at kit sizes across the face the way a 2D card
+ * is. The fit shrinks the type and the vertical spacing when the face is too short for them, and settles the
+ * divider and the rows when it is taller.
+ */
+function PanelFace({ layout, title, subtitle, metrics, fit }: PanelFaceProps) {
+  const frame = useSpatialFrame();
+  const theme = useCozySpatialTheme();
+  const { tokens, colors } = theme;
+  const order = React.useContext(SpatialOrderContext);
+  if (!frame || fit.scale <= 0) return null;
+  // design px -> metres, for the boxes the layout measured
+  const px = frame.px;
+  const box = (at: LayoutBox) => squashBox(at, fit);
+  // A text shrinks with the fit, and further, in both directions alike, when it is wider than its room.
+  const text = (at: LayoutBox, room: number) => fit.scale * fitText(at, { width: room, height: at.height });
   const glass = colors.isGlass;
-  const swatch = computeSpatialGlassSwatch(colors, "surface");
-  const radius = glass ? 54 : 40;
+  const stats = layout.stats;
 
-  ctx.clearRect(0, 0, 640, 512);
-  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-  ctx.fillStyle = glass ? swatch.fillRgba : colors.surface;
-  ctx.fill();
-
-  const grad = ctx.createLinearGradient(0, 10, 0, 502);
-  if (glass) {
-    grad.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.52)");
-    grad.addColorStop(0.42, "rgba(255,255,255,0.04)");
-    grad.addColorStop(1, "rgba(255,255,255,0.12)");
-  } else {
-    grad.addColorStop(0, "rgba(255,255,255,0.45)");
-    grad.addColorStop(0.45, "rgba(255,255,255,0)");
-    grad.addColorStop(1, "rgba(0,0,0,0.06)");
-  }
-  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  if (glass) {
-    // Specular inner glass rim + subtle outer hairline
-    drawRoundedRect(ctx, 14, 14, 612, 484, radius - 4);
-    ctx.lineWidth = 4.5;
-    ctx.strokeStyle = swatch.rimRgba;
-    ctx.stroke();
-
-    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = swatch.hairlineRgba;
-    ctx.stroke();
-  } else {
-    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = colors.outline;
-    ctx.stroke();
-  }
-
-  // Header divider
-  ctx.beginPath();
-  ctx.moveTo(36, 134);
-  ctx.lineTo(604, 134);
-  ctx.lineWidth = glass ? 2.5 : 4;
-  ctx.strokeStyle = glass
-    ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : colorWithAlpha(colors.outline, 0.16))
-    : colors.surfaceWall;
-  ctx.stroke();
-
-  ctx.fillStyle = colors.text;
-  ctx.font = "800 44px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(title, 40, 64, 460);
-
-  if (subtitle) {
-    ctx.fillStyle = colors.textMuted;
-    ctx.font = "600 28px Nunito, system-ui, sans-serif";
-    ctx.fillText(subtitle, 40, 106, 520);
-  }
-
-  // Metrics rows
-  const rows = metrics ?? [];
-  rows.slice(0, 4).forEach((m, i) => {
-    const y = 166 + i * 64;
-    drawRoundedRect(ctx, 36, y, 568, 52, glass ? 22 : 18);
-    ctx.fillStyle = glass
-      ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.48 : 0.56)
-      : colors.surfaceSunken;
-    ctx.fill();
-    ctx.lineWidth = glass ? 2 : 3;
-    ctx.strokeStyle = glass
-      ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)")
-      : colors.surfaceWall;
-    ctx.stroke();
-
-    ctx.fillStyle = colors.textMuted;
-    ctx.font = "600 26px Nunito, system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(m.label, 56, y + 27, 300);
-
-    ctx.fillStyle =
-      m.tone === "danger" ? colors.danger
-      : m.tone === "warning" ? colors.rewardWall
-      : m.tone === "success" ? colors.success
-      : colors.text;
-    ctx.font = "800 30px Nunito, system-ui, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(m.value, 582, y + 27, 230);
-  });
-
-  return canvas;
+  return (
+    <>
+      <SpatialText variant="title" scale={text(layout.title, layout.rooms.title)} box={box(layout.title)}>
+        {title}
+      </SpatialText>
+      {layout.subtitle && subtitle && (
+        <SpatialText variant="small" tone="muted" scale={text(layout.subtitle, layout.rooms.subtitle)} box={box(layout.subtitle)}>
+          {subtitle}
+        </SpatialText>
+      )}
+      {layout.divider && (
+        <mesh position={frame.place(box(layout.divider))} renderOrder={order + 2}>
+          <planeGeometry args={[layout.divider.width * px, layout.divider.height * fit.scale * px]} />
+          {/* Three.js drops the alpha of an rgba() colour, so the glass share travels as opacity. */}
+          <SpatialUnlitMaterial color={glass ? colors.outline : colors.outlineSoft} opacity={glass ? GLASS_SEPARATOR : 1} />
+        </mesh>
+      )}
+      {/* One sunken block for every row (.cz-iteminfo__stats), each a muted label with its value at the right. */}
+      {stats && (
+        <SpatialSurface
+          size={[stats.width * px, stats.height * fit.scale * px]}
+          position={frame.place(box(stats))}
+          tone="sunken"
+          relief="sunken"
+          radius={tokens.radius.md * fit.scale}
+          animate={false}
+        >
+          {scaleRows(layout, fit.scale).map((row, i) => {
+            const metric = metrics[i];
+            return (
+              <React.Fragment key={i}>
+                <SpatialText variant="small" tone="muted" scale={text(layout.rows[i].label, layout.rooms.labels[i])} box={row.label}>
+                  {metric.label}
+                </SpatialText>
+                <SpatialText variant="small" tone={METRIC_INK[metric.tone ?? "normal"]} scale={fit.scale} box={row.value}>
+                  {metric.value}
+                </SpatialText>
+              </React.Fragment>
+            );
+          })}
+        </SpatialSurface>
+      )}
+    </>
+  );
 }
 
-/** 3D Cozy rounded panel supporting plastic & Liquid Glass, real depth occlusion, metrics and embedded SpatialButton CTAs. */
+/** Height kept free at the bottom for children: one row of control-md controls under a card gap (.cz-card). */
+function footerHeight(tokens: SpatialTokens, children: React.ReactNode): number {
+  return children ? tokens.size.controlMd + tokens.space["4"] : 0;
+}
+
+/**
+ * 3D Cozy panel, the .cz-card of the kit with real depth: a title, an optional description and up to four rows
+ * of a label with its value, set at kit sizes in tactile plastic or Liquid Glass. Children (3D controls)
+ * mount on its face above the bottom padding.
+ */
 function SpatialPanel({
   id,
   title,
@@ -166,9 +153,9 @@ function SpatialPanel({
   const autoId = React.useId();
   const panelId = id ?? `spatial-panel-${autoId}`;
   const parentMaterial = React.useContext(SpatialMaterialContext);
-  const colors = useCozySpatialColors(material);
-  const glass = colors.isGlass;
-  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
+  const theme = useCozySpatialTheme(material);
+  const { tokens, px } = theme;
+  const measure = useSpatialMeasure();
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -178,6 +165,7 @@ function SpatialPanel({
   const { camera } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
   const [w, h] = size;
+  const rows = React.useMemo(() => (metrics ?? []).slice(0, 4), [metrics]);
 
   React.useEffect(() => {
     if (!open || !registerMirror || !unregisterMirror) return;
@@ -190,25 +178,29 @@ function SpatialPanel({
     return () => unregisterMirror(panelId);
   }, [open, panelId, title, hasClose, registerMirror, unregisterMirror]);
 
-  const boardGeo = React.useMemo(() => {
-    const shape = createRoundedRectShape(w, h, glass ? 0.085 : 0.06);
-    return new THREE.ExtrudeGeometry(shape, {
-      depth: glass ? 0.024 : 0.032,
-      bevelEnabled: true,
-      bevelThickness: glass ? 0.009 : 0.008,
-      bevelSize: glass ? 0.009 : 0.008,
-      bevelSegments: glass ? 5 : 3,
-    });
-  }, [w, h, glass]);
-
-  React.useEffect(() => () => boardGeo.dispose(), [boardGeo]);
-
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(panelFaceCanvas(title, subtitle, metrics, colors));
-  }, [title, subtitle, metrics, colors]);
-
-  React.useEffect(() => () => texture?.dispose(), [texture]);
+  const layout = React.useMemo(
+    () =>
+      layoutCard(
+        w / px(1),
+        { title, subtitle, rows },
+        {
+          measure: (text, role) => measure(text, role),
+          padding: tokens.space["5"],
+          headerGap: tokens.space["1"],
+          gap: tokens.space["4"],
+          rowGap: tokens.space["1"],
+          labelGap: tokens.space["3"],
+          statsPadding: { x: tokens.space["3"], y: tokens.space["2"] },
+          divider: tokens.border.thin,
+          reserve: hasClose ? tokens.size.touch : 0,
+        },
+      ),
+    [w, px, title, subtitle, rows, measure, tokens, hasClose],
+  );
+  const fit = React.useMemo(
+    () => fitCard(layout, h / px(1), tokens.space["5"], footerHeight(tokens, children)),
+    [layout, h, px, tokens, children],
+  );
 
   useFrame(() => {
     if (facing === "camera" && groupRef.current) {
@@ -219,6 +211,12 @@ function SpatialPanel({
   if (!open) return null;
 
   const inheritedMaterial = material ?? parentMaterial;
+  // The close control is part of the content: the kit's icon-sm button, drawn at full size and scaled with
+  // everything else, set in the top right corner of the content so its top and right edges line up with the
+  // padding the title and the rows start from.
+  const close = px(tokens.size.touch) * fit.scale;
+  const closeCentre = w / 2 - px(tokens.space["5"]) - close / 2;
+  const closeTop = h / 2 - px(tokens.space["5"]) - close / 2;
 
   return (
     <SpatialMaterialContext.Provider value={inheritedMaterial}>
@@ -229,45 +227,33 @@ function SpatialPanel({
         name={panelId}
         userData={{ spatialAnchor: anchor }}
       >
-        {/* Solid 3D Cozy housing (plastic) or frosted glossy Liquid Glass slab with real depth occlusion */}
-        <mesh geometry={boardGeo} castShadow={!glass} receiveShadow>
-          {glass ? (
-            <meshPhysicalMaterial
-              color={glassSwatch.tintHex}
-              transparent
-              opacity={glassSwatch.meshOpacity}
-              roughness={0.12}
-              metalness={0}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-              ior={1.45}
-              reflectivity={0.9}
-              depthWrite
+        {/* Solid 3D Cozy housing (.cz-card) or frosted Liquid Glass slab, with real depth occlusion. */}
+        <SpatialSurface
+          size={[w, h]}
+          tone="surface"
+          finish="card"
+          material={inheritedMaterial}
+          depth={tokens.depth.lift}
+          animate={false}
+        >
+          <PanelFace layout={layout} title={title} subtitle={subtitle} metrics={rows} fit={fit} />
+          {/* The kit's close control: an outline icon-sm button (.cz-dialog__close) in the top right corner of the content. */}
+          {onClose && fit.scale > 0 && (
+            <SpatialButton
+              id={`${panelId}-close`}
+              label="×"
+              variant="outline"
+              material={inheritedMaterial}
+              width={px(tokens.size.touch)}
+              height={px(tokens.size.touch)}
+              scale={fit.scale}
+              position={[closeCentre, closeTop, 0]}
+              onPress={onClose}
             />
-          ) : (
-            <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
           )}
-        </mesh>
-        {texture && (
-          <mesh position={[0, 0, glass ? 0.036 : 0.042]} renderOrder={1}>
-            <planeGeometry args={[w * 0.96, h * 0.96]} />
-            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
-          </mesh>
-        )}
-        {onClose && (
-          <SpatialButton
-            id={`${panelId}-close`}
-            label="×"
-            variant="secondary"
-            material={inheritedMaterial}
-            width={0.13}
-            height={0.11}
-            position={[w / 2 - 0.11, h / 2 - 0.1, glass ? 0.028 : 0.032]}
-            onPress={onClose}
-          />
-        )}
-        {/* Child 3D controls mount flush on the panel face */}
-        <group position={[0, 0, glass ? 0.03 : 0.036]}>{children}</group>
+          {/* Child 3D controls mount flush on the panel face, in metres from its centre. */}
+          {children}
+        </SpatialSurface>
       </group>
     </SpatialMaterialContext.Provider>
   );

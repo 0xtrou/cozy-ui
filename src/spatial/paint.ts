@@ -2,7 +2,8 @@
 import * as React from "react";
 import * as THREE from "three";
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
-import { parseLinearGradient } from "./units";
+import { colorWithAlpha } from "./material";
+import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
 
 /** Rounded rectangle path with circular corners. */
 export function drawRoundedRect(
@@ -149,6 +150,95 @@ export function paintInsetShadows(
 
 /* ------------------------------------------------------------------ text */
 
+/** .cz-status__lamp: the catchlight runs out to 18% of its gradient and the lamp colour starts at 55%; its glow is 8px at 65% of the lamp. */
+const LAMP = { highlight: 0.18, lit: 0.55, glow: 8, glowAlpha: 0.65 } as const;
+
+/**
+ * The jewel lamp of a status (.cz-status__lamp), `size` design px wide at (x, y) design px: its glow first
+ * (box-shadow 0 0 8px), then radial-gradient(circle at 35% 30%, #fff 0 18%, var(--lamp) 55%), then its ring.
+ */
+export function paintLamp(
+  ctx: CanvasRenderingContext2D,
+  k: number,
+  centre: { x: number; y: number },
+  size: number,
+  lamp: string,
+  ring: { width: number; colour: string },
+) {
+  const r = (size / 2) * k;
+  const cx = centre.x * k;
+  const cy = centre.y * k;
+  const glow = ctx.createRadialGradient(cx, cy, r, cx, cy, r + LAMP.glow * k);
+  glow.addColorStop(0, colorWithAlpha(lamp, LAMP.glowAlpha));
+  glow.addColorStop(1, colorWithAlpha(lamp, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + LAMP.glow * k, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The gradient starts at 35% 30% of the lamp box and ends at its farthest corner: 1.3r across, 1.4r down.
+  const gx = cx - 0.3 * r;
+  const gy = cy - 0.4 * r;
+  const jewel = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.hypot(1.3 * r, 1.4 * r));
+  jewel.addColorStop(0, "#ffffff");
+  jewel.addColorStop(LAMP.highlight, "#ffffff");
+  jewel.addColorStop(LAMP.lit, lamp);
+  ctx.fillStyle = jewel;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineWidth = ring.width * k;
+  ctx.strokeStyle = ring.colour;
+  ctx.stroke();
+}
+
+/* ------------------------------------------------------------------ spinners */
+
+/**
+ * The kit's pending ring (.cz-spinner) as a texture: `arc` radians of a circle `diameter` design px across
+ * the outside of the line, drawn `border` design px wide in `colour`, for a theme at `scale`. The head of the
+ * arc is round and solid; from there the line runs out evenly towards its tail, so the eye is carried round
+ * the turn. Where a canvas has no conic gradient the arc is simply solid.
+ */
+export function makeSpinnerTexture(diameter: number, border: number, arc: number, colour: string, scale = 1): THREE.Texture | null {
+  // An empty design px all round, so the round ends and the anti-aliasing are not clipped.
+  const margin = 1;
+  const k = SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale;
+  const side = (diameter + 2 * margin) * k;
+  const made = createCanvas(side, side);
+  if (!made) return null;
+  const { ctx } = made;
+  const c = made.canvas.width / 2;
+  const r = ((diameter - border) / 2) * k;
+  const start = -Math.PI / 2;
+
+  ctx.lineCap = "round";
+  ctx.lineWidth = border * k;
+  ctx.strokeStyle = colour;
+  ctx.beginPath();
+  ctx.arc(c, c, r, start, start + arc);
+  ctx.stroke();
+
+  // Keep the head, lose the tail: the mask is clear where the arc begins and opaque where it ends. The conic
+  // gradient turns the way the arc is drawn, from the same angle.
+  if (typeof ctx.createConicGradient === "function") {
+    const turn = Math.PI * 2;
+    const head = arc / turn;
+    // The round head reaches this far past the end of the arc.
+    const cap = ((border * k) / 2 / r) / turn;
+    const mask = ctx.createConicGradient(start, c, c);
+    mask.addColorStop(0, "rgba(0, 0, 0, 0)");
+    mask.addColorStop(head, "rgba(0, 0, 0, 1)");
+    mask.addColorStop(Math.min(1, head + cap), "rgba(0, 0, 0, 1)");
+    mask.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, made.canvas.width, made.canvas.height);
+  }
+  return makeCanvasTexture(made.canvas);
+}
+
 export type TextBlock = {
   lines: string[];
   /** Advance of the longest line, in design px. */
@@ -172,10 +262,14 @@ export function measureCanvasText(font: string, text: string): number {
   return ctx.measureText(text).width;
 }
 
-/** Wraps `text` at `maxWidth` design px and measures the block; no width means one line per paragraph. */
+/**
+ * Measures `text` at its own size. With a `maxWidth` in design px it wraps there; without, each paragraph is
+ * one line. Nothing is ever squeezed: a line too wide for its box is scaled down in both directions alike
+ * (layout.ts fitText), so the letterforms stay the ones the font drew.
+ */
 export function measureTextBlock(text: string, style: SpatialTextStyle, family: string, maxWidth?: number): TextBlock {
   const font = fontShorthand(style, family);
-  const lines = wrapLines(text, (line) => measureCanvasText(font, line), maxWidth ?? Number.POSITIVE_INFINITY);
+  const lines = maxWidth === undefined ? text.split("\n") : wrapLines(text, (line) => measureCanvasText(font, line), maxWidth);
   const width = Math.max(0, ...lines.map((line) => measureCanvasText(font, line)));
   return { lines, width, height: lineHeightPx(style) * lines.length };
 }

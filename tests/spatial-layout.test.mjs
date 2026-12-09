@@ -2,7 +2,19 @@
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitScale, inset, layoutColumn, layoutRow } from "../src/spatial/layout.ts";
+import { readFileSync } from "node:fs";
+import {
+  fitCard,
+  fitDialMarks,
+  fitDialRows,
+  fitText,
+  inset,
+  layoutCard,
+  layoutColumn,
+  layoutRow,
+  scaleRows,
+  squashBox,
+} from "../src/spatial/layout.ts";
 
 test("layoutRow places fixed items from the left and splits what is left between fill items", () => {
   const boxes = layoutRow(
@@ -63,15 +75,226 @@ test("fill items collapse to nothing rather than go negative when the line overf
   ]);
 });
 
-test("inset and fitScale", () => {
+test("inset", () => {
   assert.deepEqual(inset({ x: 10, y: 10, width: 100, height: 60 }, 10), { x: 20, y: 20, width: 80, height: 40 });
   assert.deepEqual(inset({ x: 0, y: 0, width: 10, height: 10 }, 20), { x: 20, y: 20, width: 0, height: 0 });
-  const inside = [{ x: 0, y: 0, width: 100, height: 50 }];
-  assert.equal(fitScale(inside, { width: 200, height: 100 }), 1, "never scales up");
-  const outside = [
-    { x: 0, y: 0, width: 300, height: 50 },
-    { x: 0, y: 50, width: 100, height: 100 },
+});
+
+/* ------------------------------------------------------------------ cards */
+
+// A measure that stands in for canvas text: 7 px a character and the line box of each role.
+const measure = (text, role) => ({ width: text.length * 7, height: role === "title" ? 26 : 20 });
+const METRICS = { measure, padding: 20, headerGap: 4, gap: 16, rowGap: 4, labelGap: 12, statsPadding: { x: 12, y: 8 }, divider: 2, reserve: 0 };
+const PUMP = {
+  title: "Pump station",
+  subtitle: "Line A · intake",
+  rows: [
+    { label: "Pressure", value: "6.4 bar" },
+    { label: "Flow", value: "112 L/min" },
+    { label: "Temperature", value: "71 °C" },
+  ],
+};
+const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
+
+test("layoutCard stacks a title, a description, a divider and one block of rows at the card's kit sizes", () => {
+  const layout = layoutCard(245, PUMP, METRICS);
+  assert.deepEqual(layout.title, { x: 20, y: 20, width: 84, height: 26 });
+  // 4px under the title (.cz-card header gap), as wide as the text
+  assert.deepEqual(layout.subtitle, { x: 20, y: 50, width: 105, height: 20 });
+  // 16px under the description, 2px thick, across the content (.cz-card gap, .cz-separator)
+  assert.deepEqual(layout.divider, { x: 20, y: 86, width: 205, height: 2 });
+  // 16px under the divider; 8px above and below the rows, 4px between them (.cz-iteminfo__stats)
+  assert.deepEqual(layout.stats, { x: 20, y: 104, width: 205, height: 84 });
+  assert.deepEqual(layout.rows, [
+    { label: { x: 32, y: 112, width: 56, height: 20 }, value: { x: 164, y: 112, width: 49, height: 20 } },
+    { label: { x: 32, y: 136, width: 28, height: 20 }, value: { x: 150, y: 136, width: 63, height: 20 } },
+    { label: { x: 32, y: 160, width: 77, height: 20 }, value: { x: 178, y: 160, width: 35, height: 20 } },
+  ]);
+  assert.deepEqual(layout.content, { x: 20, y: 20, width: 205, height: 168 });
+  // Every text keeps the width it measures to: nothing is squeezed, and each is told how far it may run.
+  assert.deepEqual(layout.rooms, {
+    title: 205,
+    subtitle: 205,
+    // from the label to a row's gap before its value: 213 - value - 12 - 32
+    labels: [120, 106, 134],
+  });
+});
+
+test("fitText keeps a line that fits and shrinks a long one in both directions alike", () => {
+  assert.equal(fitText({ width: 60, height: 20 }, { width: 100, height: 40 }), 1, "text is never stretched");
+  assert.equal(fitText({ width: 120, height: 20 }, { width: 100, height: 40 }), 100 / 120, "too wide: both sides take the same share");
+  assert.equal(fitText({ width: 60, height: 30 }, { width: 100, height: 24 }), 0.8, "the tighter of the two limits wins");
+  assert.equal(fitText({ width: 60, height: 20 }, { width: 0, height: 40 }), 0, "no room at all");
+  assert.equal(fitText({ width: 0, height: 0 }, { width: 0, height: 0 }), 1, "nothing to fit");
+});
+
+test("layoutCard without rows has no divider, texts keep their natural width inside rooms that keep them apart, a close control reserves the corner", () => {
+  assert.deepEqual(layoutCard(245, { title: "Silent", rows: [] }, METRICS).divider, null);
+  assert.deepEqual(layoutCard(245, { title: "Silent", rows: [] }, METRICS).stats, null);
+  assert.deepEqual(layoutCard(245, { title: "Silent", rows: [] }, METRICS).rooms.labels, []);
+
+  const crowded = layoutCard(245, { title: "Silent", rows: [{ label: "A very long metric label indeed", value: "1" }] }, METRICS);
+  // the label keeps its natural width; the room leaves the value its width and the row's gap before it
+  assert.equal(crowded.rows[0].label.width, 31 * 7);
+  assert.deepEqual(crowded.rooms.labels, [213 - 7 - 12 - 32]);
+  assert.equal(crowded.rows[0].value.x, 213 - 7);
+  // drawn inside that room it shrinks evenly and so ends before the value
+  const share = fitText(crowded.rows[0].label, { width: crowded.rooms.labels[0], height: 20 });
+  assert.equal(share, (213 - 7 - 12 - 32) / (31 * 7));
+  assert.equal(share, (213 - 7 - 32) / (31 * 7) - 12 / (31 * 7));
+
+  // An icon-sm control is 44 wide; set in the corner of the content it reaches from the title into the description.
+  const long = "A title long enough to run under the close control";
+  const closable = layoutCard(
+    245,
+    { title: long, subtitle: "And a description long enough to run under it too", rows: [] },
+    { ...METRICS, reserve: 44 },
+  );
+  assert.equal(closable.title.width, long.length * 7, "the title keeps its natural width");
+  // a header text may run up to a card gap short of the control
+  assert.equal(closable.rooms.title, 205 - 44 - 16);
+  assert.equal(closable.rooms.subtitle, 205 - 44 - 16);
+  const short = layoutCard(245, { title: "Silent", subtitle: "Short", rows: [] }, { ...METRICS, reserve: 44 });
+  assert.equal(short.subtitle.width, 5 * 7, "a short description keeps its own width");
+  assert.equal(fitText(short.subtitle, { width: short.rooms.subtitle, height: 20 }), 1, "and is not scaled");
+  assert.equal(fitText(closable.title, { width: closable.rooms.title, height: 26 }), (205 - 44 - 16) / (long.length * 7));
+});
+
+test("fitCard shrinks the content to the height left above a footer and leaves the width alone", () => {
+  const layout = layoutCard(245, PUMP, METRICS);
+  // the default 0.92 x 0.72 panel is 245 x 192 design px; a footer of a control-md row and a card gap is 64
+  const fit = fitCard(layout, 192, 20, 64);
+  near(fit.scale, 88 / 168);
+  assert.equal(fit.top, 20);
+  assert.equal(fit.settle, 0);
+  assert.equal(fit.settleFrom, 86);
+
+  assert.deepEqual(squashBox(layout.title, fit), { x: 20, y: 20, width: 84, height: 26 * (88 / 168) });
+  const stats = squashBox(layout.stats, fit);
+  assert.equal(stats.width, 205, "the block keeps the width of the face");
+  near(stats.y, 20 + 84 * (88 / 168));
+  // the block ends exactly where the footer begins: 192 - 20 - 64
+  near(stats.y + stats.height, 108);
+});
+
+test("fitCard keeps kit sizes when the content fits and shares spare height above and below the rows", () => {
+  const layout = layoutCard(245, PUMP, METRICS);
+  const fit = fitCard(layout, 240, 20);
+  assert.equal(fit.scale, 1);
+  assert.equal(fit.settle, 16, "(240 - 40 - 168) / 2");
+  assert.equal(squashBox(layout.title, fit).y, 20, "the header stays at the top");
+  assert.equal(squashBox(layout.divider, fit).y, 86 + 16);
+  assert.equal(squashBox(layout.stats, fit).y, 104 + 16);
+  assert.equal(fitCard(layoutCard(245, { title: "Silent", rows: [] }, METRICS), 240, 20).settle, 0, "nothing to settle without rows");
+});
+
+test("fitCard gives a face too short for its padding and footer nothing rather than a negative scale", () => {
+  const layout = layoutCard(245, PUMP, METRICS);
+  assert.equal(fitCard(layout, 60, 20, 64).scale, 0);
+});
+
+test("scaleRows shrinks every row with the content but keeps the value at its distance from the right edge", () => {
+  const layout = layoutCard(245, PUMP, METRICS);
+  assert.deepEqual(scaleRows(layout, 1), [
+    { label: { x: 12, y: 8, width: 56, height: 20 }, value: { x: 144, y: 8, width: 49, height: 20 } },
+    { label: { x: 12, y: 32, width: 28, height: 20 }, value: { x: 130, y: 32, width: 63, height: 20 } },
+    { label: { x: 12, y: 56, width: 77, height: 20 }, value: { x: 158, y: 56, width: 35, height: 20 } },
+  ]);
+  const half = scaleRows(layout, 0.5)[0];
+  assert.deepEqual(half.label, { x: 6, y: 4, width: 28, height: 10 });
+  assert.equal(half.value.x, 205 - 6 - 49 * 0.5);
+  assert.equal(half.value.x + half.value.width, 199, "the value ends 6px (half of 12px) in from the 205px block");
+  assert.deepEqual(scaleRows(layoutCard(245, { title: "Silent", rows: [] }, METRICS), 0.5), []);
+});
+
+/* ------------------------------------------------------------------ dials */
+
+test("fitDialMarks keeps marks that clear their radius, shrinks a mark that would cross it, and separates neighbours", () => {
+  const centre = { x: 50, y: 50 };
+  assert.equal(fitDialMarks([{ at: { x: 50, y: 30 }, width: 20, height: 10 }], { centre, radius: 40 }), 1);
+  // farthest corner: hypot(10s, 20 + 5s) must stay inside 25
+  assert.equal(fitDialMarks([{ at: { x: 50, y: 30 }, width: 20, height: 10 }], { centre, radius: 25 }), 0.76);
+  // a mark centred outside its radius has no clear size at all
+  assert.equal(fitDialMarks([{ at: { x: 50, y: 20 }, width: 20, height: 10 }], { centre, radius: 25 }), 0.01);
+  const neighbours = [
+    { at: { x: 40, y: 50 }, width: 20, height: 10 },
+    { at: { x: 60, y: 50 }, width: 20, height: 10 },
   ];
-  assert.ok(Math.abs(fitScale(outside, { width: 200, height: 100 }) - 2 / 3) < 1e-12);
-  assert.equal(fitScale([], { width: 200, height: 100 }), 1);
+  assert.equal(fitDialMarks(neighbours, { centre, radius: 40 }), 1, "touching edges do not overlap");
+  assert.equal(fitDialMarks(neighbours, { centre, radius: 40, margin: 2 }), 0.9);
+  assert.equal(fitDialMarks([], { centre, radius: 40 }), 1);
+});
+
+test("fitDialRows keeps rows that fit, shrinks them to their radius, to the gap beside obstacles, and under them", () => {
+  const centre = { x: 50, y: 50 };
+  assert.equal(fitDialRows([{ width: 10, height: 10 }], { centre, radius: 80, top: 10, gap: 2, obstacles: [] }), 1);
+  // farthest corner: hypot(40s, 10 + 10s) inside sqrt(1998.1): 0.99 fits, 1 does not
+  assert.equal(fitDialRows([{ width: 80, height: 10 }], { centre, radius: Math.sqrt(1998.1), top: 10, gap: 2, obstacles: [] }), 0.99);
+
+  // two marks 12px apart beside the first row: it may use the gap, the second row passes below the marks
+  const beside = [
+    { x: 36, y: 52, width: 8, height: 8 },
+    { x: 56, y: 52, width: 8, height: 8 },
+  ];
+  assert.equal(fitDialRows([{ width: 20, height: 10 }, { width: 30, height: 8 }], { centre, radius: 80, top: 6, gap: 2, obstacles: beside }), 0.6);
+
+  // taller marks: a wide second row cannot pass beside them at any useful size, so both rows go under them
+  const tall = [
+    { x: 36, y: 52, width: 8, height: 14 },
+    { x: 56, y: 52, width: 8, height: 14 },
+  ];
+  // and the rim stops them at 0.90: the second row's corners reach hypot(20s, 6 + 20s) = 30 there, past 30.1 at 0.91
+  assert.equal(fitDialRows([{ width: 8, height: 10 }, { width: 40, height: 8 }], { centre, radius: 30.1, top: 6, gap: 2, obstacles: tall }), 0.9);
+  assert.equal(fitDialRows([], { centre, radius: 80, top: 6, gap: 2, obstacles: [] }), 1);
+});
+
+/* ------------------------------------------------------------------ the 2D rules the layouts mirror */
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("the panel, label and button layouts stay in step with the 2D rules they take their sizes from", () => {
+  const css = read("../src/styles/components.css");
+  const expects = [
+    // the card: its padding and the gap between the header, the separator and the rows
+    ".cz-card {\n    display: flex;\n    flex-direction: column;\n    gap: var(--cz-space-4);\n    padding: var(--cz-space-5);",
+    // the block of rows
+    ".cz-iteminfo__stats { display: grid; gap: 4px; margin: 0; padding: var(--cz-space-2) var(--cz-space-3); border-radius: var(--cz-radius-md); background: var(--cz-surface-sunken); }",
+    ".cz-iteminfo__stat { display: flex; justify-content: space-between; gap: var(--cz-space-3); }",
+    // the header divider
+    ".cz-separator[data-orientation=\"horizontal\"] { width: 100%; height: 2px; }",
+    // the close control of a dialog and its icon-sm size
+    ".cz-dialog__close { position: absolute; top: 10px; right: 10px; }",
+    ".cz-button--icon.cz-button--sm { width: var(--cz-size-touch); min-height: var(--cz-size-touch); }",
+    // the status pill a label mirrors: 4px by 12px inside, 8px between the lamp and its label, a 12px lamp
+    ".cz-status--pill {\n    padding: 4px var(--cz-space-3);",
+    "gap: var(--cz-space-2);\n    font-size: var(--cz-font-size-sm);\n    line-height: 1.25;",
+    "width: 12px;\n    height: 12px;\n    flex-shrink: 0;\n    border: 2px solid var(--cz-outline);",
+    // selection and keyboard focus: a 3px --cz-ring band, flush or 3px out
+    ".cz-status[data-selected=\"true\"] { box-shadow: 0 0 0 3px var(--cz-ring); }",
+    ".cz-button[data-force=\"focus\"] { outline: 3px solid var(--cz-ring); outline-offset: 3px; }",
+    // the button: its gap, its padding and its pending ring
+    "gap: var(--cz-space-2);\n    min-height: var(--cz-size-control-md);",
+    "padding: 0 var(--cz-space-5);",
+    ".cz-spinner { display: inline-block; flex-shrink: 0; width: 1.1em; height: 1.1em; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cz-spin 0.8s linear infinite; }",
+  ];
+  for (const text of expects) assert.ok(css.includes(text), `components.css no longer contains: ${text}`);
+  assert.ok(read("../src/components/ui/dialog.tsx").includes("<Button variant=\"outline\" size=\"icon-sm\" className=\"cz-dialog__close\""), "the dialog close is an outline icon-sm button");
+  assert.ok(read("../src/components/ui/card.tsx").includes("gap-1"), "a card header sets its title 4px above its description");
+});
+
+test("a control in the corner of the header fits above the divider, with or without a description", () => {
+  const rows = [{ label: "One", value: "1" }];
+  // A lone title is 26px tall: too short for a 44px control, so the divider moves down to make room.
+  const bare = layoutCard(245, { title: "Silent", rows }, METRICS);
+  assert.equal(bare.divider.y, 46 + 16);
+  const closable = layoutCard(245, { title: "Silent", rows }, { ...METRICS, reserve: 44 });
+  assert.equal(closable.title.y, 20, "the title stays at the top");
+  assert.equal(closable.divider.y, 20 + 44 + 16);
+  assert.equal(closable.stats.y, 20 + 44 + 16 + 2 + 16);
+
+  // With a description the header is already 50px tall, and the control (scaled with the content) is 44 x scale.
+  const described = layoutCard(245, PUMP, { ...METRICS, reserve: 44 });
+  assert.equal(described.divider.y, 86, "unchanged: the header is taller than the control");
+  const fit = fitCard(described, 192, 20, 64);
+  assert.ok((86 - 20) * fit.scale >= 44 * fit.scale, "the scaled control ends above the scaled divider");
 });

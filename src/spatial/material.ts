@@ -137,8 +137,8 @@ export function adjustColor(color: string, brightness = 1, saturate = 1): string
 
 /** ------------------------------------------------------------------ tones */
 
-/** What a surface is cut from. Five are the button variants; "surface" is the default face. */
-export type SpatialTone = "surface" | "primary" | "secondary" | "success" | "reward" | "danger";
+/** What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well (.cz-input). */
+export type SpatialTone = "surface" | "sunken" | "primary" | "secondary" | "success" | "reward" | "danger";
 
 /** Status colours: label dots, selected rings, gauge zones. */
 export type SpatialAccent = "surface" | "primary" | "reward" | "success" | "danger" | "info";
@@ -155,6 +155,8 @@ function toneColours(colors: CozySpatialColors, tone: SpatialTone) {
       return { face: colors.reward, wall: colors.rewardWall, fg: colors.rewardText };
     case "danger":
       return { face: colors.danger, wall: colors.dangerWall, fg: colors.dangerText };
+    case "sunken":
+      return { face: colors.surfaceSunken, wall: colors.surfaceWall, fg: colors.text };
     default:
       return { face: colors.surface, wall: colors.surfaceWall, fg: colors.text };
   }
@@ -316,7 +318,7 @@ export function resolveSpatialSkin(
     ...toneColours(colors, tone),
     border: colors.outline,
     dashed: false,
-    glint: true,
+    glint: tone !== "sunken",
     glow:
       tone === "primary" ? colors.primary
       : tone === "success" ? colors.successBright
@@ -334,7 +336,8 @@ export function resolveSpatialSkin(
 
 /** ------------------------------------------------------------------ Liquid Glass */
 
-export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface";
+/** "track" is a sunken glass well: the trays of segmented controls and tab lists. */
+export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface" | "track";
 
 export type SpatialGlassSwatch = {
   /** Tint colour for 3D MeshPhysicalMaterial. */
@@ -374,7 +377,19 @@ const GLASS_KEEP = {
   destructive: "tint",
   reward: "tintSoft",
   secondary: "tintSoft",
+  track: "track",
 } as const;
+
+/** The glass variant each tone is cut as; a new tone has to say which. */
+const GLASS_VARIANT: Record<SpatialTone, SpatialGlassVariant> = {
+  surface: "surface",
+  sunken: "track",
+  primary: "primary",
+  secondary: "secondary",
+  success: "success",
+  reward: "reward",
+  danger: "destructive",
+};
 
 /** The face of one Liquid Glass variant, before the rim and the mesh body. */
 export function spatialGlassFill(
@@ -383,7 +398,7 @@ export function spatialGlassFill(
   tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
 ): SpatialGlassFill {
   const g = tokens.glass;
-  const { face, fg } = toneColours(colors, variant === "destructive" ? "danger" : variant);
+  const { face, fg } = variant === "track" ? { face: colors.surfaceSunken, fg: colors.text } : toneColours(colors, variant === "destructive" ? "danger" : variant);
   // Prominent glass is deepened toward --cz-text first, so its light label stays AA (glass.css, --cz-glass-deepen).
   const tintHex = GLASS_KEEP[variant] === "tint" ? mixHexColors(face, colors.text, g.deepen) : face;
   return { tintHex, alpha: colors.reducedTransparency ? 1 : g[GLASS_KEEP[variant]], fg };
@@ -408,7 +423,7 @@ export function computeSpatialGlassSwatch(
     fg: fill.fg,
     rimRgba: dark ? "rgba(255, 255, 255, 0.56)" : "rgba(255, 255, 255, 0.88)",
     hairlineRgba: dark ? "rgba(255, 255, 255, 0.22)" : colorWithAlpha(colors.outline, 0.22),
-    meshOpacity: fill.alpha === 1 ? 1 : GLASS_MESH_OPACITY[body === "board" ? "board" : body === "tint" ? "prominent" : "soft"],
+    meshOpacity: fill.alpha === 1 ? 1 : GLASS_MESH_OPACITY[body === "tint" ? "prominent" : body === "tintSoft" ? "soft" : "board"],
   };
 }
 
@@ -450,7 +465,7 @@ export function resolveSpatialSurface(
 ): SpatialSurfaceLook {
   // A disabled control is never glass, as in 2D: the glass rules exclude :disabled, it keeps the dashed plastic look.
   if (colors.isGlass && state !== "disabled") {
-    const variant: SpatialGlassVariant = tone === "danger" ? "destructive" : tone;
+    const variant = GLASS_VARIANT[tone];
     const fill = spatialGlassFill(colors, variant, tokens);
     const swatch = computeSpatialGlassSwatch(colors, variant, tokens);
     return {

@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   slug: "spatial-label",
   title: "Spatial Label",
   file: "spatial-label",
-  extraFiles: ["spatial/material.ts", "spatial/theme.ts"],
+  extraFiles: ["spatial/control-state.ts", "spatial/material.ts", "spatial/theme.ts", "spatial/input.tsx", "spatial/xr.tsx", "spatial/geometry.ts", "spatial/layout.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts"],
   dependencies: ["three", "@react-three/fiber"],
   description:
     "High-DPI 3D Cozy anchor pill pinned to objects in WebGL, VR and AR scenes. Supports camera billboarding or fixed orientation, deterministic occlusion rules (hide, fade or depth) when geometry blocks the view, status tones and click selection.",
@@ -45,12 +45,14 @@ import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
     { name: "facing", type: '"camera" | "fixed"', default: '"camera"', description: "Billboard toward the active camera or stay locked to rotation." },
     { name: "occlusion", type: '"depth" | "hide" | "fade"', default: '"hide"', description: "Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity." },
     { name: "tone", type: '"surface" | "primary" | "reward" | "success" | "danger" | "info"', default: '"surface"', description: "Status dot and selected border accent tone from the active Cozy palette." },
-    { name: "selected", type: "boolean", default: "false", description: "Emphasises the pill outline with the tone accent colour." },
+    { name: "selected", type: "boolean", default: "false", description: "Wears the 3px --cz-ring selection band of .cz-status[data-selected]." },
     { name: "width / height", type: "number", default: "0.54 / auto", description: "Physical pill size in scene units (height auto-sizes for subtitle)." },
     { name: "onSelect", type: "() => void", default: "", description: "Called when the user clicks or taps the 3D label." },
   ],
   notes: [
     "Set `userData={{ spatialOccluder: true }}` on machine housings or walls so `occlusion=\"hide\"` and `occlusion=\"fade\"` raycast cleanly against them.",
     "Colors read from `--cz-*` CSS variables and update automatically across all five Cozy palettes including Lantern dark.",
+    "The pill follows the 2D `StatusIndicator` (`.cz-status`): a 12px jewel lamp in an outline ring, 8px before its label, set in the type of `.cz-status__label`. A selected label wears the same 3px `--cz-ring` band as `.cz-status[data-selected]`.",
+    "The text is the kit's font at `.cz-status__label` size and never wraps or squeezes. A line too wide for the pill, or a pair of lines too tall, shrinks in both directions alike.",
   ],
 };
