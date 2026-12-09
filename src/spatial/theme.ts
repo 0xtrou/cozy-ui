@@ -1,5 +1,4 @@
 import * as React from "react";
-import * as THREE from "three";
 import {
   prefersReducedTransparency,
   resolveSpatialMaterial,
@@ -8,6 +7,9 @@ import {
   type CozySpatialMaterial,
   type CozySpatialScheme,
 } from "./material";
+import { SPATIAL_DEFAULT_PALETTE, SPATIAL_DEFAULT_SCHEME, SPATIAL_PALETTE_ROLES, SPATIAL_TOKEN_DEFAULTS, type SpatialPalette } from "./tokens";
+import { pxToMeters, readSpatialTokens } from "./units";
+import type { SpatialTokens } from "./tokens";
 
 // Material types, resolution and Liquid Glass colour math live in ./material (dependency-free, unit-tested without node_modules).
 export {
@@ -26,20 +28,29 @@ export type {
   SpatialGlassVariant,
   SpatialGlassSwatch,
 } from "./material";
+// Shape and canvas helpers moved to ./geometry and ./paint; still exported from here.
+export { createRoundedRectShape } from "./geometry";
+export { drawRoundedRect, makeCanvasTexture } from "./paint";
+export type { SpatialPalette, SpatialTokens };
 
 /** Optional scoped material provided by SpatialProvider (from prop or nearest [data-material] DOM ancestor). */
 export const SpatialMaterialContext = React.createContext<CozySpatialMaterial | undefined>(undefined);
+
+/**
+ * Design px -> metres multiplier provided by SpatialProvider: 1 by default (48 design px = 0.18 m). A dense
+ * panel sets a smaller scale to fit more kit-sized content in the same space.
+ */
+export const SpatialScaleContext = React.createContext(1);
 
 function readCssColor(style: CSSStyleDeclaration, name: string, fallback: string): string {
   const v = style.getPropertyValue(name).trim();
   return v || fallback;
 }
 
-function readDomMaterial(el?: Element | null): string | null {
-  if (typeof document === "undefined") return null;
+function readDomMaterial(el?: Element | null): CozySpatialMaterial {
+  if (typeof document === "undefined") return "plastic";
   const scoped = el?.closest?.("[data-material]");
-  if (scoped) return scoped.getAttribute("data-material");
-  return document.documentElement.getAttribute("data-material");
+  return (scoped ?? document.documentElement).getAttribute("data-material") === "glass" ? "glass" : "plastic";
 }
 
 function readScheme(style: CSSStyleDeclaration): CozySpatialScheme {
@@ -52,141 +63,146 @@ function readScheme(style: CSSStyleDeclaration): CozySpatialScheme {
   return "light";
 }
 
+const kebabCase = (role: string) => role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/** The half of the theme every control in a scene shares: the palette, the scheme and the default material. */
+export type SpatialPaletteState = SpatialPalette & {
+  scheme: CozySpatialScheme;
+  reducedTransparency: boolean;
+  /** data-material on <html>: what a control uses when neither a prop nor a provider says otherwise. */
+  domMaterial: CozySpatialMaterial;
+};
+
+export type SpatialThemeState = { palette: SpatialPaletteState; tokens: SpatialTokens };
+
+const SERVER_PALETTE: SpatialPaletteState = {
+  ...SPATIAL_DEFAULT_PALETTE,
+  scheme: SPATIAL_DEFAULT_SCHEME,
+  reducedTransparency: false,
+  domMaterial: "plastic",
+};
+
+function readPaletteFor(el: Element | null): SpatialPaletteState {
+  if (typeof window === "undefined" || typeof document === "undefined") return SERVER_PALETTE;
+  const style = window.getComputedStyle(el ?? document.documentElement);
+  const colors = Object.fromEntries(
+    SPATIAL_PALETTE_ROLES.map((role) => [role, readCssColor(style, `--cz-${kebabCase(role)}`, FALLBACK_COLORS[role])]),
+  ) as SpatialPalette;
+  return { ...colors, scheme: readScheme(style), reducedTransparency: prefersReducedTransparency(), domMaterial: readDomMaterial(el) };
+}
+
+/** Every base token as the active theme defines it, read from <html> or `el`. The tokens.json defaults without a DOM. */
+export function readCozySpatialTokens(el?: Element | null): SpatialTokens {
+  if (typeof window === "undefined" || typeof document === "undefined") return SPATIAL_TOKEN_DEFAULTS;
+  const style = window.getComputedStyle(el ?? document.documentElement);
+  return readSpatialTokens((property) => style.getPropertyValue(property));
+}
+
+function withMaterial(
+  palette: SpatialPaletteState,
+  overrideMaterial?: CozySpatialMaterial,
+  contextMaterial?: CozySpatialMaterial,
+): CozySpatialColors {
+  const resolved = resolveSpatialMaterial({
+    override: overrideMaterial,
+    contextMaterial,
+    domMaterial: palette.domMaterial,
+    reducedTransparency: palette.reducedTransparency,
+  });
+  const { domMaterial, ...colors } = palette;
+  return { ...colors, material: resolved.requested, isGlass: resolved.isGlass };
+}
+
+/** The palette roles, scheme and material as <html> (or `el`) defines them right now. */
 export function readCozySpatialColors(
   el?: Element | null,
   overrideMaterial?: CozySpatialMaterial,
   contextMaterial?: CozySpatialMaterial,
 ): CozySpatialColors {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    const resolved = resolveSpatialMaterial({
-      override: overrideMaterial,
-      contextMaterial,
-      domMaterial: null,
-      reducedTransparency: false,
-    });
-    return {
-      ...FALLBACK_COLORS,
-      material: resolved.requested,
-      isGlass: resolved.isGlass,
-    };
-  }
-  const target = el ?? document.documentElement;
-  const style = window.getComputedStyle(target);
-  const reducedTransparency = prefersReducedTransparency();
-  const resolved = resolveSpatialMaterial({
-    override: overrideMaterial,
-    contextMaterial,
-    domMaterial: readDomMaterial(el),
-    reducedTransparency,
-  });
-  return {
-    page: readCssColor(style, "--cz-page", FALLBACK_COLORS.page),
-    surface: readCssColor(style, "--cz-surface", FALLBACK_COLORS.surface),
-    surfaceTop: readCssColor(style, "--cz-surface-top", FALLBACK_COLORS.surfaceTop),
-    surfaceWall: readCssColor(style, "--cz-surface-wall", FALLBACK_COLORS.surfaceWall),
-    surfaceSunken: readCssColor(style, "--cz-surface-sunken", FALLBACK_COLORS.surfaceSunken),
-    text: readCssColor(style, "--cz-text", FALLBACK_COLORS.text),
-    textMuted: readCssColor(style, "--cz-text-muted", FALLBACK_COLORS.textMuted),
-    outline: readCssColor(style, "--cz-outline", FALLBACK_COLORS.outline),
-    ring: readCssColor(style, "--cz-ring", FALLBACK_COLORS.ring),
-    primary: readCssColor(style, "--cz-primary", FALLBACK_COLORS.primary),
-    primaryWall: readCssColor(style, "--cz-primary-wall", FALLBACK_COLORS.primaryWall),
-    primaryText: readCssColor(style, "--cz-primary-text", FALLBACK_COLORS.primaryText),
-    secondary: readCssColor(style, "--cz-secondary", FALLBACK_COLORS.secondary),
-    secondaryWall: readCssColor(style, "--cz-secondary-wall", FALLBACK_COLORS.secondaryWall),
-    secondaryText: readCssColor(style, "--cz-secondary-text", FALLBACK_COLORS.secondaryText),
-    success: readCssColor(style, "--cz-success", FALLBACK_COLORS.success),
-    successBright: readCssColor(style, "--cz-success-bright", FALLBACK_COLORS.successBright),
-    successWall: readCssColor(style, "--cz-success-wall", FALLBACK_COLORS.successWall),
-    successText: readCssColor(style, "--cz-success-text", FALLBACK_COLORS.successText),
-    reward: readCssColor(style, "--cz-reward", FALLBACK_COLORS.reward),
-    rewardWall: readCssColor(style, "--cz-reward-wall", FALLBACK_COLORS.rewardWall),
-    rewardText: readCssColor(style, "--cz-reward-text", FALLBACK_COLORS.rewardText),
-    danger: readCssColor(style, "--cz-danger", FALLBACK_COLORS.danger),
-    dangerWall: readCssColor(style, "--cz-danger-wall", FALLBACK_COLORS.dangerWall),
-    dangerText: readCssColor(style, "--cz-danger-text", FALLBACK_COLORS.dangerText),
-    info: readCssColor(style, "--cz-info", FALLBACK_COLORS.info),
-    infoText: readCssColor(style, "--cz-info-text", FALLBACK_COLORS.infoText),
-    material: resolved.requested,
-    scheme: readScheme(style),
-    reducedTransparency,
-    isGlass: resolved.isGlass,
-  };
+  return withMaterial(readPaletteFor(el ?? null), overrideMaterial, contextMaterial);
 }
 
-/** Reactive hook that keeps 3D Cozy Spatial meshes synchronized with the active --cz-* palette and Liquid Glass material. */
-export function useCozySpatialColors(overrideMaterial?: CozySpatialMaterial): CozySpatialColors {
-  const contextMaterial = React.useContext(SpatialMaterialContext);
-  const [colors, setColors] = React.useState<CozySpatialColors>(() =>
-    readCozySpatialColors(undefined, overrideMaterial, contextMaterial),
-  );
+let theme: SpatialThemeState | null = null;
+const subscribers = new Set<() => void>();
+let stopObserving: (() => void) | null = null;
 
-  React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    const sync = () => setColors(readCozySpatialColors(undefined, overrideMaterial, contextMaterial));
-    sync();
-    const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-palette", "data-theme", "data-material", "class"],
-    });
-    const mqls = typeof window !== "undefined" && window.matchMedia
+const readTheme = (): SpatialThemeState => ({ palette: readPaletteFor(null), tokens: readCozySpatialTokens() });
+const getTheme = () => (theme ??= readTheme());
+
+function refresh() {
+  theme = readTheme();
+  for (const subscriber of subscribers) subscriber();
+}
+
+function observe() {
+  if (typeof document === "undefined") return () => {};
+  const obs = new MutationObserver(refresh);
+  obs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-palette", "data-theme", "data-material", "style", "class"],
+  });
+  const mqls =
+    typeof window !== "undefined" && window.matchMedia
       ? [
           window.matchMedia("(prefers-color-scheme: dark)"),
           window.matchMedia("(prefers-reduced-transparency: reduce)"),
           window.matchMedia("(prefers-contrast: more)"),
         ]
       : [];
-    for (const m of mqls) m.addEventListener("change", sync);
-    return () => {
-      obs.disconnect();
-      for (const m of mqls) m.removeEventListener("change", sync);
-    };
-  }, [overrideMaterial, contextMaterial]);
-
-  return colors;
+  for (const m of mqls) m.addEventListener("change", refresh);
+  return () => {
+    obs.disconnect();
+    for (const m of mqls) m.removeEventListener("change", refresh);
+  };
 }
 
-/** Builds a rounded rectangle THREE.Shape centered at (0, 0) for Cozy extruded bevels. */
-export function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
-  const r = Math.min(radius, width / 2, height / 2);
-  const hw = width / 2;
-  const hh = height / 2;
-  const shape = new THREE.Shape();
-  shape.moveTo(-hw + r, -hh);
-  shape.lineTo(hw - r, -hh);
-  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
-  shape.lineTo(hw, hh - r);
-  shape.quadraticCurveTo(hw, hh, hw - r, hh);
-  shape.lineTo(-hw + r, hh);
-  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
-  shape.lineTo(-hw, -hh + r);
-  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-  return shape;
+/**
+ * Re-reads the theme once per change for every subscriber: one observer and three media queries for a whole
+ * scene, however many controls it holds. Returns the unsubscribe function.
+ */
+export function subscribeSpatialTheme(subscriber: () => void): () => void {
+  subscribers.add(subscriber);
+  stopObserving ??= observe();
+  return () => {
+    subscribers.delete(subscriber);
+    if (subscribers.size === 0) {
+      stopObserving?.();
+      stopObserving = null;
+      theme = null;
+    }
+  };
 }
 
-export function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
+/** Reactive hook that keeps 3D Cozy Spatial meshes synchronized with the active --cz-* palette and Liquid Glass material. */
+export function useCozySpatialColors(overrideMaterial?: CozySpatialMaterial): CozySpatialColors {
+  const contextMaterial = React.useContext(SpatialMaterialContext);
+  const palette = React.useSyncExternalStore(subscribeSpatialTheme, () => getTheme().palette, () => SERVER_PALETTE);
+  return React.useMemo(() => withMaterial(palette, overrideMaterial, contextMaterial), [palette, overrideMaterial, contextMaterial]);
 }
 
-export function makeCanvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
+/** Reactive hook for every base token as the active theme defines it. */
+export function useCozySpatialTokens(): SpatialTokens {
+  return React.useSyncExternalStore(subscribeSpatialTheme, () => getTheme().tokens, () => SPATIAL_TOKEN_DEFAULTS);
+}
+
+/** The design px -> metres scale in effect, from the nearest SpatialProvider. */
+export function useSpatialScale(): number {
+  return React.useContext(SpatialScaleContext);
+}
+
+export type SpatialTheme = {
+  colors: CozySpatialColors;
+  tokens: SpatialTokens;
+  scale: number;
+  /** Design px -> metres, at the scale in effect. */
+  px: (px: number) => number;
+};
+
+/** One subscription for everything a surface paints with: the palette, the tokens and the scale. */
+export function useCozySpatialTheme(overrideMaterial?: CozySpatialMaterial): SpatialTheme {
+  const colors = useCozySpatialColors(overrideMaterial);
+  const tokens = useCozySpatialTokens();
+  const scale = useSpatialScale();
+  const px = React.useCallback((value: number) => pxToMeters(value, scale), [scale]);
+  return React.useMemo(() => ({ colors, tokens, scale, px }), [colors, tokens, scale, px]);
 }

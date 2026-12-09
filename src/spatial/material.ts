@@ -1,37 +1,21 @@
-// Liquid Glass material resolution and colour math for Cozy Spatial.
-// Dependency-free on purpose: .github/workflows/pr.yml runs `node --test tests/*.test.mjs` without node_modules.
+// Materials for Cozy Spatial: palette roles, tactile plastic skins and Liquid Glass recipes.
+// Every number comes from src/tokens/tokens.json through ./tokens, the same source as the 2D stylesheets.
+// Dependency-free (only ./tokens): the PR workflow runs the tests without node_modules.
+import {
+  SPATIAL_DEFAULT_PALETTE,
+  SPATIAL_DEFAULT_SCHEME,
+  SPATIAL_TOKEN_DEFAULTS,
+  type SpatialPalette,
+  type SpatialScheme,
+  type SpatialTokens,
+} from "./tokens";
 
 export type CozySpatialMaterial = "plastic" | "glass";
-export type CozySpatialScheme = "light" | "dark";
+/** Kept for the public API: the scheme of the active palette. */
+export type CozySpatialScheme = SpatialScheme;
 
-export type CozySpatialColors = {
-  page: string;
-  surface: string;
-  surfaceTop: string;
-  surfaceWall: string;
-  surfaceSunken: string;
-  text: string;
-  textMuted: string;
-  outline: string;
-  ring: string;
-  primary: string;
-  primaryWall: string;
-  primaryText: string;
-  secondary: string;
-  secondaryWall: string;
-  secondaryText: string;
-  success: string;
-  successBright: string;
-  successWall: string;
-  successText: string;
-  reward: string;
-  rewardWall: string;
-  rewardText: string;
-  danger: string;
-  dangerWall: string;
-  dangerText: string;
-  info: string;
-  infoText: string;
+/** Every palette role from tokens.json plus the resolved material. */
+export type CozySpatialColors = SpatialPalette & {
   /** Requested material from prop / SpatialProvider / nearest [data-material] attribute. */
   material: CozySpatialMaterial;
   /** Active light or dark palette scheme. */
@@ -42,37 +26,11 @@ export type CozySpatialColors = {
   isGlass: boolean;
 };
 
-/** Palette used before the --cz-* CSS variables are readable (SSR, no DOM). */
+/** The default palette from tokens.json, used before the --cz-* variables are readable (SSR, no DOM). */
 export const SPATIAL_FALLBACK_COLORS: CozySpatialColors = {
-  page: "#F6EDD9",
-  surface: "#FFFDF6",
-  surfaceTop: "#FFFFFF",
-  surfaceWall: "#D7C5A5",
-  surfaceSunken: "#EDE1C8",
-  text: "#3B2618",
-  textMuted: "#6F5844",
-  outline: "#3B2618",
-  ring: "#F0A830",
-  primary: "#C65A3A",
-  primaryWall: "#8B361F",
-  primaryText: "#FFFDF6",
-  secondary: "#E7D5B4",
-  secondaryWall: "#BCA47D",
-  secondaryText: "#3B2618",
-  success: "#4F7330",
-  successBright: "#7EB245",
-  successWall: "#324D1B",
-  successText: "#FFFDF6",
-  reward: "#E2A93A",
-  rewardWall: "#A87419",
-  rewardText: "#3B2618",
-  danger: "#C94A38",
-  dangerWall: "#89281D",
-  dangerText: "#FFFDF6",
-  info: "#2D6A92",
-  infoText: "#FFFDF6",
+  ...SPATIAL_DEFAULT_PALETTE,
   material: "plastic",
-  scheme: "light",
+  scheme: SPATIAL_DEFAULT_SCHEME,
   reducedTransparency: false,
   isGlass: false,
 };
@@ -108,6 +66,8 @@ export function resolveSpatialMaterial(opts: {
     isGlass,
   };
 }
+
+/** ------------------------------------------------------------------ colour math */
 
 export function parseHexRgb(color: string): [number, number, number] | null {
   const s = color.trim();
@@ -154,6 +114,226 @@ export function colorWithAlpha(color: string, alpha: number): string {
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Number(a.toFixed(3))})`;
 }
 
+/** The alpha of an rgba() or `rgb(r g b / a)` colour, null for an opaque one. */
+function parseAlpha(color: string): number | null {
+  const m = color.trim().match(/^rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+\s*(?:,\s*([\d.]+)|\/\s*([\d.]+))\s*\)$/i);
+  return m ? Math.max(0, Math.min(1, Number(m[1] ?? m[2]))) : null;
+}
+
+/**
+ * brightness() and saturate() as the 2D `filter` applies them (CSS filter effects, sRGB). A 3D face cannot
+ * run a CSS filter, so the paint colours go through this instead; 1 and 1 return the colour untouched.
+ */
+export function adjustColor(color: string, brightness = 1, saturate = 1): string {
+  const rgb = parseHexRgb(color);
+  if (!rgb || (brightness === 1 && saturate === 1)) return color;
+  const luma = 0.213 * rgb[0] + 0.715 * rgb[1] + 0.072 * rgb[2];
+  const channel = (c: number) => Math.round(Math.max(0, Math.min(255, (luma + (c - luma) * saturate) * brightness)));
+  const channels = rgb.map(channel);
+  const alpha = parseAlpha(color);
+  if (alpha !== null) return `rgba(${channels.join(", ")}, ${Number(alpha.toFixed(3))})`;
+  return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** ------------------------------------------------------------------ tones */
+
+/** What a surface is cut from. Five are the button variants; "surface" is the default face. */
+export type SpatialTone = "surface" | "primary" | "secondary" | "success" | "reward" | "danger";
+
+/** Status colours: label dots, selected rings, gauge zones. */
+export type SpatialAccent = "surface" | "primary" | "reward" | "success" | "danger" | "info";
+
+function toneColours(colors: CozySpatialColors, tone: SpatialTone) {
+  switch (tone) {
+    case "primary":
+      return { face: colors.primary, wall: colors.primaryWall, fg: colors.primaryText };
+    case "secondary":
+      return { face: colors.secondary, wall: colors.secondaryWall, fg: colors.secondaryText };
+    case "success":
+      return { face: colors.success, wall: colors.successWall, fg: colors.successText };
+    case "reward":
+      return { face: colors.reward, wall: colors.rewardWall, fg: colors.rewardText };
+    case "danger":
+      return { face: colors.danger, wall: colors.dangerWall, fg: colors.dangerText };
+    default:
+      return { face: colors.surface, wall: colors.surfaceWall, fg: colors.text };
+  }
+}
+
+/** The full-strength colour of a status tone ("surface" takes the focus ring colour, as a neutral accent). */
+export function spatialAccent(colors: CozySpatialColors, accent: SpatialAccent): string {
+  switch (accent) {
+    case "primary":
+      return colors.primary;
+    case "reward":
+      return colors.reward;
+    case "success":
+      return colors.successBright;
+    case "danger":
+      return colors.danger;
+    case "info":
+      return colors.info;
+    default:
+      return colors.ring;
+  }
+}
+
+/** WCAG 2.x contrast ratio of two CSS hex/rgb colours. */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return 1;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function relativeLuminance(color: string): number | null {
+  const rgb = parseHexRgb(color);
+  if (!rgb) return null;
+  const linear = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+/** The share of --cz-danger the kit keeps in --cz-danger-ink (components.css). */
+const DANGER_INK_SHARE = 0.78;
+
+/** Text is read on these faces of the kit: the card face and the wells cut into it. */
+const INK_SURFACES = ["surfaceTop", "surface", "surfaceSunken"] as const;
+
+/**
+ * Text colour for a status tone written on a face. As the kit's --cz-danger-ink does, the tone is mixed toward
+ * --cz-text until it reads as text: danger keeps the kit's share, and every other tone takes the most colourful
+ * share that is still WCAG AA (4.5:1) on each card surface. "surface" is --cz-text itself.
+ */
+export function spatialInk(colors: CozySpatialColors, accent: SpatialAccent): string {
+  if (accent === "surface") return colors.text;
+  const full =
+    accent === "danger" ? colors.danger
+    : accent === "reward" ? colors.reward
+    : accent === "success" ? colors.success
+    : accent === "info" ? colors.info
+    : colors.primary;
+  for (let share = accent === "danger" ? DANGER_INK_SHARE : 1; share >= 0; share = Number((share - 0.02).toFixed(2))) {
+    const ink = mixHexColors(full, colors.text, share);
+    if (INK_SURFACES.every((surface) => contrastRatio(ink, colors[surface]) >= 4.5)) return ink;
+  }
+  return colors.text;
+}
+
+/** ------------------------------------------------------------------ state feedback */
+
+/** rest | hover | pressed | disabled | pending, the states the 2D button styles. */
+export type SpatialSurfaceState = "rest" | "hover" | "pressed" | "disabled" | "pending";
+
+/** How one state changes a block: the 2D filter, the squash, and how far it stands off its wall. */
+export type SpatialFeedback = {
+  brightness: number;
+  saturate: number;
+  scaleX: number;
+  scaleY: number;
+  /** Protrusion in design px; null where the material has no wall. */
+  lift: number | null;
+};
+
+/**
+ * The feedback of `state` for `material`, read from the motion/depth/feedback/glass tokens the 2D rules use:
+ * plastic sinks to --cz-depth-press and squashes, glass swells to --cz-glass-press-scale.
+ */
+export function resolveSpatialFeedback(
+  material: CozySpatialMaterial,
+  state: SpatialSurfaceState,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
+): SpatialFeedback {
+  const fb = tokens.feedback;
+  if (material === "glass") {
+    const g = tokens.glass;
+    if (state === "pressed") return { brightness: g.pressBrightness, saturate: g.pressSaturate, scaleX: g.pressScale, scaleY: g.pressScale, lift: null };
+    if (state === "hover") return { brightness: g.hoverBrightness, saturate: g.hoverSaturate, scaleX: 1, scaleY: 1, lift: null };
+    if (state === "pending") return { brightness: 1, saturate: fb.pendingSaturate, scaleX: 1, scaleY: 1, lift: null };
+    return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: null };
+  }
+  if (state === "pressed") {
+    return { brightness: fb.pressBrightness, saturate: 1, scaleX: fb.pressSquashX, scaleY: fb.pressSquashY, lift: tokens.depth.press };
+  }
+  if (state === "hover") {
+    return { brightness: fb.hoverBrightness, saturate: fb.hoverSaturate, scaleX: 1, scaleY: 1, lift: tokens.depth.liftHover };
+  }
+  if (state === "pending") {
+    return { brightness: 1, saturate: fb.pendingSaturate, scaleX: 1, scaleY: 1, lift: Math.max(tokens.depth.press, tokens.depth.lift - fb.pendingDrop) };
+  }
+  if (state === "disabled") return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: tokens.depth.liftSm };
+  return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: tokens.depth.lift };
+}
+
+/** ------------------------------------------------------------------ tactile plastic */
+
+export type SpatialPlasticSkin = {
+  /** Face colour, before the satin dome gradient. */
+  face: string;
+  /** Solid side wall under the face. */
+  wall: string;
+  /** Default label colour on the face. */
+  fg: string;
+  /** Border colour; drawn dashed when `dashed`. */
+  border: string;
+  dashed: boolean;
+  /** Whether the specular glint bar sits on the top left (disabled blocks have none). */
+  glint: boolean;
+  /** Colour of the glow a hovered block casts under itself, null when the tone has none. */
+  glow: string | null;
+  /** Colour of the 1px shadow under a label on tinted blocks, null when there is none. */
+  textShadow: string | null;
+  feedback: SpatialFeedback;
+};
+
+/**
+ * Colours of a tactile plastic block (.cz-button anatomy): face, wall, border, the disabled dashed look and
+ * the feedback of its state. Everything is full strength; a surface applies `feedback` with adjustColor.
+ */
+export function resolveSpatialSkin(
+  colors: CozySpatialColors,
+  tone: SpatialTone,
+  state: SpatialSurfaceState,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
+): SpatialPlasticSkin {
+  const feedback = resolveSpatialFeedback("plastic", state, tokens);
+  if (state === "disabled") {
+    return {
+      face: colors.surfaceSunken,
+      wall: mixHexColors(colors.outline, colors.surfaceSunken, 0.3),
+      fg: colors.textMuted,
+      border: mixHexColors(colors.outline, colors.surfaceSunken, 0.5),
+      dashed: true,
+      glint: false,
+      glow: null,
+      textShadow: null,
+      feedback,
+    };
+  }
+  return {
+    ...toneColours(colors, tone),
+    border: colors.outline,
+    dashed: false,
+    glint: true,
+    glow:
+      tone === "primary" ? colors.primary
+      : tone === "success" ? colors.successBright
+      : tone === "reward" ? colors.reward
+      : tone === "danger" ? colors.danger
+      : null,
+    textShadow:
+      tone === "primary" ? colors.primaryWall
+      : tone === "success" ? colors.successWall
+      : tone === "danger" ? colors.dangerWall
+      : null,
+    feedback,
+  };
+}
+
+/** ------------------------------------------------------------------ Liquid Glass */
+
 export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface";
 
 export type SpatialGlassSwatch = {
@@ -171,54 +351,138 @@ export type SpatialGlassSwatch = {
   meshOpacity: number;
 };
 
-/** Computes WCAG-AA-aligned Liquid Glass colours for 3D Cozy Spatial controls, matching src/styles/glass.css. */
+/**
+ * Mesh body opacity per glass family. A 3D scene has no backdrop to blur, so the body itself carries the
+ * frost; these are rendering parameters with no CSS counterpart.
+ */
+const GLASS_MESH_OPACITY = { prominent: 0.76, soft: 0.66, board: 0.72 } as const;
+
+export type SpatialGlassFill = {
+  /** Tint of the glass before transparency. */
+  tintHex: string;
+  /** Share of the tint the face keeps (--cz-glass-board, -tint or -tint-soft); 1 when transparency is reduced. */
+  alpha: number;
+  /** Label colour, AA over the fill. */
+  fg: string;
+};
+
+/** The --cz-glass-* share each variant is cut with. */
+const GLASS_KEEP = {
+  surface: "board",
+  primary: "tint",
+  success: "tint",
+  destructive: "tint",
+  reward: "tintSoft",
+  secondary: "tintSoft",
+} as const;
+
+/** The face of one Liquid Glass variant, before the rim and the mesh body. */
+export function spatialGlassFill(
+  colors: CozySpatialColors,
+  variant: SpatialGlassVariant,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
+): SpatialGlassFill {
+  const g = tokens.glass;
+  const { face, fg } = toneColours(colors, variant === "destructive" ? "danger" : variant);
+  // Prominent glass is deepened toward --cz-text first, so its light label stays AA (glass.css, --cz-glass-deepen).
+  const tintHex = GLASS_KEEP[variant] === "tint" ? mixHexColors(face, colors.text, g.deepen) : face;
+  return { tintHex, alpha: colors.reducedTransparency ? 1 : g[GLASS_KEEP[variant]], fg };
+}
+
+/**
+ * Liquid Glass colours for 3D controls, matching src/styles/glass.css: boards keep --cz-surface at
+ * --cz-glass-board, prominent actions are deepened toward --cz-text and kept at --cz-glass-tint, reward and
+ * secondary at --cz-glass-tint-soft.
+ */
 export function computeSpatialGlassSwatch(
   colors: CozySpatialColors,
   variant: SpatialGlassVariant,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
 ): SpatialGlassSwatch {
-  const isDark = colors.scheme === "dark";
-  const solid = colors.reducedTransparency;
-  const rimRgba = isDark ? "rgba(255, 255, 255, 0.56)" : "rgba(255, 255, 255, 0.88)";
-  const hairlineRgba = isDark ? "rgba(255, 255, 255, 0.22)" : colorWithAlpha(colors.outline, 0.22);
-
-  if (variant === "surface") {
-    const baseHex = isDark ? mixHexColors(colors.surface, "#0C0A14", 0.78) : colors.surface;
-    const alpha = solid ? 1 : 0.74;
-    return {
-      tintHex: baseHex,
-      fillRgba: colorWithAlpha(baseHex, alpha),
-      fg: colors.text,
-      rimRgba,
-      hairlineRgba,
-      meshOpacity: solid ? 1 : 0.72,
-    };
-  }
-
-  // Prominent light-text actions deepen 30% toward --cz-text first (exact parity with glass.css:54).
-  if (variant === "primary" || variant === "success" || variant === "destructive") {
-    const face = variant === "primary" ? colors.primary : variant === "success" ? colors.success : colors.danger;
-    const fg = variant === "primary" ? colors.primaryText : variant === "success" ? colors.successText : colors.dangerText;
-    const deepened = isDark ? face : mixHexColors(face, colors.text, 0.7);
-    const alpha = solid ? 1 : 0.82;
-    return {
-      tintHex: deepened,
-      fillRgba: colorWithAlpha(deepened, alpha),
-      fg,
-      rimRgba,
-      hairlineRgba,
-      meshOpacity: solid ? 1 : 0.76,
-    };
-  }
-
-  const face = variant === "reward" ? colors.reward : colors.secondary;
-  const fg = variant === "reward" ? colors.rewardText : colors.secondaryText;
-  const alpha = solid ? 1 : 0.68;
+  const dark = colors.scheme === "dark";
+  const fill = spatialGlassFill(colors, variant, tokens);
+  const body = GLASS_KEEP[variant];
   return {
-    tintHex: face,
-    fillRgba: colorWithAlpha(face, alpha),
-    fg,
-    rimRgba,
-    hairlineRgba,
-    meshOpacity: solid ? 1 : 0.66,
+    tintHex: fill.tintHex,
+    fillRgba: colorWithAlpha(fill.tintHex, fill.alpha),
+    fg: fill.fg,
+    rimRgba: dark ? "rgba(255, 255, 255, 0.56)" : "rgba(255, 255, 255, 0.88)",
+    hairlineRgba: dark ? "rgba(255, 255, 255, 0.22)" : colorWithAlpha(colors.outline, 0.22),
+    meshOpacity: fill.alpha === 1 ? 1 : GLASS_MESH_OPACITY[body === "board" ? "board" : body === "tint" ? "prominent" : "soft"],
+  };
+}
+
+/** ------------------------------------------------------------------ surface looks */
+
+/** Everything SpatialSurface needs to paint one face, in one shape for both materials. */
+export type SpatialSurfaceLook = {
+  material: CozySpatialMaterial;
+  /** Plastic: face colour. Glass: tint colour of the mesh body. */
+  face: string;
+  /** Label colour on the face. */
+  fg: string;
+  /** Plastic only. */
+  wall: string | null;
+  border: string | null;
+  dashed: boolean;
+  /** Plastic: specular glint. */
+  glint: boolean;
+  /** Glass only: translucent canvas fill, specular rim and outer hairline. */
+  fillRgba: string | null;
+  /** Glass only: share of the tint the face keeps, before the feedback filter. */
+  fillAlpha: number | null;
+  rimRgba: string | null;
+  hairlineRgba: string | null;
+  /** Glass only: opacity of the mesh body. */
+  meshOpacity: number | null;
+  feedback: SpatialFeedback;
+};
+
+/**
+ * What SpatialSurface paints for one tone in one state: the plastic skin, or the Liquid Glass recipe when the
+ * material is glass. Colours are full strength here; the surface applies `feedback` when it paints.
+ */
+export function resolveSpatialSurface(
+  colors: CozySpatialColors,
+  tone: SpatialTone,
+  state: SpatialSurfaceState,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
+): SpatialSurfaceLook {
+  // A disabled control is never glass, as in 2D: the glass rules exclude :disabled, it keeps the dashed plastic look.
+  if (colors.isGlass && state !== "disabled") {
+    const variant: SpatialGlassVariant = tone === "danger" ? "destructive" : tone;
+    const fill = spatialGlassFill(colors, variant, tokens);
+    const swatch = computeSpatialGlassSwatch(colors, variant, tokens);
+    return {
+      material: "glass",
+      face: fill.tintHex,
+      fg: fill.fg,
+      wall: null,
+      border: null,
+      dashed: false,
+      glint: false,
+      fillRgba: swatch.fillRgba,
+      fillAlpha: fill.alpha,
+      rimRgba: swatch.rimRgba,
+      hairlineRgba: swatch.hairlineRgba,
+      meshOpacity: swatch.meshOpacity,
+      feedback: resolveSpatialFeedback("glass", state, tokens),
+    };
+  }
+  const skin = resolveSpatialSkin(colors, tone, state, tokens);
+  return {
+    material: "plastic",
+    face: skin.face,
+    fg: skin.fg,
+    wall: skin.wall,
+    border: skin.border,
+    dashed: skin.dashed,
+    glint: skin.glint,
+    fillRgba: null,
+    fillAlpha: null,
+    rimRgba: null,
+    hairlineRgba: null,
+    meshOpacity: null,
+    feedback: skin.feedback,
   };
 }
