@@ -20,6 +20,16 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 
 - **SpatialGauge**3D / XR: 3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.: `label``value``min``max``unit``zones``position``radius`
 
+- **SpatialCheckbox**3D / XR: The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.: `label``checked``defaultChecked``onCheckedChange``disabled``size`
+
+- **SpatialSwitch**3D / XR: The kit's switch with real depth: a jewel thumb sliding across its well, with pending, error and disabled states.: `label``checked``onCheckedChange``pending``error``disabled``size`
+
+- **SpatialRadioGroup**3D / XR: Round wells in a row or a column, the chosen one holding the success jewel. One keyboard tab stop with arrow keys.: `label``value``onValueChange``orientation``gap``disabled`
+
+- **SpatialToggleGroup**3D / XR: A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.: `label``type``value``onValueChange``gap``disabled`
+
+- **SpatialSlider**3D / XR: A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.: `label``value``min``max``step``onValueChange``pending``error``disabled``width`
+
 ## Three modes, one callback
 
 | Mode | Input & Spatial behavior | Accessibility |

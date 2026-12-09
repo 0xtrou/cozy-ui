@@ -44,7 +44,7 @@ import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
 | facing | `"camera" \| "fixed"` | `"camera"` | Billboard toward the active camera or stay locked to rotation. |
 | occlusion | `"depth" \| "hide" \| "fade"` | `"hide"` | Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity. |
 | tone | `"surface" \| "primary" \| "reward" \| "success" \| "danger" \| "info"` | `"surface"` | Status dot and selected border accent tone from the active Cozy palette. |
-| selected | `boolean` | `false` | Emphasises the pill outline with the tone accent colour. |
+| selected | `boolean` | `false` | Wears the 3px --cz-ring selection band of .cz-status[data-selected]. |
 | width / height | `number` | `0.54 / auto` | Physical pill size in scene units (height auto-sizes for subtitle). |
 | onSelect | `() => void` | – | Called when the user clicks or taps the 3D label. |
 
@@ -52,24 +52,17 @@ Set `userData={{ spatialOccluder: true }}` on machine housings or walls so `occl
 
 Colors read from `--cz-*` CSS variables and update automatically across all five Cozy palettes including Lantern dark.
 
+The pill follows the 2D `StatusIndicator` (`.cz-status`): a 12px jewel lamp in an outline ring, 8px before its label, set in the type of `.cz-status__label`. A selected label wears the same 3px `--cz-ring` band as `.cz-status[data-selected]`.
+
+The text is the kit's font at `.cz-status__label` size and never wraps or squeezes. A line too wide for the pill, or a pair of lines too tall, shrinks in both directions alike.
+
 ### Example
 
 ```tsx
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  SpatialLabel,
-  SpatialOrbitControls,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-  type SpatialLabelFacing,
-  type SpatialLabelOcclusion,
-} from "@/spatial";
+import { SpatialLabel, useCozySpatialColors, type SpatialLabelFacing, type SpatialLabelOcclusion } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 function LabelScene({
   facing,
@@ -131,78 +124,42 @@ function LabelScene({
         selected={selected === "V-103"}
         onSelect={() => onSelect("V-103")}
       />
-
-      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.6} maxDistance={5.2} />
     </>
   );
 }
 
+
 export default function SpatialLabelDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [facing, setFacing] = React.useState<SpatialLabelFacing>("camera");
   const [occlusion, setOcclusion] = React.useState<SpatialLabelOcclusion>("hide");
   const [selected, setSelected] = React.useState("PUMP");
-  const theme = useCozySpatialColors(material);
-
-  React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider material={material}>
-      <div className="grid w-full gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <Label className="cursor-pointer">
-              <Switch
-                checked={theme.material === "glass"}
-                onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-              />{" "}
-              Liquid Glass
-            </Label>
-            <ToggleGroup
-              type="single"
-              value={facing}
-              onValueChange={(v) => v && setFacing(v as SpatialLabelFacing)}
-              aria-label="Label facing"
-            >
+    <SpatialDemoFrame
+      controls={
+        <>
+          <DemoField label="Facing">
+            <ToggleGroup type="single" value={facing} onValueChange={(v) => v && setFacing(v as SpatialLabelFacing)} aria-label="Label facing">
               <ToggleGroupItem value="camera">Camera</ToggleGroupItem>
               <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
             </ToggleGroup>
-            <ToggleGroup
-              type="single"
-              value={occlusion}
-              onValueChange={(v) => v && setOcclusion(v as SpatialLabelOcclusion)}
-              aria-label="Occlusion mode"
-            >
+          </DemoField>
+          <DemoField label="Occlusion">
+            <ToggleGroup type="single" value={occlusion} onValueChange={(v) => v && setOcclusion(v as SpatialLabelOcclusion)} aria-label="Occlusion mode">
               <ToggleGroupItem value="hide">Hide</ToggleGroupItem>
               <ToggleGroupItem value="fade">Fade</ToggleGroupItem>
               <ToggleGroupItem value="depth">Depth</ToggleGroupItem>
             </ToggleGroup>
-          </div>
-          <Badge variant="outline">Selected: {selected} · Drag to orbit behind block</Badge>
-        </div>
-
-        <div
-          data-slot="spatial-stage"
-          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-        >
-          {mounted ? (
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}>
-              <LabelScene
-                facing={facing}
-                occlusion={occlusion}
-                selected={selected}
-                onSelect={setSelected}
-              />
-            </Canvas>
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-              Loading 3D Cozy Spatial scene…
-            </div>
-          )}
-        </div>
-      </div>
-    </SpatialProvider>
+          </DemoField>
+        </>
+      }
+      status={`Selected: ${selected}`}
+      camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}
+      target={[0, 0.48, 0]}
+      orbit={{ minDistance: 1.6, maxDistance: 5.2 }}
+    >
+      <LabelScene facing={facing} occlusion={occlusion} selected={selected} onSelect={setSelected} />
+    </SpatialDemoFrame>
   );
 }
 ```
@@ -213,15 +170,13 @@ export default function SpatialLabelDemo() {
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  drawRoundedRect,
-  makeCanvasTexture,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+import { spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
+import { SpatialDimContext } from "../materials";
+import { fitText } from "../layout";
+import { SpatialSurface } from "../surface";
+import { SpatialText, useSpatialMeasure, type SpatialTextAnchor } from "../text";
+import { useCozySpatialTheme } from "../theme";
+import { paintLamp } from "../paint";
 
 export type SpatialLabelFacing = "camera" | "fixed";
 export type SpatialLabelOcclusion = "depth" | "hide" | "fade";
@@ -237,115 +192,28 @@ export type SpatialLabelProps = {
   /** How the label behaves when scene geometry lies between it and the camera. */
   occlusion?: SpatialLabelOcclusion;
   selected?: boolean;
-  tone?: "surface" | "primary" | "reward" | "success" | "danger" | "info";
+  tone?: SpatialAccent;
   width?: number;
   height?: number;
   onSelect?: () => void;
 };
 
-function labelCanvas(
-  text: string,
-  subtitle: string | undefined,
-  colors: CozySpatialColors,
-  accent: string,
-  selected: boolean,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = subtitle ? 192 : 140;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+/** .cz-status__lamp is 12px wide; the pill keeps --cz-space-2 between the lamp and its label (.cz-status). */
+const LAMP = { size: 12 } as const;
+/** Opacity a faded label keeps when something stands in front of it. */
+const FADED = 0.22;
 
-  const h = canvas.height;
-  const glass = colors.isGlass;
-  ctx.clearRect(0, 0, 512, h);
+/** A line that never wraps: its block at kit size, and the box it is drawn in once scaled to fit the pill. */
+type Line = { block: { width: number; height: number }; anchor: SpatialTextAnchor };
 
-  if (glass) {
-    const swatch = computeSpatialGlassSwatch(colors, "surface");
-    const r = (h - 32) / 2;
-
-    // Soft floating glass shadow (replaces heavy solid wall shadow)
-    drawRoundedRect(ctx, 18, 20, 476, h - 32, r);
-    ctx.fillStyle = colors.scheme === "dark" ? "rgba(0, 0, 0, 0.34)" : "rgba(0, 0, 0, 0.14)";
-    ctx.fill();
-
-    // Translucent frosted glass pill fill
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.fillStyle = swatch.fillRgba;
-    ctx.fill();
-
-    // Luminous top liquid sheen
-    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
-    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.52)");
-    sheen.addColorStop(0.5, "rgba(255,255,255,0.04)");
-    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.fillStyle = sheen;
-    ctx.fill();
-
-    // Crisp specular inner glass rim
-    drawRoundedRect(ctx, 19, 13, 474, h - 38, Math.max(8, r - 3));
-    ctx.lineWidth = selected ? 8 : 4;
-    ctx.strokeStyle = selected ? accent : swatch.rimRgba;
-    ctx.stroke();
-
-    // Subtle hairline outer ring
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = selected ? colorWithAlpha(accent, 0.75) : swatch.hairlineRgba;
-    ctx.stroke();
-  } else {
-    // Cozy drop wall shadow
-    drawRoundedRect(ctx, 16, 22, 480, h - 32, 34);
-    ctx.fillStyle = colors.outline;
-    ctx.fill();
-
-    // Raised Cozy pill face
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.fillStyle = colors.surface;
-    ctx.fill();
-
-    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
-    sheen.addColorStop(0, "rgba(255,255,255,0.45)");
-    sheen.addColorStop(0.5, "rgba(255,255,255,0)");
-    sheen.addColorStop(1, "rgba(0,0,0,0.08)");
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.fillStyle = sheen;
-    ctx.fill();
-
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.lineWidth = selected ? 12 : 8;
-    ctx.strokeStyle = selected ? accent : colors.outline;
-    ctx.stroke();
-  }
-
-  // Status dot on left
-  ctx.beginPath();
-  ctx.arc(58, (h - 12) / 2, 14, 0, Math.PI * 2);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.lineWidth = glass ? 3 : 4;
-  ctx.strokeStyle = glass ? "rgba(255,255,255,0.75)" : colors.outline;
-  ctx.stroke();
-
-  ctx.fillStyle = colors.text;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  if (subtitle) {
-    ctx.font = "800 50px Nunito, system-ui, sans-serif";
-    ctx.fillText(text, 92, 68, 386);
-    ctx.font = "600 34px Nunito, system-ui, sans-serif";
-    ctx.globalAlpha = 0.82;
-    ctx.fillText(subtitle, 92, 126, 386);
-    ctx.globalAlpha = 1;
-  } else {
-    ctx.font = "800 54px Nunito, system-ui, sans-serif";
-    ctx.fillText(text, 92, (h - 12) / 2, 386);
-  }
-  return canvas;
+function anchor(x: number, y: number, width: number, height: number): SpatialTextAnchor {
+  return { x, y, width, height };
 }
 
-/** 3D Cozy anchor label supporting plastic & Liquid Glass, camera billboard or fixed angle, and deterministic occlusion. */
+/**
+ * 3D Cozy anchor label: a real pill (tactile plastic or Liquid Glass) with a status dot, a line of text and an
+ * optional second line. It faces the camera or a fixed angle, and hides or fades behind scene geometry.
+ */
 function SpatialLabel({
   text,
   subtitle,
@@ -360,44 +228,66 @@ function SpatialLabel({
   height,
   onSelect,
 }: SpatialLabelProps) {
-  const colors = useCozySpatialColors(material);
+  const theme = useCozySpatialTheme(material);
+  const { colors, tokens, px } = theme;
+  const measure = useSpatialMeasure();
   const { camera, scene } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
-  const matRef = React.useRef<THREE.MeshBasicMaterial>(null);
   const raycaster = React.useMemo(() => new THREE.Raycaster(), []);
   const worldPos = React.useMemo(() => new THREE.Vector3(), []);
   const dir = React.useMemo(() => new THREE.Vector3(), []);
   const frameCounter = React.useRef(0);
+  // A faded label is dimmed through the tree, not mesh by mesh, so it is restored exactly as it was.
+  const [occluded, setOccluded] = React.useState(false);
+  const occludedRef = React.useRef(false);
 
   const resolvedHeight = height ?? (subtitle ? 0.2 : 0.15);
-  const accent =
-    tone === "primary" ? colors.primary
-    : tone === "reward" ? colors.reward
-    : tone === "success" ? colors.successBright
-    : tone === "danger" ? colors.danger
-    : tone === "info" ? colors.info
-    : colors.ring;
+  const accent = spatialAccent(colors, tone);
 
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(labelCanvas(text, subtitle, colors, accent, selected));
-  }, [text, subtitle, colors, accent, selected]);
+  // Layout in design px, as .cz-status--pill: 12px in from each end, the lamp, 8px, then the label, which has
+  // the width left to it; the pill keeps 4px above and below its content.
+  const padX = tokens.space["3"];
+  const dot = LAMP.size;
+  const textX = padX + dot + tokens.space["2"];
+  const faceWidth = width / px(1);
+  const faceHeight = resolvedHeight / px(1);
+  const room = { width: Math.max(0, faceWidth - textX - padX), height: Math.max(0, faceHeight - 2 * tokens.space["1"]) };
+  const lead = tokens.space["1"];
+  const main = measure(text, "status");
+  const second = subtitle ? measure(subtitle, "small") : null;
+  // Both lines take one scale, so they stay in step: a line too wide for the pill, or a stack too tall for it,
+  // shrinks in both directions alike and keeps its letterforms.
+  const scale = Math.min(
+    fitText(main, room),
+    second ? fitText(second, room) : 1,
+    fitText({ width: room.width, height: main.height + (second ? lead + second.height : 0) }, room),
+  );
+  const top = (faceHeight - (main.height + (second ? lead + second.height : 0)) * scale) / 2;
+  const lines: Line[] = [
+    { block: main, anchor: anchor(textX, top, room.width, main.height * scale) },
+    ...(second ? [{ block: second, anchor: anchor(textX, top + (main.height + lead) * scale, room.width, second.height * scale) }] : []),
+  ];
+  const mutedSecond = Boolean(second);
 
-  React.useEffect(() => () => texture?.dispose(), [texture]);
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      // The jewel lamp, centred on the first line, in its outline ring under either material.
+      paintLamp(ctx, k, { x: padX + dot / 2, y: top + (main.height * scale) / 2 }, dot, accent, { width: tokens.border.thin, colour: colors.outline });
+    },
+    [accent, colors.outline, dot, main.height, padX, scale, tokens.border.thin, top],
+  );
 
   useFrame(() => {
-    const grp = groupRef.current;
-    if (!grp) return;
-    if (facing === "camera") {
-      grp.quaternion.copy(camera.quaternion);
-    }
+    const group = groupRef.current;
+    if (!group) return;
+    if (facing === "camera") group.quaternion.copy(camera.quaternion);
 
-    if (occlusion === "depth" || !matRef.current) return;
+    if (occlusion === "depth") return;
     // Raycast against scene occluders every 4 frames to determine visibility cleanly.
     frameCounter.current++;
     if (frameCounter.current % 4 !== 0) return;
 
-    grp.getWorldPosition(worldPos);
+    group.getWorldPosition(worldPos);
     dir.copy(worldPos).sub(camera.position);
     const dist = dir.length();
     if (dist < 0.05) return;
@@ -410,38 +300,54 @@ function SpatialLabel({
     scene.traverse((obj) => {
       if (obj.userData?.spatialOccluder) occluders.push(obj);
     });
-    const hits = occluders.length ? raycaster.intersectObjects(occluders, false) : [];
-    const occluded = hits.length > 0;
+    const hidden = occluders.length ? raycaster.intersectObjects(occluders, false).length > 0 : false;
     if (occlusion === "hide") {
-      grp.visible = !occluded;
-    } else if (occlusion === "fade") {
-      grp.visible = true;
-      matRef.current.opacity = occluded ? 0.22 : 1;
+      group.visible = !hidden;
+    } else {
+      group.visible = true;
+      if (occludedRef.current !== hidden) {
+        occludedRef.current = hidden;
+        setOccluded(hidden);
+      }
     }
   });
 
+  const handlers = onSelect
+    ? {
+        onClick: (event: { stopPropagation: () => void }) => {
+          event.stopPropagation();
+          onSelect();
+        },
+      }
+    : undefined;
+
   return (
-    <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
-      {texture && (
-        <mesh
-          onClick={(e) => {
-            if (!onSelect) return;
-            e.stopPropagation();
-            onSelect();
-          }}
+    <SpatialDimContext.Provider value={occluded ? FADED : 1}>
+      <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
+        <SpatialSurface
+          size={[width, resolvedHeight]}
+          tone="surface"
+          material={material}
+          radius={tokens.radius.full}
+          animate={false}
+          selected={selected}
+          paint={paint}
+          handlers={handlers}
         >
-          <planeGeometry args={[width, resolvedHeight]} />
-          <meshBasicMaterial
-            ref={matRef}
-            map={texture}
-            transparent
-            depthTest={occlusion === "depth" || occlusion === "hide"}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-    </group>
+          {lines.map((line, i) => (
+            <SpatialText
+              key={i}
+              variant={i === 0 ? "status" : "small"}
+              tone={i === 0 || !mutedSecond ? "auto" : "muted"}
+              scale={scale}
+              box={line.anchor}
+            >
+              {i === 0 ? text : (subtitle ?? "")}
+            </SpatialText>
+          ))}
+        </SpatialSurface>
+      </group>
+    </SpatialDimContext.Provider>
   );
 }
 

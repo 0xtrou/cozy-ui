@@ -8,7 +8,7 @@ Play and inspect every Cozy UI game demo, 3D / VR / AR spatial scene and interac
 
 - **Pump Station (3D / VR / AR)**3D / XR: Interactive 3D pump station combining GameShell, synced 2D/3D valve selection, 3D SpatialButton & SpatialGauge mounted on the pump body, live TimeSeriesChart, CozySound feedback, geometric occlusion and Desktop 3D / VR / AR modes.: Launch playground →
 
-- **Cozy Spatial Docs**Guide: Overview of SpatialButton, SpatialLabel, SpatialPanel and SpatialGauge with Desktop 3D, VR ray and AR placement APIs.: Explore Spatial →
+- **Cozy Spatial Docs**Guide: Overview of SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge and the Spatial choice controls with Desktop 3D, VR ray and AR placement APIs.: Explore Spatial →
 
 ## Playable Games
 

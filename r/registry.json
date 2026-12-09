@@ -1311,7 +1311,7 @@
       "name": "spatial-core",
       "type": "registry:lib",
       "title": "Spatial Core",
-      "description": "Shared Desktop 3D / VR ray / AR placement input state machine, Cozy --cz-* spatial theme reader, WebXR store helpers and DOM accessibility mirror.",
+      "description": "Shared Desktop 3D / VR ray / AR placement input state machine, Cozy --cz-* spatial theme reader, WebXR store helpers, DOM accessibility mirror, and the foundation every Cozy Spatial component is assembled from: the tokens as design px, kit materials, SpatialSurface, SpatialText and layout.",
       "dependencies": [
         "three",
         "@react-three/fiber",
@@ -1345,6 +1345,71 @@
           "path": "src/spatial/xr.tsx",
           "type": "registry:file",
           "target": "spatial/xr.tsx"
+        },
+        {
+          "path": "src/spatial/geometry.ts",
+          "type": "registry:file",
+          "target": "spatial/geometry.ts"
+        },
+        {
+          "path": "src/spatial/glyph.tsx",
+          "type": "registry:file",
+          "target": "spatial/glyph.tsx"
+        },
+        {
+          "path": "src/spatial/layout.ts",
+          "type": "registry:file",
+          "target": "spatial/layout.ts"
+        },
+        {
+          "path": "src/spatial/materials.tsx",
+          "type": "registry:file",
+          "target": "spatial/materials.tsx"
+        },
+        {
+          "path": "src/spatial/motion.ts",
+          "type": "registry:file",
+          "target": "spatial/motion.ts"
+        },
+        {
+          "path": "src/spatial/paint.ts",
+          "type": "registry:file",
+          "target": "spatial/paint.ts"
+        },
+        {
+          "path": "src/spatial/state.ts",
+          "type": "registry:file",
+          "target": "spatial/state.ts"
+        },
+        {
+          "path": "src/spatial/surface.tsx",
+          "type": "registry:file",
+          "target": "spatial/surface.tsx"
+        },
+        {
+          "path": "src/spatial/text-style.ts",
+          "type": "registry:file",
+          "target": "spatial/text-style.ts"
+        },
+        {
+          "path": "src/spatial/text.tsx",
+          "type": "registry:file",
+          "target": "spatial/text.tsx"
+        },
+        {
+          "path": "src/spatial/tokens.ts",
+          "type": "registry:file",
+          "target": "spatial/tokens.ts"
+        },
+        {
+          "path": "src/spatial/units.ts",
+          "type": "registry:file",
+          "target": "spatial/units.ts"
+        },
+        {
+          "path": "src/spatial/use-motion.ts",
+          "type": "registry:file",
+          "target": "spatial/use-motion.ts"
         }
       ]
     },
@@ -1427,6 +1492,106 @@
           "path": "src/spatial/components/spatial-gauge.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-gauge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-checkbox",
+      "type": "registry:ui",
+      "title": "Spatial Checkbox",
+      "description": "3D Cozy checkbox with real depth: a well that turns into a raised success block with the check mark, playing the kit's jelly and stamp; keyboard and screen-reader mirror.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-checkbox.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-switch",
+      "type": "registry:ui",
+      "title": "Spatial Switch",
+      "description": "3D Cozy switch with real depth: a jewel thumb sliding 28px across its well, with pending, error and disabled states; keyboard and screen-reader mirror.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-switch.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-radio-group",
+      "type": "registry:ui",
+      "title": "Spatial Radio Group",
+      "description": "3D Cozy radio group with real depth: round wells in a row or a column, the chosen one holding the success jewel; one keyboard tab stop with arrow keys.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-radio-group.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-toggle-group",
+      "type": "registry:ui",
+      "title": "Spatial Toggle Group",
+      "description": "3D Cozy toggle group with real depth: a sunken tray of keys that stay pressed in while chosen, one choice or several; tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-toggle-group.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-toggle-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-slider",
+      "type": "registry:ui",
+      "title": "Spatial Slider",
+      "description": "3D Cozy slider with real depth: a sunken track, a reward-coloured run and a jewel thumb to drag, click or step with the keyboard; pending, error and disabled states.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-slider.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-slider.tsx"
         }
       ]
     }

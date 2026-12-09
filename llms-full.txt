@@ -1,6 +1,6 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) UI kit of 63 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
+Cozy UI is an open-source (MIT) UI kit of 68 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
 
 Registry: https://framework.solo.engineer/cozy-ui/r/{name}.json (namespace Cozy-UI-Framework/cozy-ui). License: MIT.
 
@@ -93,7 +93,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 
 ## Introduction
 
-Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 63 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
+Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 68 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
 
 ### What you get
 
@@ -623,6 +623,8 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-font-family` | `"Nunito", ui-rounded, system-ui, sans-serif` | Nunito (SIL OFL 1.1): rounded sans with full Latin Extended coverage |
 | `--cz-font-weight-regular` | `400` |  |
 | `--cz-font-weight-thin` | `200` | display only, 24px and up |
+| `--cz-font-weight-strong` | `700` | numeric readouts and small labels that must stay legible when small |
+| `--cz-font-weight-heavy` | `800` | economy numbers and game labels |
 | `--cz-font-size-xs` | `12px` | absolute minimum |
 | `--cz-font-size-sm` | `14px` | minimum for body copy |
 | `--cz-font-size-md` | `16px` |  |
@@ -631,6 +633,8 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-font-size-2xl` | `32px` |  |
 | `--cz-font-size-3xl` | `44px` |  |
 | `--cz-font-line-height` | `1.45` | roomy line height for stacked diacritics and multilingual labels |
+| `--cz-font-line-height-heading` | `1.3` | card, dialog, accordion and table titles |
+| `--cz-font-line-height-tight` | `1.2` | single-line control labels |
 
 ### Motion
 
@@ -643,6 +647,42 @@ One JSON file, `tokens.json`, is the source. A script writes the CSS variables; 
 | `--cz-motion-ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` |  |
 | `--cz-motion-ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | toy-like overshoot; USS: ease-out-back |
 | `--cz-motion-ease-spring` | `cubic-bezier(0.5, 1.8, 0.4, 0.8)` | stronger overshoot for pops |
+
+### Feedback
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-feedback-hover-brightness` | `1.06` | filter brightness of a hovered block |
+| `--cz-feedback-hover-saturate` | `1.08` | filter saturation of a hovered plastic block |
+| `--cz-feedback-hover-rise` | `2px` | how far a hovered block lifts off its wall |
+| `--cz-feedback-press-brightness` | `0.95` | filter brightness while pressed |
+| `--cz-feedback-press-squash-x` | `1.02` | soft plastic squashes sideways while pressed |
+| `--cz-feedback-press-squash-y` | `0.97` |  |
+| `--cz-feedback-pending-saturate` | `0.92` |  |
+| `--cz-feedback-pending-drop` | `2px` | how far a pending block sinks while working |
+
+### Glass
+
+| Variable | Value | Note |
+|---|---|---|
+| `--cz-glass-fill-alpha` | `0.2` | clear controls: white veil over the backdrop |
+| `--cz-glass-fill-alpha-dark` | `0.28` | dark palettes dim with ink instead (Apple: dimming layer) |
+| `--cz-glass-fill-hover-alpha` | `0.3` |  |
+| `--cz-glass-fill-hover-alpha-dark` | `0.1` |  |
+| `--cz-glass-tint` | `82%` | colour kept on prominent glass: primary, success, danger |
+| `--cz-glass-tint-soft` | `62%` | colour kept on reward, secondary and badge glass |
+| `--cz-glass-tint-info` | `92%` | the info hue needs more colour to keep AA |
+| `--cz-glass-board` | `72%` | surface colour kept on regular glass: dialog, sheet, popover, menu, toast, card, alert, table, calendar |
+| `--cz-glass-deepen` | `70%` | share of the face kept before the rest is mixed toward --cz-text, so light text stays AA |
+| `--cz-glass-track` | `45%` | surface-sunken kept in segmented-control and tab trays |
+| `--cz-glass-sheen-alpha` | `0.32` | top stop of the glass sheen |
+| `--cz-glass-sheen-fade` | `55%` | where the sheen has faded out |
+| `--cz-glass-hover-brightness` | `1.06` |  |
+| `--cz-glass-hover-saturate` | `1.1` |  |
+| `--cz-glass-press-scale` | `1.06` | glass swells like a drop instead of sinking |
+| `--cz-glass-press-brightness` | `1.12` |  |
+| `--cz-glass-press-saturate` | `1.2` |  |
+| `--cz-glass-board-radius-extra` | `6px` | added to --cz-radius-lg on glass cards |
 
 Docs: https://framework.solo.engineer/cozy-ui/docs/tokens/
 
@@ -741,6 +781,16 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 - **SpatialPanel**3D / XR: Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.: `title``subtitle``metrics``size``anchor``facing``open``onClose`
 
 - **SpatialGauge**3D / XR: 3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.: `label``value``min``max``unit``zones``position``radius`
+
+- **SpatialCheckbox**3D / XR: The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.: `label``checked``defaultChecked``onCheckedChange``disabled``size`
+
+- **SpatialSwitch**3D / XR: The kit's switch with real depth: a jewel thumb sliding across its well, with pending, error and disabled states.: `label``checked``onCheckedChange``pending``error``disabled``size`
+
+- **SpatialRadioGroup**3D / XR: Round wells in a row or a column, the chosen one holding the success jewel. One keyboard tab stop with arrow keys.: `label``value``onValueChange``orientation``gap``disabled`
+
+- **SpatialToggleGroup**3D / XR: A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.: `label``type``value``onValueChange``gap``disabled`
+
+- **SpatialSlider**3D / XR: A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.: `label``value``min``max``step``onValueChange``pending``error``disabled``width`
 
 ### Three modes, one callback
 
@@ -1178,7 +1228,7 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/unity/
 
 ### What is Cozy UI?
 
-Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 63 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
+Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 68 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
 
 ### Does Cozy UI support 3D, VR, and AR?
 
@@ -17133,12 +17183,12 @@ import {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | label | `string` | – | Text rendered on the high-DPI button face. |
-| variant | `"primary" \| "reward" \| "success" \| "secondary" \| "destructive"` | `"reward"` | Face and wall colours read live from the active Cozy palette. |
+| variant | `"primary" \| "reward" \| "success" \| "secondary" \| "destructive" \| "outline"` | `"reward"` | Face and wall colours read live from the active Cozy palette. `outline` is the kit's quiet button: the surface colour on its wall, as `.cz-button--outline`. |
 | material | `"plastic" \| "glass"` | `inherits data-material` | Surface material: tactile plastic (local -Z press) or Liquid Glass (translucent capsule with press swell). |
 | position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
 | width / height | `number` | `0.42 / 0.18` | Physical button dimensions in scene units. |
-| travel | `number` | `0.036` | Press travel distance along the button's local -Z axis. |
-| pending | `boolean` | `false` | Holds the cap half-depressed, shows a 3D spinning ring, sets aria-busy on the DOM mirror and blocks presses. |
+| travel | `number` | `lift - press` | How far the pressed block sinks along the button's local -Z axis, in scene units. Default: --cz-depth-lift minus --cz-depth-press, so a pressed block keeps exactly the wall the kit leaves it. |
+| pending | `boolean` | `false` | Holds the cap half-depressed, shows the kit's .cz-spinner ring before the label, sets aria-busy on the DOM mirror and blocks presses. |
 | disabled | `boolean` | `false` | Flattens the face with a dashed outline and disables pointer, VR ray and keyboard activation. |
 | sound | `boolean` | `true` | Plays CozySound press and release cues when wrapped in CozySoundProvider. |
 | onPress | `() => void` | – | Called on release inside the hit area (mouse, touch, VR controller ray or keyboard Enter/Space on SpatialA11yMirror). |
@@ -17152,25 +17202,20 @@ Supports Liquid Glass automatically via `data-material="glass"` or `material="gl
 
 Press travel, glass press swell and spinner rotation automatically respect `prefers-reduced-motion`.
 
+The block is built from the same numbers as the 2D `.cz-button`: its outline band, the wall it stands on, the glint bar and the pressed squash all come from the tokens.
+
+A pending button shows the kit's `.cz-spinner` before its label: 1.1em across, a `--cz-border-thick` line, three quarters of a turn in 0.8s, its head round and its tail running out.
+
+A label is set in the kit's font at `.cz-button` size and never wraps or squeezes. One too wide for the room the padding and the ring leave shrinks in both directions alike, so it keeps its letterforms.
+
 ### Example
 
 ```tsx
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
-import { CozySoundProvider } from "@/components/ui/sound";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import {
-  SpatialA11yMirror,
-  SpatialButton,
-  SpatialOrbitControls,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-} from "@/spatial";
+import { SpatialButton } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
-function ButtonScene({
+function ButtonRows({
   pending,
   disabled,
   onPress,
@@ -17179,25 +17224,8 @@ function ButtonScene({
   disabled: boolean;
   onPress: (name: string) => void;
 }) {
-  const colors = useCozySpatialColors();
   return (
     <>
-      <color attach="background" args={[colors.page]} />
-      <ambientLight intensity={0.78} />
-      <hemisphereLight args={[colors.surfaceTop, colors.surfaceSunken, 0.55]} />
-      <directionalLight position={[2.8, 4.2, 3.6]} intensity={1.15} castShadow />
-      <directionalLight position={[-2.4, 2.0, -2.0]} intensity={0.42} />
-
-      {/* Cozy mounting console */}
-      <mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>
-        <boxGeometry args={[2.15, 0.92, 0.14]} />
-        <meshStandardMaterial color={colors.surface} roughness={0.55} />
-      </mesh>
-      <mesh position={[0, -0.26, 0.04]} receiveShadow>
-        <boxGeometry args={[2.4, 0.1, 0.72]} />
-        <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
-      </mesh>
-
       {/* Top row: primary, reward, success */}
       <SpatialButton
         id="demo-btn-primary"
@@ -17227,89 +17255,61 @@ function ButtonScene({
         onPress={() => onPress("Ready (success)")}
       />
 
-      {/* Bottom row: secondary, destructive */}
+      {/* Bottom row: secondary, outline, destructive */}
       <SpatialButton
         id="demo-btn-secondary"
         label="Reset"
         variant="secondary"
-        position={[-0.32, 0.08, 0.02]}
+        position={[-0.62, 0.08, 0.02]}
         disabled={disabled}
         onPress={() => onPress("Reset (secondary)")}
+      />
+      <SpatialButton
+        id="demo-btn-outline"
+        label="Details"
+        variant="outline"
+        position={[0, 0.08, 0.02]}
+        disabled={disabled}
+        onPress={() => onPress("Details (outline)")}
       />
       <SpatialButton
         id="demo-btn-danger"
         label="Stop"
         variant="destructive"
-        position={[0.32, 0.08, 0.02]}
+        position={[0.62, 0.08, 0.02]}
         disabled={disabled}
         onPress={() => onPress("Stop (destructive)")}
       />
-
-      <SpatialOrbitControls target={[0, 0.24, 0]} minDistance={1.4} maxDistance={4.8} />
     </>
   );
 }
 
+
 export default function SpatialButtonDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [pending, setPending] = React.useState(false);
   const [disabled, setDisabled] = React.useState(false);
   const [pressCount, setPressCount] = React.useState(0);
-  const [lastLabel, setLastLabel] = React.useState("Press any 3D button or drag to orbit");
-  const theme = useCozySpatialColors(material);
-
-  React.useEffect(() => setMounted(true), []);
+  const [lastLabel, setLastLabel] = React.useState("");
 
   const handlePress = (name: string) => {
     setPressCount((n) => n + 1);
-    setLastLabel(`Pressed ${name}`);
+    setLastLabel(name);
   };
 
   return (
-    <CozySoundProvider>
-      <SpatialProvider material={material}>
-        <div className="grid w-full gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-4">
-              <Label className="cursor-pointer">
-                <Switch
-                  checked={theme.material === "glass"}
-                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-                />{" "}
-                Liquid Glass
-              </Label>
-              <Label className="cursor-pointer">
-                <Switch checked={pending} onCheckedChange={setPending} /> Pending
-              </Label>
-              <Label className="cursor-pointer">
-                <Switch checked={disabled} onCheckedChange={setDisabled} /> Disabled
-              </Label>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-[var(--cz-text-muted)]">
-              <Badge variant="outline">Presses: {pressCount}</Badge>
-              <span aria-live="polite">{lastLabel}</span>
-            </div>
-          </div>
-
-          <div
-            data-slot="spatial-stage"
-            className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-          >
-            {mounted ? (
-              <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.52, 2.35], fov: 38 }}>
-                <ButtonScene pending={pending} disabled={disabled} onPress={handlePress} />
-              </Canvas>
-            ) : (
-              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-                Loading 3D Cozy Spatial scene…
-              </div>
-            )}
-          </div>
-          <SpatialA11yMirror />
-        </div>
-      </SpatialProvider>
-    </CozySoundProvider>
+    <SpatialDemoFrame
+      toggles={[
+        { id: "pending", label: "Pending", checked: pending, onChange: setPending },
+        { id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled },
+      ]}
+      status={`Presses: ${pressCount}${lastLabel ? ` · last: ${lastLabel}` : ""}`}
+      camera={{ position: [0.31, 0.35, 2.07], fov: 38 }}
+      target={[0, 0.24, 0]}
+      orbit={{ minDistance: 1.1, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <ButtonRows pending={pending} disabled={disabled} onPress={handlePress} />
+    </SpatialDemoFrame>
   );
 }
 ```
@@ -17320,20 +17320,16 @@ export default function SpatialButtonDemo() {
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { prefersReducedMotion, type CozySpatialMaterial, type SpatialSurfaceState, type SpatialTone } from "../material";
 import { useSpatialControl } from "../input";
-import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  createRoundedRectShape,
-  drawRoundedRect,
-  makeCanvasTexture,
-  prefersReducedMotion,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+import { useCozySpatialTheme } from "../theme";
+import { fitText, type LayoutBox } from "../layout";
+import { makeSpinnerTexture } from "../paint";
+import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { SpatialUnlitMaterial } from "../materials";
 
-export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary" | "destructive";
+export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "outline";
 
 export type SpatialButtonProps = {
   /** Unique control id used for A11y DOM mirror & focus sync. */
@@ -17348,7 +17344,10 @@ export type SpatialButtonProps = {
   /** Physical width and height in scene units (meters). */
   width?: number;
   height?: number;
-  /** Travel distance along the button's local -Z axis when pressed (plastic mode). */
+  /**
+   * How far the block sinks along its local -Z axis when pressed (plastic mode), in scene units. Default:
+   * --cz-depth-lift minus --cz-depth-press, so a pressed block keeps exactly the wall the kit leaves it.
+   */
   travel?: number;
   disabled?: boolean;
   pending?: boolean;
@@ -17356,129 +17355,86 @@ export type SpatialButtonProps = {
   onPress?: () => void;
 };
 
-function plasticFaceCanvas(
-  label: string,
-  bg: string,
-  fg: string,
-  outline: string,
-  pending: boolean,
-  disabled: boolean,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+const TONE = {
+  primary: "primary",
+  reward: "reward",
+  success: "success",
+  secondary: "secondary",
+  destructive: "danger",
+  // .cz-button--outline: the face is --cz-surface on its --cz-surface-wall
+  outline: "surface",
+} as const satisfies Record<SpatialButtonVariant, SpatialTone>;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
-  ctx.fillStyle = bg;
-  ctx.fill();
+/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn, one turn in 0.8 s. */
+const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5, turnSeconds: 0.8 } as const;
 
-  // Soft Cozy plastic dome sheen
-  const grad = ctx.createLinearGradient(0, 12, 0, 244);
-  grad.addColorStop(0, "rgba(255,255,255,0.38)");
-  grad.addColorStop(0.35, "rgba(255,255,255,0.08)");
-  grad.addColorStop(0.65, "rgba(0,0,0,0)");
-  grad.addColorStop(1, "rgba(0,0,0,0.14)");
-  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
-  ctx.fillStyle = grad;
-  ctx.fill();
+/**
+ * The pending ring of a button (.cz-spinner): a line border-thick wide with a round, solid head whose tail
+ * runs out into nothing. It is painted once, in the ink of the face, and turned as a whole, so it spins in
+ * VR and AR as it does on a screen.
+ */
+function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
+  const frame = useSpatialFrame();
+  const { tokens, px, scale } = useCozySpatialTheme();
+  const order = React.useContext(SpatialOrderContext);
+  const ring = React.useRef<THREE.Mesh>(null);
+  const texture = React.useMemo(
+    () => makeSpinnerTexture(SPINNER.diameterEm * tokens.font.sizeMd, tokens.border.thick, SPINNER.arc, colour, scale),
+    [tokens.font.sizeMd, tokens.border.thick, colour, scale],
+  );
+  React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  // Tapered Cozy top-left specular glint
-  if (!disabled) {
-    const spec = ctx.createLinearGradient(44, 0, 210, 0);
-    spec.addColorStop(0, "rgba(255,255,255,0.72)");
-    spec.addColorStop(0.7, "rgba(255,255,255,0.32)");
-    spec.addColorStop(1, "rgba(255,255,255,0)");
-    drawRoundedRect(ctx, 44, 30, 166, 16, 8);
-    ctx.fillStyle = spec;
-    ctx.fill();
-  }
+  useFrame((_, delta) => {
+    // The way 2D spins, clockwise, and not at all for someone who asked for less motion.
+    if (ring.current && !prefersReducedMotion()) ring.current.rotation.z -= (delta * Math.PI * 2) / SPINNER.turnSeconds;
+  });
 
-  // Crisp Cozy border
-  drawRoundedRect(ctx, 12, 12, 488, 232, 44);
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = outline;
-  if (disabled) ctx.setLineDash([18, 12]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Label typography
-  ctx.fillStyle = fg;
-  ctx.font = "800 72px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(pending ? `${label}…` : label, 256, 134, 430);
-  return canvas;
+  if (!frame) return null;
+  return (
+    <mesh ref={ring} position={frame.place(box)} renderOrder={order + 3}>
+      <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
+      <SpatialUnlitMaterial map={texture} depthWrite={false} />
+    </mesh>
+  );
 }
 
-function glassFaceCanvas(
-  label: string,
-  colors: CozySpatialColors,
-  variant: SpatialButtonVariant,
-  pending: boolean,
-  disabled: boolean,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
-
-  const swatch = computeSpatialGlassSwatch(colors, variant);
-  const r = 114;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Capsule translucent tinted glass fill
-  drawRoundedRect(ctx, 12, 12, 488, 232, r);
-  ctx.fillStyle = disabled ? colorWithAlpha(colors.surfaceSunken, 0.52) : swatch.fillRgba;
-  ctx.fill();
-
-  // Liquid Glass luminous top dome sheen
-  const sheen = ctx.createLinearGradient(0, 12, 0, 244);
-  sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.52)");
-  sheen.addColorStop(0.45, "rgba(255,255,255,0.06)");
-  sheen.addColorStop(0.7, "rgba(255,255,255,0)");
-  sheen.addColorStop(1, "rgba(255,255,255,0.16)");
-  drawRoundedRect(ctx, 12, 12, 488, 232, r);
-  ctx.fillStyle = sheen;
-  ctx.fill();
-
-  // Top specular highlight bar
-  if (!disabled) {
-    const spec = ctx.createLinearGradient(88, 0, 320, 0);
-    spec.addColorStop(0, "rgba(255,255,255,0.82)");
-    spec.addColorStop(0.65, "rgba(255,255,255,0.28)");
-    spec.addColorStop(1, "rgba(255,255,255,0)");
-    drawRoundedRect(ctx, 88, 26, 232, 14, 7);
-    ctx.fillStyle = spec;
-    ctx.fill();
-  }
-
-  // Luminous inner glass rim + subtle outer hairline
-  drawRoundedRect(ctx, 16, 16, 480, 224, r - 4);
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = disabled ? colorWithAlpha(colors.outline, 0.25) : swatch.rimRgba;
-  if (disabled) ctx.setLineDash([16, 12]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  drawRoundedRect(ctx, 12, 12, 488, 232, r);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = swatch.hairlineRgba;
-  ctx.stroke();
-
-  // Crisp WCAG-AA label typography
-  ctx.fillStyle = disabled ? colors.textMuted : swatch.fg;
-  ctx.font = "800 72px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(pending ? `${label}…` : label, 256, 134, 410);
-  return canvas;
+/**
+ * The button's content on its face, as the 2D .cz-button lays it out: a pending ring before the label with
+ * the button gap between, the two centred. A label never wraps. It has the width the padding and the ring
+ * leave, and never less than half the face; one too wide, or too tall for the face, shrinks in both
+ * directions alike, with its ring and gap, so it keeps the letterforms of the kit's font.
+ */
+function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
+  const frame = useSpatialFrame();
+  const { tokens, colors } = useCozySpatialTheme();
+  const ink = React.useContext(SpatialInkContext);
+  const measure = useSpatialMeasure();
+  if (!frame) return null;
+  const ring = pending ? SPINNER.diameterEm * tokens.font.sizeMd : 0;
+  const gap = ring ? tokens.space["2"] : 0;
+  const text = measure(label, "label");
+  const room = Math.max(frame.width / 2, frame.width - 2 * tokens.space["5"] - ring - gap);
+  const scale = fitText(text, { width: room, height: frame.height });
+  const x = (frame.width - (ring + gap + text.width) * scale) / 2;
+  return (
+    <>
+      {pending && (
+        <PendingSpinner
+          box={{ x, y: (frame.height - ring * scale) / 2, width: ring * scale, height: ring * scale }}
+          colour={ink ?? colors.text}
+        />
+      )}
+      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }}>
+        {label}
+      </SpatialText>
+    </>
+  );
 }
 
-/** 3D Cozy button supporting tactile plastic (local -Z press) and Liquid Glass (translucent capsule with press swell). */
+/**
+ * 3D Cozy button, assembled from SpatialSurface: tactile plastic that sinks along -Z when pressed, or a
+ * Liquid Glass capsule that swells like a drop. Same anatomy as the 2D .cz-button, read from the tokens.
+ */
 function SpatialButton({
   id,
   label,
@@ -17489,214 +17445,48 @@ function SpatialButton({
   scale = 1,
   width = 0.42,
   height = 0.18,
-  travel = 0.036,
+  travel,
   disabled = false,
   pending = false,
   sound = true,
   onPress,
 }: SpatialButtonProps) {
-  const autoId = React.useId();
-  const controlId = id ?? `spatial-btn-${autoId}`;
-  const colors = useCozySpatialColors(material);
-  const glass = colors.isGlass;
-  const { state, pointerHandlers } = useSpatialControl({
-    id: controlId,
-    label,
-    disabled,
-    pending,
-    sound,
-    onPress,
-  });
+  const controlId = id ?? `spatial-btn-${React.useId()}`;
+  const { tokens, px } = useCozySpatialTheme(material);
+  const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
 
-  const capRef = React.useRef<THREE.Group>(null);
-  const spinnerRef = React.useRef<THREE.Mesh>(null);
-  const zOffset = React.useRef(0);
-  const scaleOffset = React.useRef(1);
-
-  const glassSwatch = React.useMemo(
-    () => computeSpatialGlassSwatch(colors, variant),
-    [colors, variant],
-  );
-
-  const palette = React.useMemo(() => {
-    if (disabled) {
-      return { face: colors.surfaceSunken, wall: colors.surfaceWall, fg: colors.textMuted };
-    }
-    switch (variant) {
-      case "primary": return { face: colors.primary, wall: colors.primaryWall, fg: colors.primaryText };
-      case "success": return { face: colors.success, wall: colors.successWall, fg: colors.successText };
-      case "secondary": return { face: colors.secondary, wall: colors.secondaryWall, fg: colors.secondaryText };
-      case "destructive": return { face: colors.danger, wall: colors.dangerWall, fg: colors.dangerText };
-      default: return { face: colors.reward, wall: colors.rewardWall, fg: colors.rewardText };
-    }
-  }, [colors, disabled, variant]);
-
-  const { baseGeo, capGeo, focusGeo } = React.useMemo(() => {
-    const r = glass ? height * 0.48 : Math.min(height * 0.28, 0.045);
-    const baseShape = createRoundedRectShape(width + 0.022, height + 0.022, r + 0.008);
-    const capShape = createRoundedRectShape(width, height, r);
-    const focusShape = createRoundedRectShape(width + 0.042, height + 0.042, r + 0.016);
-    return {
-      baseGeo: new THREE.ExtrudeGeometry(baseShape, {
-        depth: glass ? 0.01 : 0.028,
-        bevelEnabled: true,
-        bevelThickness: glass ? 0.004 : 0.006,
-        bevelSize: glass ? 0.004 : 0.006,
-        bevelSegments: 3,
-      }),
-      capGeo: new THREE.ExtrudeGeometry(capShape, {
-        depth: glass ? 0.032 : 0.042,
-        bevelEnabled: true,
-        bevelThickness: glass ? 0.012 : 0.01,
-        bevelSize: glass ? 0.009 : 0.008,
-        bevelSegments: 5,
-      }),
-      focusGeo: new THREE.ExtrudeGeometry(focusShape, {
-        depth: 0.008,
-        bevelEnabled: true,
-        bevelThickness: 0.003,
-        bevelSize: 0.003,
-        bevelSegments: 3,
-      }),
-    };
-  }, [width, height, glass]);
-
-  React.useEffect(() => () => {
-    baseGeo.dispose();
-    capGeo.dispose();
-    focusGeo.dispose();
-  }, [baseGeo, capGeo, focusGeo]);
-
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const canvas = glass
-      ? glassFaceCanvas(label, colors, variant, pending, disabled)
-      : plasticFaceCanvas(label, palette.face, palette.fg, colors.outline, pending, disabled);
-    return makeCanvasTexture(canvas);
-  }, [label, glass, colors, variant, palette.face, palette.fg, pending, disabled]);
-
-  React.useEffect(() => () => texture?.dispose(), [texture]);
-
-  useFrame((_, delta) => {
-    const reduced = prefersReducedMotion();
-    const targetZ = glass
-      ? state.phase === "hovered" || state.focused
-        ? 0.008
-        : 0
+  const surfaceState: SpatialSurfaceState = disabled
+    ? "disabled"
+    : pending
+      ? "pending"
       : state.phase === "pressed"
-        ? -travel
-        : pending
-          ? -travel * 0.45
-          : state.phase === "hovered" || state.focused
-            ? 0.009
-            : 0;
+        ? "pressed"
+        : state.phase === "hovered"
+          ? "hover"
+          : "rest";
 
-    // Liquid Glass swells softly on press (matching src/styles/glass.css); plastic stays at 1.0.
-    const targetScale = glass
-      ? state.phase === "pressed"
-        ? 1.06
-        : state.phase === "hovered" || state.focused
-          ? 1.025
-          : 1
-      : 1;
-
-    if (reduced) {
-      zOffset.current = targetZ;
-      scaleOffset.current = targetScale;
-    } else {
-      const k = state.phase === "pressed" ? 26 : 16;
-      const alpha = Math.min(1, delta * k);
-      zOffset.current += (targetZ - zOffset.current) * alpha;
-      scaleOffset.current += (targetScale - scaleOffset.current) * alpha;
-    }
-
-    if (capRef.current) {
-      capRef.current.position.z = (glass ? 0.016 : 0.022) + zOffset.current;
-      capRef.current.scale.setScalar(scaleOffset.current);
-    }
-    if (spinnerRef.current && pending) {
-      spinnerRef.current.rotation.z -= reduced ? 0 : delta * 5.2;
-    }
-  });
-
-  // Only show an outer focus halo for keyboard focus (SpatialA11yMirror :focus-visible), never on hover/pointer click.
-  const showKeyboardFocus = state.focused && !disabled;
-  const faceZ = glass ? 0.046 : 0.053;
+  // An explicit travel keeps its meaning: the pressed block sits `travel` below where it rests.
+  const pressedDepth = travel === undefined ? undefined : Math.max(tokens.depth.press, tokens.depth.lift - travel / px(1));
 
   return (
-    <group position={position} rotation={rotation} scale={scale} name={controlId}>
-      {/* Solid Cozy base wall (plastic) or luminous specular collar (Liquid Glass) */}
-      <mesh geometry={baseGeo} castShadow={!glass} receiveShadow>
-        {glass ? (
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={colors.scheme === "dark" ? 0.2 : 0.34}
-            roughness={0.08}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            depthWrite={false}
-          />
-        ) : (
-          <meshStandardMaterial color={colors.outline} roughness={0.62} metalness={0.05} />
-        )}
-      </mesh>
-
-      {/* Rounded keyboard-only focus halo matching the button's exact corner radius (never a sharp square box) */}
-      {showKeyboardFocus && (
-        <mesh geometry={focusGeo} position={[0, 0, 0.004]}>
-          <meshBasicMaterial color={colors.ring} transparent opacity={0.62} depthWrite={false} />
-        </mesh>
-      )}
-
-      {/* Pressable Cozy plastic cap (sinks along -Z) or Liquid Glass capsule (swells like a drop) */}
-      <group ref={capRef} position={[0, 0, glass ? 0.016 : 0.022]}>
-        <mesh geometry={capGeo} castShadow={!glass} receiveShadow>
-          {glass ? (
-            <meshPhysicalMaterial
-              color={disabled ? colors.surfaceSunken : glassSwatch.tintHex}
-              transparent
-              opacity={disabled ? 0.45 : glassSwatch.meshOpacity}
-              roughness={0.08}
-              metalness={0}
-              clearcoat={1}
-              clearcoatRoughness={0.06}
-              ior={1.45}
-              reflectivity={0.92}
-              emissive={state.phase === "pressed" || state.phase === "hovered" ? glassSwatch.tintHex : "#000000"}
-              emissiveIntensity={state.phase === "pressed" ? 0.24 : state.phase === "hovered" ? 0.14 : 0}
-            />
-          ) : (
-            <meshStandardMaterial
-              color={palette.wall}
-              roughness={0.38}
-              metalness={0.04}
-              emissive={state.phase === "hovered" ? palette.face : "#000000"}
-              emissiveIntensity={state.phase === "hovered" ? 0.14 : 0}
-            />
-          )}
-        </mesh>
-        {texture && (
-          <mesh position={[0, 0, faceZ]} renderOrder={2}>
-            <planeGeometry args={[width * 0.96, height * 0.94]} />
-            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
-          </mesh>
-        )}
-        {pending && (
-          <mesh ref={spinnerRef} position={[width * 0.36, 0, faceZ + 0.005]} renderOrder={3}>
-            <torusGeometry args={[height * 0.2, 0.007, 8, 24, Math.PI * 1.4]} />
-            <meshBasicMaterial color={glass ? glassSwatch.fg : palette.fg} />
-          </mesh>
-        )}
-      </group>
-
-      {/* Generous invisible hit area for mouse, touch and VR controller rays */}
-      <mesh position={[0, 0, 0.045]} {...pointerHandlers}>
-        <boxGeometry args={[width + 0.06, height + 0.06, 0.09]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-    </group>
+    <SpatialSurface
+      size={[width, height]}
+      tone={TONE[variant]}
+      state={surfaceState}
+      material={material}
+      animate
+      // Only a keyboard earns the halo (SpatialA11yMirror :focus-visible), never a hover or a pointer press.
+      focus={state.focused && !disabled}
+      depth={surfaceState === "pressed" ? pressedDepth : undefined}
+      handlers={pointerHandlers}
+      hitPadding={tokens.space["2"]}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+      name={controlId}
+    >
+      <ButtonFace label={label} pending={pending} />
+    </SpatialSurface>
   );
 }
 
@@ -17749,7 +17539,7 @@ import { SpatialLabel, SpatialOrbitControls } from "@0xtrou/cozy-ui/spatial"
 | facing | `"camera" \| "fixed"` | `"camera"` | Billboard toward the active camera or stay locked to rotation. |
 | occlusion | `"depth" \| "hide" \| "fade"` | `"hide"` | Depth-buffer occlusion, raycast hide behind spatialOccluder meshes, or fade to 22% opacity. |
 | tone | `"surface" \| "primary" \| "reward" \| "success" \| "danger" \| "info"` | `"surface"` | Status dot and selected border accent tone from the active Cozy palette. |
-| selected | `boolean` | `false` | Emphasises the pill outline with the tone accent colour. |
+| selected | `boolean` | `false` | Wears the 3px --cz-ring selection band of .cz-status[data-selected]. |
 | width / height | `number` | `0.54 / auto` | Physical pill size in scene units (height auto-sizes for subtitle). |
 | onSelect | `() => void` | – | Called when the user clicks or taps the 3D label. |
 
@@ -17757,24 +17547,17 @@ Set `userData={{ spatialOccluder: true }}` on machine housings or walls so `occl
 
 Colors read from `--cz-*` CSS variables and update automatically across all five Cozy palettes including Lantern dark.
 
+The pill follows the 2D `StatusIndicator` (`.cz-status`): a 12px jewel lamp in an outline ring, 8px before its label, set in the type of `.cz-status__label`. A selected label wears the same 3px `--cz-ring` band as `.cz-status[data-selected]`.
+
+The text is the kit's font at `.cz-status__label` size and never wraps or squeezes. A line too wide for the pill, or a pair of lines too tall, shrinks in both directions alike.
+
 ### Example
 
 ```tsx
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  SpatialLabel,
-  SpatialOrbitControls,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-  type SpatialLabelFacing,
-  type SpatialLabelOcclusion,
-} from "@/spatial";
+import { SpatialLabel, useCozySpatialColors, type SpatialLabelFacing, type SpatialLabelOcclusion } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 function LabelScene({
   facing,
@@ -17836,78 +17619,42 @@ function LabelScene({
         selected={selected === "V-103"}
         onSelect={() => onSelect("V-103")}
       />
-
-      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.6} maxDistance={5.2} />
     </>
   );
 }
 
+
 export default function SpatialLabelDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [facing, setFacing] = React.useState<SpatialLabelFacing>("camera");
   const [occlusion, setOcclusion] = React.useState<SpatialLabelOcclusion>("hide");
   const [selected, setSelected] = React.useState("PUMP");
-  const theme = useCozySpatialColors(material);
-
-  React.useEffect(() => setMounted(true), []);
 
   return (
-    <SpatialProvider material={material}>
-      <div className="grid w-full gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <Label className="cursor-pointer">
-              <Switch
-                checked={theme.material === "glass"}
-                onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-              />{" "}
-              Liquid Glass
-            </Label>
-            <ToggleGroup
-              type="single"
-              value={facing}
-              onValueChange={(v) => v && setFacing(v as SpatialLabelFacing)}
-              aria-label="Label facing"
-            >
+    <SpatialDemoFrame
+      controls={
+        <>
+          <DemoField label="Facing">
+            <ToggleGroup type="single" value={facing} onValueChange={(v) => v && setFacing(v as SpatialLabelFacing)} aria-label="Label facing">
               <ToggleGroupItem value="camera">Camera</ToggleGroupItem>
               <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
             </ToggleGroup>
-            <ToggleGroup
-              type="single"
-              value={occlusion}
-              onValueChange={(v) => v && setOcclusion(v as SpatialLabelOcclusion)}
-              aria-label="Occlusion mode"
-            >
+          </DemoField>
+          <DemoField label="Occlusion">
+            <ToggleGroup type="single" value={occlusion} onValueChange={(v) => v && setOcclusion(v as SpatialLabelOcclusion)} aria-label="Occlusion mode">
               <ToggleGroupItem value="hide">Hide</ToggleGroupItem>
               <ToggleGroupItem value="fade">Fade</ToggleGroupItem>
               <ToggleGroupItem value="depth">Depth</ToggleGroupItem>
             </ToggleGroup>
-          </div>
-          <Badge variant="outline">Selected: {selected} · Drag to orbit behind block</Badge>
-        </div>
-
-        <div
-          data-slot="spatial-stage"
-          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-        >
-          {mounted ? (
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}>
-              <LabelScene
-                facing={facing}
-                occlusion={occlusion}
-                selected={selected}
-                onSelect={setSelected}
-              />
-            </Canvas>
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-              Loading 3D Cozy Spatial scene…
-            </div>
-          )}
-        </div>
-      </div>
-    </SpatialProvider>
+          </DemoField>
+        </>
+      }
+      status={`Selected: ${selected}`}
+      camera={{ position: [0.65, 0.92, 2.55], fov: 40 }}
+      target={[0, 0.48, 0]}
+      orbit={{ minDistance: 1.6, maxDistance: 5.2 }}
+    >
+      <LabelScene facing={facing} occlusion={occlusion} selected={selected} onSelect={setSelected} />
+    </SpatialDemoFrame>
   );
 }
 ```
@@ -17918,15 +17665,13 @@ export default function SpatialLabelDemo() {
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  drawRoundedRect,
-  makeCanvasTexture,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+import { spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
+import { SpatialDimContext } from "../materials";
+import { fitText } from "../layout";
+import { SpatialSurface } from "../surface";
+import { SpatialText, useSpatialMeasure, type SpatialTextAnchor } from "../text";
+import { useCozySpatialTheme } from "../theme";
+import { paintLamp } from "../paint";
 
 export type SpatialLabelFacing = "camera" | "fixed";
 export type SpatialLabelOcclusion = "depth" | "hide" | "fade";
@@ -17942,115 +17687,28 @@ export type SpatialLabelProps = {
   /** How the label behaves when scene geometry lies between it and the camera. */
   occlusion?: SpatialLabelOcclusion;
   selected?: boolean;
-  tone?: "surface" | "primary" | "reward" | "success" | "danger" | "info";
+  tone?: SpatialAccent;
   width?: number;
   height?: number;
   onSelect?: () => void;
 };
 
-function labelCanvas(
-  text: string,
-  subtitle: string | undefined,
-  colors: CozySpatialColors,
-  accent: string,
-  selected: boolean,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = subtitle ? 192 : 140;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+/** .cz-status__lamp is 12px wide; the pill keeps --cz-space-2 between the lamp and its label (.cz-status). */
+const LAMP = { size: 12 } as const;
+/** Opacity a faded label keeps when something stands in front of it. */
+const FADED = 0.22;
 
-  const h = canvas.height;
-  const glass = colors.isGlass;
-  ctx.clearRect(0, 0, 512, h);
+/** A line that never wraps: its block at kit size, and the box it is drawn in once scaled to fit the pill. */
+type Line = { block: { width: number; height: number }; anchor: SpatialTextAnchor };
 
-  if (glass) {
-    const swatch = computeSpatialGlassSwatch(colors, "surface");
-    const r = (h - 32) / 2;
-
-    // Soft floating glass shadow (replaces heavy solid wall shadow)
-    drawRoundedRect(ctx, 18, 20, 476, h - 32, r);
-    ctx.fillStyle = colors.scheme === "dark" ? "rgba(0, 0, 0, 0.34)" : "rgba(0, 0, 0, 0.14)";
-    ctx.fill();
-
-    // Translucent frosted glass pill fill
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.fillStyle = swatch.fillRgba;
-    ctx.fill();
-
-    // Luminous top liquid sheen
-    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
-    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.52)");
-    sheen.addColorStop(0.5, "rgba(255,255,255,0.04)");
-    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.fillStyle = sheen;
-    ctx.fill();
-
-    // Crisp specular inner glass rim
-    drawRoundedRect(ctx, 19, 13, 474, h - 38, Math.max(8, r - 3));
-    ctx.lineWidth = selected ? 8 : 4;
-    ctx.strokeStyle = selected ? accent : swatch.rimRgba;
-    ctx.stroke();
-
-    // Subtle hairline outer ring
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, r);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = selected ? colorWithAlpha(accent, 0.75) : swatch.hairlineRgba;
-    ctx.stroke();
-  } else {
-    // Cozy drop wall shadow
-    drawRoundedRect(ctx, 16, 22, 480, h - 32, 34);
-    ctx.fillStyle = colors.outline;
-    ctx.fill();
-
-    // Raised Cozy pill face
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.fillStyle = colors.surface;
-    ctx.fill();
-
-    const sheen = ctx.createLinearGradient(0, 10, 0, h - 22);
-    sheen.addColorStop(0, "rgba(255,255,255,0.45)");
-    sheen.addColorStop(0.5, "rgba(255,255,255,0)");
-    sheen.addColorStop(1, "rgba(0,0,0,0.08)");
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.fillStyle = sheen;
-    ctx.fill();
-
-    drawRoundedRect(ctx, 16, 10, 480, h - 32, 34);
-    ctx.lineWidth = selected ? 12 : 8;
-    ctx.strokeStyle = selected ? accent : colors.outline;
-    ctx.stroke();
-  }
-
-  // Status dot on left
-  ctx.beginPath();
-  ctx.arc(58, (h - 12) / 2, 14, 0, Math.PI * 2);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.lineWidth = glass ? 3 : 4;
-  ctx.strokeStyle = glass ? "rgba(255,255,255,0.75)" : colors.outline;
-  ctx.stroke();
-
-  ctx.fillStyle = colors.text;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  if (subtitle) {
-    ctx.font = "800 50px Nunito, system-ui, sans-serif";
-    ctx.fillText(text, 92, 68, 386);
-    ctx.font = "600 34px Nunito, system-ui, sans-serif";
-    ctx.globalAlpha = 0.82;
-    ctx.fillText(subtitle, 92, 126, 386);
-    ctx.globalAlpha = 1;
-  } else {
-    ctx.font = "800 54px Nunito, system-ui, sans-serif";
-    ctx.fillText(text, 92, (h - 12) / 2, 386);
-  }
-  return canvas;
+function anchor(x: number, y: number, width: number, height: number): SpatialTextAnchor {
+  return { x, y, width, height };
 }
 
-/** 3D Cozy anchor label supporting plastic & Liquid Glass, camera billboard or fixed angle, and deterministic occlusion. */
+/**
+ * 3D Cozy anchor label: a real pill (tactile plastic or Liquid Glass) with a status dot, a line of text and an
+ * optional second line. It faces the camera or a fixed angle, and hides or fades behind scene geometry.
+ */
 function SpatialLabel({
   text,
   subtitle,
@@ -18065,44 +17723,66 @@ function SpatialLabel({
   height,
   onSelect,
 }: SpatialLabelProps) {
-  const colors = useCozySpatialColors(material);
+  const theme = useCozySpatialTheme(material);
+  const { colors, tokens, px } = theme;
+  const measure = useSpatialMeasure();
   const { camera, scene } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
-  const matRef = React.useRef<THREE.MeshBasicMaterial>(null);
   const raycaster = React.useMemo(() => new THREE.Raycaster(), []);
   const worldPos = React.useMemo(() => new THREE.Vector3(), []);
   const dir = React.useMemo(() => new THREE.Vector3(), []);
   const frameCounter = React.useRef(0);
+  // A faded label is dimmed through the tree, not mesh by mesh, so it is restored exactly as it was.
+  const [occluded, setOccluded] = React.useState(false);
+  const occludedRef = React.useRef(false);
 
   const resolvedHeight = height ?? (subtitle ? 0.2 : 0.15);
-  const accent =
-    tone === "primary" ? colors.primary
-    : tone === "reward" ? colors.reward
-    : tone === "success" ? colors.successBright
-    : tone === "danger" ? colors.danger
-    : tone === "info" ? colors.info
-    : colors.ring;
+  const accent = spatialAccent(colors, tone);
 
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(labelCanvas(text, subtitle, colors, accent, selected));
-  }, [text, subtitle, colors, accent, selected]);
+  // Layout in design px, as .cz-status--pill: 12px in from each end, the lamp, 8px, then the label, which has
+  // the width left to it; the pill keeps 4px above and below its content.
+  const padX = tokens.space["3"];
+  const dot = LAMP.size;
+  const textX = padX + dot + tokens.space["2"];
+  const faceWidth = width / px(1);
+  const faceHeight = resolvedHeight / px(1);
+  const room = { width: Math.max(0, faceWidth - textX - padX), height: Math.max(0, faceHeight - 2 * tokens.space["1"]) };
+  const lead = tokens.space["1"];
+  const main = measure(text, "status");
+  const second = subtitle ? measure(subtitle, "small") : null;
+  // Both lines take one scale, so they stay in step: a line too wide for the pill, or a stack too tall for it,
+  // shrinks in both directions alike and keeps its letterforms.
+  const scale = Math.min(
+    fitText(main, room),
+    second ? fitText(second, room) : 1,
+    fitText({ width: room.width, height: main.height + (second ? lead + second.height : 0) }, room),
+  );
+  const top = (faceHeight - (main.height + (second ? lead + second.height : 0)) * scale) / 2;
+  const lines: Line[] = [
+    { block: main, anchor: anchor(textX, top, room.width, main.height * scale) },
+    ...(second ? [{ block: second, anchor: anchor(textX, top + (main.height + lead) * scale, room.width, second.height * scale) }] : []),
+  ];
+  const mutedSecond = Boolean(second);
 
-  React.useEffect(() => () => texture?.dispose(), [texture]);
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      // The jewel lamp, centred on the first line, in its outline ring under either material.
+      paintLamp(ctx, k, { x: padX + dot / 2, y: top + (main.height * scale) / 2 }, dot, accent, { width: tokens.border.thin, colour: colors.outline });
+    },
+    [accent, colors.outline, dot, main.height, padX, scale, tokens.border.thin, top],
+  );
 
   useFrame(() => {
-    const grp = groupRef.current;
-    if (!grp) return;
-    if (facing === "camera") {
-      grp.quaternion.copy(camera.quaternion);
-    }
+    const group = groupRef.current;
+    if (!group) return;
+    if (facing === "camera") group.quaternion.copy(camera.quaternion);
 
-    if (occlusion === "depth" || !matRef.current) return;
+    if (occlusion === "depth") return;
     // Raycast against scene occluders every 4 frames to determine visibility cleanly.
     frameCounter.current++;
     if (frameCounter.current % 4 !== 0) return;
 
-    grp.getWorldPosition(worldPos);
+    group.getWorldPosition(worldPos);
     dir.copy(worldPos).sub(camera.position);
     const dist = dir.length();
     if (dist < 0.05) return;
@@ -18115,38 +17795,54 @@ function SpatialLabel({
     scene.traverse((obj) => {
       if (obj.userData?.spatialOccluder) occluders.push(obj);
     });
-    const hits = occluders.length ? raycaster.intersectObjects(occluders, false) : [];
-    const occluded = hits.length > 0;
+    const hidden = occluders.length ? raycaster.intersectObjects(occluders, false).length > 0 : false;
     if (occlusion === "hide") {
-      grp.visible = !occluded;
-    } else if (occlusion === "fade") {
-      grp.visible = true;
-      matRef.current.opacity = occluded ? 0.22 : 1;
+      group.visible = !hidden;
+    } else {
+      group.visible = true;
+      if (occludedRef.current !== hidden) {
+        occludedRef.current = hidden;
+        setOccluded(hidden);
+      }
     }
   });
 
+  const handlers = onSelect
+    ? {
+        onClick: (event: { stopPropagation: () => void }) => {
+          event.stopPropagation();
+          onSelect();
+        },
+      }
+    : undefined;
+
   return (
-    <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
-      {texture && (
-        <mesh
-          onClick={(e) => {
-            if (!onSelect) return;
-            e.stopPropagation();
-            onSelect();
-          }}
+    <SpatialDimContext.Provider value={occluded ? FADED : 1}>
+      <group ref={groupRef} position={position} rotation={facing === "fixed" ? rotation : [0, 0, 0]}>
+        <SpatialSurface
+          size={[width, resolvedHeight]}
+          tone="surface"
+          material={material}
+          radius={tokens.radius.full}
+          animate={false}
+          selected={selected}
+          paint={paint}
+          handlers={handlers}
         >
-          <planeGeometry args={[width, resolvedHeight]} />
-          <meshBasicMaterial
-            ref={matRef}
-            map={texture}
-            transparent
-            depthTest={occlusion === "depth" || occlusion === "hide"}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-    </group>
+          {lines.map((line, i) => (
+            <SpatialText
+              key={i}
+              variant={i === 0 ? "status" : "small"}
+              tone={i === 0 || !mutedSecond ? "auto" : "muted"}
+              scale={scale}
+              box={line.anchor}
+            >
+              {i === 0 ? text : (subtitle ?? "")}
+            </SpatialText>
+          ))}
+        </SpatialSurface>
+      </group>
+    </SpatialDimContext.Provider>
   );
 }
 
@@ -18183,11 +17879,11 @@ import {
         { label: "Flow rate", value: "134 L/m" },
       ]}
       position={[0, 0.55, 0]}
-      size={[1.08, 0.86]}
+      size={[1.08, 1.04]}
       open={open}
       onClose={() => setOpen(false)}
     >
-      <SpatialButton label="Run test" variant="reward" width={0.42} height={0.14} position={[0, -0.29, 0.01]} onPress={runTest} />
+      <SpatialButton label="Run test" variant="reward" width={0.42} height={0.14} position={[0, -0.355, 0.01]} onPress={runTest} />
     </SpatialPanel>
     <SpatialOrbitControls />
   </Canvas>
@@ -18208,33 +17904,25 @@ import {
 | facing | `"fixed" \| "camera"` | `"fixed"` | Keep fixed rotation or rotate smoothly around Y to face the camera. |
 | open | `boolean` | `true` | Controls visibility and SpatialA11yMirror registration. |
 | onClose | `() => void` | – | When provided, mounts a 3D × SpatialButton in the top-right corner and a Close button in SpatialA11yMirror. |
-| children | `ReactNode` | – | Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face. |
+| children | `ReactNode` | – | Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face, in metres from its centre. A footer one control-md tall is kept free for them above the bottom padding: a control sits in its middle at y = -height / 2 + 0.075 + 0.09. |
 | id | `string` | `auto` | Stable id for the 3D group and SpatialA11yMirror region. |
 
 The board mesh uses solid geometry with `depthTest: true`, so physical machines or walls cleanly occlude it when orbiting behind.
 
 Embedded `SpatialButton` children automatically share `SpatialProvider` and `CozySoundProvider`.
 
+The board is laid out like a 2D card at the kit's own sizes: 20px padding, 16px between the header, the separator and one sunken block of rows, the type of `.cz-card`, `.cz-card__description` and `.cz-iteminfo__stats`. When the board is too short for that, the type and the vertical spacing shrink together and the content keeps the full width; when it is taller, the rows share out the spare height above and below them.
+
+Text is the kit's font and is never squeezed: a title, a description or a label wider than the room left to it shrinks in both directions alike, keeping clear of the close control and of its value.
+
 ### Example
 
 ```tsx
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
-import { CozySoundProvider } from "@/components/ui/sound";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  SpatialA11yMirror,
-  SpatialButton,
-  SpatialOrbitControls,
-  SpatialPanel,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-  type SpatialPanelMetric,
-} from "@/spatial";
+import { SpatialButton, SpatialPanel, useCozySpatialColors, type SpatialPanelMetric } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 function PanelScene({
   open,
@@ -18275,7 +17963,7 @@ function PanelScene({
         subtitle="Main manifold · Telemetry"
         metrics={metrics}
         position={[0.12, 0.54, 0.05]}
-        size={[1.08, 0.86]}
+        size={[1.08, 1.04]}
         anchor="beside"
         facing={facing}
         open={open}
@@ -18287,27 +17975,21 @@ function PanelScene({
           variant="reward"
           width={0.42}
           height={0.14}
-          position={[0, -0.29, 0.01]}
+          position={[0, -0.355, 0.01]}
           pending={testing}
           onPress={onRunTest}
         />
       </SpatialPanel>
-
-      <SpatialOrbitControls target={[0, 0.48, 0]} minDistance={1.5} maxDistance={4.8} />
     </>
   );
 }
 
+
 export default function SpatialPanelDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
   const [open, setOpen] = React.useState(true);
   const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
   const [testing, setTesting] = React.useState(false);
   const [pressure, setPressure] = React.useState(5.6);
-  const theme = useCozySpatialColors(material);
-
-  React.useEffect(() => setMounted(true), []);
 
   const runTest = () => {
     if (testing) return;
@@ -18325,58 +18007,27 @@ export default function SpatialPanelDemo() {
   ];
 
   return (
-    <CozySoundProvider>
-      <SpatialProvider material={material}>
-        <div className="grid w-full gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <Label className="cursor-pointer">
-                <Switch
-                  checked={theme.material === "glass"}
-                  onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-                />{" "}
-                Liquid Glass
-              </Label>
-              <ToggleGroup
-                type="single"
-                value={facing}
-                onValueChange={(v) => v && setFacing(v as "fixed" | "camera")}
-                aria-label="Panel facing"
-              >
-                <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
-                <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-            <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
-              {open ? "Close panel" : "Reopen panel"}
-            </Button>
-          </div>
-
-          <div
-            data-slot="spatial-stage"
-            className="relative h-[360px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-          >
-            {mounted ? (
-              <Canvas shadows dpr={[1, 2]} camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}>
-                <PanelScene
-                  open={open}
-                  facing={facing}
-                  testing={testing}
-                  metrics={metrics}
-                  onRunTest={runTest}
-                  onClose={() => setOpen(false)}
-                />
-              </Canvas>
-            ) : (
-              <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-                Loading 3D Cozy Spatial scene…
-              </div>
-            )}
-          </div>
-          <SpatialA11yMirror />
-        </div>
-      </SpatialProvider>
-    </CozySoundProvider>
+    <SpatialDemoFrame
+      controls={
+        <>
+          <DemoField label="Facing">
+            <ToggleGroup type="single" value={facing} onValueChange={(v) => v && setFacing(v as "fixed" | "camera")} aria-label="Panel facing">
+              <ToggleGroupItem value="fixed">Fixed</ToggleGroupItem>
+              <ToggleGroupItem value="camera">Follow camera</ToggleGroupItem>
+            </ToggleGroup>
+          </DemoField>
+          <Button size="sm" variant={open ? "secondary" : "default"} onClick={() => setOpen((o) => !o)}>
+            {open ? "Close panel" : "Reopen panel"}
+          </Button>
+        </>
+      }
+      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}`}
+      camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}
+      target={[0, 0.48, 0]}
+      orbit={{ minDistance: 1.5, maxDistance: 4.8 }}
+    >
+      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} />
+    </SpatialDemoFrame>
   );
 }
 ```
@@ -18388,17 +18039,13 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useOptionalSpatialContext } from "../input";
-import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  createRoundedRectShape,
-  drawRoundedRect,
-  makeCanvasTexture,
-  SpatialMaterialContext,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+import type { CozySpatialMaterial } from "../material";
+import { fitCard, fitText, layoutCard, scaleRows, squashBox, type CardFit, type CardLayout, type LayoutBox } from "../layout";
+import { SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { SpatialUnlitMaterial } from "../materials";
+import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
+import type { SpatialTokens } from "../tokens";
 import { SpatialButton } from "./spatial-button";
 
 export type SpatialPanelMetric = {
@@ -18422,118 +18069,110 @@ export type SpatialPanelProps = {
   facing?: "fixed" | "camera";
   open?: boolean;
   onClose?: () => void;
+  /**
+   * 3D controls mounted on the face, in metres from its centre. A footer one control-md tall is kept free for
+   * them above the bottom padding: a control sits in its middle at y = -height / 2 + padding + control-md / 2.
+   */
   children?: React.ReactNode;
 };
 
-function panelFaceCanvas(
-  title: string,
-  subtitle: string | undefined,
-  metrics: SpatialPanelMetric[] | undefined,
-  colors: CozySpatialColors,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+type MetricTone = NonNullable<SpatialPanelMetric["tone"]>;
 
+/** Ink of a metric value: the face's own text colour, or the AA ink of its status tone. */
+const METRIC_INK: Record<MetricTone, "auto" | "success" | "reward" | "danger"> = {
+  normal: "auto",
+  success: "success",
+  warning: "reward",
+  danger: "danger",
+};
+
+/** Share of --cz-outline in a glass separator (.cz-separator under glass). */
+const GLASS_SEPARATOR = 0.18;
+
+type PanelFaceProps = {
+  layout: CardLayout;
+  title: string;
+  subtitle?: string;
+  metrics: SpatialPanelMetric[];
+  fit: CardFit;
+};
+
+/**
+ * Title, description, divider and the block of rows, laid out at kit sizes across the face the way a 2D card
+ * is. The fit shrinks the type and the vertical spacing when the face is too short for them, and settles the
+ * divider and the rows when it is taller.
+ */
+function PanelFace({ layout, title, subtitle, metrics, fit }: PanelFaceProps) {
+  const frame = useSpatialFrame();
+  const theme = useCozySpatialTheme();
+  const { tokens, colors } = theme;
+  const order = React.useContext(SpatialOrderContext);
+  if (!frame || fit.scale <= 0) return null;
+  // design px -> metres, for the boxes the layout measured
+  const px = frame.px;
+  const box = (at: LayoutBox) => squashBox(at, fit);
+  // A text shrinks with the fit, and further, in both directions alike, when it is wider than its room.
+  const text = (at: LayoutBox, room: number) => fit.scale * fitText(at, { width: room, height: at.height });
   const glass = colors.isGlass;
-  const swatch = computeSpatialGlassSwatch(colors, "surface");
-  const radius = glass ? 54 : 40;
+  const stats = layout.stats;
 
-  ctx.clearRect(0, 0, 640, 512);
-  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-  ctx.fillStyle = glass ? swatch.fillRgba : colors.surface;
-  ctx.fill();
-
-  const grad = ctx.createLinearGradient(0, 10, 0, 502);
-  if (glass) {
-    grad.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.52)");
-    grad.addColorStop(0.42, "rgba(255,255,255,0.04)");
-    grad.addColorStop(1, "rgba(255,255,255,0.12)");
-  } else {
-    grad.addColorStop(0, "rgba(255,255,255,0.45)");
-    grad.addColorStop(0.45, "rgba(255,255,255,0)");
-    grad.addColorStop(1, "rgba(0,0,0,0.06)");
-  }
-  drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  if (glass) {
-    // Specular inner glass rim + subtle outer hairline
-    drawRoundedRect(ctx, 14, 14, 612, 484, radius - 4);
-    ctx.lineWidth = 4.5;
-    ctx.strokeStyle = swatch.rimRgba;
-    ctx.stroke();
-
-    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = swatch.hairlineRgba;
-    ctx.stroke();
-  } else {
-    drawRoundedRect(ctx, 10, 10, 620, 492, radius);
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = colors.outline;
-    ctx.stroke();
-  }
-
-  // Header divider
-  ctx.beginPath();
-  ctx.moveTo(36, 134);
-  ctx.lineTo(604, 134);
-  ctx.lineWidth = glass ? 2.5 : 4;
-  ctx.strokeStyle = glass
-    ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : colorWithAlpha(colors.outline, 0.16))
-    : colors.surfaceWall;
-  ctx.stroke();
-
-  ctx.fillStyle = colors.text;
-  ctx.font = "800 44px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(title, 40, 64, 460);
-
-  if (subtitle) {
-    ctx.fillStyle = colors.textMuted;
-    ctx.font = "600 28px Nunito, system-ui, sans-serif";
-    ctx.fillText(subtitle, 40, 106, 520);
-  }
-
-  // Metrics rows
-  const rows = metrics ?? [];
-  rows.slice(0, 4).forEach((m, i) => {
-    const y = 166 + i * 64;
-    drawRoundedRect(ctx, 36, y, 568, 52, glass ? 22 : 18);
-    ctx.fillStyle = glass
-      ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.48 : 0.56)
-      : colors.surfaceSunken;
-    ctx.fill();
-    ctx.lineWidth = glass ? 2 : 3;
-    ctx.strokeStyle = glass
-      ? (colors.scheme === "dark" ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)")
-      : colors.surfaceWall;
-    ctx.stroke();
-
-    ctx.fillStyle = colors.textMuted;
-    ctx.font = "600 26px Nunito, system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(m.label, 56, y + 27, 300);
-
-    ctx.fillStyle =
-      m.tone === "danger" ? colors.danger
-      : m.tone === "warning" ? colors.rewardWall
-      : m.tone === "success" ? colors.success
-      : colors.text;
-    ctx.font = "800 30px Nunito, system-ui, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(m.value, 582, y + 27, 230);
-  });
-
-  return canvas;
+  return (
+    <>
+      <SpatialText variant="title" scale={text(layout.title, layout.rooms.title)} box={box(layout.title)}>
+        {title}
+      </SpatialText>
+      {layout.subtitle && subtitle && (
+        <SpatialText variant="small" tone="muted" scale={text(layout.subtitle, layout.rooms.subtitle)} box={box(layout.subtitle)}>
+          {subtitle}
+        </SpatialText>
+      )}
+      {layout.divider && (
+        <mesh position={frame.place(box(layout.divider))} renderOrder={order + 2}>
+          <planeGeometry args={[layout.divider.width * px, layout.divider.height * fit.scale * px]} />
+          {/* Three.js drops the alpha of an rgba() colour, so the glass share travels as opacity. */}
+          <SpatialUnlitMaterial color={glass ? colors.outline : colors.outlineSoft} opacity={glass ? GLASS_SEPARATOR : 1} />
+        </mesh>
+      )}
+      {/* One sunken block for every row (.cz-iteminfo__stats): flat --cz-surface-sunken with the well shadows, each a muted label with its value at the right. */}
+      {stats && (
+        <SpatialSurface
+          size={[stats.width * px, stats.height * fit.scale * px]}
+          position={frame.place(box(stats))}
+          tone="sunken"
+          relief="sunken"
+          finish="plain"
+          radius={tokens.radius.md * fit.scale}
+          animate={false}
+        >
+          {scaleRows(layout, fit.scale).map((row, i) => {
+            const metric = metrics[i];
+            return (
+              <React.Fragment key={i}>
+                <SpatialText variant="small" tone="muted" scale={text(layout.rows[i].label, layout.rooms.labels[i])} box={row.label}>
+                  {metric.label}
+                </SpatialText>
+                <SpatialText variant="small" tone={METRIC_INK[metric.tone ?? "normal"]} scale={fit.scale} box={row.value}>
+                  {metric.value}
+                </SpatialText>
+              </React.Fragment>
+            );
+          })}
+        </SpatialSurface>
+      )}
+    </>
+  );
 }
 
-/** 3D Cozy rounded panel supporting plastic & Liquid Glass, real depth occlusion, metrics and embedded SpatialButton CTAs. */
+/** Height kept free at the bottom for children: one row of control-md controls under a card gap (.cz-card). */
+function footerHeight(tokens: SpatialTokens, children: React.ReactNode): number {
+  return children ? tokens.size.controlMd + tokens.space["4"] : 0;
+}
+
+/**
+ * 3D Cozy panel, the .cz-card of the kit with real depth: a title, an optional description and up to four rows
+ * of a label with its value, set at kit sizes in tactile plastic or Liquid Glass. Children (3D controls)
+ * mount on its face above the bottom padding.
+ */
 function SpatialPanel({
   id,
   title,
@@ -18552,9 +18191,9 @@ function SpatialPanel({
   const autoId = React.useId();
   const panelId = id ?? `spatial-panel-${autoId}`;
   const parentMaterial = React.useContext(SpatialMaterialContext);
-  const colors = useCozySpatialColors(material);
-  const glass = colors.isGlass;
-  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
+  const theme = useCozySpatialTheme(material);
+  const { tokens, px } = theme;
+  const measure = useSpatialMeasure();
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -18564,6 +18203,7 @@ function SpatialPanel({
   const { camera } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
   const [w, h] = size;
+  const rows = React.useMemo(() => (metrics ?? []).slice(0, 4), [metrics]);
 
   React.useEffect(() => {
     if (!open || !registerMirror || !unregisterMirror) return;
@@ -18576,25 +18216,29 @@ function SpatialPanel({
     return () => unregisterMirror(panelId);
   }, [open, panelId, title, hasClose, registerMirror, unregisterMirror]);
 
-  const boardGeo = React.useMemo(() => {
-    const shape = createRoundedRectShape(w, h, glass ? 0.085 : 0.06);
-    return new THREE.ExtrudeGeometry(shape, {
-      depth: glass ? 0.024 : 0.032,
-      bevelEnabled: true,
-      bevelThickness: glass ? 0.009 : 0.008,
-      bevelSize: glass ? 0.009 : 0.008,
-      bevelSegments: glass ? 5 : 3,
-    });
-  }, [w, h, glass]);
-
-  React.useEffect(() => () => boardGeo.dispose(), [boardGeo]);
-
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(panelFaceCanvas(title, subtitle, metrics, colors));
-  }, [title, subtitle, metrics, colors]);
-
-  React.useEffect(() => () => texture?.dispose(), [texture]);
+  const layout = React.useMemo(
+    () =>
+      layoutCard(
+        w / px(1),
+        { title, subtitle, rows },
+        {
+          measure: (text, role) => measure(text, role),
+          padding: tokens.space["5"],
+          headerGap: tokens.space["1"],
+          gap: tokens.space["4"],
+          rowGap: tokens.space["1"],
+          labelGap: tokens.space["3"],
+          statsPadding: { x: tokens.space["3"], y: tokens.space["2"] },
+          divider: tokens.border.thin,
+          reserve: hasClose ? tokens.size.touch : 0,
+        },
+      ),
+    [w, px, title, subtitle, rows, measure, tokens, hasClose],
+  );
+  const fit = React.useMemo(
+    () => fitCard(layout, h / px(1), tokens.space["5"], footerHeight(tokens, children)),
+    [layout, h, px, tokens, children],
+  );
 
   useFrame(() => {
     if (facing === "camera" && groupRef.current) {
@@ -18605,6 +18249,12 @@ function SpatialPanel({
   if (!open) return null;
 
   const inheritedMaterial = material ?? parentMaterial;
+  // The close control is part of the content: the kit's icon-sm button, drawn at full size and scaled with
+  // everything else, set in the top right corner of the content so its top and right edges line up with the
+  // padding the title and the rows start from.
+  const close = px(tokens.size.touch) * fit.scale;
+  const closeCentre = w / 2 - px(tokens.space["5"]) - close / 2;
+  const closeTop = h / 2 - px(tokens.space["5"]) - close / 2;
 
   return (
     <SpatialMaterialContext.Provider value={inheritedMaterial}>
@@ -18615,45 +18265,33 @@ function SpatialPanel({
         name={panelId}
         userData={{ spatialAnchor: anchor }}
       >
-        {/* Solid 3D Cozy housing (plastic) or frosted glossy Liquid Glass slab with real depth occlusion */}
-        <mesh geometry={boardGeo} castShadow={!glass} receiveShadow>
-          {glass ? (
-            <meshPhysicalMaterial
-              color={glassSwatch.tintHex}
-              transparent
-              opacity={glassSwatch.meshOpacity}
-              roughness={0.12}
-              metalness={0}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-              ior={1.45}
-              reflectivity={0.9}
-              depthWrite
+        {/* Solid 3D Cozy housing (.cz-card) or frosted Liquid Glass slab, with real depth occlusion. */}
+        <SpatialSurface
+          size={[w, h]}
+          tone="surface"
+          finish="card"
+          material={inheritedMaterial}
+          depth={tokens.depth.lift}
+          animate={false}
+        >
+          <PanelFace layout={layout} title={title} subtitle={subtitle} metrics={rows} fit={fit} />
+          {/* The kit's close control: an outline icon-sm button (.cz-dialog__close) in the top right corner of the content. */}
+          {onClose && fit.scale > 0 && (
+            <SpatialButton
+              id={`${panelId}-close`}
+              label="×"
+              variant="outline"
+              material={inheritedMaterial}
+              width={px(tokens.size.touch)}
+              height={px(tokens.size.touch)}
+              scale={fit.scale}
+              position={[closeCentre, closeTop, 0]}
+              onPress={onClose}
             />
-          ) : (
-            <meshStandardMaterial color={colors.outline} roughness={0.55} metalness={0.05} />
           )}
-        </mesh>
-        {texture && (
-          <mesh position={[0, 0, glass ? 0.036 : 0.042]} renderOrder={1}>
-            <planeGeometry args={[w * 0.96, h * 0.96]} />
-            <meshBasicMaterial map={texture} transparent depthWrite={!glass} toneMapped={false} />
-          </mesh>
-        )}
-        {onClose && (
-          <SpatialButton
-            id={`${panelId}-close`}
-            label="×"
-            variant="secondary"
-            material={inheritedMaterial}
-            width={0.13}
-            height={0.11}
-            position={[w / 2 - 0.11, h / 2 - 0.1, glass ? 0.028 : 0.032]}
-            onPress={onClose}
-          />
-        )}
-        {/* Child 3D controls mount flush on the panel face */}
-        <group position={[0, 0, glass ? 0.03 : 0.036]}>{children}</group>
+          {/* Child 3D controls mount flush on the panel face, in metres from its centre. */}
+          {children}
+        </SpatialSurface>
       </group>
     </SpatialMaterialContext.Provider>
   );
@@ -18719,24 +18357,17 @@ Shares the `GaugeZone` type with the 2D `Gauge` component so your 2D HUD and 3D 
 
 Under `prefers-reduced-motion`, the 3D needle snaps directly to the target value without spring damping.
 
+The dial is the 2D gauge's own geometry: the same 270-degree track, ticks and needle, and the same value arc in the tone of the zone the needle is in. Scale numbers and the readout are set in the kit's type and shrink only as far as the dial makes necessary, so a wider dial keeps them at full size.
+
 ### Example
 
 ```tsx
 import * as React from "react";
-import { Canvas } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import {
-  SpatialA11yMirror,
-  SpatialGauge,
-  SpatialOrbitControls,
-  SpatialProvider,
-  useCozySpatialColors,
-  type CozySpatialMaterial,
-} from "@/spatial";
+import { SpatialGauge, useCozySpatialColors } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 const ZONES: GaugeZone[] = [
   { from: 0, to: 6, tone: "success" },
@@ -18763,76 +18394,41 @@ function GaugeScene({ value }: { value: number }) {
         <meshStandardMaterial color={colors.surfaceSunken} roughness={0.75} />
       </mesh>
 
-      <SpatialGauge
-        id="demo-pressure-gauge"
-        label="PRESSURE"
-        value={value}
-        min={0}
-        max={10}
-        unit="bar"
-        zones={ZONES}
-        position={[0, 0.46, 0.02]}
-        radius={0.34}
-      />
-
-      <SpatialOrbitControls target={[0, 0.45, 0]} minDistance={1.35} maxDistance={4.4} />
+      <SpatialGauge id="demo-pressure-gauge" label="PRESSURE" value={value} min={0} max={10} unit="bar" zones={ZONES} position={[0, 0.46, 0.02]} radius={0.34} />
     </>
   );
 }
 
-export default function SpatialGaugeDemo() {
-  const [mounted, setMounted] = React.useState(false);
-  const [material, setMaterial] = React.useState<CozySpatialMaterial | undefined>(undefined);
-  const [pressure, setPressure] = React.useState(5.4);
-  const theme = useCozySpatialColors(material);
 
-  React.useEffect(() => setMounted(true), []);
+export default function SpatialGaugeDemo() {
+  const [pressure, setPressure] = React.useState(5.4);
+  const zone = pressure >= 8.5 ? "danger" : pressure >= 6 ? "warning" : "in range";
 
   return (
-    <SpatialProvider material={material}>
-      <div className="grid w-full gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Label className="cursor-pointer">
-            <Switch
-              checked={theme.material === "glass"}
-              onCheckedChange={(on) => setMaterial(on ? "glass" : "plastic")}
-            />{" "}
-            Liquid Glass
-          </Label>
-          <div className="min-w-[160px] flex-1">
-            <Slider
-              value={[pressure]}
-              min={0}
-              max={10}
-              step={0.1}
-              aria-label="Pressure in bar"
-              onValueChange={([v]) => setPressure(v)}
-            />
+    <SpatialDemoFrame
+      controls={
+        <DemoField label="Pressure">
+          <div className="w-44">
+            <Slider value={[pressure]} min={0} max={10} step={0.1} aria-label="Pressure in bar" onValueChange={([v]) => setPressure(v)} />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setPressure(2.4)}>2.4 bar</Button>
-            <Button size="sm" variant="reward" onClick={() => setPressure(7.2)}>7.2 bar</Button>
-            <Button size="sm" variant="destructive" onClick={() => setPressure(9.3)}>9.3 bar</Button>
-          </div>
-        </div>
-
-        <div
-          data-slot="spatial-stage"
-          className="relative h-[340px] w-full overflow-hidden rounded-2xl border-3 border-[var(--cz-outline)] bg-[var(--cz-surface-sunken)]"
-        >
-          {mounted ? (
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}>
-              <GaugeScene value={pressure} />
-            </Canvas>
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-[var(--cz-text-muted)]">
-              Loading 3D Cozy Spatial scene…
-            </div>
-          )}
-        </div>
-        <SpatialA11yMirror />
-      </div>
-    </SpatialProvider>
+          <Button size="sm" variant="secondary" onClick={() => setPressure(2.4)}>
+            2.4 bar
+          </Button>
+          <Button size="sm" variant="reward" onClick={() => setPressure(7.2)}>
+            7.2 bar
+          </Button>
+          <Button size="sm" variant="destructive" onClick={() => setPressure(9.3)}>
+            9.3 bar
+          </Button>
+        </DemoField>
+      }
+      status={`Pressure: ${pressure.toFixed(1)} bar · ${zone}`}
+      camera={{ position: [0.42, 0.62, 1.85], fov: 38 }}
+      target={[0, 0.45, 0]}
+      orbit={{ minDistance: 1.35, maxDistance: 4.4 }}
+    >
+      <GaugeScene value={pressure} />
+    </SpatialDemoFrame>
   );
 }
 ```
@@ -18845,15 +18441,21 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
+import { colorWithAlpha, spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
+import { createPointerShape, extrudeShape } from "../geometry";
+import { fitDialMarks, fitDialRows, type LayoutBox } from "../layout";
 import {
-  colorWithAlpha,
-  computeSpatialGlassSwatch,
-  makeCanvasTexture,
-  prefersReducedMotion,
-  useCozySpatialColors,
-  type CozySpatialColors,
-  type CozySpatialMaterial,
-} from "../theme";
+  SPATIAL_PLANE_GAP,
+  SpatialOrderContext,
+  SpatialSurface,
+  SpatialSurfaceFrameContext,
+  offsetFrame,
+  useSpatialFrame,
+} from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { SPATIAL_MATERIAL, SpatialGlassMaterial, SpatialLitMaterial } from "../materials";
+import { useCozySpatialTheme } from "../theme";
+import { useSpatialTween } from "../use-motion";
 
 export type SpatialGaugeProps = {
   id?: string;
@@ -18870,134 +18472,124 @@ export type SpatialGaugeProps = {
   radius?: number;
 };
 
-const START_DEG = -135;
-const SWEEP_DEG = 270;
+/**
+ * The dial of the 2D gauge, in the 200 x 176 viewBox units of components/ui/gauge.tsx: a 72-unit track
+ * 14 wide, 5 ticks 2 wide, tick numbers 22 units inside the track, a needle reaching to r - 10 and a
+ * 9-unit hub. One unit is radius * 0.96 / 100 metres here.
+ */
+const DIAL = {
+  startDeg: -135,
+  sweepDeg: 270,
+  track: { radius: 72, width: 14, edge: 79 },
+  zoneOpacity: 0.42,
+  valueWidth: 8,
+  ticks: 5,
+  tick: { inner: 61, outer: 69, width: 2 },
+  tickText: 50,
+  needle: { halfBase: 4, base: 8, tip: 62 },
+  hub: { radius: 9, ring: 2.5, dot: 3.5 },
+  /** How much of the drum the dial fills. */
+  faceShare: 0.96,
+  /** The drum is this much wider than the dial. */
+  drumShare: 1.08,
+} as const;
 
-function gaugeFaceCanvas(
-  value: number,
-  min: number,
-  max: number,
-  unit: string | undefined,
-  label: string,
-  zones: GaugeZone[] | undefined,
-  colors: CozySpatialColors,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
+const ZONE_ACCENT = {
+  success: "success",
+  warning: "reward",
+  danger: "danger",
+  info: "info",
+  primary: "primary",
+} as const satisfies Record<GaugeZone["tone"], SpatialAccent>;
 
-  const cx = 256;
-  const cy = 256;
-  const r = 236;
-  const glass = colors.isGlass;
-  const swatch = computeSpatialGlassSwatch(colors, "surface");
+const toRad = (deg: number) => ((deg - 90) * Math.PI) / 180;
 
-  ctx.clearRect(0, 0, 512, 512);
+type GaugeTextProps = {
+  face: number;
+  unit: number;
+  tickValues: { deg: number; text: string }[];
+  readout: string;
+  caption: string;
+};
 
-  // Dial background: solid plastic face or frosted Liquid Glass dial
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = glass ? colorWithAlpha(swatch.tintHex, colors.reducedTransparency ? 1 : 0.82) : colors.surface;
-  ctx.fill();
+/**
+ * The scale numbers at their 2D positions, then the readout in the wedge under the hub: the value over
+ * "unit · label", centred. Both keep kit sizes as far as the dial allows and shrink only as far as it takes
+ * to stay inside the rim and off the numbers.
+ */
+function GaugeText({ face, unit, tickValues, readout, caption }: GaugeTextProps) {
+  const frame = useSpatialFrame();
+  const theme = useCozySpatialTheme();
+  const { tokens } = theme;
+  const measure = useSpatialMeasure();
+  if (!frame) return null;
+  const c = face / 2;
 
-  if (glass) {
-    const sheen = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-    sheen.addColorStop(0, colors.scheme === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.5)");
-    sheen.addColorStop(0.45, "rgba(255,255,255,0.03)");
-    sheen.addColorStop(1, "rgba(255,255,255,0.12)");
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = sheen;
-    ctx.fill();
+  const clear = tokens.border.thin;
+  // Scale numbers sit where the 2D dial puts them. On a small dial the type is large for that room, so they
+  // shrink about their own centres until none touches the track or its neighbour.
+  const ticks = tickValues.map((tick) => {
+    const rad = toRad(tick.deg);
+    const block = measure(tick.text, "caption");
+    return { ...tick, block, x: c + Math.cos(rad) * DIAL.tickText * unit, y: c + Math.sin(rad) * DIAL.tickText * unit };
+  });
+  const tickFit = fitDialMarks(
+    ticks.map(({ block, x, y }) => ({ at: { x, y }, width: block.width, height: block.height })),
+    { centre: { x: c, y: c }, radius: (DIAL.track.radius - DIAL.track.width / 2) * unit - clear, margin: clear },
+  );
+  const tickBoxes = ticks.map(({ block, x, y }) => ({
+    x: x - (block.width * tickFit) / 2,
+    y: y - (block.height * tickFit) / 2,
+    width: block.width * tickFit,
+    height: block.height * tickFit,
+  }));
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = swatch.rimRgba;
-    ctx.stroke();
-  } else {
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = colors.outline;
-    ctx.stroke();
-  }
+  const value = measure(readout, "value");
+  const label = measure(caption, "small");
+  const top = (DIAL.hub.radius + DIAL.hub.ring) * unit + tokens.border.thin / 2;
+  const fit = fitDialRows([value, label], {
+    centre: { x: c, y: c },
+    radius: c - tokens.border.thick - tokens.border.thin / 2,
+    top,
+    gap: tokens.space["1"],
+    margin: clear,
+    obstacles: tickBoxes,
+  });
 
-  const deg2rad = (d: number) => ((d - 90) * Math.PI) / 180;
+  const stack = offsetFrame(frame, frame.place({ x: c, y: c + top, width: 0, height: 0 }));
+  const valueBox: LayoutBox = { x: c - value.width / 2, y: c + top, width: value.width, height: value.height };
+  const labelBox: LayoutBox = {
+    x: c - label.width / 2,
+    y: c + top + value.height + tokens.space["1"],
+    width: label.width,
+    height: label.height,
+  };
 
-  // Base scale track
-  ctx.beginPath();
-  ctx.arc(cx, cy, 184, deg2rad(START_DEG), deg2rad(START_DEG + SWEEP_DEG));
-  ctx.lineWidth = 30;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = glass
-    ? colorWithAlpha(colors.surfaceSunken, colors.scheme === "dark" ? 0.6 : 0.68)
-    : colors.surfaceSunken;
-  ctx.stroke();
-
-  // Threshold colour zones
-  const toneColor = (t: GaugeZone["tone"]) =>
-    t === "success" ? colors.successBright
-    : t === "warning" ? colors.reward
-    : t === "danger" ? colors.danger
-    : t === "info" ? colors.info
-    : colors.primary;
-
-  for (const z of zones ?? []) {
-    const a0 = START_DEG + ((Math.max(min, z.from) - min) / (max - min || 1)) * SWEEP_DEG;
-    const a1 = START_DEG + ((Math.min(max, z.to) - min) / (max - min || 1)) * SWEEP_DEG;
-    if (a1 <= a0) continue;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 184, deg2rad(a0), deg2rad(a1));
-    ctx.lineWidth = 26;
-    ctx.lineCap = "butt";
-    ctx.strokeStyle = toneColor(z.tone);
-    ctx.stroke();
-  }
-
-  // Major & minor ticks + bold oblique-readable scale numbers
-  const major = 5;
-  for (let i = 0; i <= (major - 1) * 2; i++) {
-    const t = i / ((major - 1) * 2);
-    const deg = START_DEG + t * SWEEP_DEG;
-    const rad = deg2rad(deg);
-    const isMajor = i % 2 === 0;
-    const rOuter = 168;
-    const rInner = isMajor ? 140 : 154;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * rInner, cy + Math.sin(rad) * rInner);
-    ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
-    ctx.lineWidth = isMajor ? 7 : 4;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = glass ? colors.text : colors.outline;
-    ctx.stroke();
-
-    if (isMajor) {
-      const val = Math.round((min + t * (max - min)) * 10) / 10;
-      ctx.fillStyle = colors.text;
-      ctx.font = "800 32px Nunito, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(val), cx + Math.cos(rad) * 110, cy + Math.sin(rad) * 110);
-    }
-  }
-
-  // Large high-contrast numeric readout readable at oblique viewing angles
-  const rounded = (Math.round(value * 10) / 10).toFixed(1);
-  ctx.fillStyle = colors.text;
-  ctx.font = "900 72px Nunito, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(rounded, cx, 354);
-
-  ctx.fillStyle = colors.textMuted;
-  ctx.font = "800 30px Nunito, system-ui, sans-serif";
-  ctx.fillText(unit ? `${unit} · ${label}` : label, cx, 412, 340);
-
-  return canvas;
+  return (
+    <>
+      {ticks.map((tick) => (
+        <SpatialText key={tick.deg} variant="caption" tone="muted" scale={tickFit} box={{ x: tick.x, y: tick.y }}>
+          {tick.text}
+        </SpatialText>
+      ))}
+      <group position={frame.place({ x: c, y: c + top, width: 0, height: 0 })} scale={[fit, fit, 1]}>
+        <SpatialSurfaceFrameContext.Provider value={stack}>
+          <SpatialText variant="value" box={valueBox}>
+            {readout}
+          </SpatialText>
+          <SpatialText variant="small" tone="muted" box={labelBox}>
+            {caption}
+          </SpatialText>
+        </SpatialSurfaceFrameContext.Provider>
+      </group>
+    </>
+  );
 }
 
-/** 3D Cozy circular gauge supporting tactile plastic & Liquid Glass crystal bezel, oblique-readable dial and spring 3D needle. */
+/**
+ * 3D Cozy circular gauge, the 2D .cz-gauge as a shallow drum: the dial painted from the same geometry,
+ * a real needle turning on a hub with the kit's slow bounce, and a watch crystal over it in Liquid Glass.
+ */
 function SpatialGauge({
   id,
   label,
@@ -19013,133 +18605,1529 @@ function SpatialGauge({
 }: SpatialGaugeProps) {
   const autoId = React.useId();
   const gaugeId = id ?? `spatial-gauge-${autoId}`;
-  const colors = useCozySpatialColors(material);
-  const glass = colors.isGlass;
-  const glassSwatch = React.useMemo(() => computeSpatialGlassSwatch(colors, "surface"), [colors]);
+  const theme = useCozySpatialTheme(material);
+  const { colors, tokens, px } = theme;
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const needleRef = React.useRef<THREE.Group>(null);
-  const currentAngle = React.useRef(0);
+  const gap = SPATIAL_PLANE_GAP;
+  const order = React.useContext(SpatialOrderContext);
 
   const clamped = Math.min(max, Math.max(min, value));
   const roundedReadout = Math.round(clamped * 10) / 10;
   const ratio = max === min ? 0 : (clamped - min) / (max - min);
-  // Three.js Z rotation is CCW; gauge sweeps CW from +135° to -135°.
-  const targetRad = ((-START_DEG - ratio * SWEEP_DEG) * Math.PI) / 180;
+  // The needle points up at rotation 0; the dial reads clockwise, so the turn is the dial angle negated.
+  const targetRad = (-(DIAL.startDeg + ratio * DIAL.sweepDeg) * Math.PI) / 180;
+  const needle = useSpatialTween(targetRad, tokens.motion.slow, tokens.motion.easeBounce);
 
   React.useEffect(() => {
     if (!registerMirror || !unregisterMirror) return;
-    registerMirror({
-      id: gaugeId,
-      kind: "gauge",
-      label,
-      value: roundedReadout,
-      min,
-      max,
-      unit,
-    });
+    registerMirror({ id: gaugeId, kind: "gauge", label, value: roundedReadout, min, max, unit });
     return () => unregisterMirror(gaugeId);
   }, [gaugeId, label, roundedReadout, min, max, unit, registerMirror, unregisterMirror]);
 
-  const texture = React.useMemo(() => {
-    if (typeof document === "undefined") return null;
-    return makeCanvasTexture(gaugeFaceCanvas(roundedReadout, min, max, unit, label, zones, colors));
-  }, [roundedReadout, min, max, unit, label, zones, colors]);
-
-  React.useEffect(() => () => texture?.dispose(), [texture]);
-
-  useFrame((_, delta) => {
-    if (!needleRef.current) return;
-    if (prefersReducedMotion()) {
-      currentAngle.current = targetRad;
-    } else {
-      currentAngle.current += (targetRad - currentAngle.current) * Math.min(1, delta * 9);
-    }
-    needleRef.current.rotation.z = currentAngle.current;
+  useFrame(() => {
+    if (needleRef.current) needleRef.current.rotation.z = needle.current;
   });
+
+  const glass = colors.isGlass;
+  const drum = radius * DIAL.drumShare;
+  const unitM = (radius * DIAL.faceShare) / 100;
+  const unitPx = unitM / px(1);
+  const facePx = (drum * 2) / px(1);
+  const activeTone = zones?.find((z) => clamped >= z.from && clamped <= z.to)?.tone ?? "primary";
+  const accentOf = React.useCallback((tone: GaugeZone["tone"]) => spatialAccent(colors, ZONE_ACCENT[tone]), [colors]);
+
+  const tickValues = React.useMemo(
+    () =>
+      Array.from({ length: DIAL.ticks }, (_, i) => {
+        const t = i / (DIAL.ticks - 1);
+        return {
+          deg: DIAL.startDeg + t * DIAL.sweepDeg,
+          text: String(Math.round((min + t * (max - min)) * 10) / 10),
+        };
+      }),
+    [min, max],
+  );
+
+  const needleGeometry = React.useMemo(
+    () => extrudeShape(createPointerShape(DIAL.needle.halfBase * unitM, DIAL.needle.base * unitM, DIAL.needle.tip * unitM), px(tokens.border.frame)),
+    [unitM, px, tokens.border.frame],
+  );
+  React.useEffect(() => () => needleGeometry.dispose(), [needleGeometry]);
+
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      const c = (facePx * k) / 2;
+      const u = unitPx * k;
+      const arc = (r: number, fromDeg: number, toDeg: number, width: number, color: string, cap: CanvasLineCap) => {
+        if (toDeg <= fromDeg) return;
+        ctx.beginPath();
+        ctx.arc(c, c, r, toRad(fromDeg), toRad(toDeg));
+        ctx.lineWidth = width;
+        ctx.lineCap = cap;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      };
+      const at = (share: number) => DIAL.startDeg + share * DIAL.sweepDeg;
+
+      // Track, threshold zones, then the value arc in the tone of the zone the needle is in.
+      const trackR = DIAL.track.radius * u;
+      const trackW = DIAL.track.width * u;
+      arc(trackR, DIAL.startDeg, DIAL.startDeg + DIAL.sweepDeg, trackW, glass ? colorWithAlpha(colors.surfaceSunken, tokens.glass.board) : colors.surfaceSunken, "round");
+      for (const zone of zones ?? []) {
+        arc(
+          trackR,
+          at((Math.max(min, zone.from) - min) / (max - min || 1)),
+          at((Math.min(max, zone.to) - min) / (max - min || 1)),
+          DIAL.track.width * u,
+          colorWithAlpha(accentOf(zone.tone), DIAL.zoneOpacity),
+          "butt",
+        );
+      }
+      if (ratio > 0.002) arc(trackR, DIAL.startDeg, at(ratio), DIAL.valueWidth * u, accentOf(activeTone), "round");
+
+      // Scale ticks, two units wide, just inside the track.
+      ctx.lineCap = "round";
+      ctx.lineWidth = DIAL.tick.width * u;
+      ctx.strokeStyle = glass ? colors.text : colors.outline;
+      for (const tick of tickValues) {
+        const rad = toRad(tick.deg);
+        ctx.beginPath();
+        ctx.moveTo(c + Math.cos(rad) * DIAL.tick.inner * u, c + Math.sin(rad) * DIAL.tick.inner * u);
+        ctx.lineTo(c + Math.cos(rad) * DIAL.tick.outer * u, c + Math.sin(rad) * DIAL.tick.outer * u);
+        ctx.stroke();
+      }
+    },
+    [facePx, unitPx, glass, colors, tokens.glass.board, zones, accentOf, min, max, ratio, activeTone, tickValues],
+  );
+
+  const hub = DIAL.hub.radius * unitM;
+  const bladeThickness = px(tokens.border.frame);
 
   return (
     <group position={position} rotation={rotation} name={gaugeId}>
-      {/* Outer beveled Cozy housing (plastic drum or glossy Liquid Glass bezel) */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow={!glass} receiveShadow>
-        <cylinderGeometry args={[radius * 1.08, radius * 1.12, 0.065, 40]} />
-        {glass ? (
-          <meshPhysicalMaterial
-            color={glassSwatch.tintHex}
-            transparent
-            opacity={0.78}
-            roughness={0.1}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            ior={1.45}
-            reflectivity={0.92}
-          />
-        ) : (
-          <meshStandardMaterial color={colors.outline} roughness={0.48} metalness={0.08} />
+      <SpatialSurface
+        size={[drum * 2, drum * 2]}
+        shape="circle"
+        tone="surface"
+        finish="card"
+        material={material}
+        depth={tokens.depth.liftSm}
+        animate={false}
+        paint={paint}
+      >
+        <GaugeText face={facePx} unit={unitPx} tickValues={tickValues} readout={String(roundedReadout)} caption={unit ? `${unit} · ${label}` : label} />
+        {/* The needle turns about the hub: its outline ring, the blade, the hub and its dot. */}
+        <group ref={needleRef} position={[0, 0, 2 * gap]}>
+          <mesh position={[0, 0, -gap]}>
+            <circleGeometry args={[hub + DIAL.hub.ring * unitM, 40]} />
+            <SpatialLitMaterial color={colors.outline} />
+          </mesh>
+          <mesh geometry={needleGeometry} castShadow>
+            <SpatialLitMaterial color={colors.danger} />
+          </mesh>
+          <mesh position={[0, 0, bladeThickness + gap]}>
+            <circleGeometry args={[hub, 40]} />
+            <SpatialLitMaterial color={colors.surfaceTop} />
+          </mesh>
+          <mesh position={[0, 0, bladeThickness + 2 * gap]}>
+            <circleGeometry args={[DIAL.hub.dot * unitM, 24]} />
+            <SpatialLitMaterial color={colors.outline} />
+          </mesh>
+        </group>
+        {glass && (
+          <mesh position={[0, 0, bladeThickness + 4 * gap]} renderOrder={order + 6}>
+            <circleGeometry args={[radius * DIAL.faceShare, 56]} />
+            <SpatialGlassMaterial
+              opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.lens.opacity.dark : SPATIAL_MATERIAL.lens.opacity.light}
+              depthWrite={false}
+            />
+          </mesh>
         )}
-      </mesh>
-      <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius * 1.02, radius * 1.02, 0.055, 40]} />
-        {glass ? (
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={colors.scheme === "dark" ? 0.24 : 0.42}
-            roughness={0.08}
-            clearcoat={1}
-          />
-        ) : (
-          <meshStandardMaterial color={colors.surfaceWall} roughness={0.42} />
-        )}
-      </mesh>
-
-      {/* High-contrast dial face */}
-      {texture && (
-        <mesh position={[0, 0, 0.041]} renderOrder={1}>
-          <circleGeometry args={[radius * 0.96, 48]} />
-          <meshBasicMaterial map={texture} transparent={glass} depthWrite={!glass} toneMapped={false} />
-        </mesh>
-      )}
-
-      {/* Real 3D tapered needle pivoting cleanly over the dial */}
-      <group ref={needleRef} position={[0, 0, 0.052]}>
-        <mesh position={[0, radius * 0.3, 0]}>
-          <boxGeometry args={[radius * 0.075, radius * 0.66, 0.014]} />
-          <meshStandardMaterial color={colors.danger} roughness={0.32} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.14, radius * 0.15, 0.022, 24]} />
-          <meshStandardMaterial color={colors.outline} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0, 0.008]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.065, radius * 0.065, 0.012, 16]} />
-          <meshStandardMaterial color={colors.surfaceTop} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* Subtle watch-crystal glass lens over the needle in Liquid Glass mode */}
-      {glass && (
-        <mesh position={[0, 0, 0.066]} renderOrder={3}>
-          <circleGeometry args={[radius * 0.96, 48]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={colors.scheme === "dark" ? 0.12 : 0.16}
-            roughness={0.05}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.04}
-            ior={1.5}
-            reflectivity={0.95}
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      </SpatialSurface>
     </group>
   );
 }
 
 export { SpatialGauge };
+```
+
+## Spatial Checkbox
+
+3D Cozy checkbox, the .cz-checkbox of the kit with real depth: a well in the surface that turns into a raised success block carrying the check mark. Press it with the pointer, a touch or a controller ray; Enter and Space work on its SpatialA11yMirror checkbox. Tactile plastic or Liquid Glass, coloured by the active Cozy palette.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-checkbox/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-checkbox`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialCheckbox, SpatialText } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialCheckbox label="Email" checked={email} onCheckedChange={setEmail} position={[-0.1, 0.2, 0]} />
+    <SpatialText variant="small" tone="muted" position={[0.03, 0.2, 0]}>Email</SpatialText>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the checkbox. It shows no text of its own: set the words beside it with SpatialText. |
+| checked | `boolean` | `uncontrolled` | Makes the checkbox controlled; without it the checkbox keeps its own state from `defaultChecked`. |
+| defaultChecked | `boolean` | `false` | Where an uncontrolled checkbox starts. |
+| onCheckedChange | `(checked: boolean) => void` | – | Called with the state the checkbox turns to, on release inside its hit area (mouse, touch, controller ray or the keyboard). |
+| disabled | `boolean` | `false` | Keeps its colours and dims as a whole to 0.55 (.cz-checkbox:disabled), and blocks pointer, touch, controller ray and keyboard. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass: a clear chip that turns success-tinted glass when checked. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| size | `number` | `0.105` | Physical side in scene units. Default: the 28px of .cz-checkbox. |
+| sound | `boolean` | `true` | Plays the CozySound press and release cues when wrapped in CozySoundProvider. |
+| id | `string` | `auto` | Stable control id for SpatialA11yMirror focus sync. |
+
+Built from the same numbers as the 2D `.cz-checkbox`: a 28px well with the kit's well shadows inside a `--cz-border-thick` outline. Checked, it is a block standing 3px on `--cz-success-wall` inside a 2px outline band, over a 3px lower lip, carrying the 18px check mark.
+
+Being chosen plays the kit's `cz-jelly` on the block and `cz-stamp` on the check mark; pressed, it scales to 0.9. All of it stands still under `prefers-reduced-motion`.
+
+In Liquid Glass it is a clear chip (`--cz-glass-fill`, a dimming ink in a dark palette) that turns success-tinted glass when checked. A disabled checkbox keeps the dashed plastic look, as the 2D rule does.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so it is a real `role="checkbox"` for the keyboard and screen readers, with a keyboard-only focus ring in `--cz-ring`: never on hover or a pointer click.
+
+The control works controlled (`checked`) or uncontrolled (`defaultChecked`), the way the 2D Radix checkbox does.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialCheckbox, SpatialText } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+const ALERTS = ["Mail", "Push", "Sync"] as const;
+type Alert = (typeof ALERTS)[number];
+
+function CheckboxRow({ value, disabled, onChange }: { value: Record<Alert, boolean>; disabled: boolean; onChange: (name: Alert, on: boolean) => void }) {
+  // One row across the console: a checkbox, and its name under it
+  return (
+    <>
+      {ALERTS.map((name, i) => (
+        <React.Fragment key={name}>
+          <SpatialCheckbox
+            id={`demo-check-${name}`}
+            label={name}
+            checked={value[name]}
+            disabled={disabled}
+            onCheckedChange={(on) => onChange(name, on)}
+            position={[(i - 1) * 0.34, 0.52, 0.02]}
+          />
+          <SpatialText variant="small" tone="muted" align="center" position={[(i - 1) * 0.34, 0.41, 0.02]}>
+            {name}
+          </SpatialText>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+export default function SpatialCheckboxDemo() {
+  const [disabled, setDisabled] = React.useState(false);
+  const [value, setValue] = React.useState<Record<Alert, boolean>>({ Mail: true, Push: false, Sync: true });
+  const names = ALERTS.filter((name) => value[name]);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[{ id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled }]}
+      status={`On: ${names.length} of ${ALERTS.length}${names.length ? ` (${names.join(", ")})` : ""}`}
+      camera={{ position: [0.21, 0.57, 1.38], fov: 38 }}
+      target={[0, 0.5, 0]}
+      orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <CheckboxRow value={value} disabled={disabled} onChange={(name, on) => setValue((before) => ({ ...before, [name]: on }))} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-checkbox.tsx)
+
+```tsx
+import * as React from "react";
+import type { CozySpatialMaterial } from "../material";
+import { useSpatialToggle } from "../input";
+import { useCozySpatialTheme } from "../theme";
+import { SpatialSurface } from "../surface";
+import { resolveSpatialKeyframes, scaledSpatialFeedback } from "../material";
+import { SpatialGlyph } from "../glyph";
+import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
+import { useSpatialPose } from "../use-motion";
+
+export type SpatialCheckboxProps = {
+  /** Stable id for SpatialA11yMirror focus sync; automatic when omitted. */
+  id?: string;
+  /** The accessible name of the checkbox: it shows no text of its own. */
+  label: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Physical side in scene units (meters). Default: the 28px of .cz-checkbox. */
+  size?: number;
+  sound?: boolean;
+};
+
+/** .cz-checkbox: 28px square; checked it stands 3px on its --cz-success-wall inside a 2px outline band, over a 3px lip; pressed it scales to 0.9; its check glyph is 18px. */
+const CHECKBOX = { side: 28, glyph: 18, wall: 3, band: 2, lip: 3, lipAlpha: 0.2, press: 0.9 } as const;
+
+/**
+ * 3D Cozy checkbox, the .cz-checkbox of the kit with real depth: a well that becomes a raised success block with
+ * the check glyph. In Liquid Glass it is a clear chip, tinted success when checked. Press it with the pointer,
+ * a touch, a controller ray, or Enter and Space on its SpatialA11yMirror button.
+ */
+function SpatialCheckbox({
+  id,
+  label,
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  disabled = false,
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  size,
+  sound = true,
+}: SpatialCheckboxProps) {
+  const controlId = id ?? `spatial-checkbox-${React.useId()}`;
+  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const [on, setOn] = useSpatialValue(checked, defaultChecked, onCheckedChange);
+  const { state, pointerHandlers } = useSpatialToggle({ id: controlId, label, checked: on, role: "checkbox", disabled, sound, onChange: setOn });
+
+  const side = size ?? px(CHECKBOX.side);
+  const glass = colors.isGlass && !disabled;
+  const visual = spatialChoiceState(state, { disabled, hover: false });
+  // cz-jelly carries the block each time it is chosen, cz-stamp the check mark as it appears.
+  const jelly = useSpatialPose(resolveSpatialKeyframes("jelly", tokens), on, on);
+  const stamp = useSpatialPose(resolveSpatialKeyframes("stamp", tokens), on);
+  return (
+    <SpatialSurface
+      size={[side, side]}
+      radius={tokens.radius.sm}
+      tone={on ? "success" : "surface"}
+      // .cz-checkbox has no hover style: pressed it only scales, on --cz-motion-fast.
+      state={visual}
+      feedback={visual === "pressed" ? scaledSpatialFeedback(CHECKBOX.press) : undefined}
+      instantPress={false}
+      material={material}
+      // A well in plastic; under glass a chip that floats, as its shadow says.
+      relief={on || glass ? "raised" : "sunken"}
+      depth={on ? CHECKBOX.wall : undefined}
+      band={on ? CHECKBOX.band : undefined}
+      finish={on || glass ? "button" : "plain"}
+      // .cz-button::before is the glint; a checkbox has none, checked or not.
+      glint={glass ? undefined : false}
+      lip={on ? CHECKBOX.lip : 0}
+      lipAlpha={CHECKBOX.lipAlpha}
+      pose={jelly}
+      veil={!on && glass ? "fill" : undefined}
+      focus={state.focused}
+      opacity={disabled ? DISABLED.control : undefined}
+      handlers={pointerHandlers}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+      name={controlId}
+    >
+      {on && <SpatialGlyph glyph="check" size={CHECKBOX.glyph} pose={stamp} />}
+    </SpatialSurface>
+  );
+}
+
+export { SpatialCheckbox };
+```
+
+## Spatial Switch
+
+3D Cozy switch, the .cz-switch of the kit with real depth: a well the jewel thumb slides across, turning it to success. With pending, error and disabled states. Press it with the pointer, a touch or a controller ray; Enter and Space work on its SpatialA11yMirror switch. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-switch/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-switch`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialSwitch, SpatialText } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialSwitch label="Power" checked={power} onCheckedChange={setPower} position={[0, 0.2, 0]} />
+    <SpatialText variant="small" tone="muted" position={[0.2, 0.2, 0]}>Power</SpatialText>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the switch. It shows no text of its own: set the words beside it with SpatialText. |
+| checked | `boolean` | `uncontrolled` | Makes the switch controlled; without it the switch keeps its own state from `defaultChecked`. |
+| defaultChecked | `boolean` | `false` | Where an uncontrolled switch starts. |
+| onCheckedChange | `(checked: boolean) => void` | – | Called with the state the switch turns to, on release inside its hit area (mouse, touch, controller ray or the keyboard). |
+| disabled | `boolean` | `false` | Dashes the border, dims the whole switch to 0.55 (.cz-switch:disabled) and blocks every kind of activation. |
+| pending | `boolean` | `false` | Blocks the switch while something is in flight (.cz-switch[data-pending]): the track desaturates to 0.85 and the thumb breathes cz-pulse-soft. Sets aria-busy on the DOM mirror. |
+| error | `boolean` | `false` | Marks the switch invalid (.cz-switch[data-error]): a --cz-danger border with a flush 3px ring at 26%, and one cz-shake as it turns invalid. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass: a strip of tinted glass and a clear drop for a thumb. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| size | `[number, number]` | `[0.24, 0.135]` | Physical [width, height] in scene units. Default: the 64 x 36 of .cz-switch. |
+| sound | `boolean` | `true` | Plays the CozySound press and release cues when wrapped in CozySoundProvider. |
+| id | `string` | `auto` | Stable control id for SpatialA11yMirror focus sync. |
+
+Built from the same numbers as the 2D `.cz-switch`: a 64 x 36 track inside a 3px outline with the well shadows, and a 24px jewel thumb with a 3px lower lip, lifted 2px on 3px of outline. Checked, the track takes the rule's own shade, `--cz-success-bright` darkened 70% toward black over its top 45%.
+
+The thumb travels 28px on `--cz-motion-base` with ease-bounce, and squashes as it lands (`cz-squish`). Under `prefers-reduced-motion` it simply is where it belongs.
+
+In Liquid Glass the track is a strip of tinted glass (success at 80% when checked) and the thumb a clear drop with its catchlight. A disabled switch keeps the dashed plastic look, as the 2D rule does.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so it is a real `role="switch"` for the keyboard and screen readers, with a keyboard-only focus ring in `--cz-ring`.
+
+The control works controlled (`checked`) or uncontrolled (`defaultChecked`), the way the 2D Radix switch does.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialSwitch, SpatialText } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+function SwitchRow({ value, settling, disabled, onChange }: { value: { power: boolean; eco: boolean }; /** Eco mode is being applied: its switch breathes. */ settling: boolean; disabled: boolean; onChange: (name: "power" | "eco", on: boolean) => void }) {
+  // One row across the console: a switch, and its name under it. Eco mode is invalid while the power is off.
+  return (
+    <>
+      <SpatialSwitch id="demo-switch-power" label="Power" checked={value.power} disabled={disabled} onCheckedChange={(on) => onChange("power", on)} position={[-0.24, 0.5, 0.02]} />
+      <SpatialText variant="small" tone="muted" align="center" position={[-0.24, 0.39, 0.02]}>
+        Power
+      </SpatialText>
+      <SpatialSwitch
+        id="demo-switch-eco"
+        label="Eco mode"
+        checked={value.eco}
+        pending={settling}
+        error={!value.power}
+        disabled={disabled}
+        onCheckedChange={(on) => onChange("eco", on)}
+        position={[0.24, 0.5, 0.02]}
+      />
+      <SpatialText variant="small" tone="muted" align="center" position={[0.24, 0.39, 0.02]}>
+        Eco mode
+      </SpatialText>
+    </>
+  );
+}
+
+
+export default function SpatialSwitchDemo() {
+  const [disabled, setDisabled] = React.useState(false);
+  const [value, setValue] = React.useState({ power: true, eco: false });
+  const [settling, setSettling] = React.useState(false);
+
+  // Turning Eco mode on takes a moment: the switch breathes until the mode has settled.
+  React.useEffect(() => {
+    if (!value.eco) {
+      setSettling(false);
+      return;
+    }
+    setSettling(true);
+    const timer = window.setTimeout(() => setSettling(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [value.eco]);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[{ id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled }]}
+      status={`Power: ${value.power ? "on" : "off"} · Eco mode: ${!value.power ? "invalid without power" : settling ? "being applied" : value.eco ? "on" : "off"}`}
+      camera={{ position: [0.21, 0.57, 1.38], fov: 38 }}
+      target={[0, 0.5, 0]}
+      orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <SwitchRow value={value} settling={settling} disabled={disabled} onChange={(name, on) => setValue((before) => ({ ...before, [name]: on }))} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-switch.tsx)
+
+```tsx
+import * as React from "react";
+import type * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { resolveSpatialFeedback, resolveSpatialKeyframes, resolveSpatialShade, type CozySpatialMaterial, type SpatialFeedback } from "../material";
+import { useSpatialToggle } from "../input";
+import { useCozySpatialTheme } from "../theme";
+import { SpatialSurface } from "../surface";
+import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
+import { useSpatialPose, useSpatialTween } from "../use-motion";
+
+export type SpatialSwitchProps = {
+  /** Stable id for SpatialA11yMirror focus sync; automatic when omitted. */
+  id?: string;
+  /** The accessible name of the switch: it shows no text of its own. */
+  label: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
+  /** Blocks the switch while something is pending (.cz-switch[data-pending]). */
+  pending?: boolean;
+  /** Marks the switch invalid: a --cz-danger border and a flush ring (.cz-switch[data-error]). */
+  error?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Physical size [width, height] in scene units (meters). Default: the 64 x 36 of .cz-switch. */
+  size?: [number, number];
+  sound?: boolean;
+};
+
+/** .cz-switch: 64 x 36 inside a 3px border, 3px padding. .cz-switch__thumb: 24px, lifted 2px, 28px to the right when checked, on a 3px drop, with a 3px lip. */
+const SWITCH = { width: 64, height: 36, pad: 3, thumb: 24, thumbLift: 2, thumbWall: 3, thumbLip: 3, travel: 28, pendingSaturate: 0.85 } as const;
+
+/**
+ * 3D Cozy switch, the .cz-switch of the kit with real depth: a well the jewel thumb slides across, turning the
+ * well to --cz-success-bright. In Liquid Glass the track is a strip of tinted glass and the thumb a clear drop.
+ * Toggle it with the pointer, a touch, a controller ray, or Enter and Space on its SpatialA11yMirror switch.
+ */
+function SpatialSwitch({
+  id,
+  label,
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  disabled = false,
+  pending = false,
+  error = false,
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  size,
+  sound = true,
+}: SpatialSwitchProps) {
+  const controlId = id ?? `spatial-switch-${React.useId()}`;
+  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const [on, setOn] = useSpatialValue(checked, defaultChecked, onCheckedChange);
+  const { state, pointerHandlers } = useSpatialToggle({ id: controlId, label, checked: on, role: "switch", disabled, pending, sound, onChange: setOn });
+
+  const [width, height] = size ?? [px(SWITCH.width), px(SWITCH.height)];
+  const thumb = px(SWITCH.thumb);
+  const glass = colors.isGlass && !disabled;
+
+  // The thumb travels from the padding to the far side (translate 28px, timed by --cz-motion-base on ease-bounce).
+  const thumbLeft = px(tokens.border.thick + SWITCH.pad + (on ? SWITCH.travel : 0));
+  const thumbTop = height / 2 - px((SWITCH.height - SWITCH.thumb) / 2 - SWITCH.thumbLift + SWITCH.thumb / 2);
+  const thumbX = (left: number) => -width / 2 + left + thumb / 2;
+  const slide = useSpatialTween(thumbLeft, tokens.motion.base, tokens.motion.easeBounce);
+  // cz-squish carries the thumb each time it lands; cz-shake the track when it turns invalid.
+  const squish = useSpatialPose(resolveSpatialKeyframes("squish", tokens), on);
+  const shake = useSpatialPose(resolveSpatialKeyframes("shake", tokens), error, error);
+  // .cz-switch[data-pending="true"]: filter: saturate(0.85).
+  const waiting: SpatialFeedback = { ...resolveSpatialFeedback(glass ? "glass" : "plastic", "rest", tokens), saturate: SWITCH.pendingSaturate };
+  const thumbRef = React.useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (thumbRef.current) thumbRef.current.position.x = thumbX(slide.current);
+  });
+
+  return (
+    <SpatialSurface
+      size={[width, height]}
+      tone={on ? "success" : "sunken"}
+      state={disabled ? "disabled" : spatialChoiceState(state, { disabled, hover: false })}
+      feedback={pending ? waiting : undefined}
+      material={material}
+      relief={glass ? "flat" : "sunken"}
+      finish="plain"
+      radius={tokens.radius.full}
+      // .cz-switch[data-state="checked"]: --cz-success-bright, its top 45% toward black.
+      shade={on && !glass ? resolveSpatialShade(colors, "switch-on") : undefined}
+      focus={state.focused}
+      invalid={error}
+      pose={shake}
+      opacity={disabled ? DISABLED.control : undefined}
+      handlers={pointerHandlers}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+      name={controlId}
+    >
+      <group ref={thumbRef} position={[thumbX(thumbLeft), thumbTop, 0]}>
+        <SpatialSurface
+          size={[thumb, thumb]}
+          shape="circle"
+          tone="surface"
+          // The thumb itself is not tinted by a pending switch: it breathes cz-pulse-soft instead.
+          state="rest"
+          material={material}
+          relief="raised"
+          depth={SWITCH.thumbWall}
+          band={0}
+          wall={colors.outline}
+          border={tokens.border.thin}
+          finish="jewel"
+          lip={SWITCH.thumbLip}
+          veil={glass ? "hover" : undefined}
+          pulse={pending}
+          animate={false}
+          pose={squish}
+        />
+      </group>
+    </SpatialSurface>
+  );
+}
+
+export { SpatialSwitch };
+```
+
+## Spatial Radio Group
+
+3D Cozy radio group, the .cz-radio-group of the kit with real depth: round wells in a row or a column, one of which holds the success jewel. Press an option with the pointer, a touch or a controller ray; on the keyboard it is one tab stop whose arrow keys move inside it. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-radio-group/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-radio-group`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialRadioGroup, SpatialRadioGroupItem } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialRadioGroup label="Speed" value={speed} onValueChange={setSpeed} position={[0, 0.2, 0]}>
+      <SpatialRadioGroupItem value="slow" label="Slow" />
+      <SpatialRadioGroupItem value="fast" label="Fast" />
+    </SpatialRadioGroup>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| SpatialRadioGroup: label | `string` | `required` | The accessible name of the group; it shows no text of its own. |
+| SpatialRadioGroup: value / defaultValue | `string` | `""` | The chosen option: controlled with `value`, kept by the group with `defaultValue`. |
+| SpatialRadioGroup: onValueChange | `(value: string) => void` | – | Called with the option that was chosen. A radio only switches on: choosing the chosen option again changes nothing. |
+| SpatialRadioGroup: orientation | `"row" \| "column"` | `"row"` | Lines the options up to the right, or stacks them downwards. |
+| SpatialRadioGroup: gap | `number` | `0.045` | Space between two options in scene units. Default: the 12px of .cz-radio-group. |
+| SpatialRadioGroup: disabled | `boolean` | `false` | Disables every option of the group. |
+| SpatialRadioGroup: material / position / rotation / scale / id / children | `` | – | As every Spatial control takes them. Children are SpatialRadioGroupItem elements; the group places them. |
+| SpatialRadioGroupItem: value | `string` | `required` | What the option is worth to the group. |
+| SpatialRadioGroupItem: label | `string` | `required` | The accessible name of the option: a radio shows no text of its own. |
+| SpatialRadioGroupItem: disabled / size / sound | `boolean / number / boolean` | `false / 0.105 / true` | Disables this option alone; its physical side (the 28px of .cz-radio); CozySound cues. |
+
+Built from the same numbers as the 2D `.cz-radio`: a 28px circle with the well shadows inside a `--cz-border-thick` outline, 12px apart. The chosen one holds the 16px success jewel, lifted 1px on 2px of outline, which arrives with the kit's `cz-jelly`.
+
+In Liquid Glass each option is a clear chip (`--cz-glass-fill`, a dimming ink in a dark palette) and the chosen jewel keeps its radial success gradient under the glass rim.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` and the group is a real `role="radiogroup"`: one tab stop, Left, Right, Up and Down move the choice (skipping disabled options and wrapping around), and the focus ring in `--cz-ring` shows for the keyboard only.
+
+A disabled option dims to 0.55, as `.cz-radio:disabled` does, and cannot be chosen.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialRadioGroup, SpatialRadioGroupItem, SpatialText, useSpatialMeasure } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** .cz-radio-group keeps 12px between two options, a 28px circle each. */
+/** Radio to radio down the column: the circle, and the gap under it. */
+const STEP = (28 + 12) * 0.00375;
+/** Where the column of options stands. */
+const DRIVE_X = -0.42;
+const SPEEDS = ["Low", "Cruise", "Fast", "Turbo"] as const;
+const DRIVES = ["Auto", "Manual", "Hold"] as const;
+
+function RadioRows({ speed, drive, disabled, onSpeed, onDrive }: { speed: string; drive: string; disabled: boolean; onSpeed: (value: string) => void; onDrive: (value: string) => void }) {
+  // Free text is centred on the position it is given, so a name is set half its width past the circle's edge.
+  const measure = useSpatialMeasure();
+  const beside = (x: number, name: string) => x + (28 / 2 + 8) * 0.00375 + (measure(name, "small").width * 0.00375) / 2;
+  // Each name sits beside its circle, as in 2D, so across the row the circles are as far apart as the longest
+  // name needs: the circle, 8px, the name, then the group's 12px gap.
+  const widest = Math.max(...SPEEDS.map((name) => measure(name, "small").width));
+  const pitch = (28 + 8 + widest + 12) * 0.00375;
+  const speedLeft = -((SPEEDS.length - 1) * pitch) / 2;
+  return (
+    <>
+      {/* A row of options, each with its name beside it */}
+      <SpatialRadioGroup id="demo-radio-speed" label="Speed" value={speed} onValueChange={onSpeed} disabled={disabled} gap={pitch - 28 * 0.00375} position={[speedLeft, 0.58, 0.02]}>
+        {SPEEDS.map((name) => (
+          <SpatialRadioGroupItem key={name} value={name} label={name} />
+        ))}
+      </SpatialRadioGroup>
+      {SPEEDS.map((name, i) => (
+        <SpatialText key={name} variant="small" tone="muted" position={[beside(speedLeft + i * pitch, name), 0.58, 0.02]}>
+          {name}
+        </SpatialText>
+      ))}
+
+      {/* The same options as a column, each with its name beside it */}
+      <SpatialRadioGroup id="demo-radio-drive" label="Drive" value={drive} onValueChange={onDrive} disabled={disabled} orientation="column" position={[DRIVE_X, 0.3, 0.02]}>
+        {DRIVES.map((name) => (
+          <SpatialRadioGroupItem key={name} value={name} label={name} />
+        ))}
+      </SpatialRadioGroup>
+      {DRIVES.map((name, i) => (
+        <SpatialText key={name} variant="small" tone="muted" position={[beside(DRIVE_X, name), 0.3 - i * STEP, 0.02]}>
+          {name}
+        </SpatialText>
+      ))}
+    </>
+  );
+}
+
+export default function SpatialRadioGroupDemo() {
+  const [disabled, setDisabled] = React.useState(false);
+  const [speed, setSpeed] = React.useState("Cruise");
+  const [drive, setDrive] = React.useState("Auto");
+
+  return (
+    <SpatialDemoFrame
+      toggles={[{ id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled }]}
+      status={`Speed: ${speed} · Drive: ${drive}`}
+      camera={{ position: [0.28, 0.42, 1.48], fov: 38 }}
+      target={[0.06, 0.34, 0]}
+      orbit={{ minDistance: 0.7, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <RadioRows speed={speed} drive={drive} disabled={disabled} onSpeed={setSpeed} onDrive={setDrive} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-radio-group.tsx)
+
+```tsx
+import * as React from "react";
+import { resolveSpatialKeyframes, type CozySpatialMaterial } from "../material";
+import { useSpatialGroup, useSpatialToggle } from "../input";
+import { useCozySpatialTheme } from "../theme";
+import { SpatialSurface, useSpatialFrame } from "../surface";
+import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
+import { useSpatialPose } from "../use-motion";
+
+export type SpatialRadioGroupProps = {
+  /** Stable id for SpatialA11yMirror; automatic when omitted. */
+  id?: string;
+  /** The accessible name of the group. */
+  label: string;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+  /** "row" lines the items up to the right, "column" stacks them downwards. */
+  orientation?: "row" | "column";
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Space between two items in scene units (meters). Default: the --cz-space-3 gap of .cz-radio-group. */
+  gap?: number;
+  /** SpatialRadioGroupItem elements. */
+  children: React.ReactNode;
+};
+
+export type SpatialRadioGroupItemProps = {
+  value: string;
+  /** The accessible name of this option: a radio shows no text of its own. */
+  label: string;
+  disabled?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  /** Offset from the place the group gives the item, in scene units. */
+  position?: [number, number, number];
+  /** Physical side in scene units (meters). Default: the 28px of .cz-radio. */
+  size?: number;
+  sound?: boolean;
+};
+
+/** .cz-radio: a 28px circle; .cz-radio__dot: 16px, lifted 1px, on a 2px drop; the group is a grid with a 12px gap. */
+const RADIO = { side: 28, dot: 16, dotLift: 1, dotWall: 2, gap: 12 } as const;
+
+type Group = { id: string; selected: string | undefined; select: (value: string) => void; disabled: boolean; material: CozySpatialMaterial | undefined };
+const RadioGroupContext = React.createContext<Group | null>(null);
+
+/**
+ * 3D Cozy radio group, the .cz-radio-group of the kit: round wells laid out in a row or a column, one of which
+ * holds the success jewel. Items are SpatialRadioGroupItem children; the group places them.
+ */
+function SpatialRadioGroup({
+  id,
+  label,
+  value,
+  defaultValue = "",
+  onValueChange,
+  disabled = false,
+  orientation = "row",
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  gap,
+  children,
+}: SpatialRadioGroupProps) {
+  const { px } = useCozySpatialTheme(material);
+  const [selected, select] = useSpatialValue(value, defaultValue, onValueChange);
+  const groupId = id ?? `spatial-radio-group-${React.useId()}`;
+  const step = px(RADIO.side) + (gap ?? px(RADIO.gap));
+  const group = React.useMemo<Group>(() => ({ id: groupId, selected, select, disabled, material }), [groupId, selected, select, disabled, material]);
+  // The options are one radio group for the keyboard and screen readers: one tab stop, arrow keys inside it.
+  useSpatialGroup(groupId, label, "radiogroup", disabled);
+
+  const items = React.Children.toArray(children).filter((child) => React.isValidElement(child)) as React.ReactElement<SpatialRadioGroupItemProps>[];
+  return (
+    <RadioGroupContext.Provider value={group}>
+      <group position={position} rotation={rotation} scale={scale} name={groupId} userData={{ spatialLabel: label }}>
+        {items.map((child, i) =>
+          React.cloneElement(child, {
+            key: child.key ?? i,
+            position: [orientation === "row" ? i * step : 0, orientation === "column" ? -i * step : 0, 0] as [number, number, number],
+          }),
+        )}
+      </group>
+    </RadioGroupContext.Provider>
+  );
+}
+
+/**
+ * One option of a SpatialRadioGroup, the .cz-radio of the kit with real depth: a round well that takes the jewel
+ * dot when it is the one selected. Press it with the pointer, a touch, a controller ray, or Enter and Space.
+ */
+function SpatialRadioGroupItem({ value, label, disabled = false, material, position = [0, 0, 0], size, sound = true }: SpatialRadioGroupItemProps) {
+  const group = React.useContext(RadioGroupContext);
+  const frame = useSpatialFrame();
+  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const on = group?.selected === value;
+  const off = disabled || Boolean(group?.disabled);
+  const { state, pointerHandlers } = useSpatialToggle({
+    id: `spatial-radio-${React.useId()}`,
+    label,
+    checked: on,
+    role: "radio",
+    group: group?.id,
+    disabled: off,
+    sound,
+    // A radio only switches on: choosing the selected option again changes nothing.
+    onChange: () => group?.select(value),
+  });
+
+  const side = size ?? px(RADIO.side);
+  const dot = px(RADIO.dot);
+  const glass = colors.isGlass && !off;
+  const dotAt: [number, number, number] = frame ? frame.place({ x: (RADIO.side - RADIO.dot) / 2, y: (RADIO.side - RADIO.dot) / 2 - RADIO.dotLift, width: RADIO.dot, height: RADIO.dot }) : [0, 0, 0];
+  // cz-jelly carries the dot from the moment it is chosen.
+  const jelly = useSpatialPose(resolveSpatialKeyframes("jelly", tokens), true);
+
+  return (
+    <group position={position}>
+      <SpatialSurface
+        size={[side, side]}
+        shape="circle"
+        tone="sunken"
+        state={spatialChoiceState(state, { disabled: off, hover: false })}
+        material={material}
+        relief={glass ? "raised" : "sunken"}
+        finish={glass ? "button" : "plain"}
+        veil={glass ? "fill" : undefined}
+        focus={state.focused}
+        opacity={off ? DISABLED.control : undefined}
+        handlers={pointerHandlers}
+      >
+        {on && (
+          <group position={dotAt}>
+            <SpatialSurface
+              size={[dot, dot]}
+              shape="circle"
+              tone="success"
+              material={material}
+              relief="raised"
+              depth={RADIO.dotWall}
+              band={0}
+              wall={colors.outline}
+              border={tokens.border.thin}
+              finish="jewel"
+              animate={false}
+              pose={jelly}
+            />
+          </group>
+        )}
+      </SpatialSurface>
+    </group>
+  );
+}
+
+export { SpatialRadioGroup, SpatialRadioGroupItem };
+```
+
+## Spatial Toggle Group
+
+3D Cozy toggle group, the .cz-toggle-group of the kit with real depth: a sunken tray of keys, each a small block that stays pressed in and turns reward while it is chosen. One choice or several. Press a segment with the pointer, a touch or a controller ray; on the keyboard one choice is a radio group. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-toggle-group/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-toggle-group`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialToggleGroup, SpatialToggleGroupItem } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialToggleGroup label="Range" value={range} onValueChange={(value) => setRange(String(value))} position={[0, 0.2, 0]}>
+      <SpatialToggleGroupItem value="day" label="Day" />
+      <SpatialToggleGroupItem value="week" label="Week" />
+    </SpatialToggleGroup>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| SpatialToggleGroup: label | `string` | `required` | The accessible name of the group. |
+| SpatialToggleGroup: type | `"single" \| "multiple"` | `"single"` | "single" chooses one segment, and pressing it again clears the choice, as the 2D group does; "multiple" toggles each segment. |
+| SpatialToggleGroup: value / defaultValue | `string \| string[]` | `""` | The chosen segment, or the chosen segments for "multiple". Controlled with `value`, kept by the group with `defaultValue`. |
+| SpatialToggleGroup: onValueChange | `(value: string \| string[]) => void` | – | Called with the choice as the group now holds it: a string for "single", an array for "multiple", as the 2D group reports it. |
+| SpatialToggleGroup: gap | `number` | `0.015` | Space between two segments in scene units. Default: the --cz-space-1 gap of .cz-toggle-group. |
+| SpatialToggleGroup: disabled | `boolean` | `false` | Disables every segment of the group. |
+| SpatialToggleGroup: material / position / rotation / scale / id / children | `` | – | As every Spatial control takes them. Children are SpatialToggleGroupItem elements; the group measures their labels and lays them out. |
+| SpatialToggleGroupItem: value | `string` | `required` | What the segment is worth to the group. |
+| SpatialToggleGroupItem: label | `string` | `required` | The text of the segment, set at .cz-toggle size (the small type of the kit). |
+| SpatialToggleGroupItem: disabled | `boolean` | `false` | Disables this segment alone: it dims to 0.5 (.cz-toggle:disabled), where the other controls keep 0.55. |
+
+Built from the same numbers as the 2D `.cz-toggle-group` and `.cz-toggle`: a tray with 4px around its keys and 4px more below, and keys 40px tall inside a 2px outline, standing 4px on the outline (5px hovered). A chosen key is pressed into the tray, 1px thick, with the shadows of a well and the `--cz-reward` face.
+
+The group measures its labels in the kit's font and gives each key the width it needs, never less than a touch target (44px). A label is never squeezed sideways.
+
+In Liquid Glass the tray is a strip of tinted glass: a segment that is off is only its label, one that is hovered takes the clear fill, and the chosen one is a clear drop with the sheen and rim of the kit.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>`: one choice is a real `role="radiogroup"` (one tab stop, arrow keys inside it), several are a `role="group"` of pressed buttons.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialToggleGroup, SpatialToggleGroupItem } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+function ToggleRows({ range, layers, disabled, onRange, onLayers }: { range: string; layers: string[]; disabled: boolean; onRange: (value: string) => void; onLayers: (value: string[]) => void }) {
+  // Two trays, one under the other: one choice, then several
+  return (
+    <>
+      <SpatialToggleGroup id="demo-toggle-range" label="Range" value={range} onValueChange={(value) => onRange(String(value))} disabled={disabled} position={[0, 0.56, 0.02]}>
+        <SpatialToggleGroupItem value="day" label="Day" />
+        <SpatialToggleGroupItem value="week" label="Week" />
+        <SpatialToggleGroupItem value="month" label="Month" />
+      </SpatialToggleGroup>
+      <SpatialToggleGroup
+        id="demo-toggle-layers"
+        label="Layers"
+        type="multiple"
+        value={layers}
+        onValueChange={(value) => onLayers(Array.isArray(value) ? value : [value])}
+        disabled={disabled}
+        position={[0, 0.28, 0.02]}
+      >
+        <SpatialToggleGroupItem value="ground" label="Ground" />
+        <SpatialToggleGroupItem value="pipes" label="Pipes" />
+        <SpatialToggleGroupItem value="valves" label="Valves" />
+      </SpatialToggleGroup>
+    </>
+  );
+}
+
+
+export default function SpatialToggleGroupDemo() {
+  const [disabled, setDisabled] = React.useState(false);
+  const [range, setRange] = React.useState("week");
+  const [layers, setLayers] = React.useState<string[]>(["pipes", "valves"]);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[{ id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled }]}
+      status={`Range: ${range || "none"} · Layers: ${layers.join(", ") || "none"}`}
+      camera={{ position: [0.21, 0.49, 1.38], fov: 38 }}
+      target={[0, 0.42, 0]}
+      orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <ToggleRows range={range} layers={layers} disabled={disabled} onRange={setRange} onLayers={setLayers} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-toggle-group.tsx)
+
+```tsx
+import * as React from "react";
+import { fitText } from "../layout";
+import type { CozySpatialMaterial } from "../material";
+import { useSpatialGroup, useSpatialToggle } from "../input";
+import { useCozySpatialTheme } from "../theme";
+import { SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialText, useSpatialMeasure } from "../text";
+import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
+
+export type SpatialToggleGroupProps = {
+  /** Stable id; automatic when omitted. */
+  id?: string;
+  /** The accessible name of the group. */
+  label: string;
+  /** "single" chooses one item, and pressing it again clears the choice, as the 2D group does; "multiple" toggles each item. */
+  type?: "single" | "multiple";
+  /** The chosen item, or the chosen items for "multiple". */
+  value?: string | string[];
+  defaultValue?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  disabled?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Space between two items in scene units (meters). Default: the --cz-space-1 gap of .cz-toggle-group. */
+  gap?: number;
+  /** SpatialToggleGroupItem elements. */
+  children: React.ReactNode;
+};
+
+export type SpatialToggleGroupItemProps = {
+  value: string;
+  /** Text of the segment, set at .cz-toggle size. */
+  label: string;
+  disabled?: boolean;
+  /** Where the group places the item, in design px from the top-left corner of the tray. The group sets it. */
+  box?: { x: number; y: number; width: number; height: number };
+};
+
+/** .cz-toggle: 40px tall and at least --cz-size-touch wide, 12px padding; .cz-toggle-group keeps 4px around it and 4px more below. */
+const TOGGLE = { height: 40, wall: 4, wallHover: 5, wallOn: 1 } as const;
+
+type Group = {
+  id: string;
+  selected: string[];
+  toggle: (value: string) => void;
+  disabled: boolean;
+  role: "radio" | "toggle";
+  material: CozySpatialMaterial | undefined;
+};
+const ToggleGroupContext = React.createContext<Group | null>(null);
+
+/** The choice of a group as a list, whichever type it is: a single choice of "" is none. */
+const toList = (value: string | string[] | undefined): string[] | undefined =>
+  value === undefined ? undefined : Array.isArray(value) ? value : value === "" ? [] : [value];
+
+/**
+ * 3D Cozy toggle group, the .cz-toggle-group of the kit with real depth: a sunken tray of segments, each a
+ * small block that sits pressed in the tray (--cz-reward) while it is the one chosen. Under Liquid Glass the
+ * tray is a strip of tinted glass and a chosen segment a clear drop. Items are SpatialToggleGroupItem
+ * children; the group measures their labels and lays them out.
+ */
+function SpatialToggleGroup({
+  id,
+  label,
+  type = "single",
+  value,
+  defaultValue,
+  onValueChange,
+  disabled = false,
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  gap,
+  children,
+}: SpatialToggleGroupProps) {
+  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const measure = useSpatialMeasure();
+  const [selected, setSelected] = useSpatialValue(toList(value), toList(defaultValue) ?? [], (next) =>
+    onValueChange?.(type === "single" ? next[0] ?? "" : next),
+  );
+  const toggle = React.useCallback(
+    (item: string) => setSelected(type === "single" ? (selected.includes(item) ? [] : [item]) : selected.includes(item) ? selected.filter((v) => v !== item) : [...selected, item]),
+    [setSelected, type, selected],
+  );
+
+  // The tray is as wide as its segments: each is a touch target, or its label and the padding.
+  const itemGap = gap ?? px(tokens.space["1"]);
+  const padX = tokens.space["3"];
+  const items = React.Children.toArray(children)
+    .filter((child) => React.isValidElement(child))
+    .map((child) => child as React.ReactElement<SpatialToggleGroupItemProps>);
+  let cursor = tokens.space["1"];
+  const boxes = items.map((item) => {
+    const width = Math.max(tokens.size.touch, 2 * padX + measure(item.props.label, "small").width);
+    const box = { x: cursor, y: tokens.space["1"], width, height: TOGGLE.height };
+    cursor += width + itemGap / px(1);
+    return box;
+  });
+  const trayWidth = cursor - itemGap / px(1) + tokens.space["1"];
+  const trayHeight = tokens.space["1"] + TOGGLE.height + tokens.space["1"] + 4;
+  const glass = colors.isGlass && !disabled;
+  const groupId = id ?? `spatial-toggle-group-${React.useId()}`;
+
+  const group = React.useMemo<Group>(
+    () => ({ id: groupId, selected, toggle, disabled, role: type === "single" ? "radio" : "toggle", material }),
+    [groupId, selected, toggle, disabled, type, material],
+  );
+  // One choice is a radio group; several are a group of pressed buttons. Either way the mirror reads them together.
+  useSpatialGroup(groupId, label, type === "single" ? "radiogroup" : "group", disabled);
+
+  return (
+    <ToggleGroupContext.Provider value={group}>
+      <SpatialSurface
+        size={[px(trayWidth), px(trayHeight)]}
+        tone="sunken"
+        material={material}
+        relief={glass ? "flat" : "sunken"}
+        finish={glass ? "button" : "plain"}
+        radius={glass ? tokens.radius.full : tokens.radius.lg}
+        position={position}
+        rotation={rotation}
+        scale={scale}
+        name={groupId}
+        userData={{ spatialLabel: label }}
+      >
+        {items.map((item, i) => React.cloneElement(item, { key: item.key ?? i, box: boxes[i] }))}
+      </SpatialSurface>
+    </ToggleGroupContext.Provider>
+  );
+}
+
+/**
+ * One segment of a SpatialToggleGroup, the .cz-toggle of the kit with real depth: a small block standing on the
+ * tray, pressed in and turned --cz-reward while it is chosen. Press it with the pointer, a touch, a controller
+ * ray, or Enter and Space on its SpatialA11yMirror button.
+ */
+function SpatialToggleGroupItem({ value, label, disabled = false, box }: SpatialToggleGroupItemProps) {
+  const group = React.useContext(ToggleGroupContext);
+  const frame = useSpatialFrame();
+  const { tokens, px, colors } = useCozySpatialTheme(group?.material);
+  const measure = useSpatialMeasure();
+  const on = Boolean(group?.selected.includes(value));
+  const off = disabled || Boolean(group?.disabled);
+  const { state, pointerHandlers } = useSpatialToggle({
+    id: `spatial-toggle-${React.useId()}`,
+    label,
+    checked: on,
+    role: group?.role ?? "toggle",
+    group: group?.id,
+    disabled: off,
+    onChange: () => group?.toggle(value),
+  });
+
+  if (!frame || !box) return null;
+  const visual = spatialChoiceState(state, { disabled: off, hover: true });
+  const glass = colors.isGlass && !off;
+  // .cz-toggle stands 4px on its outline, 5px while hovered; chosen, it is 1px deep.
+  const depth = on ? TOGGLE.wallOn : visual === "hover" ? TOGGLE.wallHover : TOGGLE.wall;
+  const padX = tokens.space["3"];
+  const text = measure(label, "small");
+  const room = { x: padX, y: 0, width: box.width - 2 * padX, height: box.height };
+
+  return (
+    <group position={frame.place(box)}>
+      <SpatialSurface
+        size={[px(box.width), px(box.height)]}
+        tone={on ? "reward" : "surface"}
+        state={visual}
+        material={group?.material}
+        // A chosen segment is a key pressed into the tray: a block 1px thick on its outline, with the shadows of a well.
+        // Under glass a segment that is off is only its label; one that is hovered takes the clear fill and one that is chosen is a drop.
+        relief={on || !glass ? "raised" : "flat"}
+        depth={depth}
+        band={0}
+        wall={colors.outline}
+        border={tokens.border.thin}
+        radius={glass ? tokens.radius.full : tokens.radius.md}
+        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "button"}
+        veil={glass && (on || visual === "hover") ? (on ? "hover" : "fill") : undefined}
+        // A segment that is only hovered takes the clear fill and nothing else (.cz-toggle:hover under glass).
+        sheen={!glass || on}
+        focus={state.focused}
+        // .cz-toggle:disabled keeps 0.5, where the other controls keep 0.55.
+        opacity={off ? DISABLED.toggle : undefined}
+        handlers={pointerHandlers}
+      >
+        <SpatialText variant="small" box={room} scale={fitText(text, room)}>
+          {label}
+        </SpatialText>
+      </SpatialSurface>
+    </group>
+  );
+}
+
+export { SpatialToggleGroup, SpatialToggleGroupItem };
+```
+
+## Spatial Slider
+
+3D Cozy slider, the .cz-slider of the kit with real depth: a sunken track with the reward-coloured run up to its jewel thumb. Drag the thumb or the track with the pointer, a touch or a controller ray; the keyboard steps it. With pending, error and disabled states. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-slider/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-slider`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialSlider } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialSlider label="Volume" value={volume} onValueChange={setVolume} position={[0, 0.2, 0]} />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the slider. It shows no text of its own: set the words around it with SpatialText. |
+| value / defaultValue | `number` | `min` | The value of the thumb: controlled with `value`, kept by the slider from `defaultValue`. |
+| onValueChange | `(value: number) => void` | – | Called each time the thumb lands on a new value, by a drag, a click on the track or a key. |
+| min / max / step | `number` | `0 / 100 / 1` | Its range and the step the thumb snaps to, as the Radix slider takes them. |
+| disabled | `boolean` | `false` | Dims the whole slider to 0.55 (.cz-slider[data-disabled]) and blocks dragging and the keyboard. |
+| pending | `boolean` | `false` | Blocks the slider while something is in flight (.cz-slider[data-pending]): its thumb breathes cz-pulse-soft. Sets aria-busy on the DOM mirror. |
+| error | `boolean` | `false` | Marks the slider invalid (.cz-slider[data-error]): a --cz-danger track border with a flush 3px ring at 25%, and the run in --cz-danger. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass: a strip of tinted glass and a clear drop for a thumb. |
+| width | `number` | `1.44` | Physical width in scene units. Default: the 384px (max-w-sm) the kit's own slider demo is given. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| sound | `boolean` | `true` | Plays the CozySound tick while the value changes, at most every 45ms as the 2D slider does. |
+| id | `string` | `auto` | Stable control id for SpatialA11yMirror focus sync. |
+
+Built from the same numbers as the 2D `.cz-slider`: a 44px row holding a 16px track inside a `--cz-border-thick` outline with the well shadows, the run up to the thumb in `--cz-reward` under the rule's own shade, and a 32px jewel thumb with a 4px lower lip standing on 4px of outline.
+
+Hovered, the thumb scales to 1.1; dragged, it squashes to 1.12 by 0.92 and sinks 2px, and it eases back on `--cz-motion-fast` with ease-bounce. Under `prefers-reduced-motion` it only is where it belongs.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` and the thumb is a real `role="slider"` with its value, minimum and maximum: Left, Right, Up and Down step, ten steps with Shift and for Page Up and Page Down, Home and End go to the ends. The focus ring in `--cz-ring` shows for the keyboard only.
+
+The thumb snaps to its step and its value is written exactly: a step of 0.1 lands on 0.3, never on 0.30000000000000004.
+
+One slider carries one thumb. A range of two thumbs, which the 2D slider also offers, is not built yet.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialSlider, SpatialText, useSpatialMeasure } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** Length of a track, in metres. */
+const TRACK = 1.12;
+
+function SliderRows({ volume, brightness, disabled, pending, error, onVolume, onBrightness }: { volume: number; brightness: number; disabled: boolean; pending: boolean; error: boolean; onVolume: (value: number) => void; onBrightness: (value: number) => void }) {
+  // Two sliders in a column, each with its name and value above it. Free text is centred on the position it is
+  // given, so the name is set half its width in from the left end of the track and the value half its width in
+  // from the right.
+  const measure = useSpatialMeasure();
+  const half = (text: string) => (measure(text, "small").width * 0.00375) / 2;
+  const left = (text: string) => -TRACK / 2 + half(text);
+  const right = (text: string) => TRACK / 2 - half(text);
+  return (
+    <>
+      <SpatialText variant="small" tone="muted" position={[left("Volume"), 0.55, 0.02]}>
+        Volume
+      </SpatialText>
+      <SpatialText variant="small" position={[right(volume + "%"), 0.55, 0.02]}>
+        {volume + "%"}
+      </SpatialText>
+      <SpatialSlider id="demo-slider-volume" label="Volume" value={volume} onValueChange={onVolume} disabled={disabled} pending={pending} error={error} width={TRACK} position={[0, 0.47, 0.02]} />
+      <SpatialText variant="small" tone="muted" position={[left("Brightness"), 0.29, 0.02]}>
+        Brightness
+      </SpatialText>
+      <SpatialText variant="small" position={[right(String(brightness)), 0.29, 0.02]}>
+        {String(brightness)}
+      </SpatialText>
+      <SpatialSlider id="demo-slider-brightness" label="Brightness" value={brightness} onValueChange={onBrightness} min={1} max={10} step={1} disabled={disabled} width={TRACK} position={[0, 0.21, 0.02]} />
+    </>
+  );
+}
+
+
+export default function SpatialSliderDemo() {
+  const [disabled, setDisabled] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState(false);
+  const [volume, setVolume] = React.useState(60);
+  const [brightness, setBrightness] = React.useState(7);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[
+        { id: "pending", label: "Pending", checked: pending, onChange: setPending },
+        { id: "error", label: "Error", checked: error, onChange: setError },
+        { id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled },
+      ]}
+      status={`Volume: ${volume}% · Brightness: ${brightness}`}
+      camera={{ position: [0.21, 0.43, 1.38], fov: 38 }}
+      target={[0, 0.36, 0]}
+      orbit={{ minDistance: 0.8, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <SliderRows volume={volume} brightness={brightness} disabled={disabled} pending={pending} error={error} onVolume={setVolume} onBrightness={setBrightness} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-slider.tsx)
+
+```tsx
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { resolveSpatialShade, resolveSpatialThumbFeedback, SPATIAL_THUMB_DRAG_DROP, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
+import { useSpatialSlider } from "../input";
+import { SpatialDimContext } from "../materials";
+import { paintSliderRange } from "../paint";
+import { sliderFractionOf, sliderValueAt } from "../control-state";
+import { useCozySpatialTheme } from "../theme";
+import { SpatialSurface, type SpatialSurfacePointerEvent } from "../surface";
+import { DISABLED, useSpatialValue } from "../state";
+import { useSpatialTween } from "../use-motion";
+
+export type SpatialSliderProps = {
+  /** Stable id for SpatialA11yMirror focus sync; automatic when omitted. */
+  id?: string;
+  /** The accessible name of the slider: it shows no text of its own. */
+  label: string;
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  /** Blocks the slider while something is pending (.cz-slider[data-pending]): its thumb breathes. */
+  pending?: boolean;
+  /** Marks the slider invalid: a --cz-danger track border and range (.cz-slider[data-error]). */
+  error?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own slider demo is given. */
+  width?: number;
+  sound?: boolean;
+};
+
+/** .cz-slider: 44px tall; .cz-slider__track: 16px inside a thick border; .cz-slider__thumb: 32px on a 4px drop, with a 4px lip. */
+const SLIDER = { width: 384, height: 44, track: 16, thumb: 32, wall: 4, lip: 4, invalidAlpha: 0.25 } as const;
+
+/**
+ * 3D Cozy slider, the .cz-slider of the kit with real depth: a sunken track with the reward-coloured run up to
+ * its thumb, a round jewel standing on its outline wall. Drag the thumb or the track with the pointer, a touch
+ * or a controller ray; the keyboard drives it on its SpatialA11yMirror slider (arrows, Page Up and Down, Home
+ * and End). Under Liquid Glass the track is a strip of tinted glass and the thumb a clear drop.
+ */
+function SpatialSlider({
+  id,
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  disabled = false,
+  pending = false,
+  error = false,
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  width,
+  sound = true,
+}: SpatialSliderProps) {
+  const controlId = id ?? `spatial-slider-${React.useId()}`;
+  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const [current, set] = useSpatialValue(value, defaultValue ?? min, onValueChange);
+  const slider = useSpatialSlider({ id: controlId, label, value: current, min, max, step, disabled, pending, sound, onChange: set });
+
+  const trackWidth = width ?? px(SLIDER.width);
+  const trackHeight = px(SLIDER.track);
+  const thumb = px(SLIDER.thumb);
+  const thick = tokens.border.thick;
+  const innerWidth = Math.max(0, trackWidth - 2 * px(thick));
+  const glass = colors.isGlass && !disabled;
+
+  // The thumb centres on its value, measured inside the border, as the Radix thumb does.
+  const fraction = sliderFractionOf(current, min, max);
+  const thumbX = -trackWidth / 2 + px(thick) + fraction * innerWidth;
+  // .cz-slider__thumb:active sinks 2px; the transition is --cz-motion-fast on ease-bounce.
+  const drop = useSpatialTween(slider.drag.dragging ? -px(SPATIAL_THUMB_DRAG_DROP) : 0, tokens.motion.fast, tokens.motion.easeBounce);
+  const dropRef = React.useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (dropRef.current) dropRef.current.position.y = drop.current;
+  });
+
+  const rootRef = React.useRef<THREE.Group>(null);
+  const hit = React.useMemo(() => new THREE.Vector3(), []);
+  const [overThumb, setOverThumb] = React.useState(false);
+  // Where the ray landed, as a share of the track inside its border; null when the slider is not placed yet.
+  const fractionAt = React.useCallback(
+    (event: SpatialSurfacePointerEvent) => {
+      const root = rootRef.current;
+      if (!root || !event.point) return null;
+      hit.set(event.point.x, event.point.y, event.point.z);
+      return (root.worldToLocal(hit).x + trackWidth / 2 - px(thick)) / innerWidth;
+    },
+    [hit, trackWidth, px, thick, innerWidth],
+  );
+  // Whether the ray is over the thumb itself (.cz-slider__thumb:hover), and not only over the track.
+  const onThumb = React.useCallback(
+    (event: SpatialSurfacePointerEvent) => {
+      const root = rootRef.current;
+      if (!root || !event.point) return false;
+      hit.set(event.point.x, event.point.y, event.point.z);
+      const local = root.worldToLocal(hit);
+      return Math.abs(local.x - thumbX) <= thumb / 2 && Math.abs(local.y) <= thumb / 2;
+    },
+    [hit, thumbX, thumb],
+  );
+
+  const pointerHandlers = React.useMemo(
+    () => ({
+      onPointerOver: (event: SpatialSurfacePointerEvent) => {
+        event.stopPropagation();
+        if (!disabled && !pending && typeof document !== "undefined") document.body.style.cursor = slider.drag.dragging ? "grabbing" : "grab";
+        setOverThumb(onThumb(event));
+      },
+      onPointerOut: (event: SpatialSurfacePointerEvent) => {
+        event.stopPropagation();
+        if (typeof document !== "undefined") document.body.style.cursor = "";
+        setOverThumb(false);
+      },
+      onPointerDown: (event: SpatialSurfacePointerEvent) => {
+        event.stopPropagation();
+        if (disabled || pending || event.pointerId === undefined) return;
+        // Captured, the hit volume keeps following the pointer that took the thumb, wherever it goes.
+        event.target?.setPointerCapture?.(event.pointerId);
+        slider.dispatch({ type: "down", pointerId: event.pointerId });
+        const at = fractionAt(event);
+        if (at !== null) slider.put(sliderValueAt(at, min, max, step));
+      },
+      onPointerMove: (event: SpatialSurfacePointerEvent) => {
+        event.stopPropagation();
+        if (slider.drag.dragging) {
+          if (event.pointerId === slider.drag.pointerId) {
+            const at = fractionAt(event);
+            if (at !== null) slider.put(sliderValueAt(at, min, max, step));
+          }
+          return;
+        }
+        setOverThumb(onThumb(event));
+      },
+      onPointerUp: (event: SpatialSurfacePointerEvent) => {
+        event.stopPropagation();
+        if (event.pointerId !== undefined && event.pointerId === slider.drag.pointerId) event.target?.releasePointerCapture?.(event.pointerId);
+        if (event.pointerId !== undefined) slider.dispatch({ type: "up", pointerId: event.pointerId });
+      },
+      onPointerCancel: () => slider.dispatch({ type: "cancel" }),
+      onLostPointerCapture: () => slider.dispatch({ type: "cancel" }),
+    }),
+    [disabled, pending, slider, fractionAt, onThumb, min, max, step],
+  );
+
+  // .cz-slider__range: --cz-reward under the kit's shade, or --cz-danger alone while the slider is invalid.
+  const shade = React.useMemo(() => (error ? null : resolveSpatialShade(colors, "range")), [error, colors]);
+  const run = fraction * innerWidth;
+  const paintRange = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade);
+    },
+    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade],
+  );
+
+  const thumbState: SpatialSurfaceState = slider.drag.dragging ? "pressed" : overThumb ? "hover" : "rest";
+
+  return (
+    <SpatialDimContext.Provider value={disabled && !pending ? DISABLED.control : 1}>
+      <group ref={rootRef} position={position} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
+        <SpatialSurface
+          size={[trackWidth, trackHeight]}
+          tone="sunken"
+          material={material}
+          relief={glass ? "flat" : "sunken"}
+          finish="plain"
+          radius={tokens.radius.full}
+          band={0}
+          animate={false}
+          invalid={error}
+          invalidAlpha={SLIDER.invalidAlpha}
+          paint={paintRange}
+          handlers={pointerHandlers}
+          hitPadding={(SLIDER.height - SLIDER.track) / 2}
+        />
+        <group ref={dropRef} position={[thumbX, 0, 0]}>
+          <SpatialSurface
+            size={[thumb, thumb]}
+            shape="circle"
+            tone="surface"
+            state={thumbState}
+            material={material}
+            relief="raised"
+            depth={SLIDER.wall}
+            band={0}
+            wall={colors.outline}
+            border={thick}
+            radius={tokens.radius.full}
+            finish="jewel"
+            lip={SLIDER.lip}
+            veil={glass ? "hover" : undefined}
+            feedback={resolveSpatialThumbFeedback(thumbState)}
+            instantPress={false}
+            pulse={pending}
+            animate={false}
+            focus={slider.focused}
+          />
+        </group>
+      </group>
+    </SpatialDimContext.Provider>
+  );
+}
+
+export { SpatialSlider };
 ```
