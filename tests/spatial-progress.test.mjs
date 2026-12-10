@@ -6,10 +6,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { glass, kitPlays, plastic } from "./kit-css.mjs";
-import { resolveSpatialShade, spatialAccent, spatialPoseAt } from "../src/spatial/material.ts";
+import { cssGradient, cssOuterShadows } from "../src/spatial/css.ts";
+import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
+import { spatialAccent, spatialPoseAt } from "../src/spatial/material.ts";
 import { GLASS_RUN_LIGHT, paintInsetLight, paintProgressEdge, paintSliderRange } from "../src/spatial/paint.ts";
-import { PROGRESS, PROGRESS_ANIMATION, progressAnimations, progressState } from "../src/spatial/progress-state.ts";
+import { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progressState } from "../src/spatial/progress-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -17,26 +18,6 @@ const bar = source("../src/components/ui/progress.tsx");
 const spatial = source("../src/spatial/components/spatial-progress.tsx");
 const mirror = source("../src/spatial/input.tsx");
 const near = (actual, expected, what) => assert.ok(Math.abs(actual - expected) < 1e-9, `${what}: ${actual} is not ${expected}`);
-
-/** A colour of a shade as the stylesheet writes it: rgb(255 255 255 / 0.55), and transparent for no alpha at all. */
-const cssColour = (color) => {
-  const m = color.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
-  assert.ok(m, `"${color}" is no rgba() colour`);
-  return Number(m[4]) === 0 ? "transparent" : `rgb(${m[1]} ${m[2]} ${m[3]} / ${m[4]})`;
-};
-
-/** A linear-gradient() as the kit writes it: a colour that holds from one stop to the next is written once, at both. */
-const cssGradient = (shade) =>
-  `linear-gradient(${shade.angle}deg, ${shade.stops
-    .reduce((written, stop) => {
-      const last = written[written.length - 1];
-      if (last && last.color === stop.color) last.to = stop.at;
-      else written.push({ color: stop.color, from: stop.at, to: stop.at });
-      return written;
-    }, [])
-    // A position at the start is written 0, as the rule writes it.
-    .map((held) => `${cssColour(held.color)} ${held.from === 0 ? "0" : `${held.from * 100}%`}${held.to === held.from ? "" : ` ${held.to * 100}%`}`)
-    .join(", ")})`;
 
 /** A canvas context that records every call made on it and every property put on it. */
 function recorder() {
@@ -92,14 +73,15 @@ test("the numbers are the ones .cz-progress is drawn with, in plastic and under 
   glass.declares(".cz-progress__fill", `box-shadow: ${GLASS_RUN_LIGHT}`);
   glass.declares(".cz-slider__range", `box-shadow: ${GLASS_RUN_LIGHT}`);
   assert.deepEqual(
-    [PROGRESS.height, PROGRESS.smallHeight, PROGRESS.edge, PROGRESS.pendingShare, PROGRESS.errorRing, PROGRESS.errorAlpha, PROGRESS.width],
-    [22, 14, 2, 0.45, 3, 0.24, 384],
+    [PROGRESS.height, PROGRESS.smallHeight, PROGRESS.pendingShare, PROGRESS.errorRing, PROGRESS.errorAlpha, PROGRESS.width],
+    [22, 14, 0.45, 3, 0.24, 384],
   );
   // The ring of an error is read from the rule's own words: 3px of danger at 24%.
   const ring = plastic.declaration('.cz-progress[data-error="true"]', "box-shadow").match(/0 0 0 (\d+)px color-mix\(in srgb, var\(--cz-danger\) (\d+)%, transparent\)/);
   assert.ok(ring, ".cz-progress[data-error] throws a ring of danger");
   assert.deepEqual([Number(ring[1]), Number(ring[2]) / 100], [PROGRESS.errorRing, PROGRESS.errorAlpha]);
-  assert.equal(plastic.declaration(".cz-progress__fill", "box-shadow"), `2px 0 0 var(--cz-outline)`);
+  // The edge the fill throws before it is the rule's own box-shadow, kept as the rule writes it.
+  assert.equal(plastic.declaration(".cz-progress__fill", "box-shadow"), PROGRESS_PAINT.edge);
   assert.equal(plastic.declaration(".cz-progress[data-pending=\"true\"] .cz-progress__fill", "width"), `${PROGRESS.pendingShare * 100}%`);
   // A bar on its own is as wide as the kit's own demos give one: the full width of a max-w-sm block (24rem, 384px).
   assert.ok(source("../src/docs/examples/progress-demo.tsx").includes("max-w-sm"), "the 2D demo's block is max-w-sm");
@@ -107,8 +89,8 @@ test("the numbers are the ones .cz-progress is drawn with, in plastic and under 
 
 test("the fill's background is three layers, and each is read where the component reads it", () => {
   const background = plastic.declaration(".cz-progress__fill", "background");
-  // Top: the gloss, a shade of the kit (resolveSpatialShade).
-  const gloss = cssGradient(resolveSpatialShade(palette, "progress"));
+  // Top: the gloss, the rule's own words, kept once in PROGRESS_PAINT and read by cssGradient.
+  const gloss = PROGRESS_PAINT.gloss;
   // Middle: the stripes, on a tile as large as the rule's background-size.
   const { clear, band, alpha, angle, tile } = PROGRESS.stripe;
   const stripes = `repeating-linear-gradient(${angle}deg, transparent 0 ${clear}px, rgb(255 255 255 / ${alpha}) ${clear}px ${clear + band}px) 0 0 / ${tile}px ${tile}px`;
@@ -133,8 +115,13 @@ test("the fill's background is three layers, and each is read where the componen
   // a px): the tile repeats without a seam.
   assert.ok(Math.abs(tile - (clear + band) * Math.SQRT2) < 0.005, `the tile is a whole number of periods across: ${tile} is not ${(clear + band) * Math.SQRT2}`);
   assert.equal(tile, Number(plastic.declaration(".cz-progress__fill", "background").match(/0 0 \/ ([\d.]+)px [\d.]+px/)[1]), "the tile is as large as the rule's background-size");
-  // The component paints the gloss as a shade of the kit, and nothing else of its own.
-  assert.ok(spatial.includes('resolveSpatialShade(colors, "progress")'), "SpatialProgress reads its gloss by name");
+  // What the reader makes of the gloss: five stops, a white band to 22%, easing out by 60%, a shade at the bottom.
+  assert.deepEqual(
+    cssGradient(PROGRESS_PAINT.gloss, theme).stops.map((stop) => [stop.color, stop.at.percent]),
+    [["rgba(255, 255, 255, 0.55)", 0], ["rgba(255, 255, 255, 0.55)", 22], ["rgba(255, 255, 255, 0.12)", 40], ["rgba(0, 0, 0, 0)", 60], ["rgba(0, 0, 0, 0.16)", 100]],
+  );
+  // The component hands the rule's text on, and types no colour of its own.
+  assert.ok(spatial.includes("paintGradient(ctx, PROGRESS_PAINT.gloss, read, face)"), "SpatialProgress paints its gloss from the rule's words");
 });
 
 test("each animation is the rule's own shorthand, and a state plays the ones its rules cascade to", () => {
@@ -228,9 +215,11 @@ test("the stripes slide one tile a round, a pending fill sweeps the tube, and a 
 });
 
 test("the edge a pill throws is the crescent its right end uncovers, and the pill itself is cut out of it", () => {
+  // The edge is the rule's own box-shadow, read whole: 2px of --cz-outline, thrown straight to the right.
+  assert.deepEqual(cssOuterShadows(PROGRESS_PAINT.edge, theme), [{ x: 2, y: 0, blur: 0, spread: 0, color: palette.outline.toLowerCase(), alpha: 1 }]);
   // A canvas as wide as the pill's half height plus the 2px edge: 8 + 2 design px, 16 tall, at 3 canvas px each.
   const { ctx, calls } = recorder();
-  paintProgressEdge(ctx, { x: 4, y: 6, w: 30, h: 48 }, 24, 6, "#5A3A28");
+  paintProgressEdge(ctx, { x: 4, y: 6, w: 30, h: 48 }, 24, { x: 6, y: 0, blur: 0, spread: 0, color: "#5A3A28", alpha: 1 });
   const across = 6 + 48 / 2;
   const cap = 4 + 30 - 24;
   assert.deepEqual(calls, [
@@ -251,15 +240,24 @@ test("the edge a pill throws is the crescent its right end uncovers, and the pil
     ["fill"],
     ["=globalCompositeOperation", "source-over"],
   ]);
-  // Nothing to throw: a flat edge, a sharp corner or an empty pill draws nothing.
-  for (const [radius, edge, height] of [[0, 2, 16], [8, 0, 16], [8, 2, 0]]) {
+  // Nothing to throw: a flat edge, a sharp corner or an empty pill draws nothing, nor does a shadow thrown another way, or one that is blurred or spread.
+  const flat = { x: 6, y: 0, blur: 0, spread: 0, color: "#5A3A28", alpha: 1 };
+  const cases = [
+    [0, flat, 16],
+    [8, { ...flat, x: 0 }, 16],
+    [8, flat, 0],
+    [8, { ...flat, y: 2 }, 16],
+    [8, { ...flat, blur: 2 }, 16],
+    [8, { ...flat, spread: 1 }, 16],
+  ];
+  for (const [radius, shadow, height] of cases) {
     const none = recorder();
-    paintProgressEdge(none.ctx, { x: 0, y: 0, w: 10, h: height }, radius, edge, "#5A3A28");
-    assert.deepEqual(none.calls, [], `radius ${radius}, edge ${edge}, height ${height}`);
+    paintProgressEdge(none.ctx, { x: 0, y: 0, w: 10, h: height }, radius, shadow);
+    assert.deepEqual(none.calls, [], `radius ${radius}, shadow ${JSON.stringify(shadow)}, height ${height}`);
   }
-  // The component paints it in plastic alone, with --cz-outline.
-  assert.ok(spatial.includes("colors.outline)"), "the edge is --cz-outline");
-  assert.ok(spatial.includes("{!glass && ("), "under Liquid Glass the fill throws no edge");
+  // The component reads the edge from the rule, and paints it in plastic alone.
+  assert.ok(spatial.includes("cssOuterShadows(PROGRESS_PAINT.edge, read)"), "the edge is read from .cz-progress__fill's own box-shadow");
+  assert.ok(spatial.includes("glass ? null :"), "under Liquid Glass the fill throws no edge");
 });
 
 test("under Liquid Glass a filled run wears an inner light 1px down from its top edge", () => {

@@ -6,7 +6,7 @@ import { colorWithAlpha } from "./material";
 import { PROGRESS } from "./progress-state";
 import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient, type GradientStop } from "./units";
-import { parseInsetShadows, paintInsetShadows, premultipliedStops } from "./shadows";
+import { parseInsetShadows, paintInsetShadows, premultipliedStops, type BoxShadow } from "./shadows";
 
 /** Rounded rectangle path with circular corners. */
 export function drawRoundedRect(
@@ -383,18 +383,20 @@ export function paintProgressStripes(ctx: CanvasRenderingContext2D, k: number) {
 }
 
 /**
- * What shows of the box-shadow a pill throws to its right (.cz-progress__fill: box-shadow: 2px 0 0
- * var(--cz-outline)): the pill moved `edge` canvas px to the right, less the pill itself, which is the band as
- * deep as the offset along its straight part and the crescent its rounded right end uncovers. `box` is the
- * canvas, whose right edge is `edge` past the pill's and whose left edge is `radius` (the pill's own, the half
- * of its height) back from the pill's right edge; `colour` --cz-outline.
+ * What shows of the box-shadow a pill throws straight to its right (.cz-progress__fill: box-shadow: 2px 0 0
+ * var(--cz-outline), read by cssOuterShadows): the pill moved by the shadow's offset, less the pill itself, which
+ * is the band as deep as the offset along its straight part and the crescent its rounded right end uncovers.
+ * `box` is the canvas, whose right edge is the offset past the pill's and whose left edge is `radius` (the
+ * pill's own, the half of its height) back from the pill's right edge. A shadow that is blurred, or thrown any
+ * other way than straight to the right, is not drawn.
  */
-export function paintProgressEdge(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, edge: number, colour: string) {
-  if (!(radius > 0) || !(edge > 0) || !(box.h > 0)) return;
+export function paintProgressEdge(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, shadow: BoxShadow) {
+  const edge = shadow.x;
+  if (!(radius > 0) || !(edge > 0) || !(box.h > 0) || shadow.y !== 0 || shadow.blur !== 0 || shadow.spread !== 0) return;
   const across = box.y + box.h / 2;
   const cap = box.x + box.w - radius;
   // The moved pill: its straight part, and the half of its right end that lies past the centre of it.
-  ctx.fillStyle = colour;
+  ctx.fillStyle = shadow.color;
   ctx.beginPath();
   ctx.rect(cap - edge, across - radius, edge, 2 * radius);
   ctx.fill();

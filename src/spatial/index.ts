@@ -188,8 +188,28 @@ export type { SpatialWindowProps } from "./window";
 // A flat piece a component paints itself once, at the density of a face: a gloss, a badge, a plot, a divider.
 export { SpatialPaint } from "./paint-plane";
 export type { SpatialPaintProps } from "./paint-plane";
+// The kit's own words, read: a colour (var(), color-mix()), a length (calc(), cqw), a box-shadow and a background, as
+// the rules write them; and the painters that fill a gradient or a whole background in, layer by layer.
+export {
+  cssAmount,
+  cssBackground,
+  cssColor,
+  cssColorString,
+  cssColorText,
+  cssGradient,
+  cssInsetShadows,
+  cssOuterShadows,
+  cssPx,
+  cssReadFrom,
+  cssShadows,
+  withContainer,
+  withVars,
+} from "./css";
+export type { CssAmount, CssColor, CssGradient, CssLayer, CssPlace, CssRead, CssStop } from "./css";
+export { paintBackground, paintGradient } from "./gradient";
+export type { PaintBox } from "./gradient";
 // The arithmetic of the kit's progress bar: where its fill stands, how wide it is while pending, and its animations.
-export { PROGRESS, PROGRESS_ANIMATION, progressAnimations, progressState } from "./progress-state";
+export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progressState } from "./progress-state";
 export type { ProgressState, ProgressTone } from "./progress-state";
 export { createFaceGeometry } from "./geometry";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.

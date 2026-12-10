@@ -3,21 +3,24 @@
 // value grows while stripes roll across it, glints when it is full, and crosses the tube over and over while
 // something is pending. The fill is the rule composed piece by piece: its colour, the stripe layer a pose of
 // cz-stripes slides (SpatialFlow), the gloss over both, and the edge the fill throws before it in plastic; the
-// tube's overflow: hidden is a SpatialWindow. Each animation is the rule's own shorthand, read by kitAnimation,
-// and the transition of the transform is the tween of the kit. To assistive technology it is a progressbar on
-// its SpatialA11yMirror: nothing can focus it or change it by key.
+// tube's overflow: hidden is a SpatialWindow. Each animation is the rule's own shorthand, read by kitAnimation;
+// its gloss and its edge are the rule's own words, read by css.ts; and the transition of the transform is the
+// tween of the kit. To assistive technology it is a progressbar on its SpatialA11yMirror: nothing can focus it
+// or change it by key.
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { cssOuterShadows } from "../css";
 import { SpatialFlow } from "../flow";
+import { paintGradient } from "../gradient";
 import { createFaceGeometry, disposeGpu } from "../geometry";
 import { useOptionalSpatialContext } from "../input";
-import { resolveSpatialShade, spatialAccent, type CozySpatialMaterial } from "../material";
+import { spatialAccent, type CozySpatialMaterial } from "../material";
 import { SpatialUnlitMaterial } from "../materials";
-import { GLASS_INSET, GLASS_RUN_LIGHT, paintInsetLight, paintProgressEdge, paintProgressStripes, paintShade } from "../paint";
+import { GLASS_INSET, GLASS_RUN_LIGHT, paintInsetLight, paintProgressEdge, paintProgressStripes } from "../paint";
 import { SpatialPaint } from "../paint-plane";
 import { SpatialPoseGroup } from "../pose-group";
-import { PROGRESS, PROGRESS_ANIMATION, progressState, type ProgressTone } from "../progress-state";
+import { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressState, type ProgressTone } from "../progress-state";
 import { SPATIAL_PLANE_GAP, SpatialOrderContext, SpatialSurface, useSpatialPlacement, type SpatialBox } from "../surface";
 import { useCozySpatialTheme } from "../theme";
 import { useKitAnimation, useSpatialLoop, useSpatialTween } from "../use-motion";
@@ -80,7 +83,7 @@ function SpatialProgress({
   lift = 0,
 }: SpatialProgressProps) {
   const controlId = id ?? `spatial-progress-${React.useId()}`;
-  const { tokens, px, colors } = useCozySpatialTheme(material);
+  const { tokens, px, colors, read } = useCozySpatialTheme(material);
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -123,22 +126,25 @@ function SpatialProgress({
 
   // --fill: the tone's own colour (.cz-progress--success is --cz-success-bright), danger while the bar is invalid.
   const colour = spatialAccent(colors, state.tone);
-  const gloss = React.useMemo(() => resolveSpatialShade(colors, "progress"), [colors]);
+  // The gloss and the edge are the rule's own words (PROGRESS_PAINT), read through the theme: no colour of the kit is typed here.
   const paintGloss = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
       const face = { x: 0, y: 0, w: fill.width * k, h: fill.height * k };
-      paintShade(ctx, gloss, face);
+      // linear-gradient(180deg, …): the top layer of the fill's background.
+      paintGradient(ctx, PROGRESS_PAINT.gloss, read, face);
       // glass.css, .cz-progress__fill: an inner light along its top edge, in place of the edge it throws in plastic.
       if (glass) paintInsetLight(ctx, face, cap * k, GLASS_RUN_LIGHT);
     },
-    [fill.width, fill.height, cap, gloss, glass],
+    [fill.width, fill.height, cap, glass, read],
   );
   // The edge the fill throws to its right in plastic (box-shadow: 2px 0 0 var(--cz-outline)), clipped by the tube as it leaves.
-  const paintEdge = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => {
-      paintProgressEdge(ctx, { x: 0, y: 0, w: (cap + PROGRESS.edge) * k, h: fill.height * k }, cap * k, PROGRESS.edge * k, colors.outline);
-    },
-    [cap, fill.height, colors.outline],
+  const edge = React.useMemo(() => (glass ? null : (cssOuterShadows(PROGRESS_PAINT.edge, read)?.[0] ?? null)), [glass, read]);
+  const paintEdge = React.useMemo(
+    () =>
+      edge
+        ? (ctx: CanvasRenderingContext2D, k: number) => paintProgressEdge(ctx, { x: 0, y: 0, w: (cap + edge.x) * k, h: fill.height * k }, cap * k, edge)
+        : null,
+    [cap, fill.height, edge],
   );
 
   const body = React.useMemo(() => createFaceGeometry("rect", fill.width * each, fill.height * each, cap * each), [fill.width, fill.height, cap, each]);
@@ -175,9 +181,9 @@ function SpatialProgress({
                     <mesh geometry={body} renderOrder={order + 2}>
                       <SpatialUnlitMaterial color={colour} />
                     </mesh>
-                    {!glass && (
-                      <group position={[((fill.width + PROGRESS.edge - cap) / 2) * each, 0, 0]}>
-                        <SpatialPaint size={{ width: cap + PROGRESS.edge, height: fill.height }} paint={paintEdge} unit={each} z={SPATIAL_PLANE_GAP} renderOrder={order + 2} />
+                    {edge && paintEdge && (
+                      <group position={[((fill.width + edge.x - cap) / 2) * each, 0, 0]}>
+                        <SpatialPaint size={{ width: cap + edge.x, height: fill.height }} paint={paintEdge} unit={each} z={SPATIAL_PLANE_GAP} renderOrder={order + 2} />
                       </group>
                     )}
                     {/* repeating-linear-gradient(-45deg, …), slid by cz-stripes */}

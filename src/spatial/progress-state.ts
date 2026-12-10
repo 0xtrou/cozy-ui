@@ -15,12 +15,20 @@ export const PROGRESS = {
   /** .cz-progress[data-error]: a ring 3px wide of --cz-danger at 24%, round the outside of the border. */
   errorRing: 3,
   errorAlpha: 0.24,
-  /** box-shadow of the fill: 2px of --cz-outline thrown to its right in plastic; under glass an inner light 1px down from its top edge instead (GLASS_RUN_LIGHT, paint.ts). */
-  edge: 2,
   /** The stripes (repeating-linear-gradient(-45deg)): 8px clear, then 8px of white at 18%. One tile of them is 22.63px square: two periods across the diagonal of a square. */
   stripe: { clear: 8, band: 8, alpha: 0.18, angle: -45, tile: 22.63 },
   /** .cz-progress[data-pending] .cz-progress__fill: 45% of the track's width. */
   pendingShare: 0.45,
+} as const;
+
+/**
+ * What .cz-progress__fill paints itself with, as its rule writes it: the gloss, the top layer of its background,
+ * and in plastic the edge it throws before it (box-shadow); under Liquid Glass an inner light along its top edge
+ * stands in its place (GLASS_RUN_LIGHT, paint.ts). Read by cssGradient and cssOuterShadows, never retyped.
+ */
+export const PROGRESS_PAINT = {
+  gloss: "linear-gradient(180deg, rgb(255 255 255 / 0.55) 0 22%, rgb(255 255 255 / 0.12) 40%, transparent 60%, rgb(0 0 0 / 0.16) 100%)",
+  edge: "2px 0 0 var(--cz-outline)",
 } as const;
 
 /** The animations the fill plays, as its rules write them. */

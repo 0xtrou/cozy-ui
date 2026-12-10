@@ -9,13 +9,17 @@
 //   const body = plastic.rulesOf(".cz-tooltip")[0];            // what the rule says, its whitespace run together
 //   const value = plastic.declaration(".cz-tooltip", "padding"); // one declaration's value, or null
 //   const read = kitPlays("cz-tooltip-in var(--cz-motion-base) var(--cz-motion-ease-bounce)");   // what kitAnimation makes of it
+//   plastic.declares(".cz-card", "box-shadow: inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff), 0 4px 10px -4px …");
+//   const shadows = cssShadows(plastic.declaration(".cz-card", "box-shadow"), theme);            // read whole, colour-mix and all
 //
 // A declaration is whole: "box-shadow: var(--cz-shadow-well)" is not found in a rule that says
 // "box-shadow: var(--cz-shadow-well), 0 0 0 3px …". A selector is one of a rule's list as the sheet writes it
 // (".cz-progress[data-pending=\"true\"] .cz-progress__fill"), whether it stands alone or with others.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { cssReadFrom } from "../src/spatial/css.ts";
 import { kitAnimation } from "../src/spatial/kit-keyframes.ts";
+import { SPATIAL_DEFAULT_PALETTE, SPATIAL_TOKEN_DEFAULTS } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const tidy = (text) => text.replace(/\s+/g, " ").trim();
@@ -143,6 +147,10 @@ export function sheet(name) {
         assert.ok(has, `${name} no longer says "${tidy(declaration)}" in a rule for "${tidy(selector)}"`);
       }
     },
+    /** Calls `visit(selectors, body)` for every rule of the sheet, its selectors as it lists them and what it says. */
+    eachRule: (visit) => {
+      for (const rule of rules) visit(rule.selectors, rule.body);
+    },
     /** Fails unless these words are somewhere in the stylesheet. */
     says: (...wanted) => {
       for (const words of wanted) assert.ok(bare.includes(tidy(words)), `${name} no longer says "${tidy(words)}"`);
@@ -156,6 +164,14 @@ export function sheet(name) {
 
 export const plastic = sheet("components.css");
 export const glass = sheet("glass.css");
+
+/**
+ * The theme as the kit's default palette and tokens define it, for reading a rule's own words (cssColor,
+ * cssShadows, cssGradient, paintBackground): the default palette, and every base token. A rule that sets custom
+ * properties on its own element (--rarity, --lift) is read through withVars(theme, { … }) from css.ts; one whose
+ * lengths are in cqw through withContainer(theme, width).
+ */
+export const theme = cssReadFrom(SPATIAL_DEFAULT_PALETTE, SPATIAL_TOKEN_DEFAULTS);
 
 /**
  * Fails unless a rule of the kit plays this `animation:` exactly as it is written here, whichever of its two

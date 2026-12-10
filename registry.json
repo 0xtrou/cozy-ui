@@ -1540,6 +1540,16 @@
           "path": "src/spatial/progress-state.ts",
           "type": "registry:file",
           "target": "spatial/progress-state.ts"
+        },
+        {
+          "path": "src/spatial/css.ts",
+          "type": "registry:file",
+          "target": "spatial/css.ts"
+        },
+        {
+          "path": "src/spatial/gradient.ts",
+          "type": "registry:file",
+          "target": "spatial/gradient.ts"
         }
       ]
     },
