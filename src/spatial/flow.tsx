@@ -5,10 +5,12 @@
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { createFaceGeometry, disposeGpu } from "./geometry";
+import { disposeGpu } from "./geometry";
+import { createFaceGeometry } from "./shapes";
 import type { SpatialPose } from "./material";
 import { SpatialUnlitMaterial } from "./materials";
-import { createCanvas, makeCanvasTexture } from "./paint";
+import { createCanvas } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { SPATIAL_PLANE_GAP } from "./surface";
 import { useCozySpatialTheme } from "./theme";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_TEXTURE_MAX_PX } from "./units";

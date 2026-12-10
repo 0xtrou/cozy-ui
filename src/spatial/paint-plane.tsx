@@ -4,9 +4,11 @@
 // is drawn the same way in depth. What moves is not painted here: a layer a keyframe slides is a SpatialFlow,
 // and a piece an animation carries whole is put inside a SpatialPoseGroup.
 import * as React from "react";
-import { createFaceGeometry, disposeGpu } from "./geometry";
+import { disposeGpu } from "./geometry";
+import { createFaceGeometry } from "./shapes";
 import { SpatialUnlitMaterial } from "./materials";
-import { createCanvas, makeCanvasTexture } from "./paint";
+import { createCanvas } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { SPATIAL_PLANE_GAP, SpatialOrderContext } from "./surface";
 import { useCozySpatialTheme } from "./theme";
 import { canvasSizeFor } from "./units";

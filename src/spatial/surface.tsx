@@ -26,12 +26,13 @@ import {
 } from "./material";
 import { canvasSizeFor, SPATIAL_METERS_PER_PX } from "./units";
 import type { SpatialTokens } from "./tokens";
-import { createFaceShape, createRingShape, disposeGpu, FACE_CURVE_SEGMENTS, traceFace, traceRoundedRect } from "./geometry";
+import { disposeGpu, traceFace, traceRoundedRect } from "./geometry";
+import { createFaceShape, createRingShape, FACE_CURVE_SEGMENTS } from "./shapes";
+import { makeCanvasTexture } from "./texture";
 import {
   canvasGradient,
   createCanvas,
   fillGradientToken,
-  makeCanvasTexture,
   paintInsetFrame,
   parseInsetShadows,
   paintInsetShadows,

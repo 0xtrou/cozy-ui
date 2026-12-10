@@ -1,8 +1,15 @@
-// The outlines of Cozy Spatial faces (geometry.ts): the corners a CSS border-radius draws, in the shape a
-// surface extrudes and in the path its texture is painted along. Run: pnpm test
+// The outlines of Cozy Spatial faces: the corners a CSS border-radius draws, in the path its texture is painted
+// along (geometry.ts) and in the shape a surface extrudes (shapes.ts, read through three). Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createFaceShape, createRoundedRectShape, createRingShape, pathRoundedRect } from "../src/spatial/geometry.ts";
+import { pathRoundedRect } from "../src/spatial/geometry.ts";
+// What three makes of an outline (shapes.ts) is read through three. Where three is not installed (the PR workflow
+// runs the tests without node_modules) the test that reads it says so and is skipped; the rest still run.
+const shapes = await import("three")
+  .then(() => import("../src/spatial/shapes.ts"))
+  .catch(() => null);
+const skip = shapes ? false : "three is not installed: " + "the shapes a surface extrudes cannot be built.";
+
 
 /** A canvas context that only records the path it is asked to trace. */
 function tracing() {
@@ -17,7 +24,8 @@ function tracing() {
   return { ctx, calls };
 };
 
-test("a face's corners are circular arcs, as a CSS border-radius rounds them: every point of the outline is on an edge or on a corner's circle", () => {
+test("a face's corners are circular arcs, as a CSS border-radius rounds them: every point of the outline is on an edge or on a corner's circle", { skip }, () => {
+  const { createFaceShape, createRoundedRectShape, createRingShape } = shapes;
   // The bug this holds: the corners were quadratic curves, which hug the corner closer than a circle does. A
   // border's inner edge came out squarer than the 2D kit's, by half a pixel on a button and more on a pill.
   const [width, height, radius] = [0.384, 0.192, 0.045];

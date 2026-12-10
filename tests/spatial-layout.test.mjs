@@ -18,6 +18,7 @@ import {
   scaleRows,
   squashBox,
 } from "../src/spatial/layout.ts";
+import { plastic } from "./kit-css.mjs";
 
 test("layoutRow places fixed items from the left and splits what is left between fill items", () => {
   const boxes = layoutRow(
@@ -393,4 +394,24 @@ test("an image is fitted to its box the way object-fit fits it: cover crops, con
   assert.deepEqual(fitImage(portrait, box, "fill"), { x: 0, y: 0, ...box });
   // An image whose size is not known yet is nothing to draw.
   assert.deepEqual(fitImage({ width: 0, height: 0 }, box), { x: 0, y: 0, ...box });
+});
+
+test("an image is filtered as its rule filters it: the rule's own words go to the canvas, over all the element draws", () => {
+  const image = read("../src/spatial/image.tsx");
+  // What the kit writes of a filter over an image: the locked art of a gallery card and of its stage is blacked
+  // out, and the icon of a map chip that is off is grey. The words are the rule's; the component keeps none.
+  for (const [selector, written] of [
+    ['.cz-gallery__card[data-locked] .cz-gallery__art > *', "filter: brightness(0)"],
+    [".cz-gallery__stage[data-locked] > *", "filter: brightness(0)"],
+    ['.cz-map__chip[aria-pressed="false"] .cz-map__chip-icon', "filter: grayscale(1)"],
+  ]) {
+    plastic.declares(selector, written);
+  }
+  assert.ok(image.includes("if (filter) ctx.filter = filter;"), "SpatialImage hands a filter to the canvas as it is written");
+  // Over the element's background and its image alike, as a filter lies over the whole element.
+  const set = image.indexOf("if (filter) ctx.filter = filter;");
+  assert.ok(set < image.indexOf("ctx.fillRect(") && set < image.indexOf("ctx.drawImage(image, at.x"), "the filter is set before anything is drawn");
+  // And typed by nothing in the component: no filter of the kit is retyped there, outside the comment that shows one.
+  const code = image.replace(/\/\*[^]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.ok(!/grayscale\(|saturate\(|brightness\(/.test(code), "SpatialImage writes no filter of its own");
 });

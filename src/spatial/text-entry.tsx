@@ -5,7 +5,9 @@
 import * as React from "react";
 import { useFrame } from "@react-three/fiber";
 import { colorWithAlpha, mixHexColors, type CozySpatialMaterial } from "./material";
-import { createCanvas, makeCanvasTexture, measureCanvasText, useSpatialFontsReady } from "./paint";
+import { createCanvas, measureCanvasText } from "./paint";
+import { makeCanvasTexture } from "./texture";
+import { useSpatialFontsReady } from "./fonts";
 import { scrollRange } from "./scroll-state";
 import { SPATIAL_CARET_PX, SpatialInkContext, SpatialOrderContext, useSpatialFrame, type SpatialBox } from "./surface";
 import { textDensity } from "./text";

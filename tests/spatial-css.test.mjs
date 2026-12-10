@@ -1,6 +1,7 @@
 // The kit's own words, read (css.ts) and painted (gradient.ts): a colour, a length, a box-shadow and a background
-// as components.css and glass.css write them, with nothing retyped; and, held against those stylesheets, that
-// every box-shadow and every background of the kit reads once its rule's own properties are given.
+// as components.css and glass.css write them, with nothing retyped; the stroke and the shadows a rule gives its
+// letters; and, held against those stylesheets, that every box-shadow, background, text-shadow and text stroke of
+// the kit reads once its rule's own properties are given.
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +17,8 @@ import {
   cssPx,
   cssReadFrom,
   cssShadows,
+  cssTextShadows,
+  cssTextStroke,
   withContainer,
   withVars,
 } from "../src/spatial/css.ts";
@@ -336,7 +339,7 @@ const RULE_OWN = [
 /** What the Liquid Glass skin defines for itself and its materials paint (light-dark(), filters): not for the reader. */
 const GLASS_SKIN = ["--cz-glass-backdrop", "--cz-glass-board-filter", "--cz-glass-control-filter", "--cz-glass-fill-hover", "--cz-glass-fill"];
 
-test("every box-shadow and every background of the kit reads, once its rule's own properties are given", () => {
+test("every box-shadow, background, text-shadow and text stroke of the kit reads, once its rule's own properties are given", () => {
   // What glass.css defines for itself, read from its own words; a card 240 design px wide, for the cqw of .cz-tcard.
   const own = {};
   for (const [, name, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (!/light-dark\(/.test(value)) own[name] = value.trim();
@@ -350,8 +353,9 @@ test("every box-shadow and every background of the kit reads, once its rule's ow
         const at = declaration.indexOf(":");
         const property = declaration.slice(0, at).trim();
         const value = declaration.slice(at + 1).trim();
-        if (!/^(box-shadow|background)$/.test(property)) continue;
-        const readValue = property === "box-shadow" ? cssShadows(value, read) : cssBackground(value, read);
+        if (!/^(box-shadow|background|text-shadow|-webkit-text-stroke)$/.test(property)) continue;
+        const readValue =
+          property === "box-shadow" ? cssShadows(value, read) : property === "text-shadow" ? cssTextShadows(value, read) : property === "-webkit-text-stroke" ? cssTextStroke(value, read) : cssBackground(value, read);
         if (readValue !== null) {
           readCount++;
           continue;
@@ -362,6 +366,6 @@ test("every box-shadow and every background of the kit reads, once its rule's ow
       }
     });
   }
-  assert.deepEqual(unreadable, [], "box-shadows and backgrounds the kit writes that cannot be read");
+  assert.deepEqual(unreadable, [], "box-shadows, backgrounds, text shadows and text strokes the kit writes that cannot be read");
   assert.ok(readCount > 700, `the kit has more than seven hundred of them: ${readCount}`);
 });

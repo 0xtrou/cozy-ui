@@ -25,7 +25,7 @@ import { SpatialLayerMirrorContext, SpatialLayerStackContext, useOptionalSpatial
 import { useSpatialValue } from "./state";
 import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
-import { createPointerShape, extrudeShape } from "./geometry";
+import { createPointerShape, extrudeShape } from "./shapes";
 import { fadeGroup } from "./group-effects";
 import { SpatialScroller } from "./scroller";
 

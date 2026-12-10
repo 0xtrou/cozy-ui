@@ -1550,6 +1550,31 @@
           "path": "src/spatial/gradient.ts",
           "type": "registry:file",
           "target": "spatial/gradient.ts"
+        },
+        {
+          "path": "src/spatial/fonts.ts",
+          "type": "registry:file",
+          "target": "spatial/fonts.ts"
+        },
+        {
+          "path": "src/spatial/icon-source.ts",
+          "type": "registry:file",
+          "target": "spatial/icon-source.ts"
+        },
+        {
+          "path": "src/spatial/icon.tsx",
+          "type": "registry:file",
+          "target": "spatial/icon.tsx"
+        },
+        {
+          "path": "src/spatial/shapes.ts",
+          "type": "registry:file",
+          "target": "spatial/shapes.ts"
+        },
+        {
+          "path": "src/spatial/texture.ts",
+          "type": "registry:file",
+          "target": "spatial/texture.ts"
         }
       ]
     },

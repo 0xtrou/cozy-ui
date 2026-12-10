@@ -6,7 +6,8 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { traceFace } from "./geometry";
-import { createCanvas, makeCanvasTexture } from "./paint";
+import { createCanvas } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { useCozySpatialTheme } from "./theme";
 import { canvasSizeFor } from "./units";
 

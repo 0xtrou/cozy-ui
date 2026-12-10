@@ -1,10 +1,16 @@
-// Painting a face as CSS would paint its background (paint.ts) and the flat face an image is laid on (geometry.ts):
+// Painting a face as CSS would paint its background (paint.ts) and the flat face an image is laid on (shapes.ts):
 // the repeating gradients of the kit, striped as their rules stripe them, and a face whose UVs put an image where
 // a CSS background-size and background-position put it. Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createFaceGeometry } from "../src/spatial/geometry.ts";
 import { paintRepeatingGradient } from "../src/spatial/paint.ts";
+// What three makes of an outline (shapes.ts) is read through three. Where three is not installed (the PR workflow
+// runs the tests without node_modules) the test that reads it says so and is skipped; the rest still run.
+const shapes = await import("three")
+  .then(() => import("../src/spatial/shapes.ts"))
+  .catch(() => null);
+const skip = shapes ? false : "three is not installed: " + "the face a UV is read from cannot be built.";
+
 
 /** A canvas context that records the one gradient it is asked for, with every stop put on it. */
 function recorder() {
@@ -101,7 +107,8 @@ test("a repeating gradient over a box lays its rounds from where the box's gradi
   assert.equal(paintRepeatingGradient(ctx, STRIPES, 180, { x: 0, y: 0, w: 0, h: 0 }), false, "no box");
 });
 
-test("a face built for an image maps it 0..1 across its width and height, whatever its rounded corners", () => {
+test("a face built for an image maps it 0..1 across its width and height, whatever its rounded corners", { skip }, () => {
+  const { createFaceGeometry } = shapes;
   for (const [width, height, radius] of [[0.6, 0.18, 0.09], [0.2, 0.2, 0.04], [1, 0.3, 0]]) {
     const face = createFaceGeometry("rect", width, height, radius);
     const position = face.getAttribute("position");

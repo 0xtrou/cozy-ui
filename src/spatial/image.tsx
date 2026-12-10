@@ -5,7 +5,8 @@ import * as React from "react";
 import { traceFace } from "./geometry";
 import { fitImage, type ImageFit } from "./layout";
 import { SpatialUnlitMaterial } from "./materials";
-import { createCanvas, makeCanvasTexture } from "./paint";
+import { createCanvas } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { SPATIAL_PLANE_GAP } from "./surface";
 import { useCozySpatialTheme } from "./theme";
 import { canvasSizeFor } from "./units";
@@ -19,6 +20,12 @@ export type SpatialImageProps = {
   radius?: number;
   /** What shows where the image does not fill the box, and until it has loaded: the element's own background. */
   color?: string;
+  /**
+   * The element's filter, as its rule writes it ("grayscale(1) saturate(0.8)", the art of a gallery card that is
+   * locked): handed to the canvas as it is, over the background and the image alike, as a filter lies over the
+   * whole element. A canvas with no filter of its own draws the image unfiltered.
+   */
+  filter?: string;
   /** Drawn in place of the image while it loads and when it cannot be loaded (an avatar's initials). */
   fallback?: React.ReactNode;
   onLoad?: () => void;
@@ -86,7 +93,7 @@ export function useSpatialImage(src: string, onLoad?: () => void, onError?: () =
  * then `fallback` no longer; when the image cannot be loaded, `fallback` stays. A failed load is not thrown at
  * the scene: onError hears of it.
  */
-function SpatialImage({ src, fit = "cover", size, radius = 0, color, fallback, onLoad, onError, unit, z = SPATIAL_PLANE_GAP, renderOrder = 2 }: SpatialImageProps) {
+function SpatialImage({ src, fit = "cover", size, radius = 0, color, filter, fallback, onLoad, onError, unit, z = SPATIAL_PLANE_GAP, renderOrder = 2 }: SpatialImageProps) {
   const theme = useCozySpatialTheme();
   const each = unit ?? theme.px(1);
   const image = useSpatialImage(src, onLoad, onError);
@@ -102,6 +109,7 @@ function SpatialImage({ src, fit = "cover", size, radius = 0, color, fallback, o
     const made = createCanvas(canvasWidth, canvasHeight);
     if (!made) return null;
     const ctx = made.ctx;
+    if (filter) ctx.filter = filter;
     if (color) {
       ctx.fillStyle = color;
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -113,7 +121,7 @@ function SpatialImage({ src, fit = "cover", size, radius = 0, color, fallback, o
     ctx.drawImage(image, at.x, at.y, at.width, at.height);
     return makeCanvasTexture(made.canvas);
     // `image` is one object for as long as it is shown, so the texture is made once for it.
-  }, [image, fit, size.width, size.height, radius, color, each, theme.scale]);
+  }, [image, fit, size.width, size.height, radius, color, filter, each, theme.scale]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   return (

@@ -6,7 +6,8 @@
 import * as React from "react";
 import { castLayout, parseOuterShadows, paintOuterShadows } from "./shadows";
 import { canvasSizeFor } from "./units";
-import { createCanvas, makeCanvasTexture } from "./paint";
+import { createCanvas } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { SpatialUnlitMaterial } from "./materials";
 import { SPATIAL_PLANE_GAP, SpatialOrderContext, type SpatialFaceShape } from "./surface";
 import { useCozySpatialTheme } from "./theme";

@@ -30,8 +30,9 @@ export type {
   SpatialGlassSwatch,
 } from "./material";
 // Shape and canvas helpers moved to ./geometry and ./paint; still exported from here.
-export { createRoundedRectShape } from "./geometry";
-export { drawRoundedRect, makeCanvasTexture } from "./paint";
+export { createRoundedRectShape } from "./shapes";
+export { drawRoundedRect } from "./paint";
+export { makeCanvasTexture } from "./texture";
 export type { SpatialPalette, SpatialTokens };
 
 /** Optional scoped material provided by SpatialProvider (from prop or nearest [data-material] DOM ancestor). */

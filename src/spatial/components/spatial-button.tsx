@@ -5,7 +5,7 @@ import { useSpatialControl } from "../input";
 import { useCozySpatialTheme } from "../theme";
 import { fitText, type LayoutBox } from "../layout";
 import { SpatialLoop } from "../pose-group";
-import { makeSpinnerTexture } from "../paint";
+import { makeSpinnerTexture } from "../texture";
 import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialUnlitMaterial } from "../materials";
@@ -56,6 +56,17 @@ const TONE = {
   outline: "surface",
 } as const satisfies Record<SpatialButtonVariant, SpatialTone>;
 
+/**
+ * The shade a tinted button's label throws under itself, as its rule writes it (.cz-button--primary,
+ * --success, --destructive); a secondary, a reward or an outline one throws none. Glass.css gives every button
+ * text-shadow: none, as components.css does a disabled one, so it is painted in plastic alone.
+ */
+const LABEL_SHADOW: Partial<Record<SpatialButtonVariant, string>> = {
+  primary: "0 1px 0 var(--cz-primary-wall)",
+  success: "0 1px 0 var(--cz-success-wall)",
+  destructive: "0 1px 0 var(--cz-danger-wall)",
+};
+
 /** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn; cz-spin turns it once in 0.8 s. */
 const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5 } as const;
 
@@ -94,7 +105,7 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
  * leave, and never less than half the face; one too wide, or too tall for the face, shrinks in both
  * directions alike, with its ring and gap, so it keeps the letterforms of the kit's font.
  */
-function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
+function ButtonFace({ label, pending, shadow }: { label: string; pending: boolean; shadow: string }) {
   const frame = useSpatialFrame();
   const { tokens, colors } = useCozySpatialTheme();
   const ink = React.useContext(SpatialInkContext);
@@ -114,7 +125,7 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
           colour={ink ?? colors.text}
         />
       )}
-      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }}>
+      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }} shadow={shadow}>
         {label}
       </SpatialText>
     </>
@@ -145,8 +156,10 @@ function SpatialButton({
   onPress,
 }: SpatialButtonProps) {
   const controlId = id ?? `spatial-btn-${React.useId()}`;
-  const { tokens, px } = useCozySpatialTheme(material);
+  const { tokens, px, colors } = useCozySpatialTheme(material);
   const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
+  // The label's shade is thrown in plastic alone, and not by a disabled button.
+  const labelShadow = disabled || colors.isGlass ? "none" : (LABEL_SHADOW[variant] ?? "none");
   // On a board the button is as big and as far along as its box says, in design px of the board.
   const placed = useSpatialPlacement(box, lift, position, px(1));
   const at = placed.at;
@@ -183,7 +196,7 @@ function SpatialButton({
       scale={scale}
       name={controlId}
     >
-      <ButtonFace label={label} pending={pending} />
+      <ButtonFace label={label} pending={pending} shadow={labelShadow} />
     </SpatialSurface>
   );
 }

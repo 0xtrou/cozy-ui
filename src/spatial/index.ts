@@ -205,18 +205,28 @@ export {
   withContainer,
   withVars,
 } from "./css";
-export type { CssAmount, CssColor, CssGradient, CssLayer, CssPlace, CssRead, CssStop } from "./css";
+export { cssTextShadows, cssTextStroke } from "./css";
+export type { CssAmount, CssColor, CssGradient, CssLayer, CssPlace, CssRead, CssStop, CssTextStroke } from "./css";
 export { paintBackground, paintGradient } from "./gradient";
 export type { PaintBox } from "./gradient";
 // The arithmetic of the kit's progress bar: where its fill stands, how wide it is while pending, and its animations.
 export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progressState } from "./progress-state";
 export type { ProgressState, ProgressTone } from "./progress-state";
-export { createFaceGeometry } from "./geometry";
+export { createFaceGeometry } from "./shapes";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
 export { SpatialImage, useSpatialImage } from "./image";
 export type { SpatialImageProps } from "./image";
 export { GLASS_RUN_LIGHT, paintArc, paintInsetLight, paintPolyline, paintProgressEdge, paintProgressStripes, paintRepeatingGradient, paintSegment } from "./paint";
 export type { StrokeStyle } from "./paint";
+// The kit's glyphs, every one components/ui/glyphs.tsx defines, stroked from its own paths; an icon an app gives a
+// component, rasterised by the browser from its own <svg>; and what a rule draws round and under its letters.
+export { GLYPH, GLYPHS, castTextShadows, paintGlyph, paintTextBlock, textDecorReach } from "./paint";
+export type { Glyph, GlyphShape, SpatialGlyphName, TextBlock, TextDecor } from "./paint";
+export { SpatialGlyph } from "./glyph";
+export type { SpatialGlyphProps } from "./glyph";
+export { SpatialIcon, iconMarkup } from "./icon";
+export { iconSvg, svgIn } from "./icon-source";
+export type { SpatialIconProps } from "./icon";
 // The arithmetic of the kit's rotary knob: where the value puts its arc and its ticks, and how a drag moves it.
 export { KNOB, knobAngle, knobArc, knobDragValue, knobFraction, knobKeyValue, knobPoint, knobSnapped, knobTickAngles, knobTickLit, knobWheelValue } from "./knob-state";
 export { autoFill, fitImage, layoutGrid } from "./layout";

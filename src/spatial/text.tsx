@@ -2,7 +2,10 @@
 // renderer draws. A DOM node would not appear in an immersive session; a canvas always does.
 import * as React from "react";
 import { spatialInk, type CozySpatialMaterial, type SpatialAccent } from "./material";
-import { createCanvas, makeCanvasTexture, measureTextBlock, paintTextBlock, useSpatialFontsReady } from "./paint";
+import { cssTextShadows, cssTextStroke } from "./css";
+import { createCanvas, measureTextBlock, paintTextBlock, textDecorReach, type TextDecor } from "./paint";
+import { makeCanvasTexture } from "./texture";
+import { useSpatialFontsReady } from "./fonts";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, SPATIAL_TEXTURE_MAX_PX } from "./units";
 import { resolveTextStyle, type SpatialTextVariant } from "./text-style";
 import { SpatialInkContext, SpatialOrderContext, useSpatialFrame, type SpatialBox } from "./surface";
@@ -32,6 +35,14 @@ export type SpatialTextProps = {
   lift?: number;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /**
+   * The rule's -webkit-text-stroke, as it writes it ("4px var(--cz-map-halo)", the halo of a map label): stroked
+   * under the letters, as paint-order: stroke fill draws it, so what shows is its outer half. "0" and "none"
+   * draw none.
+   */
+  stroke?: string;
+  /** The rule's text-shadow, as it writes it ("0 1px 0 var(--cz-primary-wall)", the shade under a tinted button's label): laid under the letters. "none" is none. */
+  shadow?: string;
   name?: string;
 };
 
@@ -56,10 +67,13 @@ function placeText(
   return frame.place({ x, y: anchor.y - block.height / 2, width: block.width, height: block.height }, lift);
 }
 
-/** Canvas px per design px for text at the scale in effect, capped so no text canvas exceeds the texture limit. */
-export function textDensity(scale: number, blockWidth: number, blockHeight: number): number {
+/**
+ * Canvas px per design px for text at the scale in effect, capped so no text canvas exceeds the texture limit.
+ * `margin` is the empty design px kept round the letters, more where a stroke or a shadow reaches past them.
+ */
+export function textDensity(scale: number, blockWidth: number, blockHeight: number, margin: number = TEXT_MARGIN): number {
   const wanted = SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale;
-  const longest = Math.max(blockWidth, blockHeight, 1e-6) + 2 * TEXT_MARGIN;
+  const longest = Math.max(blockWidth, blockHeight, 1e-6) + 2 * margin;
   return Math.max(0.5, Math.min(wanted, SPATIAL_TEXTURE_MAX_PX / longest));
 }
 
@@ -90,16 +104,28 @@ function SpatialText({
   rotation,
   lift = 0,
   material,
+  stroke: strokeWords,
+  shadow: shadowWords,
   name,
 }: SpatialTextProps) {
   const theme = useCozySpatialTheme(material);
-  const { colors, tokens, px } = theme;
+  const { colors, tokens, px, read } = theme;
   const frame = useSpatialFrame();
   const surfaceInk = React.useContext(SpatialInkContext);
   const { size, weight, lineHeight } = resolveTextStyle(tokens, variant);
   const family = tokens.font.family;
   // A web font only loads once something asks for it; the first paint may be in the fallback face and is redone.
   const fontsReady = useSpatialFontsReady(family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
+  // The stroke and the shadow are the rule's own words, read through the theme; what cannot be read throws, as nothing is left out in silence.
+  const decor = React.useMemo<TextDecor>(() => {
+    // A stroke of 0 ("none" to the kit) is no stroke.
+    const readStroke = strokeWords ? cssTextStroke(strokeWords, read) : null;
+    const stroke = readStroke && readStroke.width > 0 && readStroke.color ? { width: readStroke.width, color: readStroke.color } : null;
+    const shadows = shadowWords ? cssTextShadows(shadowWords, read) : null;
+    const unreadable = (strokeWords && !readStroke ? strokeWords : "") || (shadowWords && !shadows ? shadowWords : "");
+    if (unreadable) throw new Error(`Cozy Spatial: "${unreadable}" cannot be read as the stroke or the shadow of text`);
+    return { stroke, shadows };
+  }, [strokeWords, shadowWords, read]);
 
   const block = React.useMemo(
     () => measureTextBlock(children, { size, weight, lineHeight }, family, maxWidth),
@@ -108,16 +134,17 @@ function SpatialText({
   );
   // The block is measured at its own size and drawn at this one, so a box can hold the same line at any scale.
   const drawn = { width: block.width * scale, height: block.height * scale };
-  const k = textDensity(theme.scale, drawn.width, drawn.height);
-  const margin = TEXT_MARGIN;
+  // The margin keeps in what a stroke and the shadows draw past the letters.
+  const margin = TEXT_MARGIN + textDecorReach(decor) * scale;
+  const k = textDensity(theme.scale, drawn.width, drawn.height, margin);
 
   const color = tone === "auto" ? (surfaceInk ?? colors.text) : tone === "muted" ? colors.textMuted : spatialInk(colors, tone);
   const texture = React.useMemo(() => {
     const made = createCanvas((drawn.width + 2 * margin) * k, (drawn.height + 2 * margin) * k);
     if (!made) return null;
-    paintTextBlock(made.ctx, block, { size, weight, lineHeight }, family, color, { x: margin * k, y: margin * k }, align, k * scale);
+    paintTextBlock(made.ctx, block, { size, weight, lineHeight }, family, color, { x: margin * k, y: margin * k }, align, k * scale, decor);
     return makeCanvasTexture(made.canvas);
-  }, [block, drawn.width, drawn.height, size, weight, lineHeight, family, color, align, k, margin, maxWidth, scale]);
+  }, [block, drawn.width, drawn.height, size, weight, lineHeight, family, color, align, k, margin, maxWidth, scale, decor]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   const plane: [number, number] = [(drawn.width + 2 * margin) * px(1), (drawn.height + 2 * margin) * px(1)];

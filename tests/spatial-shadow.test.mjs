@@ -355,5 +355,6 @@ test("a gradient token is handed to a canvas the way CSS interpolates it, in pre
   // The rounds of a repeating gradient too (.cz-progress__fill's stripes).
   assert.ok(paint.includes("for (const stop of premultipliedStops(rounds)) gradient.addColorStop(clamp01(stop.at), stop.color);"));
   // The rest are of one colour each (a glow, a jewel's catchlight, a mask): nothing to interpolate but the alpha.
-  assert.equal([...paint.matchAll(/addColorStop\(/g)].length, 12);
+  // The pending ring's mask is four of them: its texture is made in texture.ts, apart from the painters.
+  assert.deepEqual([[...paint.matchAll(/addColorStop\(/g)].length, [...source("../src/spatial/texture.ts").matchAll(/addColorStop\(/g)].length], [8, 4]);
 });

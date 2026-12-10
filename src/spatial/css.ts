@@ -418,6 +418,47 @@ export function cssOuterShadows(text: string, read: CssRead): BoxShadow[] | null
   return entries?.filter((entry) => !entry.inset).map((entry) => entry.shadow) ?? null;
 }
 
+/* ------------------------------------------------------------------ letters */
+
+/** The stroke a rule draws round its letters: how wide in design px, and in what colour (none, where the rule takes it away). */
+export type CssTextStroke = { width: number; color: string | null };
+
+/**
+ * Reads -webkit-text-stroke as its rule writes it: "4px var(--cz-map-halo)" (a width and a colour, in either
+ * order), or "0" where a rule takes the stroke away (then the width is 0 and there is no colour). Null when it
+ * cannot be read.
+ */
+export function cssTextStroke(text: string, read: CssRead): CssTextStroke | null {
+  const said = text.trim();
+  if (!said) return null;
+  const value = variable(said) ? namedValue(said, read) : said;
+  if (value === null) return null;
+  if (/^none$/i.test(value)) return { width: 0, color: null };
+  const away = cssAmount(value, read);
+  if (away && away.px === 0 && away.percent === 0 && away.scalar === 0 && away.deg === 0) return { width: 0, color: null };
+  const listed = words(value);
+  // A width and a colour, whichever way round the rule writes them.
+  const first = cssColorText(listed[0] ?? "", read);
+  const width = cssPx(listed[first ? 1 : 0] ?? "", read);
+  const color = first ?? cssColorText(listed.slice(1).join(" "), read);
+  return width !== null && width > 0 && color ? { width, color } : null;
+}
+
+/**
+ * The shadows a rule lays under its letters (text-shadow: "0 1px 0 var(--cz-primary-wall)"), read as a
+ * box-shadow's are: never inset, and with no spread. Null when one cannot be read; "none" is an empty list.
+ */
+export function cssTextShadows(text: string, read: CssRead): BoxShadow[] | null {
+  const entries = shadowEntries(text, read);
+  if (!entries) return null;
+  const out: BoxShadow[] = [];
+  for (const { inset, shadow } of entries) {
+    if (inset || shadow.spread !== 0) return null;
+    out.push({ ...shadow, spread: 0 });
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ gradients and backgrounds */
 
 /**
