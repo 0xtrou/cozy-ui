@@ -16,6 +16,13 @@ const COLLECT = "scripts/spatial-collect.mjs";
 const collect = (cwd, args = []) =>
   spawnSync(process.execPath, ["--import", "./tests/resolve-ts.mjs", COLLECT, ...args], { cwd, encoding: "utf8" });
 const read = (dir, path) => readFileSync(join(dir, path), "utf8");
+/**
+ * The component these tests add to a copy of the repo. A name no component of the kit has, so a real one may
+ * arrive in any section without these tests moving: they ask nothing of what else is there.
+ */
+const PROBE = "spatial-probe";
+const PROBE_TITLE = "SpatialProbe";
+
 const copy = (from, to) => {
   mkdirSync(dirname(to), { recursive: true });
   cpSync(from, to);
@@ -60,22 +67,20 @@ test("the built registry that the docs serve is what the sources build today", (
 test("a new component arrives as four new files and the command: no shared file is edited by hand", (t) => {
   const dir = copyOfTheRepo(t);
 
+  assert.ok(!existsSync(join(root, "src/docs/entries", PROBE + ".ts")), PROBE + " is a name the kit has taken: this test needs one it never will");
   // The author's four files, standing in for real ones: a component, its entry, its demo and its test.
+  const as = (file) => read(dir, file).replaceAll("spatial-switch", PROBE).replaceAll("SpatialSwitch", PROBE_TITLE);
+  writeFileSync(join(dir, "src/spatial/components", PROBE + ".tsx"), as("src/spatial/components/spatial-switch.tsx"));
   writeFileSync(
-    join(dir, "src/spatial/components/spatial-tooltip.tsx"),
-    read(dir, "src/spatial/components/spatial-switch.tsx").replaceAll("spatial-switch", "spatial-tooltip").replaceAll("SpatialSwitch", "SpatialTooltip"),
+    join(dir, "src/docs/entries", PROBE + ".ts"),
+    as("src/docs/entries/spatial-switch.ts").replace('title: "Spatial Switch"', `title: "${PROBE_TITLE}"`).replace('section: "Forms"', 'section: "Overlays"').replace("order: 20", "order: 10"),
   );
-  writeFileSync(
-    join(dir, "src/docs/entries/spatial-tooltip.ts"),
-    read(dir, "src/docs/entries/spatial-switch.ts")
-      .replaceAll("spatial-switch", "spatial-tooltip")
-      .replace('title: "Spatial Switch"', 'title: "Spatial Tooltip"')
-      .replace('section: "Forms"', 'section: "Overlays"')
-      .replace("order: 20", "order: 10"),
-  );
-  copy(join(dir, "src/docs/examples/spatial-switch-demo.tsx"), join(dir, "src/docs/examples/spatial-tooltip-demo.tsx"));
-  writeFileSync(join(dir, "tests/spatial-tooltip.test.mjs"), 'import { test } from "node:test";\n');
+  copy(join(dir, "src/docs/examples/spatial-switch-demo.tsx"), join(dir, "src/docs/examples", PROBE + "-demo.tsx"));
+  writeFileSync(join(dir, "tests", PROBE + ".test.mjs"), 'import { test } from "node:test";\n');
 
+  // What the READMEs count before the component arrives: their number of component pages.
+  const pages = Number(read(dir, "README.md").match(/<!-- spatial:count:start -->(\d+)<!-- spatial:count:end -->/)?.[1]);
+  assert.ok(pages > 0, "README.md counts its component pages");
   const before = collect(dir, ["--check"]);
   assert.equal(before.status, 1, "the shared files do not know the new component yet");
   assert.match(before.stdout, /registry\.json is out of date/);
@@ -85,17 +90,30 @@ test("a new component arrives as four new files and the command: no shared file 
 
   const registry = JSON.parse(read(dir, "registry.json"));
   const names = registry.items.map((item) => item.name);
-  const item = registry.items[names.indexOf("spatial-tooltip")];
+  const item = registry.items[names.indexOf(PROBE)];
   assert.deepEqual(item.registryDependencies, ["Cozy-UI-Framework/cozy-ui/spatial-core"], "it is installed with the foundation");
-  assert.deepEqual(item.files, [{ path: "src/spatial/components/spatial-tooltip.tsx", type: "registry:file", target: "spatial/components/spatial-tooltip.tsx" }]);
-  // In the order of the docs: after the Forms, because Overlays is the section after it. The textarea is the
-  // last of the Forms there are (order 61); a component added to the Forms after it moves this one along.
-  assert.equal(names.indexOf("spatial-tooltip"), names.indexOf("spatial-textarea") + 1);
-  assert.match(read(dir, "src/spatial/index.ts"), /export \* from "\.\/components\/spatial-tooltip";/);
-  // The count is of the items in the registry: every component and spatial-core, so one more than there are components.
-  assert.match(read(dir, "README.md"), /<!-- spatial:count:start -->71<!-- spatial:count:end -->/);
-  assert.match(read(dir, "README.md"), /Overlays: `SpatialTooltip`<!-- spatial:components:end -->/);
-  assert.match(read(dir, "packages/cozy-ui/README.md"), /<!-- spatial:count:start -->71<!-- spatial:count:end -->/);
+  assert.deepEqual(item.files, [{ path: "src/spatial/components/" + PROBE + ".tsx", type: "registry:file", target: "spatial/components/" + PROBE + ".tsx" }]);
+  assert.ok(read(dir, "src/spatial/index.ts").includes(`export * from "./components/${PROBE}";`), "the package index exports the component");
+  // In the order of the docs, by section and then by order: the probe is put in the Overlays, so it stands
+  // after the last of the Forms and before the first of the Feedback, whichever components those hold today.
+  const spatial = names.filter((name) => name.startsWith("spatial-") && name !== "spatial-core");
+  const sections = names.map((name) => (spatial.includes(name) ? read(dir, "src/docs/entries/" + name + ".ts").match(/section: "([^"]+)"/)?.[1] : null));
+  assert.ok(names.indexOf(PROBE) > sections.lastIndexOf("Forms"), PROBE + " stands after the last of the Forms");
+  if (sections.includes("Feedback")) assert.ok(names.indexOf(PROBE) < sections.indexOf("Feedback"), PROBE + " stands before the first of the Feedback");
+  // The count in the READMEs is of the component pages the docs have: one more than before, the probe's own.
+  const count = `<!-- spatial:count:start -->${pages + 1}<!-- spatial:count:end -->`;
+  assert.ok(read(dir, "README.md").includes(count), `README.md counts ${pages + 1} pages`);
+  assert.ok(read(dir, "packages/cozy-ui/README.md").includes(count), "and the package README counts the same");
+  // The README names each component once: a few it describes in its own words, then the rest between its two marks
+  // under their sections, in the order of the docs.
+  const readme = read(dir, "README.md");
+  const start = readme.indexOf("<!-- spatial:components:start -->");
+  const titled = spatial.map((name) => "Spatial" + name.slice("spatial-".length).split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(""));
+  const named = (words) => (words.match(/`Spatial[\w]+`/g) ?? []).map((name) => name.replaceAll("`", ""));
+  const line = readme.slice(readme.lastIndexOf("\n", start) + 1, start);
+  const rest = readme.slice(start, readme.indexOf("<!-- spatial:components:end -->"));
+  assert.deepEqual(named(line).concat(named(rest)).sort(), titled.sort());
+  assert.ok(named(rest).includes(PROBE_TITLE), "the new component is among those named");
 
   const after = collect(dir, ["--check"]);
   assert.equal(after.status, 0, "one command is all it takes: " + after.stdout + after.stderr);
@@ -128,7 +146,7 @@ test("a component without its entry, or an entry that is wrong, is named and not
 test("--check fails, and says which file, when a shared file was edited away from what the entries say", (t) => {
   const dir = copyOfTheRepo(t);
   const readmePath = join(dir, "README.md");
-  writeFileSync(readmePath, read(dir, "README.md").replace("<!-- spatial:count:start -->70<!--", "<!-- spatial:count:start -->99<!--"));
+  writeFileSync(readmePath, read(dir, "README.md").replace(/<!-- spatial:count:start -->\d+<!--/, "<!-- spatial:count:start -->99<!--"));
 
   const run = collect(dir, ["--check"]);
   assert.equal(run.status, 1);

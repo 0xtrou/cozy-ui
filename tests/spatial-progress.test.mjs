@@ -1,0 +1,308 @@
+// The kit's progress bar (progress-state.ts) held against the rule that draws it (.cz-progress) and the 2D
+// component that fills it (src/components/ui/progress.tsx): its numbers, the three layers of its fill, the
+// animations its rules play and what each state cascades to; and the two strokes the fill is finished with
+// (paint.ts): the edge it throws before it in plastic, and the inner light it wears under Liquid Glass.
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { glass, kitPlays, plastic } from "./kit-css.mjs";
+import { resolveSpatialShade, spatialAccent, spatialPoseAt } from "../src/spatial/material.ts";
+import { GLASS_RUN_LIGHT, paintInsetLight, paintProgressEdge, paintSliderRange } from "../src/spatial/paint.ts";
+import { PROGRESS, PROGRESS_ANIMATION, progressAnimations, progressState } from "../src/spatial/progress-state.ts";
+import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const bar = source("../src/components/ui/progress.tsx");
+const spatial = source("../src/spatial/components/spatial-progress.tsx");
+const mirror = source("../src/spatial/input.tsx");
+const near = (actual, expected, what) => assert.ok(Math.abs(actual - expected) < 1e-9, `${what}: ${actual} is not ${expected}`);
+
+/** A colour of a shade as the stylesheet writes it: rgb(255 255 255 / 0.55), and transparent for no alpha at all. */
+const cssColour = (color) => {
+  const m = color.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+  assert.ok(m, `"${color}" is no rgba() colour`);
+  return Number(m[4]) === 0 ? "transparent" : `rgb(${m[1]} ${m[2]} ${m[3]} / ${m[4]})`;
+};
+
+/** A linear-gradient() as the kit writes it: a colour that holds from one stop to the next is written once, at both. */
+const cssGradient = (shade) =>
+  `linear-gradient(${shade.angle}deg, ${shade.stops
+    .reduce((written, stop) => {
+      const last = written[written.length - 1];
+      if (last && last.color === stop.color) last.to = stop.at;
+      else written.push({ color: stop.color, from: stop.at, to: stop.at });
+      return written;
+    }, [])
+    // A position at the start is written 0, as the rule writes it.
+    .map((held) => `${cssColour(held.color)} ${held.from === 0 ? "0" : `${held.from * 100}%`}${held.to === held.from ? "" : ` ${held.to * 100}%`}`)
+    .join(", ")})`;
+
+/** A canvas context that records every call made on it and every property put on it. */
+function recorder() {
+  const calls = [];
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_, key) => (...args) => {
+        calls.push([key, ...args]);
+        return key === "createLinearGradient" ? { addColorStop: (at, color) => calls.push(["stop", at, color]) } : undefined;
+      },
+      set: (_, key, value) => {
+        calls.push([`=${String(key)}`, value]);
+        return true;
+      },
+    },
+  );
+  return { ctx, calls };
+};
+
+test("the numbers are the ones .cz-progress is drawn with, in plastic and under Liquid Glass", () => {
+  plastic.declares(
+    ".cz-progress",
+    "height: 22px",
+    "overflow: hidden",
+    "border: var(--cz-border-thick) solid var(--cz-outline)",
+    "border-radius: var(--cz-radius-full)",
+    "background: var(--cz-surface-sunken)",
+    "box-shadow: var(--cz-shadow-well)",
+  );
+  plastic.declares(
+    ".cz-progress__fill",
+    "--fill: var(--cz-reward)",
+    "width: 100%",
+    "height: 100%",
+    "border-radius: inherit",
+    "box-shadow: 2px 0 0 var(--cz-outline)",
+    "transition: transform var(--cz-motion-slow) var(--cz-motion-ease-bounce)",
+    "animation: cz-stripes 900ms linear infinite",
+  );
+  plastic.declares(".cz-progress--success .cz-progress__fill", "--fill: var(--cz-success-bright)");
+  plastic.declares(".cz-progress--primary .cz-progress__fill", "--fill: var(--cz-primary)");
+  plastic.declares(".cz-progress--danger .cz-progress__fill", "--fill: var(--cz-danger)");
+  plastic.declares(".cz-progress--sm", "height: 14px", "border-width: var(--cz-border-thin)");
+  plastic.declares(".cz-progress[data-complete=\"true\"] .cz-progress__fill", "animation: cz-stripes 900ms linear infinite, cz-glint 1.4s ease-in-out infinite");
+  plastic.declares(".cz-progress[data-pending=\"true\"] .cz-progress__fill", "width: 45%", "animation: cz-stripes 700ms linear infinite, cz-indeterminate 1.4s var(--cz-motion-ease-out) infinite");
+  plastic.declares(
+    ".cz-progress[data-error=\"true\"]",
+    "border-color: var(--cz-danger)",
+    "box-shadow: var(--cz-shadow-well), 0 0 0 3px color-mix(in srgb, var(--cz-danger) 24%, transparent)",
+  );
+  glass.declares(".cz-progress", "border-color: color-mix(in srgb, var(--cz-outline) 30%, transparent)", "box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.12)");
+  glass.declares(".cz-progress__fill", `box-shadow: ${GLASS_RUN_LIGHT}`);
+  glass.declares(".cz-slider__range", `box-shadow: ${GLASS_RUN_LIGHT}`);
+  assert.deepEqual(
+    [PROGRESS.height, PROGRESS.smallHeight, PROGRESS.edge, PROGRESS.pendingShare, PROGRESS.errorRing, PROGRESS.errorAlpha, PROGRESS.width],
+    [22, 14, 2, 0.45, 3, 0.24, 384],
+  );
+  // The ring of an error is read from the rule's own words: 3px of danger at 24%.
+  const ring = plastic.declaration('.cz-progress[data-error="true"]', "box-shadow").match(/0 0 0 (\d+)px color-mix\(in srgb, var\(--cz-danger\) (\d+)%, transparent\)/);
+  assert.ok(ring, ".cz-progress[data-error] throws a ring of danger");
+  assert.deepEqual([Number(ring[1]), Number(ring[2]) / 100], [PROGRESS.errorRing, PROGRESS.errorAlpha]);
+  assert.equal(plastic.declaration(".cz-progress__fill", "box-shadow"), `2px 0 0 var(--cz-outline)`);
+  assert.equal(plastic.declaration(".cz-progress[data-pending=\"true\"] .cz-progress__fill", "width"), `${PROGRESS.pendingShare * 100}%`);
+  // A bar on its own is as wide as the kit's own demos give one: the full width of a max-w-sm block (24rem, 384px).
+  assert.ok(source("../src/docs/examples/progress-demo.tsx").includes("max-w-sm"), "the 2D demo's block is max-w-sm");
+});
+
+test("the fill's background is three layers, and each is read where the component reads it", () => {
+  const background = plastic.declaration(".cz-progress__fill", "background");
+  // Top: the gloss, a shade of the kit (resolveSpatialShade).
+  const gloss = cssGradient(resolveSpatialShade(palette, "progress"));
+  // Middle: the stripes, on a tile as large as the rule's background-size.
+  const { clear, band, alpha, angle, tile } = PROGRESS.stripe;
+  const stripes = `repeating-linear-gradient(${angle}deg, transparent 0 ${clear}px, rgb(255 255 255 / ${alpha}) ${clear}px ${clear + band}px) 0 0 / ${tile}px ${tile}px`;
+  // Bottom: the fill colour.
+  assert.equal(background, `${gloss}, ${stripes}, var(--fill)`);
+  // --fill by tone: reward is the fill's own, and each other tone is a class of the bar. The colour of each is
+  // the one spatialAccent gives its accent.
+  assert.deepEqual(
+    [".cz-progress__fill", ".cz-progress--success .cz-progress__fill", ".cz-progress--primary .cz-progress__fill", ".cz-progress--danger .cz-progress__fill"].map(
+      (selector) => plastic.declaration(selector, "--fill"),
+    ),
+    ["var(--cz-reward)", "var(--cz-success-bright)", "var(--cz-primary)", "var(--cz-danger)"],
+  );
+  assert.deepEqual(
+    ["reward", "success", "primary", "danger"].map((tone) => progressState(1, 1, false, false, tone).tone),
+    ["reward", "success", "primary", "danger"],
+  );
+  for (const [tone, colour] of [["reward", palette.reward], ["success", palette.successBright], ["primary", palette.primary], ["danger", palette.danger]]) {
+    assert.equal(spatialAccent(palette, tone), colour, `.cz-progress--${tone} fills with ${colour}`);
+  }
+  // One tile is two periods of the stripes across the diagonal of a square (the rule rounds it to a hundredth of
+  // a px): the tile repeats without a seam.
+  assert.ok(Math.abs(tile - (clear + band) * Math.SQRT2) < 0.005, `the tile is a whole number of periods across: ${tile} is not ${(clear + band) * Math.SQRT2}`);
+  assert.equal(tile, Number(plastic.declaration(".cz-progress__fill", "background").match(/0 0 \/ ([\d.]+)px [\d.]+px/)[1]), "the tile is as large as the rule's background-size");
+  // The component paints the gloss as a shade of the kit, and nothing else of its own.
+  assert.ok(spatial.includes('resolveSpatialShade(colors, "progress")'), "SpatialProgress reads its gloss by name");
+});
+
+test("each animation is the rule's own shorthand, and a state plays the ones its rules cascade to", () => {
+  for (const material of ["plastic", "glass"]) {
+    for (const shorthand of Object.values(PROGRESS_ANIMATION)) kitPlays(shorthand, { material });
+  }
+  const PENDING = '.cz-progress[data-pending="true"] .cz-progress__fill';
+  const COMPLETE = '.cz-progress[data-complete="true"] .cz-progress__fill';
+  const of = (selector) => plastic.declaration(selector, "animation");
+  // Several animations of one declaration are listed with a comma; kit-css reads a declaration whole.
+  assert.equal(of(".cz-progress__fill"), progressAnimations(false, false).join(", "));
+  assert.equal(of(COMPLETE), progressAnimations(false, true).join(", "));
+  assert.equal(of(PENDING), progressAnimations(true, false).join(", "));
+  // Pending comes last in the sheet, so it wins over complete: a full bar that turns pending sweeps, and does not glint.
+  assert.equal(progressState(100, 100, true).complete, false);
+  assert.deepEqual(progressState(100, 100, true).animations, [PROGRESS_ANIMATION.stripesPending, PROGRESS_ANIMATION.indeterminate]);
+  // The transition of the transform: the kit's own duration and easing.
+  assert.equal(plastic.declaration(".cz-progress__fill", "transition"), "transform var(--cz-motion-slow) var(--cz-motion-ease-bounce)");
+  // …which the component gives its tween from the tokens: 360ms, on the kit's ease-bounce.
+  assert.ok(spatial.includes("tokens.motion.slow, tokens.motion.easeBounce"), "the fill slides on --cz-motion-slow with ease-bounce");
+  assert.deepEqual([tokens.motion.slow, tokens.motion.easeBounce], [360, [0.34, 1.56, 0.64, 1]]);
+});
+
+test("the value fills the bar as the 2D component fills it", () => {
+  for (const line of [
+    "const pct = Math.min(100, Math.max(0, ((value ?? 0) / max) * 100));",
+    "data-complete={!pending && pct >= 100 ? true : undefined}",
+    "data-pending={pending || undefined}",
+    "data-error={error || undefined}",
+    "aria-busy={pending || undefined}",
+    "aria-invalid={error || undefined}",
+    "value={pending ? null : value == null ? value : Math.min(max, Math.max(0, value))}",
+    "style={pending ? undefined : { transform: `translateX(-${100 - pct}%)` }}",
+  ]) {
+    assert.ok(bar.includes(line), `the 2D progress no longer says "${line}"`);
+  }
+  // translateX(-(100% - pct)): the fill is a whole tube wide, stood as far left as the tube is empty.
+  const at = (value, max = 100) => progressState(value, max);
+  assert.deepEqual([at(64).fraction, at(64).shift, at(64).fill, at(64).now], [0.64, -0.36, 1, 64]);
+  assert.deepEqual([at(0).fraction, at(0).shift, at(100).fraction, at(100).shift, at(100).complete], [0, -1, 1, 0, true]);
+  // Past either end the fill goes no further, and the value read is the one brought into the range.
+  assert.deepEqual([at(-20).fraction, at(-20).now, at(140).fraction, at(140).now, at(140).complete], [0, 0, 1, 100, true]);
+  // Another range; a range with no width is one the value cannot be scaled by: the rule's translateX() is then
+  // invalid and the browser leaves it out, so the fill does not move, and the bar is never complete.
+  assert.deepEqual([at(3, 12).fraction, at(3, 12).shift, at(3, 0).fraction, at(3, 0).shift, at(3, 0).complete, at(3, 0).now], [0.25, -0.75, 0, 0, false, 0]);
+  // No value: empty, and nothing to read.
+  assert.deepEqual([at(undefined).fraction, at(null).now, at(NaN).now], [0, null, null]);
+  // Pending: 45% of the tube, no transform, nothing to read, not complete.
+  const pending = progressState(72, 100, true);
+  assert.deepEqual([pending.fill, pending.shift, pending.now, pending.complete, pending.pending], [0.45, 0, null, false, true]);
+  // An error is the danger tone, and glints no less when it is full.
+  assert.deepEqual([progressState(30, 100, false, true).tone, progressState(100, 100, false, true, "success").tone], ["danger", "danger"]);
+});
+
+test("the stripes slide one tile a round, a pending fill sweeps the tube, and a full one brightens and dims", () => {
+  // The tube the demos draw: 384px wide, 22 tall, inside a 3px border.
+  const inner = { width: PROGRESS.width - 2 * tokens.border.thick, height: PROGRESS.height - 2 * tokens.border.thick };
+  const fill = { width: inner.width * PROGRESS.pendingShare, height: inner.height };
+  const tile = { width: PROGRESS.stripe.tile, height: PROGRESS.stripe.tile };
+
+  // cz-stripes: the stripe layer of the background (the second of three) goes 22.63px right over 900ms, at an even pace.
+  const stripes = kitPlays(PROGRESS_ANIMATION.stripes);
+  const extent = { width: inner.width, height: inner.height, image: tile };
+  const slid = [0, 0.25, 0.5, 1].map((share) => spatialPoseAt(stripes, share * stripes.durationMs, extent).flowX);
+  [0, 0.25, 0.5, 1].forEach((share, i) => near(slid[i], PROGRESS.stripe.tile * share, `the stripe layer at ${share} of the round`));
+  assert.equal(slid[3], PROGRESS.stripe.tile);
+  assert.deepEqual([spatialPoseAt(stripes, 450, extent).flowY, stripes.ease], [0, [0, 0, 1, 1]]);
+  // While pending the same stripes roll faster.
+  assert.deepEqual(
+    [kitPlays(PROGRESS_ANIMATION.stripesPending).durationMs, kitPlays(PROGRESS_ANIMATION.stripes).durationMs],
+    [700, 900],
+  );
+
+  // cz-indeterminate: translate in % of the fill's own width, from 110% of it out on the left to 240% on the right,
+  // so the fill is whole out of the tube at both ends of a round.
+  const sweep = kitPlays(PROGRESS_ANIMATION.indeterminate);
+  assert.deepEqual(
+    [0, 1].map((share) => spatialPoseAt(sweep, share * sweep.durationMs, fill).x),
+    [-1.1 * fill.width, 2.4 * fill.width],
+  );
+  assert.ok(-1.1 * fill.width + fill.width < 0, "at the start of a round the fill is out of the tube on the left");
+  assert.ok(2.4 * fill.width > inner.width, "at the end of a round it is out of the tube on the right");
+  assert.deepEqual([sweep.durationMs, sweep.ease], [1400, tokens.motion.easeOut]);
+  // Halfway it has come further than halfway: the easing is the kit's ease-out.
+  const halfway = spatialPoseAt(sweep, sweep.durationMs / 2, fill).x;
+  assert.ok(halfway > (-1.1 * fill.width + 2.4 * fill.width) / 2, `halfway: ${halfway}`);
+
+  // cz-glint: brightness 1, 1.18 at half, and back.
+  const glint = kitPlays(PROGRESS_ANIMATION.glint);
+  assert.deepEqual([0, 0.5, 1].map((share) => spatialPoseAt(glint, share * glint.durationMs).brightness), [1, 1.18, 1]);
+});
+
+test("the edge a pill throws is the crescent its right end uncovers, and the pill itself is cut out of it", () => {
+  // A canvas as wide as the pill's half height plus the 2px edge: 8 + 2 design px, 16 tall, at 3 canvas px each.
+  const { ctx, calls } = recorder();
+  paintProgressEdge(ctx, { x: 4, y: 6, w: 30, h: 48 }, 24, 6, "#5A3A28");
+  const across = 6 + 48 / 2;
+  const cap = 4 + 30 - 24;
+  assert.deepEqual(calls, [
+    ["=fillStyle", "#5A3A28"],
+    // The straight part of the moved pill: a band 2px deep along its full height.
+    ["beginPath"],
+    ["rect", cap - 6, across - 24, 6, 48],
+    ["fill"],
+    // The half of its moved right end that lies past the centre of it.
+    ["beginPath"],
+    ["arc", cap, across, 24, -Math.PI / 2, Math.PI / 2],
+    ["closePath"],
+    ["fill"],
+    // Less the pill, standing where it does.
+    ["=globalCompositeOperation", "destination-out"],
+    ["beginPath"],
+    ["arc", cap - 6, across, 24, 0, Math.PI * 2],
+    ["fill"],
+    ["=globalCompositeOperation", "source-over"],
+  ]);
+  // Nothing to throw: a flat edge, a sharp corner or an empty pill draws nothing.
+  for (const [radius, edge, height] of [[0, 2, 16], [8, 0, 16], [8, 2, 0]]) {
+    const none = recorder();
+    paintProgressEdge(none.ctx, { x: 0, y: 0, w: 10, h: height }, radius, edge, "#5A3A28");
+    assert.deepEqual(none.calls, [], `radius ${radius}, edge ${edge}, height ${height}`);
+  }
+  // The component paints it in plastic alone, with --cz-outline.
+  assert.ok(spatial.includes("colors.outline)"), "the edge is --cz-outline");
+  assert.ok(spatial.includes("{!glass && ("), "under Liquid Glass the fill throws no edge");
+});
+
+test("under Liquid Glass a filled run wears an inner light 1px down from its top edge", () => {
+  // What the rule says, read by the kit's own reader: an inset of 1px, white at 60%.
+  const light = glass.declaration(".cz-progress__fill", "box-shadow");
+  assert.equal(light, GLASS_RUN_LIGHT);
+  // Painted into a box: the pill's shape is clipped first, then the band along its top.
+  const { ctx, calls } = recorder();
+  paintInsetLight(ctx, { x: 3, y: 5, w: 300, h: 48 }, 24, light);
+  const clip = calls.findIndex(([call]) => call === "clip");
+  assert.ok(clip > 0, "the light is clipped to the piece");
+  const [x0, y0, x1, y1] = calls[clip + 1].slice(1);
+  assert.deepEqual([x0, y0, x1, y1], [0, 5, 0, 5 + 1], "a gradient 1px deep from the top edge");
+  assert.deepEqual(calls[clip + 2], ["stop", 0, "rgba(255, 255, 255, 0.6)"]);
+  assert.ok(calls.some(([call]) => call === "fillRect"), "the band is filled");
+  assert.equal(calls.at(-1)[0], "restore", "the clip is undone");
+  // The slider's run wears the same light, and only under glass.
+  const range = recorder();
+  paintSliderRange(range.ctx, { x: 0, y: 0, w: 384, h: 22 }, 3, 11, 200, "#E2A93A", null, GLASS_RUN_LIGHT);
+  assert.equal(range.calls.filter(([call]) => call === "createLinearGradient").length, 1, "the light is painted over the run");
+  const plain = recorder();
+  paintSliderRange(plain.ctx, { x: 0, y: 0, w: 384, h: 22 }, 3, 11, 200, "#E2A93A", null, null);
+  assert.ok(!plain.calls.some(([call]) => call === "createLinearGradient"), "in plastic the run wears none");
+  assert.ok(source("../src/spatial/components/spatial-slider.tsx").includes("glass ? GLASS_RUN_LIGHT : null"), "the slider gives its run the light under glass");
+});
+
+test("to assistive technology the bar is a progressbar: its value, its range, and nothing while pending", () => {
+  for (const line of [
+    'kind: "progress";',
+    'role="progressbar"',
+    "aria-valuemin={m.min}",
+    "aria-valuemax={m.max}",
+    'aria-valuenow={m.value === null ? undefined : m.value}',
+    "aria-busy={m.pending || undefined}",
+    "aria-invalid={m.invalid || undefined}",
+  ]) {
+    assert.ok(mirror.includes(line), `the mirror no longer says "${line}"`);
+  }
+  // A progressbar is read, not worked: it takes no tab stop and no key.
+  const node = mirror.slice(mirror.indexOf('if (m.kind === "progress") {'), mirror.indexOf('if (m.kind === "gauge") {'));
+  assert.ok(!node.includes("tabIndex") && !node.includes("onKeyDown"), "nothing focuses the bar or changes it by key");
+  assert.ok(spatial.includes('kind: "progress", label, value: state.now, min: 0, max, pending, invalid: error'), "the bar registers itself with what the state read");
+  // The page says where the bar stands among the pages of its section, as the 2D one does.
+  const entry = source("../src/docs/entries/spatial-progress.ts");
+  assert.ok(entry.includes('section: "Feedback"'), "progress is a Feedback page, as in the 2D sidebar");
+});

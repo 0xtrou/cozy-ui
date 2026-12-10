@@ -61,6 +61,18 @@ export type SpatialMirrorItem = (
     }
   | {
       id: string;
+      /** A progress bar (SpatialProgress): how far a value has got, read only; nothing can focus it or change it by key. */
+      kind: "progress";
+      label: string;
+      /** The value brought into its range, or nothing while the bar is pending (an indeterminate bar has none). */
+      value: number | null;
+      min: number;
+      max: number;
+      pending?: boolean;
+      invalid?: boolean;
+    }
+  | {
+      id: string;
       kind: "panel";
       label: string;
       onClose?: () => void;
@@ -1229,6 +1241,23 @@ function SpatialA11yMirror({ className }: { className?: string }) {
             onBlur={() => m.onFocusChange?.(false)}
           >
             {m.label}: {m.value}
+          </div>
+        );
+      }
+      if (m.kind === "progress") {
+        return (
+          <div
+            key={m.id}
+            data-spatial-mirror={m.id}
+            role="progressbar"
+            aria-label={m.label}
+            aria-valuemin={m.min}
+            aria-valuemax={m.max}
+            aria-valuenow={m.value === null ? undefined : m.value}
+            aria-busy={m.pending || undefined}
+            aria-invalid={m.invalid || undefined}
+          >
+            {m.label}: {m.value === null ? "in progress" : `${m.value} of ${m.max}`}
           </div>
         );
       }

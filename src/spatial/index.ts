@@ -185,11 +185,17 @@ export type { SpatialFlowProps } from "./flow";
 // A rounded box that clips what it holds, as overflow: hidden does: a track, a stage of slides, a scrolling strip.
 export { SpatialWindow } from "./window";
 export type { SpatialWindowProps } from "./window";
+// A flat piece a component paints itself once, at the density of a face: a gloss, a badge, a plot, a divider.
+export { SpatialPaint } from "./paint-plane";
+export type { SpatialPaintProps } from "./paint-plane";
+// The arithmetic of the kit's progress bar: where its fill stands, how wide it is while pending, and its animations.
+export { PROGRESS, PROGRESS_ANIMATION, progressAnimations, progressState } from "./progress-state";
+export type { ProgressState, ProgressTone } from "./progress-state";
 export { createFaceGeometry } from "./geometry";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
 export { SpatialImage, useSpatialImage } from "./image";
 export type { SpatialImageProps } from "./image";
-export { paintArc, paintPolyline, paintRepeatingGradient, paintSegment } from "./paint";
+export { GLASS_RUN_LIGHT, paintArc, paintInsetLight, paintPolyline, paintProgressEdge, paintProgressStripes, paintRepeatingGradient, paintSegment } from "./paint";
 export type { StrokeStyle } from "./paint";
 // The arithmetic of the kit's rotary knob: where the value puts its arc and its ticks, and how a drag moves it.
 export { KNOB, knobAngle, knobArc, knobDragValue, knobFraction, knobKeyValue, knobPoint, knobSnapped, knobTickAngles, knobTickLit, knobWheelValue } from "./knob-state";
@@ -233,6 +239,7 @@ export * from "./components/spatial-toggle-group";
 export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
+export * from "./components/spatial-progress";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";

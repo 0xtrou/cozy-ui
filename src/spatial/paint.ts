@@ -3,9 +3,10 @@ import * as React from "react";
 import * as THREE from "three";
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
 import { colorWithAlpha } from "./material";
+import { PROGRESS } from "./progress-state";
 import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient, type GradientStop } from "./units";
-import { premultipliedStops } from "./shadows";
+import { parseInsetShadows, paintInsetShadows, premultipliedStops } from "./shadows";
 
 /** Rounded rectangle path with circular corners. */
 export function drawRoundedRect(
@@ -322,11 +323,27 @@ export function paintShade(ctx: CanvasRenderingContext2D, shade: { stops: readon
   ctx.fillRect(box.x, box.y, box.w, box.h);
 }
 
+/** glass.css, .cz-slider__range and .cz-progress__fill: an inner light 1px down from the top edge of a filled run, 60% white. */
+export const GLASS_RUN_LIGHT = "inset 0 1px 0 rgb(255 255 255 / 0.6)";
+
+/**
+ * An inset box shadow of a rule, painted inside a piece `box` canvas px whose corners are `radius` round, as a
+ * 2D inset shadow is clipped to the piece (GLASS_RUN_LIGHT: the light along the top of a filled run under glass).
+ */
+export function paintInsetLight(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, shadow: string) {
+  ctx.save();
+  traceRoundedRect(ctx, box.x, box.y, box.w, box.h, radius);
+  ctx.clip();
+  paintInsetShadows(ctx, parseInsetShadows(shadow), box, 1, radius);
+  ctx.restore();
+}
+
 /**
  * .cz-slider__range: the filled run of a slider track, from the track's left inner edge as far as the thumb.
  * The track clips what it holds inside its border (overflow: hidden), so the run is painted last, over the well
  * and inside the outline: `box` is the whole track face in canvas px, `inset` its border, `radius` its corner,
- * `width` the run, `colour` --cz-reward (or --cz-danger on its own when the slider is invalid).
+ * `width` the run, `colour` --cz-reward (or --cz-danger on its own when the slider is invalid). `light` is the
+ * inner light glass.css gives the run (GLASS_RUN_LIGHT), and nothing in plastic.
  */
 export function paintSliderRange(
   ctx: CanvasRenderingContext2D,
@@ -336,6 +353,7 @@ export function paintSliderRange(
   width: number,
   colour: string,
   shade: { stops: readonly { at: number; color: string }[]; angle: number } | null,
+  light?: string | null,
 ) {
   if (!(width > 0) || !(box.w > 2 * inset) || !(box.h > 2 * inset)) return;
   ctx.save();
@@ -348,6 +366,48 @@ export function paintSliderRange(
   ctx.fillRect(box.x, box.y, box.w, box.h);
   if (shade) paintShade(ctx, shade, box);
   ctx.restore();
+  if (light) paintInsetLight(ctx, { x: box.x + inset, y: box.y + inset, w: width, h: box.h - 2 * inset }, Math.max(0, radius - inset), light);
+}
+
+/**
+ * One tile of the stripes of .cz-progress__fill (repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255
+ * / 0.18) 8px 16px)), 22.63px square in design px at `k` canvas px to a design px: what a SpatialFlow tiles over the
+ * fill and slides (cz-stripes). Clear where the stripe is clear, so the fill's colour and its gloss show through.
+ */
+export function paintProgressStripes(ctx: CanvasRenderingContext2D, k: number) {
+  const { clear, band, alpha, angle, tile } = PROGRESS.stripe;
+  const side = tile * k;
+  const none = colorWithAlpha("#ffffff", 0);
+  const white = colorWithAlpha("#ffffff", alpha);
+  paintRepeatingGradient(ctx, [{ at: 0, color: none }, { at: clear * k, color: none }, { at: clear * k, color: white }, { at: (clear + band) * k, color: white }], angle, { x: 0, y: 0, w: side, h: side });
+}
+
+/**
+ * What shows of the box-shadow a pill throws to its right (.cz-progress__fill: box-shadow: 2px 0 0
+ * var(--cz-outline)): the pill moved `edge` canvas px to the right, less the pill itself, which is the band as
+ * deep as the offset along its straight part and the crescent its rounded right end uncovers. `box` is the
+ * canvas, whose right edge is `edge` past the pill's and whose left edge is `radius` (the pill's own, the half
+ * of its height) back from the pill's right edge; `colour` --cz-outline.
+ */
+export function paintProgressEdge(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, edge: number, colour: string) {
+  if (!(radius > 0) || !(edge > 0) || !(box.h > 0)) return;
+  const across = box.y + box.h / 2;
+  const cap = box.x + box.w - radius;
+  // The moved pill: its straight part, and the half of its right end that lies past the centre of it.
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  ctx.rect(cap - edge, across - radius, edge, 2 * radius);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cap, across, radius, -Math.PI / 2, Math.PI / 2);
+  ctx.closePath();
+  ctx.fill();
+  // Less the pill itself, standing where it does: what is left is its edge alone.
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(cap - edge, across, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
 }
 
 /* ------------------------------------------------------------------ glyphs */

@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { resolveSpatialShade, resolveSpatialThumbFeedback, SPATIAL_THUMB_DRAG_DROP, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
 import { useOptionalSpatialContext, useSpatialPointerVoice, useSpatialSlider } from "../input";
 import { SpatialDimContext } from "../materials";
-import { GLASS_INSET, paintSliderRange } from "../paint";
+import { GLASS_INSET, GLASS_RUN_LIGHT, paintSliderRange } from "../paint";
 import { sliderFractionOf, sliderValueAt } from "../control-state";
 import { useCozySpatialTheme } from "../theme";
 import { SpatialSurface, useSpatialPlacement, type SpatialBox, type SpatialSurfacePointerEvent } from "../surface";
@@ -189,13 +189,15 @@ function SpatialSlider({
   );
 
   // .cz-slider__range: --cz-reward under the kit's shade, or --cz-danger alone while the slider is invalid.
+  // Under Liquid Glass the run wears an inner light along its top edge (glass.css).
   const shade = React.useMemo(() => (error ? null : resolveSpatialShade(colors, "range")), [error, colors]);
+  const runLight = glass ? GLASS_RUN_LIGHT : null;
   const run = fraction * innerWidth;
   const paintRange = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
-      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade);
+      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade, runLight);
     },
-    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade],
+    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade, runLight],
   );
 
   const thumbState: SpatialSurfaceState = slider.drag.dragging ? "pressed" : overThumb ? "hover" : "rest";

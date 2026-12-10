@@ -1530,6 +1530,16 @@
           "path": "src/spatial/knob-state.ts",
           "type": "registry:file",
           "target": "spatial/knob-state.ts"
+        },
+        {
+          "path": "src/spatial/paint-plane.tsx",
+          "type": "registry:file",
+          "target": "spatial/paint-plane.tsx"
+        },
+        {
+          "path": "src/spatial/progress-state.ts",
+          "type": "registry:file",
+          "target": "spatial/progress-state.ts"
         }
       ]
     },
@@ -1754,6 +1764,26 @@
           "path": "src/spatial/components/spatial-textarea.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-progress",
+      "type": "registry:ui",
+      "title": "Spatial Progress",
+      "description": "3D Cozy progress: a sunken tube whose fill springs to its value while stripes roll across it, glints when full and sweeps while pending.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-progress.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-progress.tsx"
         }
       ]
     }

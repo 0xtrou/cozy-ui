@@ -770,12 +770,13 @@ const POPOVER_FACE_MID = 0.5;
 const TAG_TOP = { share: 0.82, at: 0.6 } as const;
 
 /**
- * The shades the kit paints: the track of a checked switch, the filled range of a slider, the surface gradient of
- * a floating board (.cz-popover, .cz-menu), the boards of a dialog and a sheet, and the tag of a tooltip.
+ * The shades the kit paints: the track of a checked switch, the filled range of a slider, the gloss of a
+ * progress fill, the surface gradient of a floating board (.cz-popover, .cz-menu), the boards of a dialog and a
+ * sheet, and the tag of a tooltip.
  */
-export type SpatialShadeName = "switch-on" | "range" | "popover" | "dialog" | "sheet" | "tag";
+export type SpatialShadeName = "switch-on" | "range" | "progress" | "popover" | "dialog" | "sheet" | "tag";
 
-/** The shades, as .cz-switch[data-state="checked"], .cz-slider__range, .cz-popover, .cz-dialog, .cz-sheet and .cz-tooltip write them; the white and black are the rule's own. */
+/** The shades, as .cz-switch[data-state="checked"], .cz-slider__range, .cz-progress__fill, .cz-popover, .cz-dialog, .cz-sheet and .cz-tooltip write them; the white and black are the rule's own. */
 const SHADES: Record<SpatialShadeName, (colors: CozySpatialColors) => SpatialShade> = {
   "switch-on": (colors) => ({
     angle: 180,
@@ -791,6 +792,17 @@ const SHADES: Record<SpatialShadeName, (colors: CozySpatialColors) => SpatialSha
       { at: 0.25, color: colorWithAlpha("#ffffff", 0.5) },
       { at: 0.55, color: colorWithAlpha("#ffffff", 0) },
       { at: 1, color: colorWithAlpha("#000000", 0.15) },
+    ],
+  }),
+  // .cz-progress__fill: the top layer of its background, over the stripes and the fill colour.
+  progress: () => ({
+    angle: 180,
+    stops: [
+      { at: 0, color: colorWithAlpha("#ffffff", 0.55) },
+      { at: 0.22, color: colorWithAlpha("#ffffff", 0.55) },
+      { at: 0.4, color: colorWithAlpha("#ffffff", 0.12) },
+      { at: 0.6, color: colorWithAlpha("#ffffff", 0) },
+      { at: 1, color: colorWithAlpha("#000000", 0.16) },
     ],
   }),
   popover: (colors) => ({ angle: 180, stops: [{ at: 0, color: colors.surfaceTop }, { at: POPOVER_FACE_MID, color: colors.surface }, { at: 1, color: colors.surfaceBottom }] }),
