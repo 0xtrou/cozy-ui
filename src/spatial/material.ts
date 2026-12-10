@@ -137,6 +137,18 @@ export function adjustColor(color: string, brightness = 1, saturate = 1): string
   return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/**
+ * What a material multiplies its colour by to read as the 2D `filter: brightness(b)`, which scales the sRGB
+ * channels (what adjustColor does to a paint colour). A material multiplies in linear light, where the same b
+ * is too small a change: 0.95 takes 7 levels off a 255 where CSS takes 13, and 1.06 leaves a 240 eight levels
+ * short of what CSS makes of it. The sRGB curve is a power of 2.2 away from black, so b to that power reads as
+ * b to within a level over the kit's plastic feedback (0.95, 1.06); 1.12, the glass press, is a level and a
+ * half off at its worst, near black.
+ */
+export function brightnessInLinearLight(brightness: number): number {
+  return brightness === 1 ? 1 : Math.pow(brightness, 2.2);
+}
+
 /** ------------------------------------------------------------------ tones */
 
 /** What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well (.cz-input); "tooltip" the tag of .cz-tooltip. */

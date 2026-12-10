@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   adjustColor,
+  brightnessInLinearLight,
   colorWithAlpha,
   computeSpatialGlassSwatch,
   mixHexColors,
@@ -84,6 +85,33 @@ test("adjustColor applies brightness() and saturate() like the CSS filter", () =
   assert.equal(adjustColor("rgb(59 38 24 / 0.55)", 2), "rgba(118, 76, 48, 0.55)", "a translucent role keeps its alpha");
   assert.equal(adjustColor("rgba(10, 20, 30, 0.4)", 0.5), "rgba(5, 10, 15, 0.4)");
   assert.equal(adjustColor("currentColor", 2), "currentColor", "an unknown colour is passed through");
+});
+
+test("brightnessInLinearLight: what a material multiplies its colour by to read as the 2D brightness(), which scales sRGB", () => {
+  assert.equal(brightnessInLinearLight(1), 1);
+  const toLinear = (s) => {
+    const c = s / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const toSrgb = (l) => 255 * Math.min(1, Math.max(0, l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055));
+  // The farthest a channel ends from what CSS's brightness(b) makes of it, over every sRGB value.
+  const worst = (factor, b) => {
+    let far = 0;
+    for (let s = 0; s <= 255; s++) far = Math.max(far, Math.abs(toSrgb(toLinear(s) * factor) - Math.min(255, b * s)));
+    return far;
+  };
+  for (const b of [t.feedback.pressBrightness, t.feedback.hoverBrightness]) {
+    assert.ok(worst(brightnessInLinearLight(b), b) < 1, `brightness(${b}) reads within a level over every sRGB value`);
+  }
+  assert.ok(worst(brightnessInLinearLight(1.12), 1.12) < 1.5, "the glass press's 1.12 is a level and a half off at its worst, near black");
+  // The same b straight on a material's colour is too small a change: 7 levels on a 255 for 0.95.
+  assert.ok(worst(t.feedback.pressBrightness, t.feedback.pressBrightness) > 6);
+  // And it is what the surface multiplies by, on the frame loop, on all three of its materials.
+  const surface = read("../src/spatial/surface.tsx");
+  assert.match(
+    surface,
+    /const b = brightnessInLinearLight\(brightness\.current\);\s*\n\s*faceMaterial\.current\?\.color\.setScalar\(b\);\s*\n\s*wallMaterial\.color\.copy\(wallColor\)\.multiplyScalar\(b\);\s*\n\s*glassMaterial\.color\.copy\(bodyColor\)\.multiplyScalar\(b\);/,
+  );
 });
 
 test("resolveSpatialFeedback: plastic sinks and squashes, glass swells and has no wall", () => {

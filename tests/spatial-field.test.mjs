@@ -361,6 +361,26 @@ test("a disabled field is --cz-surface-sunken alone: the well's gradient is left
   assert.match(glass, /\.cz-input:where\(:not\(:disabled\)\)/);
 });
 
+test("a field of plastic has the kit's light line under it, which the focus and an invalid field replace and glass leaves out", () => {
+  // The bug this holds: the line (.cz-input, 0 2px 0 color-mix(in srgb, var(--cz-surface-top) 70%, transparent)) was
+  // not painted in 3D, and the edge under a field read 50 to 80 levels darker than the 2D one.
+  assert.match(components, /\.cz-input \{[^}]*box-shadow: var\(--cz-shadow-well\), 0 2px 0 color-mix\(in srgb, var\(--cz-surface-top\) 70%, transparent\);/);
+  assert.match(field, /light: \{ y: 2, keep: 0\.7 \}/);
+  assert.ok(field.includes("!glass && !field.focused && !invalid && ("), "at rest and hovered only: .cz-input:focus and .cz-input[aria-invalid] name another shadow");
+  assert.ok(field.includes("<SpatialCast size={size} radius={tokens.radius.md} shadow={`0 ${FIELD.light.y}px 0 ${colorWithAlpha(colors.surfaceTop, FIELD.light.keep)}`} />"));
+  declares(components, ".cz-input:focus", "box-shadow: var(--cz-shadow-well), inset 0 0 0 1px var(--cz-primary);");
+  declares(components, ".cz-input[aria-invalid=\"true\"]", "box-shadow: var(--cz-shadow-well), 0 0 0 3px color-mix(in srgb, var(--cz-danger) 25%, transparent);");
+  declares(glass, ".cz-input:where(:not(:disabled)), .cz-menu__search, .cz-dt__facet", "box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.08);");
+  // The plane stands between what the field is on and the field's face (a gap is 0.6mm; the face is one above
+  // where the field stands), and is drawn after the face it falls on and before the field's own.
+  const cast = source("../src/spatial/cast.tsx");
+  assert.ok(cast.includes("position = [0, 0, SPATIAL_PLANE_GAP / 2]"));
+  assert.ok(cast.includes("renderOrder={order + 1}"));
+  // The bug this holds too: the piece's box was handed to the painter in design px where it takes canvas px, and
+  // the line was a speck in a corner of its plane.
+  assert.ok(cast.includes("paintOuterShadows(made.ctx, shadows, { x: x * k, y: y * k, w: w * k, h: h * k }, k, layout.radius * k, shape)"), "the box is painted in canvas px");
+});
+
 test("a release over a field is the field's only when the field took the press: a drag of the window around it, let go over the field, leaves the focus where it was", () => {
   // The bug this holds: the field gave itself the focus on any pointer up that landed on it, so a drag of the
   // window it stands in, let go over the field, put the keyboard focus there, as a 2D page never does.

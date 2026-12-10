@@ -4,11 +4,12 @@
 // 2D one, and the scene paints what it holds. SpatialInput and SpatialTextarea are this, on one line and on several.
 import * as React from "react";
 import * as THREE from "three";
-import { resolveSpatialKeyframes, type CozySpatialMaterial, type SpatialFeedback, type SpatialSurfaceState } from "./material";
+import { colorWithAlpha, resolveSpatialKeyframes, type CozySpatialMaterial, type SpatialFeedback, type SpatialSurfaceState } from "./material";
 import { SpatialLayerMirrorContext, useOptionalSpatialContext, useSpatialPointerVoice, type SpatialFieldHandle } from "./input";
 import { wheelScroll } from "./scroll-state";
 import { useSpatialValue } from "./state";
 import { facePointOf, SPATIAL_FIELD_FOCUS_KEEP, SpatialSurface, spatialBorderPx, useSpatialPlacement, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "./surface";
+import { SpatialCast } from "./cast";
 import { caretAnchor, caretEdge, caretTo, lineCaretStep, moveCaret, offsetAtPoint, wordAround, type SpatialCaret, type SpatialCaretStep } from "./text-state";
 import { SpatialTextEntry, type SpatialFieldView } from "./text-entry";
 import { useCozySpatialTheme } from "./theme";
@@ -26,6 +27,8 @@ export const FIELD = {
   padding: { x: "4", y: "2" },
   invalidAlpha: 0.25,
   focusKeep: SPATIAL_FIELD_FOCUS_KEEP,
+  /** The light line under a field (.cz-input: 0 2px 0 color-mix(in srgb, var(--cz-surface-top) 70%, transparent)). */
+  light: { y: 2, keep: 0.7 },
   minHeight: 96,
   width: 384,
 } as const;
@@ -377,6 +380,10 @@ function SpatialField({
 
   return (
     <group ref={field.root} position={placed.at} rotation={rotation} scale={scale} name={name ?? controlId} userData={{ spatialLabel: label }}>
+      {/* The light line under a field of plastic. .cz-input:focus and .cz-input[aria-invalid] replace it with their own shadow, and glass.css leaves it out. */}
+      {!glass && !field.focused && !invalid && (
+        <SpatialCast size={size} radius={tokens.radius.md} shadow={`0 ${FIELD.light.y}px 0 ${colorWithAlpha(colors.surfaceTop, FIELD.light.keep)}`} />
+      )}
       <SpatialSurface
         size={size}
         tone="sunken"

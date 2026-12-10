@@ -5,6 +5,7 @@ import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from ".
 import { colorWithAlpha } from "./material";
 import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
+import { premultipliedStops } from "./shadows";
 
 /** Rounded rectangle path with circular corners. */
 export function drawRoundedRect(
@@ -48,7 +49,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
  * A canvas gradient for a CSS linear-gradient() over `box`. The angle is the CSS one: 180deg runs top to
- * bottom, 90deg left to right. Returns null for a box with no extent along the gradient line.
+ * bottom, 90deg left to right. Returns null for a box with no extent along the gradient line. The stops are
+ * handed over the way CSS interpolates them (premultipliedStops), not the way a canvas would read them.
  */
 export function canvasGradient(
   ctx: CanvasRenderingContext2D,
@@ -64,7 +66,7 @@ export function canvasGradient(
   const cx = box.x + box.w / 2;
   const cy = box.y + box.h / 2;
   const gradient = ctx.createLinearGradient(cx - (dx * length) / 2, cy - (dy * length) / 2, cx + (dx * length) / 2, cy + (dy * length) / 2);
-  for (const stop of stops) gradient.addColorStop(clamp01(stop.at), stop.color);
+  for (const stop of premultipliedStops(stops)) gradient.addColorStop(clamp01(stop.at), stop.color);
   return gradient;
 }
 
@@ -79,7 +81,7 @@ export function fillGradientToken(ctx: CanvasRenderingContext2D, token: string |
   return true;
 }
 
-export { INSET_BLUR_START, parseInsetShadows, paintInsetShadows, plasticRecipe, type InsetShadow, type PlasticInset, type PlasticRecipe } from "./shadows";
+export { INSET_BLUR_START, GLASS_INSET, glassInset, parseInsetShadows, paintInsetShadows, plasticRecipe, premultipliedStops, type InsetShadow, type PlasticInset, type PlasticRecipe } from "./shadows";
 
 /** One inset box shadow of the kit, in design px: as CSS box-shadow writes it. */
 export type InsetFrame = { x: number; y: number; spread: number; color: string; alpha: number };
@@ -221,7 +223,7 @@ export function paintJewel(
   const cy = y + (jewel.at.y - 0.5) * 2 * radius;
   const reach = Math.max(...[x - radius, x + radius].flatMap((cornerX) => [y - radius, y + radius].map((cornerY) => Math.hypot(cornerX - cx, cornerY - cy))));
   const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
-  for (const stop of jewel.stops) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));
+  for (const stop of premultipliedStops(jewel.stops)) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));
   ctx.fillStyle = gradient;
   traceDisc(ctx, x, y, radius);
   ctx.fill();

@@ -3,6 +3,7 @@ import { fitText } from "../layout";
 import type { CozySpatialMaterial } from "../material";
 import { useSpatialGroup, useSpatialToggle } from "../input";
 import { useCozySpatialTheme } from "../theme";
+import { GLASS_INSET } from "../paint";
 import { SpatialSurface, useSpatialFrame } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
@@ -120,6 +121,8 @@ function SpatialToggleGroup({
         material={material}
         relief={glass ? "flat" : "sunken"}
         finish={glass ? "button" : "plain"}
+        // glass.css, .cz-toggle-group: inset 0 2px 6px rgb(0 0 0 / 0.1) in place of the well.
+        glassShade={GLASS_INSET.tray}
         radius={glass ? tokens.radius.full : tokens.radius.lg}
         position={position}
         rotation={rotation}

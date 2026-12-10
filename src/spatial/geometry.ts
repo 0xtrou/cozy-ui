@@ -1,7 +1,11 @@
 // Shapes for Cozy Spatial faces, in metres. Everything a surface extrudes starts here.
 import * as THREE from "three";
 
-/** Rounded rectangle THREE.Shape centred on (0, 0); the radius is clamped to a capsule. */
+/**
+ * Rounded rectangle THREE.Shape centred on (0, 0); the radius is clamped to a capsule. Its corners are circular
+ * arcs, as a CSS border-radius draws them: concentric when a border is taken off the outline, the way a padding
+ * edge is under a border edge.
+ */
 export function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
   const hw = width / 2;
@@ -9,13 +13,13 @@ export function createRoundedRectShape(width: number, height: number, radius: nu
   const shape = new THREE.Shape();
   shape.moveTo(-hw + r, -hh);
   shape.lineTo(hw - r, -hh);
-  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  if (r > 0) shape.absarc(hw - r, -hh + r, r, -Math.PI / 2, 0, false);
   shape.lineTo(hw, hh - r);
-  shape.quadraticCurveTo(hw, hh, hw - r, hh);
+  if (r > 0) shape.absarc(hw - r, hh - r, r, 0, Math.PI / 2, false);
   shape.lineTo(-hw + r, hh);
-  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  if (r > 0) shape.absarc(-hw + r, hh - r, r, Math.PI / 2, Math.PI, false);
   shape.lineTo(-hw, -hh + r);
-  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  if (r > 0) shape.absarc(-hw + r, -hh + r, r, Math.PI, Math.PI * 1.5, false);
   return shape;
 }
 
@@ -60,24 +64,27 @@ export function traceFace(
   ctx.closePath();
 }
 
-/** Rounded rectangle path with quadratic corners, the curve createRoundedRectShape uses. Starts a new path. */
+/** Rounded rectangle path with circular corners, the curve createRoundedRectShape uses. Starts a new path. */
 export function traceRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   pathRoundedRect(ctx, x, y, w, h, r);
 }
 
-/** The same path added to whatever path is being built, for a shape with a hole in it. */
+/**
+ * The same path added to whatever path is being built, for a shape with a hole in it. The corners are tangent
+ * arcs, which is what a CSS border-radius rounds them to.
+ */
 export function pathRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.moveTo(x + rr, y);
   ctx.lineTo(x + w - rr, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.arcTo(x + w, y, x + w, y + rr, rr);
   ctx.lineTo(x + w, y + h - rr);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
   ctx.lineTo(x + rr, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.arcTo(x, y + h, x, y + h - rr, rr);
   ctx.lineTo(x, y + rr);
-  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.arcTo(x, y, x + rr, y, rr);
   ctx.closePath();
 }
 

@@ -1485,6 +1485,11 @@
           "path": "src/spatial/shadows.ts",
           "type": "registry:file",
           "target": "spatial/shadows.ts"
+        },
+        {
+          "path": "src/spatial/cast.tsx",
+          "type": "registry:file",
+          "target": "spatial/cast.tsx"
         }
       ]
     },

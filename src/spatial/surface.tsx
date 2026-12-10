@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
   adjustColor,
+  brightnessInLinearLight,
   colorWithAlpha,
   resolveSpatialSurface,
   mixHexColors,
@@ -39,6 +40,8 @@ import {
   paintJewel,
   paintShade,
   plasticRecipe,
+  GLASS_INSET,
+  glassInset,
 } from "./paint";
 import {
   createSpatialGlassMaterial,
@@ -331,7 +334,7 @@ type Anatomy = {
  */
 function paintFieldFocus(ctx: CanvasRenderingContext2D, face: Face, tokens: SpatialTokens, colours: { primary: string }, border: number, shadows: boolean, line: boolean) {
   const padding = paddingBox(face, border);
-  if (shadows) insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), padding, face.k));
+  if (shadows) insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), padding, face.k, Math.max(0, face.radius - padding.x)));
   if (!line) return;
   paintInsetFrame(ctx, padding, Math.max(0, face.radius - padding.x), { x: 0, y: 0, spread: 1, color: colours.primary, alpha: 1 }, face.k);
 }
@@ -411,7 +414,7 @@ function paintPlasticFace(
   }
 
   // The inset shadows, from the padding edge, the first on top: the tokens the piece's rule lists.
-  const shadows = (rule: string) => insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(rule), padding, k));
+  const shadows = (rule: string) => insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(rule), padding, k, Math.max(0, face.radius - padding.x)));
   for (const inset of recipe.insets) shadows(tokens.shadow[inset]);
   if (finish === "jewel" && anatomy.jewel) {
     // .cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot: a radial gradient from where the light is, on the padding box.
@@ -469,8 +472,28 @@ function paintPlasticFace(
   ctx.setLineDash([]);
 }
 
-/** Liquid Glass: the tinted translucent fill, then the kit's sheen, a specular inner rim and the outer hairline. A field (a .cz-input) has no sheen, and its own face while hovered and with the focus. */
-function paintGlassFace(face: Face, look: SpatialSurfaceLook, colours: CozySpatialColors, tokens: SpatialTokens, fill: SpatialGlassFill, finish: SpatialSurfaceFinish, anatomy: Anatomy, trim: boolean) {
+/** The shade glass.css puts inside a piece sunk into glass (inset 0 2px 6px rgb(0 0 0 / …)), from its padding edge. */
+function paintGlassInset(ctx: CanvasRenderingContext2D, face: Face, border: number, alpha: number) {
+  const padding = paddingBox(face, border);
+  insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(glassInset(alpha)), padding, face.k, Math.max(0, face.radius - padding.x)));
+}
+
+/**
+ * Liquid Glass: the tinted translucent fill, then the kit's sheen, a specular inner rim and the outer hairline. A
+ * field (a .cz-input) has no sheen, and its own face while hovered and with the focus. A piece sunk into the
+ * glass (`sunk`) carries the shade of glass.css inside it instead of the well's shadows; so does a field, its own.
+ */
+function paintGlassFace(
+  face: Face,
+  look: SpatialSurfaceLook,
+  colours: CozySpatialColors,
+  tokens: SpatialTokens,
+  fill: SpatialGlassFill,
+  finish: SpatialSurfaceFinish,
+  anatomy: Anatomy,
+  trim: boolean,
+  sunk: number,
+) {
   const { ctx, k, width, height } = face;
   const field = finish === "field";
   const focus = field && anatomy.focus;
@@ -518,9 +541,12 @@ function paintGlassFace(face: Face, look: SpatialSurfaceLook, colours: CozySpati
         ctx.restore();
       }
     }
-    // With the focus, or invalid, its shadow is the well's and its border is coloured; the border it keeps otherwise is clear.
+    // glass.css: inset 0 2px 6px rgb(0 0 0 / 0.08) in place of the well's three shadows, in every state but disabled.
+    if (!anatomy.disabled) paintGlassInset(ctx, face, anatomy.border, GLASS_INSET.field);
+    // With the focus, or invalid, its border is coloured and a hairline of the primary runs inside it; the
+    // border it keeps otherwise is clear.
     if (focus || anatomy.invalid) {
-      paintFieldFocus(ctx, face, tokens, colours, anatomy.border, true, focus && !anatomy.invalid);
+      paintFieldFocus(ctx, face, tokens, colours, anatomy.border, false, focus && !anatomy.invalid);
       const border = anatomy.border * k;
       const half = border / 2;
       traceFace(ctx, face.shape, half, half, width - border, height - border, Math.max(0, face.radius - half));
@@ -557,6 +583,9 @@ function paintGlassFace(face: Face, look: SpatialSurfaceLook, colours: CozySpati
     ctx.fillRect(0, 0, width, height);
     ctx.restore();
   }
+
+  // The shade inside a piece sunk into the glass (.cz-switch, .cz-slider__track, .cz-progress at 12%; the trays at 10%).
+  if (sunk > 0) paintGlassInset(ctx, face, anatomy.border, sunk);
 
   // one design px each: the rim just inside the edge, the hairline on it
   traceFacePath(face, 1.5 * k);
@@ -610,6 +639,12 @@ export type SpatialSurfaceProps = {
   sheen?: boolean;
   /** Share of the tint a glass face keeps, instead of its tone's own (--cz-glass-fill-alpha and the like). */
   fillAlpha?: number;
+  /**
+   * Share of black of the shade glass.css puts inside a piece sunk into Liquid Glass (inset 0 2px 6px), in place of
+   * the well's shadows: GLASS_INSET.track on a switch, a slider track and a progress, GLASS_INSET.tray on the tray
+   * of a toggle group or of a tab list. None by default. A field (finish "field") carries its own.
+   */
+  glassShade?: number;
   /** A flush 3px band of --cz-danger: the [aria-invalid] and [data-error] ring. */
   invalid?: boolean;
   /** Share of --cz-danger the invalid ring keeps: 0.26 on a switch, 0.25 on an input and a slider (.cz-slider[data-error]). Default 0.26. */
@@ -671,6 +706,7 @@ function SpatialSurface({
   veil,
   sheen = true,
   fillAlpha,
+  glassShade = 0,
   invalid = false,
   invalidAlpha = INVALID_RING.alpha,
   opacity = 1,
@@ -783,14 +819,15 @@ function SpatialSurface({
       shape,
     };
     const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed" };
-    if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen);
+    if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen, glassShade);
     else paintPlasticFace(face, painted, finish, relief, colors, tokens, anatomy);
     paint?.(made.ctx, face.k);
     return makeCanvasTexture(made.canvas);
-  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state]);
+  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop.
+  // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop, as the 2D filter
+  // would: in sRGB, which for a material means b to the power of the sRGB curve.
   const wallMaterial = React.useMemo(() => createSpatialLitMaterial("wall"), []);
   const glassMaterial = React.useMemo(() => createSpatialGlassMaterial(), []);
   React.useEffect(
@@ -851,7 +888,7 @@ function SpatialSurface({
     if (capRef.current) capRef.current.position.z = front - capM;
     if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM));
     if (contentRef.current) contentRef.current.position.z = front + SPATIAL_PLANE_GAP;
-    const b = brightness.current;
+    const b = brightnessInLinearLight(brightness.current);
     faceMaterial.current?.color.setScalar(b);
     wallMaterial.color.copy(wallColor).multiplyScalar(b);
     glassMaterial.color.copy(bodyColor).multiplyScalar(b);

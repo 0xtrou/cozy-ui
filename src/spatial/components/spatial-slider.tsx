@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { resolveSpatialShade, resolveSpatialThumbFeedback, SPATIAL_THUMB_DRAG_DROP, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
 import { useOptionalSpatialContext, useSpatialPointerVoice, useSpatialSlider } from "../input";
 import { SpatialDimContext } from "../materials";
-import { paintSliderRange } from "../paint";
+import { GLASS_INSET, paintSliderRange } from "../paint";
 import { sliderFractionOf, sliderValueAt } from "../control-state";
 import { useCozySpatialTheme } from "../theme";
 import { SpatialSurface, useSpatialPlacement, type SpatialBox, type SpatialSurfacePointerEvent } from "../surface";
@@ -209,6 +209,8 @@ function SpatialSlider({
           material={material}
           relief={glass ? "flat" : "sunken"}
           finish="plain"
+          // glass.css, .cz-slider__track: inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+          glassShade={GLASS_INSET.track}
           radius={tokens.radius.full}
           band={0}
           animate={false}

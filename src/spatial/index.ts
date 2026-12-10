@@ -150,6 +150,12 @@ export type { SpatialCaret, SpatialCaretPlace, SpatialCaretStep, SpatialTextLayo
 export { SpatialField, useSpatialField } from "./field";
 export type { SpatialFieldProps, SpatialFieldState, UseSpatialFieldOptions } from "./field";
 
+// The outer box shadow of a flat piece of the kit (.cz-input's light line), on a plane just behind the piece.
+export { SpatialCast } from "./cast";
+export type { SpatialCastProps } from "./cast";
+export { GLASS_INSET, glassInset, parseInsetShadows, parseOuterShadows, paintInsetShadows, paintOuterShadows } from "./shadows";
+export type { BoxShadow, InsetShadow } from "./shadows";
+
 // The wheel of a piece that scrolls by itself, taken before the page's, innermost first.
 export { useSpatialWheel } from "./wheel";
 export type { SpatialWheelTaker } from "./wheel";
