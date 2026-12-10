@@ -15,9 +15,23 @@ import {
   type SpatialInputMode,
   type SpatialSliderKey,
 } from "./control-state";
+import { SpatialListRowContext, type SpatialListRow } from "./list-context";
+import type { SpatialListStep } from "./list-state";
 
 /** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
 export type SpatialLayerRole = "dialog" | "menu" | "listbox" | "tooltip";
+
+/**
+ * A list that mounts only the rows its window shows (SpatialList), as the keyboard needs to know it. Which row
+ * the keyboard is on is the list's to keep: a step may start from a row whose control has gone.
+ */
+export type SpatialListEntry = {
+  id: string;
+  /** The row the keyboard goes to from the one it is on; null when it stays on it. */
+  step: (step: SpatialListStep, wrap: boolean) => number | null;
+  /** Mounts the row, shows it in its window and brings the focus to the first control in it. */
+  goTo: (row: number) => void;
+};
 
 /**
  * What the DOM mirror shows for one 3D control. `layer` names the floating layer (SpatialLayer) the control sits
@@ -33,6 +47,7 @@ export type SpatialMirrorItem = (
       pending?: boolean;
       onActivate: () => void;
       onFocusChange?: (focused: boolean) => void;
+      list?: SpatialListRow;
     }
   | {
       id: string;
@@ -61,6 +76,7 @@ export type SpatialMirrorItem = (
       pending?: boolean;
       onActivate: () => void;
       onFocusChange?: (focused: boolean) => void;
+      list?: SpatialListRow;
     }
   | {
       /** An item of a floating layer's own: one row of a menu, one option of a listbox. */
@@ -75,6 +91,7 @@ export type SpatialMirrorItem = (
       pending?: boolean;
       onActivate: () => void;
       onFocusChange?: (focused: boolean) => void;
+      list?: SpatialListRow;
     }
   | {
       id: string;
@@ -114,6 +131,25 @@ export type SpatialMirrorItem = (
 /** The sets of options a control can belong to, as the roles the DOM mirror gives them. */
 export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid";
 
+/**
+ * What a pointer does over a control, told to what sits around it: a window that scrolls (SpatialScroller) is
+ * dragged from one of the rows in it as it is from its empty part. The point is where the ray is, in world
+ * coordinates, and the object is what took the event; "cancel" is the pointer being taken back.
+ */
+export type SpatialPointerReport =
+  | { type: "down"; pointerId: number; point: { x: number; y: number; z: number } | null; object: object | null; onCanvas: boolean }
+  | { type: "move"; pointerId: number; point: { x: number; y: number; z: number } | null; object: object | null; onCanvas: boolean }
+  | { type: "up"; pointerId: number }
+  | { type: "cancel"; pointerId: number };
+
+/**
+ * Whether a pointer event comes from a pointer on the page, which the canvas can hold on to for as long as it is
+ * down, and not from the ray of a controller: only a pointer on the page can be captured by an element.
+ */
+export function pointerOnCanvas(event: { nativeEvent?: unknown }): boolean {
+  return typeof (event.nativeEvent as { setPointerCapture?: unknown } | undefined)?.setPointerCapture === "function";
+}
+
 export type SpatialContextValue = {
   mode: SpatialInputMode;
   setMode: (mode: SpatialInputMode) => void;
@@ -124,12 +160,43 @@ export type SpatialContextValue = {
   registerMirror: (item: SpatialMirrorItem) => void;
   unregisterMirror: (id: string) => void;
   mirrors: readonly SpatialMirrorItem[];
-  /** Puts the keyboard focus on the DOM mirror of a control, as a pointer highlight does: the two read as one highlight. */
-  focusMirror: (id: string) => void;
+  /** Puts the keyboard focus on the DOM mirror of a control, as a pointer highlight does: the two read as one highlight. Says whether the control was drawn to take it. */
+  focusMirror: (id: string) => boolean;
   /** Tells every open floating layer that a 3D control was pressed: the layers that control sits in, outermost first, and the control's id, so a layer can tell its own trigger from the rest. */
   reportPress: (layers: readonly string[], id: string) => void;
   /** Listens to what reportPress tells. Returns what stops listening. */
   subscribePress: (listener: (layers: readonly string[], id: string) => void) => () => void;
+  /** Tells what listens what a pointer is doing over a control. */
+  reportPointer: (event: SpatialPointerReport) => void;
+  /** Listens to what reportPointer tells. Returns what stops listening. */
+  subscribePointer: (listener: (event: SpatialPointerReport) => void) => () => void;
+  /**
+   * Says a pointer holds a control down, with what ends that press as a cancelled one, and with the axis the
+   * control is dragged along when it is a thing that is dragged (the thumb of a slider). It is let go when the
+   * pointer goes up.
+   */
+  holdPress: (pointerId: number, cancel: () => void, draggedAlong?: "x" | "y") => void;
+  releasePress: (pointerId: number) => void;
+  /** The axis the control a pointer holds is dragged along, when it is a thing that is dragged. */
+  pressDraggedAlong: (pointerId: number) => "x" | "y" | null;
+  /** Ends the press a pointer holds as a cancelled one: a drag that began on a control was not a press on it. */
+  cancelPress: (pointerId: number) => void;
+  /** Says the keyboard focus came to a control, for a window that has to scroll to show it. */
+  reportFocus: (id: string) => void;
+  /** Listens to what reportFocus tells. Returns what stops listening. */
+  subscribeFocus: (listener: (id: string) => void) => () => void;
+  /** Says the scene has a list that mounts only the rows its window shows. Returns what takes it back. */
+  registerList: (list: SpatialListEntry) => () => void;
+  /**
+   * Takes the keyboard a step through the rows of such a list, from the row it is on: one row on, or to the
+   * first or the last. Says so when it did. It does not when there is no such list, or when the row it would go
+   * to is the one it is on.
+   */
+  stepList: (list: string, step: SpatialListStep, wrap: boolean) => boolean;
+  /** Says a control of a row of a list is there, for the keyboard that is going to that row. */
+  rowControl: (list: string, row: number, control: string) => void;
+  /** Listens to what rowControl tells. Returns what stops listening. */
+  subscribeRowControls: (listener: (list: string, row: number, control: string) => void) => () => void;
   announce: (text: string) => void;
   announcement: string;
 };
@@ -234,6 +301,8 @@ function SpatialProvider({
   mirrorsRef.current = mirrors;
   const announcementRef = React.useRef(announcement);
   announcementRef.current = announcement;
+  /** The control the focus was asked of before the mirror had drawn it. */
+  const pendingFocus = React.useRef<string | null>(null);
 
   // The keyboard focus follows a pointer highlight, and presses reach the open layers, without a render: both
   // are read from these on the frame they happen.
@@ -247,10 +316,96 @@ function SpatialProvider({
       pressListeners.current.delete(listener);
     };
   }, []);
+  const pointerListeners = React.useRef(new Set<(event: SpatialPointerReport) => void>());
+  const reportPointer = React.useCallback((event: SpatialPointerReport) => {
+    for (const listener of pointerListeners.current) listener(event);
+  }, []);
+  const subscribePointer = React.useCallback((listener: (event: SpatialPointerReport) => void) => {
+    pointerListeners.current.add(listener);
+    return () => {
+      pointerListeners.current.delete(listener);
+    };
+  }, []);
+  // What each pointer holds down: how to end its press as a cancelled one, and the axis it is dragged along when it is a thing that is dragged.
+  const held = React.useRef(new Map<number, { cancel: () => void; draggedAlong?: "x" | "y" }>());
+  const holdPress = React.useCallback((pointerId: number, cancel: () => void, draggedAlong?: "x" | "y") => {
+    held.current.set(pointerId, { cancel, draggedAlong });
+  }, []);
+  const releasePress = React.useCallback((pointerId: number) => {
+    held.current.delete(pointerId);
+  }, []);
+  const pressDraggedAlong = React.useCallback((pointerId: number) => held.current.get(pointerId)?.draggedAlong ?? null, []);
+  const cancelPress = React.useCallback((pointerId: number) => {
+    const press = held.current.get(pointerId);
+    held.current.delete(pointerId);
+    press?.cancel();
+  }, []);
+  const focusListeners = React.useRef(new Set<(id: string) => void>());
+  const reportFocus = React.useCallback((id: string) => {
+    for (const listener of focusListeners.current) listener(id);
+  }, []);
+  const subscribeFocus = React.useCallback((listener: (id: string) => void) => {
+    focusListeners.current.add(listener);
+    return () => {
+      focusListeners.current.delete(listener);
+    };
+  }, []);
   const focusMirror = React.useCallback((id: string) => {
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined") return false;
+    // A new request ends the one before it.
+    pendingFocus.current = null;
     const node = document.querySelector<HTMLElement>(`[data-spatial-mirror="${CSS.escape(id)}"]`);
-    node?.focus();
+    if (node) {
+      node.focus();
+      return true;
+    }
+    // Not drawn yet: a control that has just registered is drawn by the mirror's next render.
+    pendingFocus.current = id;
+    return false;
+  }, []);
+
+  // The focus that was asked of a control not drawn yet comes to it as soon as the mirror has drawn it, unless
+  // it went elsewhere in the meantime.
+  React.useEffect(() => {
+    const id = pendingFocus.current;
+    if (id === null || !mirrors.some((item) => item.id === id)) return;
+    pendingFocus.current = null;
+    focusMirror(id);
+  }, [mirrors, focusMirror]);
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const went = (event: FocusEvent) => {
+      if (pendingFocus.current !== null && (event.target as HTMLElement | null)?.dataset?.spatialMirror !== pendingFocus.current) pendingFocus.current = null;
+    };
+    document.addEventListener("focusin", went);
+    return () => document.removeEventListener("focusin", went);
+  }, []);
+
+  // The lists that mount only the rows their window shows, for the keyboard: read on the key they are asked of.
+  const lists = React.useRef(new Map<string, SpatialListEntry>());
+  const registerList = React.useCallback((list: SpatialListEntry) => {
+    lists.current.set(list.id, list);
+    return () => {
+      if (lists.current.get(list.id) === list) lists.current.delete(list.id);
+    };
+  }, []);
+  const stepList = React.useCallback((id: string, step: SpatialListStep, wrap: boolean) => {
+    const list = lists.current.get(id);
+    if (!list) return false;
+    const row = list.step(step, wrap);
+    if (row === null) return false;
+    list.goTo(row);
+    return true;
+  }, []);
+  const rowListeners = React.useRef(new Set<(list: string, row: number, control: string) => void>());
+  const rowControl = React.useCallback((list: string, row: number, control: string) => {
+    for (const listener of rowListeners.current) listener(list, row, control);
+  }, []);
+  const subscribeRowControls = React.useCallback((listener: (list: string, row: number, control: string) => void) => {
+    rowListeners.current.add(listener);
+    return () => {
+      rowListeners.current.delete(listener);
+    };
   }, []);
 
   // Keep core spatial context decoupled from mirror list churn so registering 3D controls
@@ -271,12 +426,24 @@ function SpatialProvider({
       focusMirror,
       reportPress,
       subscribePress,
+      reportPointer,
+      subscribePointer,
+      holdPress,
+      releasePress,
+      pressDraggedAlong,
+      cancelPress,
+      reportFocus,
+      subscribeFocus,
+      registerList,
+      stepList,
+      rowControl,
+      subscribeRowControls,
       announce: setAnnouncement,
       get announcement() {
         return announcementRef.current;
       },
     }),
-    [mode, setMode, arPlacement, isDraggingControl, registerMirror, unregisterMirror, focusMirror, reportPress, subscribePress],
+    [mode, setMode, arPlacement, isDraggingControl, registerMirror, unregisterMirror, focusMirror, reportPress, subscribePress, reportPointer, subscribePointer, holdPress, releasePress, pressDraggedAlong, cancelPress, reportFocus, subscribeFocus, registerList, stepList, rowControl, subscribeRowControls],
   );
 
   const mirrorValue = React.useMemo(() => ({ mirrors, announcement }), [mirrors, announcement]);
@@ -345,9 +512,13 @@ export function useSpatialControl({
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const setDraggingControl = spatial?.setDraggingControl;
-  const reportPress = spatial?.reportPress;
+  const holdPress = spatial?.holdPress;
+  const releasePress = spatial?.releasePress;
+  const voice = useSpatialPointerVoice(id);
   const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
-  const stack = React.useContext(SpatialLayerStackContext);
+  // The list the control is a row of, when it is one (SpatialList): the mirror says where the row stands in its set.
+  const row = React.useContext(SpatialListRowContext);
+  const rowControl = spatial?.rowControl;
   const sfx = useOptionalCozySound();
   const playSfx = sfx?.play;
   const [state, setState] = React.useState<SpatialControlState>(() => createSpatialControlState(disabled, pending));
@@ -399,8 +570,11 @@ export function useSpatialControl({
         dispatch({ type: "keyActivate" });
       },
       onFocusChange: (focused) => dispatch({ type: focused ? "focus" : "blur" }),
+      list: row ?? undefined,
     } as SpatialMirrorItem);
-  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer]);
+    // A list that mounts only some of its rows hears that this control is in one of them.
+    if (row) rowControl?.(row.list, row.row, id);
+  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -409,29 +583,76 @@ export function useSpatialControl({
         dispatch({ type: "pointerEnter" });
         if (typeof document !== "undefined" && !disabled && !pending) document.body.style.cursor = "pointer";
       },
-      onPointerOut: (e: { stopPropagation: () => void }) => {
+      onPointerOut: (e: { stopPropagation: () => void; pointerId?: number }) => {
         e.stopPropagation();
+        if (stateRef.current.phase === "pressed" && e.pointerId !== undefined) releasePress?.(e.pointerId);
         dispatch({ type: "pointerLeave" });
         if (typeof document !== "undefined") document.body.style.cursor = "";
       },
-      onPointerDown: (e: { stopPropagation: () => void; pointerId?: number }) => {
+      onPointerDown: (e: { stopPropagation: () => void; pointerId?: number; point?: { x: number; y: number; z: number }; object?: object; nativeEvent?: unknown }) => {
         e.stopPropagation();
-        // An open floating layer hears of the press, and whether it was on anything inside it or on its own trigger.
-        reportPress?.(stack, id);
+        // An open floating layer hears of the press, and whether it was on anything inside it or on its own trigger;
+        // what sits around the control hears of the pointer from here: a window that is dragged from the control,
+        // which can end this press as a cancelled one.
+        voice.down(e);
+        if (e.pointerId !== undefined) holdPress?.(e.pointerId, () => dispatch({ type: "pointerCancel" }));
         dispatch({ type: "pointerDown", pointerId: e.pointerId });
       },
+      onPointerMove: (e: { pointerId?: number; point?: { x: number; y: number; z: number }; object?: object; nativeEvent?: unknown }) => voice.move(e),
       onPointerUp: (e: { stopPropagation: () => void; pointerId?: number }) => {
         e.stopPropagation();
+        if (e.pointerId !== undefined) {
+          releasePress?.(e.pointerId);
+          voice.up(e.pointerId);
+        }
         dispatch({ type: "pointerUp", pointerId: e.pointerId });
       },
-      onPointerCancel: () => {
+      onPointerCancel: (e: { pointerId?: number }) => {
+        if (e.pointerId !== undefined) {
+          releasePress?.(e.pointerId);
+          voice.cancel(e.pointerId);
+        }
         dispatch({ type: "pointerCancel" });
       },
     }),
-    [dispatch, disabled, pending, reportPress, stack],
+    [dispatch, disabled, pending, voice, holdPress, releasePress],
   );
 
   return { state, pointerHandlers, dispatch };
+}
+
+/** What a control's pointer handlers are handed about the pointer, as far as what sits around the control is told of it. */
+type SpatialPointerTouch = { pointerId?: number; point?: { x: number; y: number; z: number }; object?: object; nativeEvent?: unknown };
+
+/**
+ * How a control tells of the pointer to what sits around it, the same for every control: the floating layers
+ * that are open (that a control was pressed, and whether inside them), and the windows that scroll, which are
+ * dragged from a row of theirs and have to know where the pointer is from the moment it goes down on the row.
+ * A control with handlers of its own (a slider's thumb) speaks through it as useSpatialControl does.
+ */
+export function useSpatialPointerVoice(id: string) {
+  const spatial = useOptionalSpatialContext();
+  const stack = React.useContext(SpatialLayerStackContext);
+  return React.useMemo(
+    () => ({
+      down: (event: SpatialPointerTouch) => {
+        spatial?.reportPress?.(stack, id);
+        if (event.pointerId === undefined) return;
+        spatial?.reportPointer?.({ type: "down", pointerId: event.pointerId, point: event.point ?? null, object: event.object ?? null, onCanvas: pointerOnCanvas(event) });
+      },
+      move: (event: SpatialPointerTouch) => {
+        if (event.pointerId === undefined) return;
+        spatial?.reportPointer?.({ type: "move", pointerId: event.pointerId, point: event.point ?? null, object: event.object ?? null, onCanvas: pointerOnCanvas(event) });
+      },
+      up: (pointerId: number | undefined) => {
+        if (pointerId !== undefined) spatial?.reportPointer?.({ type: "up", pointerId });
+      },
+      cancel: (pointerId: number | undefined) => {
+        if (pointerId !== undefined) spatial?.reportPointer?.({ type: "cancel", pointerId });
+      },
+    }),
+    [spatial, stack, id],
+  );
 }
 
 export type UseSpatialToggleOptions = {
@@ -621,6 +842,45 @@ type LayerItem = Extract<SpatialMirrorItem, { kind: "layer" }>;
 /** Whether the arrows of a role step down and up (a menu, a listbox) or along (a tab list). */
 const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => role !== "tablist" && role !== "grid" && role !== "group" && role !== "dialog";
 
+/** The row of a list a mirror item is in, when it is in one. */
+const rowOf = (item: SpatialMirrorItem): SpatialListRow | undefined => ("list" in item ? item.list : undefined);
+
+/**
+ * The controls in the order the page reads them: as they registered, except for the rows of a list that mounts
+ * only some of them, which come and go and are read in the order of the list.
+ */
+function inReadingOrder<I extends SpatialMirrorItem>(items: readonly I[]): I[] {
+  return items
+    .map((item, at) => ({ item, at, row: rowOf(item) }))
+    .sort((a, b) => (a.row && b.row && a.row.list === b.row.list ? a.row.row - b.row.row : a.at - b.at))
+    .map(({ item }) => item);
+}
+
+/** The step a key asks for through the rows of a list: down, or along too where `sideways` steps (a tab list, a listbox); Home and End to the first and the last. */
+function listStepOf(key: string, sideways: boolean): SpatialListStep | 0 {
+  return key === "ArrowDown" || (sideways && key === "ArrowRight")
+    ? 1
+    : key === "ArrowUp" || (sideways && key === "ArrowLeft")
+      ? -1
+      : key === "Home"
+        ? "first"
+        : key === "End"
+          ? "last"
+          : 0;
+}
+
+/**
+ * Takes the keyboard a step through a list that mounts only the rows its window shows, when the focus is on a
+ * row of one: from that row, around the ends when `wrap`, to the row the step asks for, which the list mounts
+ * and brings the focus to. Says so when it did; the rows a window shows are otherwise walked as any set is.
+ */
+function stepList(spatial: SpatialContextValue | null, key: string, sideways: boolean, wrap: boolean): boolean {
+  const step = listStepOf(key, sideways);
+  if (!step || !spatial) return false;
+  const row = spatial.mirrors.filter((item) => item.id === focusedId()).map(rowOf)[0];
+  return row ? spatial.stepList(row.list, step, wrap) : false;
+}
+
 /**
  * The node of a floating layer in the mirror. When the layer opens the focus comes into it, as it does into a
  * Radix overlay (the 2D dialog focuses its own content, so nothing is selected by surprise), and when the layer
@@ -631,6 +891,7 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
   const ref = React.useRef<HTMLDivElement>(null);
   const close = React.useRef(item.onClose);
   close.current = item.onClose;
+  const spatial = React.useContext(SpatialContext);
 
   React.useEffect(() => {
     const node = ref.current;
@@ -673,6 +934,11 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
         }
         const items = focusable(e.currentTarget);
         if (item.role === "menu" || item.role === "listbox") {
+          // A list in the layer that mounts only the rows it shows is stepped through by the list itself, row by row.
+          if (stepList(spatial, e.key, item.role === "listbox", true)) {
+            e.preventDefault();
+            return;
+          }
           // The arrows walk the items; Home and End go to the first and the last. Tab leaves the layer, and
           // closes a menu as Radix does.
           const at = items.findIndex((node) => node.dataset.spatialMirror === focusedId());
@@ -712,6 +978,13 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
 /** Keyboard & screen-reader DOM mirror for all mounted 3D Spatial controls. */
 function SpatialA11yMirror({ className }: { className?: string }) {
   const { mirrors, announcement } = React.useContext(SpatialMirrorContext);
+  const spatial = React.useContext(SpatialContext);
+  // The keyboard focus that comes to a control is told apart, so that a window it is in scrolls to show it.
+  const focusCame = (m: { id: string; onFocusChange?: (focused: boolean) => void }, event: React.FocusEvent<HTMLElement>) => {
+    if (!focusIsKeyboard(event)) return;
+    m.onFocusChange?.(true);
+    spatial?.reportFocus(m.id);
+  };
 
   /** Whether a choice control is on. A plain button is not one. */
   const checked = (m: MirrorPress) => ("checked" in m ? m.checked : undefined) ?? false;
@@ -725,26 +998,27 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       aria-checked={CHECKED_ROLES.has(m.kind) ? checked(m) : undefined}
       aria-selected={m.kind === "tab" ? checked(m) : undefined}
       aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
+      // The row of a list that shows only some of its rows says where it stands in the whole of it.
+      aria-posinset={m.list ? m.list.row + 1 : undefined}
+      aria-setsize={m.list ? m.list.count : undefined}
       tabIndex={tabIndex}
       disabled={m.disabled || m.pending}
       aria-busy={m.pending || undefined}
       onClick={m.onActivate}
-      onFocus={(e) => {
-        if (focusIsKeyboard(e)) m.onFocusChange?.(true);
-      }}
+      onFocus={(e) => focusCame(m, e)}
       onBlur={() => m.onFocusChange?.(false)}
     >
       {m.label}
     </button>
   );
 
-  /** What stands directly inside a layer: the controls, the sets and the layers that name it, in the order they registered. */
-  const inside = (layer?: string) => mirrors.filter((item) => item.layer === layer);
+  /** What stands directly inside a layer: the controls, the sets and the layers that name it, in the order the page reads them. */
+  const inside = (layer?: string) => inReadingOrder(mirrors.filter((item) => item.layer === layer));
 
   const draw = (layer?: string) =>
     inside(layer).map((m) => {
       if (m.kind === "group") {
-        const options = mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id) && item.layer === layer);
+        const options = inReadingOrder(mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id) && item.layer === layer));
         const open = options.filter((item) => !item.disabled && !item.pending && !m.disabled);
         // A radio group, a tab list and a listbox are one tab stop: the chosen option, or the first that can be chosen.
         const one = m.role === "radiogroup" || m.role === "tablist" || m.role === "listbox";
@@ -757,6 +1031,11 @@ function SpatialA11yMirror({ className }: { className?: string }) {
             role={m.role}
             aria-label={m.label}
             onKeyDown={(e) => {
+              // A list that mounts only the rows it shows is stepped through by the list itself, row by row.
+              if (stepList(spatial, e.key, m.role !== "grid", true)) {
+                e.preventDefault();
+                return;
+              }
               if (!vertical) return;
               const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
               if (!step || open.length === 0) return;
@@ -805,9 +1084,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
               e.preventDefault();
               m.onKey(key, e.shiftKey);
             }}
-            onFocus={(e) => {
-              if (focusIsKeyboard(e)) m.onFocusChange?.(true);
-            }}
+            onFocus={(e) => focusCame(m, e)}
             onBlur={() => m.onFocusChange?.(false)}
           >
             {m.label}: {m.value}
@@ -848,6 +1125,11 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       className={className ?? "cz-sr-only"}
       role="region"
       aria-label="3D spatial controls"
+      onKeyDown={(e) => {
+        // A list that stands in no layer and in no set is stepped through here, as a layer and a set step
+        // through the lists in them.
+        if (!e.defaultPrevented && stepList(spatial, e.key, true, true)) e.preventDefault();
+      }}
     >
       {draw()}
       <div aria-live="polite">{announcement}</div>

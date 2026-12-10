@@ -1,0 +1,282 @@
+// The window that scrolls in Cozy Spatial (SpatialScroller) and the list that mounts only the rows it shows
+// (SpatialList): how far the content moves, what a wheel, a drag and the thumb of the scrollbar do to it, which
+// rows a window shows and where the keyboard goes, and the numbers of the 2D rules they mirror, held against
+// components.css. Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  beginScrollDrag,
+  clampScroll,
+  dragScroll,
+  scrollbarOf,
+  scrollAtThumb,
+  scrollRange,
+  scrollToShow,
+  thumbAt,
+  wheelScroll,
+  SCROLL_WHEEL_LINE_PX,
+  SPATIAL_SCROLLBAR_PX,
+  SPATIAL_SCROLL_SLOP,
+} from "../src/spatial/scroll-state.ts";
+import { layoutList, listLength, listRowAt, listRowPlace, listRows, listStep, uniformList, SPATIAL_LIST_OVERSCAN } from "../src/spatial/list-state.ts";
+import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
+import { layerMarkOf, layersFirst } from "../src/spatial/layer-order.ts";
+import { resolveSpatialShade } from "../src/spatial/material.ts";
+import { SPATIAL_DEFAULT_PALETTE, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const css = source("../src/styles/components.css");
+const palette = SPATIAL_DEFAULT_PALETTE;
+
+/** The body of the rule whose selector starts a line of the stylesheet, exactly as written. */
+function rule(text, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const at = text.search(new RegExp(`\\n\\s+${escaped} \\{`));
+  assert.ok(at >= 0, `${selector} { is not a rule of the stylesheet`);
+  return text.slice(text.indexOf("{", at) + 1, text.indexOf("}", at));
+}
+
+/** What a rule declares, checked one declaration at a time. */
+function declares(text, selector, ...declarations) {
+  const body = rule(text, selector);
+  for (const declaration of declarations) assert.ok(body.includes(declaration), `${selector} no longer says "${declaration}". It says:${body}`);
+}
+
+/* ------------------------------------------------------------------ how far the content moves */
+
+test("how far a window can scroll is the part of the content that does not fit, and the scroll never leaves that", () => {
+  assert.equal(scrollRange(136, 403), 267);
+  assert.equal(scrollRange(136, 136), 0, "content that fits does not move");
+  assert.equal(scrollRange(136, 100), 0);
+  assert.equal(clampScroll(-5, 136, 403), 0);
+  assert.equal(clampScroll(120, 136, 403), 120);
+  assert.equal(clampScroll(300, 136, 403), 267);
+  assert.equal(clampScroll(10, 136, 100), 0, "nothing to show less than the window: no scroll at all");
+});
+
+test("a wheel adds its delta in design px, a line of it by the kit's own line, and stops at the end", () => {
+  // Pixels (deltaMode 0): the delta as it is.
+  assert.equal(wheelScroll(0, 100, 0, 136, 403), 100);
+  assert.equal(wheelScroll(100, -40, 0, 136, 403), 60);
+  // Lines (deltaMode 1): the 16px the kit's skill tree reads a line by.
+  assert.equal(wheelScroll(200, 3, 1, 136, 403), 200 + 3 * SCROLL_WHEEL_LINE_PX);
+  assert.equal(wheelScroll(48, -3, 1, 136, 403), 0);
+  // At an end there is nothing more to take: the wheel is the page's again.
+  assert.equal(wheelScroll(250, 100, 0, 136, 403), 267);
+  assert.equal(wheelScroll(267, 100, 0, 136, 403), 267);
+  assert.equal(wheelScroll(0, 100, 0, 136, 100), 0, "content that fits takes nothing of a wheel");
+});
+
+test("a press on the window is a press until the pointer has moved along the axis, and then it is a drag that moves the content with it", () => {
+  const drag = beginScrollDrag(1, 40, 100, 30);
+  assert.deepEqual(drag, { pointerId: 1, from: 40, origin: 100, originAcross: 30, phase: "press" });
+  const slop = 8;
+  // Under the slop nothing happens: it is still a press on what it went down on.
+  assert.deepEqual(dragScroll(drag, 95, 30, 136, 403, slop), { drag, scroll: 40, began: false });
+  assert.deepEqual(dragScroll(drag, 107, 30, 136, 403, slop), { drag, scroll: 40, began: false });
+  // Further across the axis than along it, it is doing something else (a slider's thumb, a row dragged sideways): let go.
+  assert.deepEqual(dragScroll(drag, 102, 45, 136, 403, slop), { drag, scroll: 40, began: false }, "a pointer that has not gone the slop along the axis is a press still, wherever it went across");
+  const held = dragScroll(drag, 109, 45, 136, 403, slop);
+  assert.deepEqual([held.drag.phase, held.scroll, held.began], ["held", 40, false]);
+  assert.deepEqual(dragScroll(held.drag, 50, 30, 136, 403, slop), { drag: held.drag, scroll: 40, began: false }, "what was let go stays let go");
+  // Along the axis, past the slop: the drag begins, and the content moves with the pointer as a finger moves it.
+  const began = dragScroll(drag, 80, 30, 136, 403, slop);
+  assert.deepEqual([began.drag.phase, began.scroll, began.began], ["drag", 60, true]);
+  assert.deepEqual(dragScroll(began.drag, 70, 30, 136, 403, slop), { drag: began.drag, scroll: 70, began: false });
+  assert.equal(dragScroll(began.drag, 140, 30, 136, 403, slop).scroll, 0, "the content does not go past its start");
+  assert.equal(dragScroll(began.drag, -500, 30, 136, 403, slop).scroll, 267, "nor past its end");
+});
+
+/* ------------------------------------------------------------------ the scrollbar */
+
+test("the thumb of a scrollbar is as long a share of its track as the window is of the content, and never shorter than the least", () => {
+  assert.equal(scrollbarOf(136, 136, 126, 10), null, "nothing to scroll: no thumb");
+  assert.equal(scrollbarOf(136, 100, 126, 10), null);
+  assert.equal(scrollbarOf(136, 200, 0, 10), null, "no track: no thumb");
+  // 136 of 403 on a 126px track.
+  assert.deepEqual(scrollbarOf(136, 403, 126, 10), { length: (136 / 403) * 126, travel: 126 - (136 / 403) * 126 });
+  // A very long content on a short track: the thumb is the least there is, so that it can be taken.
+  assert.deepEqual(scrollbarOf(224, 480000, 208, 10), { length: 10, travel: 198 });
+  // A content hardly longer than the window: the thumb is nearly the whole track.
+  assert.deepEqual(scrollbarOf(100, 110, 100, 10), { length: (100 / 110) * 100, travel: 100 - (100 / 110) * 100 });
+  // A least as long as the track makes it the whole track.
+  assert.deepEqual(scrollbarOf(100, 110, 100, 100), { length: 100, travel: 0 });
+});
+
+test("where the thumb stands is where the content is, and the scroll that puts it under a point is the same journey back", () => {
+  const bar = scrollbarOf(136, 403, 126, 10);
+  assert.equal(thumbAt(0, 136, 403, bar), 0);
+  assert.equal(thumbAt(267, 136, 403, bar), bar.travel);
+  assert.ok(Math.abs(thumbAt(133.5, 136, 403, bar) - bar.travel / 2) < 1e-9, "halfway through the content: halfway along the track");
+  assert.equal(thumbAt(500, 136, 403, bar), bar.travel, "a scroll past the end reads as the end");
+  for (const scroll of [0, 40, 133.5, 200, 267]) {
+    assert.ok(Math.abs(scrollAtThumb(thumbAt(scroll, 136, 403, bar), 136, 403, bar) - scroll) < 1e-9);
+  }
+  assert.equal(scrollAtThumb(500, 136, 403, bar), 267);
+  // A thumb as long as the whole track has nowhere to travel: the content fits.
+  assert.equal(scrollAtThumb(30, 100, 110, scrollbarOf(100, 110, 100, 100)), 0);
+});
+
+test("what it takes to show a piece of the content: the least scroll at which the window has all of it", () => {
+  // Already shown: nothing moves.
+  assert.equal(scrollToShow(0, 136, 400, 20, 60), 0);
+  assert.equal(scrollToShow(100, 136, 400, 110, 230), 100);
+  // Above what the window shows: it comes up to the piece.
+  assert.equal(scrollToShow(100, 136, 400, 20, 60), 20);
+  // Below it: the window goes on to the end of the piece.
+  assert.equal(scrollToShow(0, 136, 400, 110, 236), 100);
+  assert.equal(scrollToShow(0, 136, 400, 100, 236), 100);
+  // A piece as long as the window, or longer, is shown from its start.
+  assert.equal(scrollToShow(0, 136, 400, 60, 260), 60);
+  assert.equal(scrollToShow(0, 136, 400, 110, 260), 110);
+  // Never past what the content allows.
+  assert.equal(scrollToShow(0, 136, 140, 10, 140), 4);
+});
+
+/* ------------------------------------------------------------------ the list */
+
+test("a list of rows all as long is laid out without a place of its own for each", () => {
+  const list = uniformList(10, 40);
+  assert.deepEqual([list.count, list.size, list.starts], [10, 40, null]);
+  assert.equal(listLength(list), 400);
+  assert.deepEqual(listRowPlace(list, 3), { start: 120, size: 40 });
+  assert.deepEqual(listRowPlace(list, 9), { start: 360, size: 40 });
+  assert.equal(listLength(uniformList(0, 40)), 0);
+  assert.equal(listLength(uniformList(-3, 40)), 0);
+});
+
+test("rows of their own length are laid out from where each one starts", () => {
+  const list = layoutList(4, (index) => [40, 60, 20, 40][index]);
+  assert.deepEqual([...list.starts], [0, 40, 100, 120, 160]);
+  assert.equal(listLength(list), 160);
+  assert.deepEqual(listRowPlace(list, 2), { start: 100, size: 20 });
+  assert.equal(listRowAt(list, 159), 3);
+  // Rows that turn out all as long are laid out as a uniform list.
+  assert.deepEqual([layoutList(3, () => 48).size, layoutList(3, () => 48).starts], [48, null]);
+  // A row with no length to it, or not a number, takes none.
+  assert.equal(listLength(layoutList(3, (index) => [10, NaN, -5][index])), 10);
+  assert.deepEqual(listLength(uniformList(5, NaN)), 0);
+});
+
+test("the row at a point of the content is the one that starts at or before it", () => {
+  const same = uniformList(10, 40);
+  assert.deepEqual([0, 39, 40, 79, 399, 400, 1000, -5].map((offset) => listRowAt(same, offset)), [0, 0, 1, 1, 9, 9, 9, 0]);
+  const own = layoutList(4, (index) => [40, 60, 20, 40][index]);
+  assert.deepEqual([0, 39, 40, 99, 100, 119, 120, 159, 1000].map((offset) => listRowAt(own, offset)), [0, 0, 1, 1, 2, 2, 3, 3, 3]);
+  assert.equal(listRowAt(uniformList(0, 40), 10), 0);
+});
+
+test("the rows a window shows are the ones in what it shows, with some to spare at each end, and the one the keyboard is going to", () => {
+  const list = uniformList(10, 40);
+  // From the start, a window that shows 136px shows rows 0 to 3.
+  assert.deepEqual(listRows(list, 0, 136, 0), { first: 0, last: 4 });
+  assert.deepEqual(listRows(list, 0, 136, 3), { first: 0, last: 7 });
+  assert.deepEqual(listRows(list, 0, 136, SPATIAL_LIST_OVERSCAN), { first: 0, last: 4 + SPATIAL_LIST_OVERSCAN });
+  // From 200 on: rows 5 to 8, since row 9 starts at 360.
+  assert.deepEqual(listRows(list, 200, 136, 0), { first: 5, last: 9 });
+  assert.deepEqual(listRows(list, 200, 136, 3), { first: 2, last: 10 });
+  // At the end: no row past the last.
+  assert.deepEqual(listRows(list, 267, 136, 3), { first: 3, last: 10 });
+  // A scroll at exactly a row's start shows that row.
+  assert.deepEqual(listRows(list, 80, 80, 0), { first: 2, last: 4 });
+  // A row the keyboard is going to is there whatever the window shows.
+  assert.deepEqual(listRows(list, 200, 136, 3, 0), { first: 0, last: 10 });
+  assert.deepEqual(listRows(list, 200, 136, 0, 9), { first: 5, last: 10 });
+  assert.deepEqual(listRows(list, 200, 136, 0, 6), { first: 5, last: 9 }, "a row the window shows already changes nothing");
+  // A window that shows nothing shows no row, but for the one it has to keep.
+  assert.deepEqual(listRows(list, 0, 0, 3), { first: 0, last: 0 });
+  assert.deepEqual(listRows(list, 0, 0, 3, 4), { first: 4, last: 5 });
+  assert.deepEqual(listRows(list, 0, 136, 3, 40), { first: 0, last: 7 }, "a row the list does not have is not kept");
+  assert.deepEqual(listRows(uniformList(0, 40), 0, 136, 3, 0), { first: 0, last: 0 });
+});
+
+test("the keyboard steps through the rows: around the ends when it may, over the rows that cannot take the focus", () => {
+  assert.deepEqual(
+    [
+      listStep(10, 3, 1, false),
+      listStep(10, 3, -1, false),
+      listStep(10, 0, -1, false),
+      listStep(10, 9, 1, false),
+      listStep(10, 9, 1, true),
+      listStep(10, 0, -1, true),
+      listStep(10, 3, "first", false),
+      listStep(10, 3, "last", false),
+    ],
+    [4, 2, 0, 9, 0, 9, 0, 9],
+  );
+  // A row that cannot take the focus is passed over.
+  const blocked = (row) => row === 9 || row === 4;
+  assert.equal(listStep(10, 8, 1, false, blocked), 8, "nothing to go on to before the end: it stays");
+  assert.equal(listStep(10, 8, 1, true, blocked), 0, "around the end there is");
+  assert.equal(listStep(10, 3, 1, false, blocked), 5);
+  assert.equal(listStep(10, 3, "last", false, blocked), 8);
+  assert.equal(listStep(10, 3, "first", false, (row) => row !== 2), 2);
+  assert.equal(listStep(3, 1, 1, true, () => true), 1, "when no other row can take it, it stays where it is");
+  assert.equal(listStep(0, 5, 1, true), 0);
+});
+
+/* ------------------------------------------------------------------ the 2D rules */
+
+test("the kinds of layer whose rule scrolls its content do scroll in 3D, in the room their rule pads around it", () => {
+  // --cz-space-1 .. --cz-space-6
+  assert.deepEqual([tokens.space["1"], tokens.space["2"], tokens.space["3"], tokens.space["4"], tokens.space["5"], tokens.space["6"]], [4, 8, 12, 16, 20, 24]);
+  const pad = (top, right = top, bottom = top, left = right) => ({ top, right, bottom, left });
+
+  // .cz-menu: padding var(--cz-space-1), overflow-y auto
+  declares(css, ".cz-menu", "overflow-y: auto;", "padding: var(--cz-space-1);");
+  assert.deepEqual([LAYER_RULE.menu.scrolls, LAYER_RULE.menu.padding], [true, pad(4)]);
+  // .cz-dialog, .cz-sheet: padding var(--cz-space-6) var(--cz-space-5) var(--cz-space-5), overflow-y auto
+  declares(css, ".cz-dialog", "overflow-y: auto;", "padding: var(--cz-space-6) var(--cz-space-5) var(--cz-space-5);");
+  declares(css, ".cz-sheet", "overflow-y: auto;", "padding: var(--cz-space-6) var(--cz-space-5) var(--cz-space-5);");
+  assert.deepEqual([LAYER_RULE.dialog.scrolls, LAYER_RULE.dialog.padding], [true, pad(24, 20, 20, 20)]);
+  assert.deepEqual([LAYER_RULE.sheet.scrolls, LAYER_RULE.sheet.padding], [true, pad(24, 20, 20, 20)]);
+  // .cz-popover, .cz-tooltip and .cz-toast show all of what they hold: their rule does not scroll.
+  declares(css, ".cz-popover", "padding: var(--cz-space-4);");
+  declares(css, ".cz-tooltip", "padding: var(--cz-space-2) var(--cz-space-3);");
+  declares(css, ".cz-toast", "padding: var(--cz-space-3) var(--cz-space-4);");
+  for (const kind of [".cz-popover", ".cz-tooltip", ".cz-toast"]) assert.ok(!rule(css, kind).includes("overflow"), `${kind} does not scroll in 2D`);
+  assert.deepEqual([LAYER_RULE.popover.scrolls, LAYER_RULE.popover.padding], [false, pad(16)]);
+  assert.deepEqual([LAYER_RULE.tooltip.scrolls, LAYER_RULE.tooltip.padding], [false, pad(8, 12, 8, 12)]);
+  assert.deepEqual([LAYER_RULE.toast.scrolls, LAYER_RULE.toast.padding], [false, pad(12, 16, 12, 16)]);
+});
+
+test("the scrollbar is the kit's slider track stood on end, its thumb a run of the range, and a wheel's line is the kit's own", () => {
+  declares(css, ".cz-slider__track", "height: 16px;", "border: var(--cz-border-thick) solid var(--cz-outline);", "border-radius: var(--cz-radius-full);", "background: var(--cz-surface-sunken);");
+  assert.equal(SPATIAL_SCROLLBAR_PX, 16);
+  // .cz-slider__range: linear-gradient(180deg, rgb(255 255 255 / 0.5) 0 25%, transparent 55%, rgb(0 0 0 / 0.15) 100%), var(--cz-reward)
+  declares(css, ".cz-slider__range", "background: linear-gradient(180deg, rgb(255 255 255 / 0.5) 0 25%, transparent 55%, rgb(0 0 0 / 0.15) 100%), var(--cz-reward);");
+  const range = resolveSpatialShade(palette, "range");
+  assert.equal(range.angle, 180);
+  assert.deepEqual(
+    range.stops.map((stop) => stop.at),
+    [0, 0.25, 0.55, 1],
+  );
+  // A wheel that counts in lines is read by the 16px of a line the kit's own skill tree reads it by.
+  assert.ok(source("../src/components/ui/skill-tree.tsx").includes("e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY"));
+  assert.equal(SCROLL_WHEEL_LINE_PX, 16);
+});
+
+test("a window can hide its scrollbar, as the rule of a tab list does, and a drag waits for a space of the kit", () => {
+  declares(css, ".cz-tabs__list", "overflow-x: auto;", "scrollbar-width: none;");
+  const scroller = source("../src/spatial/scroller.tsx");
+  assert.ok(scroller.includes('scrollbar?: "auto" | "none"'), "a window draws its scrollbar by default and can be told never to");
+  assert.equal(SPATIAL_SCROLL_SLOP, "2");
+  assert.equal(tokens.space[SPATIAL_SCROLL_SLOP], 8);
+});
+
+test("what a window cuts out of its window is out of the reach of the pointer too, by the order of the layers", () => {
+  // The scroller cuts a raycast by the same planes that keep a row from being drawn.
+  const scroller = source("../src/spatial/scroller.tsx");
+  assert.ok(scroller.includes("planes[p].distanceToPoint(hits[i].point) < -INSIDE"));
+  assert.ok(scroller.includes("material.clipShadows = true"), "what is cut out of the window casts no shadow either");
+  // And the layers still decide what the pointer reaches first.
+  const node = (name, parent, mark = null) => ({ name, parent, userData: mark ? { spatialLayer: mark } : {} });
+  const layer = { order: 200, solid: true };
+  const scene = { order: 100, solid: false };
+  const board = node("menu", null, layer);
+  const row = node("row", node("list", board));
+  const behind = node("button-behind", null, scene);
+  assert.deepEqual([layerMarkOf(row), layerMarkOf(behind)], [layer, scene]);
+  assert.deepEqual(layersFirst([{ object: behind }, { object: row }]).map((hit) => hit.object.name), ["row"], "what a layer holds out of reach is dropped");
+});

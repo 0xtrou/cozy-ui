@@ -117,6 +117,19 @@ export function useSpatialFrame(): SpatialSurfaceFrame | null {
 }
 
 /**
+ * Where a control stands when it is given as a box of the frame around it (`useSpatialFrame`): as big as its
+ * box, at the centre of it, the way a control is sized and placed on a 2D board, in design px. Without a box it
+ * stands at `position`, in metres, and is as big as its own size says (`size` is then null). `unit` is metres
+ * per design px when there is no frame to say it.
+ */
+export function useSpatialPlacement(box: SpatialBox | undefined, lift: number, position: [number, number, number], unit: number) {
+  const frame = useSpatialFrame();
+  if (!box) return { at: position, size: null as [number, number] | null };
+  const k = frame?.px ?? unit;
+  return { at: frame?.place(box, lift) ?? [0, 0, unit * lift], size: [box.width * k, box.height * k] as [number, number] };
+}
+
+/**
  * The same face seen from `origin`, a point `frame.place` returned: boxes keep their coordinates and land
  * relative to that point. For content a group carries at kit sizes and scales about the origin to fit.
  */
@@ -179,6 +192,11 @@ const FINISH_RADIUS: Record<SpatialSurfaceFinish, { plastic: "sm" | "md" | "lg" 
   jewel: { plastic: "md", glass: "full" },
   none: { plastic: "md", glass: "full" },
 };
+
+/** How wide the border of a face is drawn, in design px: none under Liquid Glass (glass.css: border-width 0), else the token its finish takes. */
+export function spatialBorderPx(finish: SpatialSurfaceFinish, glass: boolean, tokens: SpatialTokens): number {
+  return glass ? 0 : tokens.border[FINISH_BORDER[finish]];
+}
 /** .cz-input background: the well lightens from --cz-surface-sunken to --cz-surface within this depth. */
 const INPUT_WELL_DEPTH = 14;
 /** Dash and gap of a disabled block's dashed border, as multiples of the border width. */
@@ -300,7 +318,8 @@ function paintPlasticFace(
     // .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18) over the tag's own gradient.
     if (anatomy.shade) paintShade(ctx, anatomy.shade, box);
     paintInsetShadows(ctx, [{ x: 0, y: 2, blur: 0, color: "#ffffff", alpha: TAG_LIGHT }], box, k);
-  } else {
+  } else if (finish === "card") {
+    // .cz-card: its surface gradient. A plain face is its colour alone, with what shade was given for it.
     const gradient = canvasGradient(
       ctx,
       [

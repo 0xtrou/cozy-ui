@@ -53,26 +53,31 @@ export type SpatialLayerRule = {
   role: SpatialLayerRole | null;
   /** Whether the 2D overlay is modal. */
   modal: boolean;
-  /** Whether the 2D overlay closes when something outside it is pressed. */
+  /** Whether the 2D overlay closes when something outside is pressed. */
   dismissible: boolean;
+  /** The padding of the 2D rule, in design px: the room its content is kept in, inside the border. */
+  padding: LayerMargin;
+  /** Whether the 2D rule scrolls its content (overflow-y: auto) instead of showing it cut. */
+  scrolls: boolean;
 };
 
 const EDGE: LayerMargin = { top: 8, right: 8, bottom: 8, left: 8 };
+const PADDED: LayerMargin = { top: 24, right: 20, bottom: 20, left: 20 };
 
 /** What each kind of layer is and does, from the 2D component and rule it mirrors. */
 export const LAYER_RULE: Record<SpatialLayerKind, SpatialLayerRule> = {
-  // Tooltip: Radix's default side "top", TooltipContent's sideOffset 6 and Arrow of 14 by 7; .cz-tooltip: max-width 260px
-  tooltip: { view: false, side: "top", align: "center", offset: 6, width: 260, margin: EDGE, stretch: false, arrow: [14, 7], role: "tooltip", modal: false, dismissible: false },
-  // Popover: Radix's default side "bottom", PopoverContent's align "center", sideOffset 8 and Arrow of 16 by 8; .cz-popover: width 300px
-  popover: { view: false, side: "bottom", align: "center", offset: 8, width: 300, margin: EDGE, stretch: false, arrow: [16, 8], role: "dialog", modal: false, dismissible: true },
-  // Dropdown menu: Radix's defaults, side "bottom" and align "start"; .cz-menu: min-width 200px. Its content draws no arrow.
-  menu: { view: false, side: "bottom", align: "start", offset: 0, width: 200, margin: EDGE, stretch: false, arrow: null, role: "menu", modal: false, dismissible: true },
-  // Dialog: fixed, centred; .cz-dialog: width calc(100% - 32px), max-width 440px, max-height calc(100dvh - 48px)
-  dialog: { view: true, side: "center", align: "center", offset: 0, width: 440, margin: { top: 24, right: 16, bottom: 24, left: 16 }, stretch: false, arrow: null, role: "dialog", modal: true, dismissible: true },
-  // Sheet: .cz-sheet--right: top 8px, right 8px, bottom 8px, width min(400px, calc(100vw - 16px)); the other edges the same
-  sheet: { view: true, side: "right", align: "center", offset: 0, width: 400, margin: EDGE, stretch: true, arrow: null, role: "dialog", modal: true, dismissible: true },
-  // Toast: .cz-toast: width min(360px, calc(100vw - 32px)); sonner stands it at the bottom, toward the right
-  toast: { view: true, side: "bottom", align: "end", offset: 0, width: 360, margin: { top: 16, right: 16, bottom: 16, left: 16 }, stretch: false, arrow: null, role: null, modal: false, dismissible: false },
+  // Tooltip: Radix's default side "top", TooltipContent's sideOffset 6 and Arrow of 14 by 7; .cz-tooltip: max-width 260px, padding var(--cz-space-2) var(--cz-space-3)
+  tooltip: { view: false, side: "top", align: "center", offset: 6, width: 260, margin: EDGE, stretch: false, arrow: [14, 7], role: "tooltip", modal: false, dismissible: false, padding: { top: 8, right: 12, bottom: 8, left: 12 }, scrolls: false },
+  // Popover: Radix's default side "bottom", PopoverContent's align "center", sideOffset 8 and Arrow of 16 by 8; .cz-popover: width 300px, padding var(--cz-space-4)
+  popover: { view: false, side: "bottom", align: "center", offset: 8, width: 300, margin: EDGE, stretch: false, arrow: [16, 8], role: "dialog", modal: false, dismissible: true, padding: { top: 16, right: 16, bottom: 16, left: 16 }, scrolls: false },
+  // Dropdown menu: Radix's defaults, side "bottom" and align "start"; .cz-menu: min-width 200px, padding var(--cz-space-1), overflow-y auto
+  menu: { view: false, side: "bottom", align: "start", offset: 0, width: 200, margin: EDGE, stretch: false, arrow: null, role: "menu", modal: false, dismissible: true, padding: { top: 4, right: 4, bottom: 4, left: 4 }, scrolls: true },
+  // Dialog: fixed, centred; .cz-dialog: width calc(100% - 32px), max-width 440px, max-height calc(100dvh - 48px), padding var(--cz-space-6) var(--cz-space-5) var(--cz-space-5), overflow-y auto
+  dialog: { view: true, side: "center", align: "center", offset: 0, width: 440, margin: { top: 24, right: 16, bottom: 24, left: 16 }, stretch: false, arrow: null, role: "dialog", modal: true, dismissible: true, padding: PADDED, scrolls: true },
+  // Sheet: .cz-sheet--right: top 8px, right 8px, bottom 8px, width min(400px, calc(100vw - 16px)); the other edges the same; .cz-sheet: padding var(--cz-space-6) var(--cz-space-5) var(--cz-space-5), overflow-y auto
+  sheet: { view: true, side: "right", align: "center", offset: 0, width: 400, margin: EDGE, stretch: true, arrow: null, role: "dialog", modal: true, dismissible: true, padding: PADDED, scrolls: true },
+  // Toast: .cz-toast: width min(360px, calc(100vw - 32px)), padding var(--cz-space-3) var(--cz-space-4); sonner stands it at the bottom, toward the right
+  toast: { view: true, side: "bottom", align: "end", offset: 0, width: 360, margin: { top: 16, right: 16, bottom: 16, left: 16 }, stretch: false, arrow: null, role: null, modal: false, dismissible: false, padding: { top: 12, right: 16, bottom: 12, left: 16 }, scrolls: false },
 };
 
 /** The edge a layer scales and turns from, as CSS transform-origin does: the side that faces its anchor. x runs from the left edge, y from the bottom. */

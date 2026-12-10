@@ -1435,6 +1435,31 @@
           "path": "src/spatial/layer-order.ts",
           "type": "registry:file",
           "target": "spatial/layer-order.ts"
+        },
+        {
+          "path": "src/spatial/list-context.ts",
+          "type": "registry:file",
+          "target": "spatial/list-context.ts"
+        },
+        {
+          "path": "src/spatial/list-state.ts",
+          "type": "registry:file",
+          "target": "spatial/list-state.ts"
+        },
+        {
+          "path": "src/spatial/list.tsx",
+          "type": "registry:file",
+          "target": "spatial/list.tsx"
+        },
+        {
+          "path": "src/spatial/scroll-state.ts",
+          "type": "registry:file",
+          "target": "spatial/scroll-state.ts"
+        },
+        {
+          "path": "src/spatial/scroller.tsx",
+          "type": "registry:file",
+          "target": "spatial/scroller.tsx"
         }
       ]
     },

@@ -6,7 +6,7 @@ import { useSpatialControl } from "../input";
 import { useCozySpatialTheme } from "../theme";
 import { fitText, type LayoutBox } from "../layout";
 import { makeSpinnerTexture } from "../paint";
-import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialUnlitMaterial } from "../materials";
 
@@ -21,6 +21,14 @@ export type SpatialButtonProps = {
   variant?: SpatialButtonVariant;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /**
+   * Where the button stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in
+   * design px, and how big it is there: the way a button is sized and placed on a board, as it is in 2D.
+   * `width`, `height` and `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the button stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
@@ -124,6 +132,8 @@ function SpatialButton({
   label,
   variant = "reward",
   material,
+  box,
+  lift = 0,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
@@ -138,6 +148,10 @@ function SpatialButton({
   const controlId = id ?? `spatial-btn-${React.useId()}`;
   const { tokens, px } = useCozySpatialTheme(material);
   const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
+  // On a board the button is as big and as far along as its box says, in design px of the board.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const at = placed.at;
+  const size: [number, number] = placed.size ?? [width, height];
 
   const surfaceState: SpatialSurfaceState = disabled
     ? "disabled"
@@ -155,7 +169,7 @@ function SpatialButton({
   return (
     <SpatialSurface
       ref={ref}
-      size={[width, height]}
+      size={size}
       tone={TONE[variant]}
       state={surfaceState}
       material={material}
@@ -165,7 +179,7 @@ function SpatialButton({
       depth={surfaceState === "pressed" ? pressedDepth : undefined}
       handlers={pointerHandlers}
       hitPadding={tokens.space["2"]}
-      position={position}
+      position={at}
       rotation={rotation}
       scale={scale}
       name={controlId}

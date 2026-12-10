@@ -64,6 +64,7 @@ export type {
   SpatialControlRole,
   SpatialGroupRole,
   SpatialLayerRole,
+  SpatialListEntry,
 } from "./input";
 
 export {
@@ -97,6 +98,33 @@ export type {
 
 export { layerMarkOf, layersFirst } from "./layer-order";
 export type { LayerMark, LayeredNode } from "./layer-order";
+
+export {
+  beginScrollDrag,
+  clampScroll,
+  dragScroll,
+  scrollbarOf,
+  scrollAtThumb,
+  scrollRange,
+  scrollToShow,
+  thumbAt,
+  wheelScroll,
+  SCROLL_WHEEL_LINE_PX,
+  SPATIAL_SCROLLBAR_PX,
+  SPATIAL_SCROLL_SLOP,
+} from "./scroll-state";
+export type { SpatialScrollAxis, SpatialScrollDrag, SpatialScrollDragResult, SpatialScrollbar } from "./scroll-state";
+
+export { SpatialScroller, SpatialViewportContext } from "./scroller";
+export type { SpatialScrollerProps, SpatialViewport } from "./scroller";
+
+// The list that mounts only the rows its window shows: every list of the kit in 3D is one.
+export { SpatialList } from "./list";
+export type { SpatialListProps } from "./list";
+export { SpatialListRowContext } from "./list-context";
+export type { SpatialListRow } from "./list-context";
+export { layoutList, listLength, listRowAt, listRowPlace, listRows, listStep, uniformList, SPATIAL_LIST_OVERSCAN } from "./list-state";
+export type { SpatialListLayout, SpatialListRows, SpatialListStep } from "./list-state";
 
 export {
   resolveSpatialLayerMotion,
