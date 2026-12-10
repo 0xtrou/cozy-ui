@@ -95,6 +95,140 @@ export function layoutColumn(frame: { width: number; height: number }, items: La
   return layoutLine("column", frame, items, options);
 }
 
+/** One column of a grid, as grid-template-columns writes it: so many px, or at least `min` and sharing what is left in `fr` parts ("minmax(118px, 1fr)"). */
+export type GridTrack = number | { min: number; fr: number };
+
+/** One thing a grid places. */
+export type GridItem = {
+  /** The column it goes to, from 0, in the row the items before it left off (.cz-alert__description: grid-column: 2). */
+  column?: number;
+  /** How many columns it takes; one unless said (.cz-inventory__empty: grid-column: 1 / -1). */
+  span?: number;
+  /** Its own size, for when it is not stretched to its cell. */
+  width?: number;
+  height?: number;
+};
+
+export type GridOptions = {
+  /** Space between neighbours; a number sets both ways. */
+  gap?: number | { x?: number; y?: number };
+  /** How tall every row is. Left out, a row is as tall as the tallest item it holds says it is. */
+  rowHeight?: number;
+  /** Where an item that keeps its own size sits in its cell, both ways (place-items). Stretched to it by default. */
+  place?: LayoutAlign | "stretch";
+};
+
+export type GridLayout = {
+  /** Each item's cell, or the item itself inside it, from the top-left corner of the frame, y down like a canvas. */
+  cells: LayoutBox[];
+  /** The columns as they came out, in px. */
+  tracks: number[];
+  rows: number;
+  /** How wide and tall the grid is: the frame's width, and its rows stacked, for a board that grows with its content. */
+  width: number;
+  height: number;
+};
+
+/** How many columns of `min` px, `gap` apart, fit in `width`: repeat(auto-fill, minmax(min, 1fr)), and never none. */
+export function autoFill(width: number, min: number, gap = 0): number {
+  return Math.max(1, Math.floor((width + gap) / (min + gap)));
+}
+
+/**
+ * Places `items` in the grid `tracks` describe across `frame`. As CSS does, an item goes to the first free
+ * place from where the last one ended, a row at a time, and one that names a column goes to that column in the
+ * row it has reached (the next row if the place is taken). A track in px is that wide; the others share what is
+ * left after the tracks in px and the gaps, in proportion to their `fr`: as CSS finds the size of one `fr`, the
+ * share each could live with is never below its own `min`, and a track that needs more takes it (the grid then
+ * stands past its frame, as a 2D grid does rather than shrink anything).
+ */
+export function layoutGrid(frame: { width: number }, tracks: readonly GridTrack[], items: readonly GridItem[], { gap = 0, rowHeight, place = "stretch" }: GridOptions = {}): GridLayout {
+  const count = tracks.length;
+  const gapX = typeof gap === "number" ? gap : (gap.x ?? 0);
+  const gapY = typeof gap === "number" ? gap : (gap.y ?? 0);
+  const columns = Math.max(1, count);
+  const fixed = tracks.reduce<number>((sum, track) => sum + (typeof track === "number" ? track : 0), 0);
+  const share = tracks.reduce<number>((sum, track) => sum + (typeof track === "number" ? 0 : track.fr), 0);
+  // The size of one fr: what is left split by the fr there are, and never less than what a track needs for its min.
+  const spare = Math.max(0, frame.width - fixed - gapX * (columns - 1));
+  const fr = tracks.reduce<number>((least, track) => (typeof track === "number" ? least : Math.max(least, track.min / track.fr)), share ? spare / share : 0);
+  const widths: number[] = tracks.map((track) => (typeof track === "number" ? track : fr * track.fr));
+
+  const taken = new Set<string>();
+  const free = (row: number, column: number, span: number) => {
+    for (let at = column; at < column + span; at++) if (taken.has(`${row},${at}`)) return false;
+    return true;
+  };
+  const places: { row: number; column: number; span: number }[] = [];
+  let cursor = 0;
+  for (const item of items) {
+    const span = clamp(Math.round(item.span ?? 1), 1, columns);
+    if (item.column !== undefined) {
+      // To its column, in the row the grid has reached, or the next one that has the place.
+      let row = Math.floor(cursor / columns);
+      while (!free(row, item.column, span)) row++;
+      places.push({ row, column: item.column, span });
+      for (let at = item.column; at < item.column + span; at++) taken.add(`${row},${at}`);
+      continue;
+    }
+    // The first run of free cells from the cursor that fits inside one row.
+    let at = cursor;
+    while (true) {
+      const row = Math.floor(at / columns);
+      const column = at % columns;
+      if (column + span > columns) at = row * columns + columns;
+      else if (!free(row, column, span)) at++;
+      else {
+        places.push({ row, column, span });
+        for (let step = 0; step < span; step++) taken.add(`${row},${column + step}`);
+        cursor = at + span;
+        break;
+      }
+    }
+  }
+
+  const rows = places.reduce((most, at) => Math.max(most, at.row + 1), 0);
+  const heights = Array.from({ length: rows }, (_, row) =>
+    rowHeight ?? places.reduce((tall, at, i) => (at.row === row ? Math.max(tall, items[i].height ?? 0) : tall), 0),
+  );
+  const lefts = widths.map((_, column) => widths.slice(0, column).reduce((sum, width) => sum + width, 0) + gapX * column);
+  const tops = heights.map((_, row) => heights.slice(0, row).reduce((sum, height) => sum + height, 0) + gapY * row);
+  const put = (cell: LayoutBox, item: GridItem): LayoutBox => {
+    if (place === "stretch" || item.width === undefined || item.height === undefined) return cell;
+    const lead = place === "center" ? 0.5 : place === "end" ? 1 : 0;
+    return {
+      x: cell.x + (cell.width - item.width) * lead,
+      y: cell.y + (cell.height - item.height) * lead,
+      width: item.width,
+      height: item.height,
+    };
+  };
+  return {
+    cells: places.map((at, i) => put({ x: lefts[at.column], y: tops[at.row], width: widths.slice(at.column, at.column + at.span).reduce((sum, width) => sum + width, 0) + gapX * (at.span - 1), height: heights[at.row] }, items[i])),
+    tracks: widths,
+    rows,
+    width: widths.reduce((sum, width) => sum + width, 0) + gapX * (columns - 1),
+    height: heights.reduce((sum, height) => sum + height, 0) + gapY * Math.max(0, rows - 1),
+  };
+}
+
+/** How an image is fitted to its box: as CSS object-fit writes it. */
+export type ImageFit = "cover" | "contain" | "fill";
+
+/**
+ * Where an image of `image` px lies in `box` px under object-fit: "cover" fills the box and crops what stands
+ * out of it, "contain" shows all of it with room left over, "fill" stretches it to the box. Centred, as
+ * object-position leaves it. An image with no size of its own yet fills the box without being drawn at all.
+ */
+export function fitImage(image: { width: number; height: number }, box: { width: number; height: number }, fit: ImageFit = "cover"): LayoutBox {
+  if (!(image.width > 0) || !(image.height > 0)) return { x: 0, y: 0, width: box.width, height: box.height };
+  if (fit === "fill") return { x: 0, y: 0, width: box.width, height: box.height };
+  const scale = fit === "cover" ? Math.max(box.width / image.width, box.height / image.height) : Math.min(box.width / image.width, box.height / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  return { x: (box.width - width) / 2, y: (box.height - height) / 2, width, height };
+}
+
 /** Inner box of `box` after `padding`, in the same coordinate space. */
 export function inset(box: LayoutBox, padding: number): LayoutBox {
   return { x: box.x + padding, y: box.y + padding, width: Math.max(0, box.width - padding * 2), height: Math.max(0, box.height - padding * 2) };

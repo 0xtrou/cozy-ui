@@ -107,6 +107,54 @@ export function paintRepeatingGradient(
   return true;
 }
 
+/**
+ * Strokes an arc of `radius` about (`cx`, `cy`), from `fromDeg` round to `toDeg`, clockwise, with 0 at the top:
+ * the ring of a knob (.cz-knob__track, .cz-knob__arc: 7 wide, its ends round), the run of a gauge.
+ */
+export function paintArc(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, fromDeg: number, toDeg: number, width: number, color: string, cap: CanvasLineCap = "round") {
+  if (!(toDeg > fromDeg)) return false;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, ((fromDeg - 90) * Math.PI) / 180, ((toDeg - 90) * Math.PI) / 180, false);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  return true;
+}
+
+/** Strokes the line from one point to another: a tick of a dial (.cz-knob__tick: 2 wide, its ends round), a divider. */
+export function paintSegment(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number, color: string, cap: CanvasLineCap = "round") {
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+/** How a line is stroked: its ends and its corners round unless said otherwise, and solid unless dashed. */
+export type StrokeStyle = { cap?: CanvasLineCap; join?: CanvasLineJoin; dash?: readonly [length: number, gap: number] };
+
+/**
+ * Strokes a path through `points`: the line of a chart, the route on a map. A line of fewer than two points
+ * draws nothing.
+ */
+export function paintPolyline(ctx: CanvasRenderingContext2D, points: readonly { x: number; y: number }[], width: number, color: string, { cap = "round", join = "round", dash }: StrokeStyle = {}) {
+  if (points.length < 2) return false;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.lineJoin = join;
+  ctx.strokeStyle = color;
+  ctx.setLineDash(dash ? [...dash] : []);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  return true;
+}
+
 /** Fills the current path with a --cz-shadow-* style gradient token. */
 export function fillGradientToken(ctx: CanvasRenderingContext2D, token: string | null | undefined, box: { x: number; y: number; w: number; h: number }) {
   const gradient = parseLinearGradient(token);

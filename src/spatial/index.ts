@@ -186,7 +186,15 @@ export type { SpatialFlowProps } from "./flow";
 export { SpatialWindow } from "./window";
 export type { SpatialWindowProps } from "./window";
 export { createFaceGeometry } from "./geometry";
-export { paintRepeatingGradient } from "./paint";
+// An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
+export { SpatialImage, useSpatialImage } from "./image";
+export type { SpatialImageProps } from "./image";
+export { paintArc, paintPolyline, paintRepeatingGradient, paintSegment } from "./paint";
+export type { StrokeStyle } from "./paint";
+// The arithmetic of the kit's rotary knob: where the value puts its arc and its ticks, and how a drag moves it.
+export { KNOB, knobAngle, knobArc, knobDragValue, knobFraction, knobKeyValue, knobPoint, knobSnapped, knobTickAngles, knobTickLit, knobWheelValue } from "./knob-state";
+export { autoFill, fitImage, layoutGrid } from "./layout";
+export type { GridItem, GridOptions, GridLayout, GridTrack, ImageFit } from "./layout";
 
 export {
   SpatialLayer,

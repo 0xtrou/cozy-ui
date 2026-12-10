@@ -1520,6 +1520,16 @@
           "path": "src/spatial/window.tsx",
           "type": "registry:file",
           "target": "spatial/window.tsx"
+        },
+        {
+          "path": "src/spatial/image.tsx",
+          "type": "registry:file",
+          "target": "spatial/image.tsx"
+        },
+        {
+          "path": "src/spatial/knob-state.ts",
+          "type": "registry:file",
+          "target": "spatial/knob-state.ts"
         }
       ]
     },

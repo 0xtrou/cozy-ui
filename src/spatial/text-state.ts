@@ -374,6 +374,16 @@ export function selectionRects(layout: SpatialTextLayout, from: number, to: numb
  * the one line of a field that does not wrap, or down the lines of one that does. The caret is `caret` design px
  * wide, and is kept whole in view.
  */
+/**
+ * What a wheel asks of the text of a field, along the one axis the field scrolls on: down its lines when the
+ * field wraps, and along its line when it does not, which a wheel asks for by turning sideways (deltaX) or by
+ * being held with Shift while it turns (deltaY), as a browser scrolls a strip sideways. A wheel that turns
+ * neither way asks nothing.
+ */
+export function fieldWheel(wrapped: boolean, deltaX: number, deltaY: number, shift: boolean): number {
+  return wrapped ? deltaY : deltaX || (shift ? deltaY : 0);
+}
+
 export function caretScroll(layout: SpatialTextLayout, scroll: number, view: { width: number; height: number }, edge: number, caret: number): number {
   const place = caretPlace(layout, edge);
   if (layout.wrapped) return scrollToShow(scroll, view.height, layout.height, place.y, place.y + layout.lineHeight);

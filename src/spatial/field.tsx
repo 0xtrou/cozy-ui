@@ -10,7 +10,7 @@ import { wheelScroll } from "./scroll-state";
 import { useSpatialValue } from "./state";
 import { facePointOf, SPATIAL_FIELD_FOCUS_KEEP, SpatialSurface, spatialBorderPx, useSpatialPlacement, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "./surface";
 import { SpatialCast } from "./cast";
-import { caretAnchor, caretEdge, caretTo, lineCaretStep, moveCaret, offsetAtPoint, wordAround, type SpatialCaret, type SpatialCaretStep } from "./text-state";
+import { caretAnchor, caretEdge, caretTo, fieldWheel, lineCaretStep, moveCaret, offsetAtPoint, SPATIAL_CARET_PX, wordAround, type SpatialCaret, type SpatialCaretStep } from "./text-state";
 import { SpatialTextEntry, type SpatialFieldView } from "./text-entry";
 import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
@@ -99,7 +99,7 @@ export function useSpatialField({
   required = false,
   maxLength,
 }: UseSpatialFieldOptions): SpatialFieldState {
-  const { px } = useCozySpatialTheme();
+  const { px, tokens } = useCozySpatialTheme();
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
@@ -266,11 +266,19 @@ export function useSpatialField({
     [voice, holdPress, releasePress, focusMirror, id, multiline, offsetAt, select],
   );
 
-  // The wheel, for a field of several lines whose text is longer than the field: at its end the wheel goes on to what is around.
+  // The wheel, for a field whose text is longer than the field: down its lines when it has several, along its one
+  // line when it has none to spare. At its end the wheel goes on to what is around.
   useSpatialWheel(root, (event) => {
     const seen = view.current;
-    if (!seen || !multiline || live.current.disabled) return false;
-    const next = wheelScroll(seen.scroll, event.deltaY, event.deltaMode, seen.box.height, seen.layout.height);
+    if (!seen || live.current.disabled) return false;
+    const along = fieldWheel(multiline, event.deltaX, event.deltaY, event.shiftKey);
+    const next = wheelScroll(
+      seen.scroll,
+      along,
+      event.deltaMode,
+      multiline ? seen.box.height : seen.box.width,
+      multiline ? seen.layout.height : seen.layout.width + tokens.border[SPATIAL_CARET_PX],
+    );
     if (next === seen.scroll) return false;
     setScrollTo({ at: next });
     return true;

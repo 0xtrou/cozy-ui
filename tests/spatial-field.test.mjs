@@ -10,6 +10,7 @@ import {
   caretIsCollapsed,
   caretPlace,
   caretScroll,
+  fieldWheel,
   caretTo,
   graphemeStarts,
   layoutText,
@@ -401,4 +402,12 @@ test("the caret blinks on its own clock, a tab is as wide as the browser makes o
   assert.match(surface, /SPATIAL_CARET_PX = "thin"/);
   assert.equal(tokens.border.thin, 2);
   assert.match(entry, /tokens\.border\[SPATIAL_CARET_PX\]/);
+});
+
+test("a wheel scrolls a field along the one axis the field has: down the lines of one that wraps, along the line of one that does not", () => {
+  assert.equal(fieldWheel(true, 0, 40, false), 40, "a field that wraps scrolls by how far the wheel turned");
+  assert.equal(fieldWheel(true, 30, 40, true), 40, "and only by that, however the wheel is held");
+  assert.equal(fieldWheel(false, 0, 40, false), 0, "a field of one line ignores a wheel that only turns down");
+  assert.equal(fieldWheel(false, 0, 40, true), 40, "and scrolls by one held with Shift");
+  assert.equal(fieldWheel(false, 30, 40, true), 30, "a wheel that turns sideways scrolls it, before anything else asks to");
 });
