@@ -7,6 +7,7 @@ import {
   adjustColor,
   colorWithAlpha,
   resolveSpatialSurface,
+  mixHexColors,
   spatialPulseScale,
   type CozySpatialColors,
   type CozySpatialMaterial,
@@ -37,6 +38,7 @@ import {
   paintInsetShadows,
   paintJewel,
   paintShade,
+  plasticRecipe,
 } from "./paint";
 import {
   createSpatialGlassMaterial,
@@ -55,13 +57,15 @@ import { useSpatialTween } from "./use-motion";
  * How a face is painted over its colour, each the 2D rule it is named after: "button" the satin dome of .cz-button
  * (and the .cz-input well when the relief is sunken); "card" the surface gradient of .cz-card; "popover" the
  * floating board of .cz-popover and .cz-menu; "dialog" and "sheet" the framed boards of .cz-dialog and .cz-sheet;
- * "tag" the little tag of .cz-tooltip; "toast" .cz-toast: a button's face with its dark foot line; "field" the well
+ * "tag" the little tag of .cz-tooltip; "toast" .cz-toast: the satin dome and the rim with its dark foot line; "field" the well
  * you write in (.cz-input), by its own states: hovered it lightens to --cz-surface-top, and with the focus its rim
- * takes --cz-primary with a hairline of it inside; "plain" nothing but the colour; "well" the inset shadows of a
- * well on a raised block (.cz-toggle[data-state="on"]); "jewel" the radial gradient of a round piece
+ * takes --cz-primary with a hairline of it inside; "plastic" the satin dome and the rim light without the bevel and
+ * without the glint (.cz-toggle, a checked .cz-checkbox); "plain" nothing but the colour; "well" the satin dome in the
+ * shadows of a well, on a raised block (.cz-toggle[data-state="on"]); "jewel" the radial gradient of a round piece
  * (.cz-switch__thumb, .cz-radio__dot); "none" no face at all, for a piece that is only its content.
+ * Every inset shadow begins at the padding edge, inside the border, as a browser draws one.
  */
-export type SpatialSurfaceFinish = "button" | "card" | "popover" | "dialog" | "sheet" | "tag" | "toast" | "field" | "plain" | "well" | "jewel" | "none";
+export type SpatialSurfaceFinish = "button" | "card" | "popover" | "dialog" | "sheet" | "tag" | "toast" | "field" | "plastic" | "plain" | "well" | "jewel" | "none";
 export type SpatialSurfaceRelief = "raised" | "sunken" | "flat";
 export type SpatialFaceShape = "rect" | "circle";
 
@@ -176,6 +180,11 @@ export function offsetFrame(frame: SpatialSurfaceFrame, origin: [number, number,
 const GLINT = { top: 4, left: 10, width: 0.38, maxWidth: 38, height: 4 };
 /** Where --cz-surface sits in the .cz-card background gradient. */
 const CARD_FACE_MID = 0.38;
+/**
+ * .cz-card, inside its border: inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff), inset 0 8px 14px -8px
+ * rgb(255 255 255 / 0.24), inset 0 -6px 0 rgb(0 0 0 / 0.06). A card that is hovered keeps 28% of the soft light.
+ */
+const CARD_EDGE = { top: 3, topMix: 0.88, light: 8, lightBlur: 14, lightAlpha: 0.24, lightAlphaHover: 0.28, foot: 6, footAlpha: 0.06 } as const;
 /** .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18). */
 const TAG_LIGHT = 0.18;
 /** .cz-dialog: the light and the shade inside its top and bottom edges (inset 0 8px 0 4px, inset 0 -8px 0 4px). */
@@ -195,6 +204,8 @@ const FINISH_BORDER: Record<SpatialSurfaceFinish, "thin" | "thick" | "frame"> = 
   toast: "thick",
   // .cz-input: --cz-border-thick, and under Liquid Glass a clear one as wide (glass.css: border-color transparent)
   field: "thick",
+  // .cz-toggle and a checked .cz-checkbox take their piece's own border; a checkbox is --cz-border-thick, a toggle --cz-border-thin, which it gives
+  plastic: "thick",
   plain: "thick",
   well: "thick",
   jewel: "thick",
@@ -218,6 +229,8 @@ const FINISH_RADIUS: Record<SpatialSurfaceFinish, { plastic: "sm" | "md" | "lg" 
   toast: { plastic: "lg", glass: "lg" },
   // .cz-input: --cz-radius-md, under Liquid Glass too
   field: { plastic: "md", glass: "md" },
+  // .cz-toggle: --cz-radius-md, and a capsule under glass; a checkbox gives its own (--cz-radius-sm)
+  plastic: { plastic: "md", glass: "full" },
   plain: { plastic: "md", glass: "full" },
   well: { plastic: "md", glass: "full" },
   jewel: { plastic: "md", glass: "full" },
@@ -257,11 +270,34 @@ function traceFacePath(face: Face, inset = 0) {
   traceFace(face.ctx, face.shape, inset, inset, face.width - 2 * inset, face.height - 2 * inset, Math.max(0, face.radius - inset));
 }
 
-function paintGlint(ctx: CanvasRenderingContext2D, k: number, faceWidth: number, specular: string | undefined) {
-  const w = Math.min(faceWidth * GLINT.width, GLINT.maxWidth * k);
+/** A box in canvas px. */
+type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * The padding box of a face: inside its border, which is `border` design px wide. A browser lays a background
+ * image out on it, and an inset shadow begins at its edge.
+ */
+function paddingBox(face: Face, border: number): Box {
+  const inset = border * face.k;
+  return { x: inset, y: inset, w: face.width - 2 * inset, h: face.height - 2 * inset };
+}
+
+/** Clips to the padding edge of a face and paints there; nothing when the border leaves no room. */
+function insideBorder(face: Face, padding: Box, paint: () => void) {
+  if (padding.w <= 0 || padding.h <= 0) return;
+  face.ctx.save();
+  traceFace(face.ctx, face.shape, padding.x, padding.y, padding.w, padding.h, Math.max(0, face.radius - padding.x));
+  face.ctx.clip();
+  paint();
+  face.ctx.restore();
+}
+
+/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in. */
+function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined) {
+  const w = Math.min(padding.w * GLINT.width, GLINT.maxWidth * k);
   const h = GLINT.height * k;
-  const x = GLINT.left * k;
-  const y = GLINT.top * k;
+  const x = padding.x + GLINT.left * k;
+  const y = padding.y + GLINT.top * k;
   traceRoundedRect(ctx, x, y, w, h, h / 2);
   fillGradientToken(ctx, specular, { x, y, w, h });
 }
@@ -281,50 +317,31 @@ type Anatomy = {
   /** Whether the piece has the keyboard focus (a field: any focus), and whether the pointer is over it. */
   focus: boolean;
   hover: boolean;
-  /** Whether the piece is disabled: a field is then its colour alone, without the well (.cz-input:disabled). */
+  /** Whether the piece is disabled: a field is then its colour alone, without the well (.cz-input:disabled), and so is a button. */
   disabled: boolean;
+  /** Whether the piece is pressed: a button then wears the well in place of its rim and bevel (.cz-button:active). */
+  pressed: boolean;
 };
-
-/**
- * The well shadows of a field (--cz-shadow-well) where the browser puts an inset shadow: inside the border, from
- * the padding edge. A 3px border would else hide the 3px band the well darkens under its top edge. `border` is the
- * field's border in design px.
- */
-function paintWellShadows(ctx: CanvasRenderingContext2D, face: Face, tokens: SpatialTokens, border: number) {
-  const inset = border * face.k;
-  ctx.save();
-  traceFace(ctx, face.shape, inset, inset, face.width - 2 * inset, face.height - 2 * inset, Math.max(0, face.radius - inset));
-  ctx.clip();
-  paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), { x: inset, y: inset, w: face.width - 2 * inset, h: face.height - 2 * inset }, face.k);
-  ctx.restore();
-}
 
 /**
  * The rim of a field that has the focus (.cz-input:focus, in either material): --cz-primary, a hairline of it
  * along the inside of the border (inset 0 0 0 1px), and before it the well shadows, where they are not painted
  * yet (`shadows`). An invalid field has the well shadows without the hairline: its rule comes after the focus
- * rule and replaces what the focus gives. `box` is the face in canvas px and `border` its border in design px.
+ * rule and replaces what the focus gives. `border` is the field's border in design px.
  */
-function paintFieldFocus(
-  ctx: CanvasRenderingContext2D,
-  face: Face,
-  tokens: SpatialTokens,
-  colours: { primary: string },
-  border: number,
-  shadows: boolean,
-  line: boolean,
-) {
-  if (shadows) paintWellShadows(ctx, face, tokens, border);
+function paintFieldFocus(ctx: CanvasRenderingContext2D, face: Face, tokens: SpatialTokens, colours: { primary: string }, border: number, shadows: boolean, line: boolean) {
+  const padding = paddingBox(face, border);
+  if (shadows) insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), padding, face.k));
   if (!line) return;
-  const inset = border * face.k;
-  const { width, height } = face;
-  paintInsetFrame(ctx, { x: inset, y: inset, w: width - 2 * inset, h: height - 2 * inset }, Math.max(0, face.radius - inset), { x: 0, y: 0, spread: 1, color: colours.primary, alpha: 1 }, face.k);
+  paintInsetFrame(ctx, padding, Math.max(0, face.radius - padding.x), { x: 0, y: 0, spread: 1, color: colours.primary, alpha: 1 }, face.k);
 }
 
 /**
- * Tactile plastic: face colour, then the shade the rule paints over it, then the kit's inset shadows (rim
- * light, lower lip, the satin dome) or the well of a sunken field, then the border, dashed when disabled.
- * Every shadow comes from a --cz-shadow-* token.
+ * Tactile plastic, in the order a browser paints a box: the face colour; the shade its rule paints over it and
+ * the kit's satin dome (--cz-shadow-plastic) where the piece wears one, both laid out on the padding box; then
+ * its inset shadows from the padding edge (the rim light, the bevel, the well of a sunken piece, the lips and
+ * frames its own rule names); the glint of a button; and the border, dashed when disabled. Every shadow comes
+ * from a --cz-shadow-* token, or from the rule it is named after.
  */
 function paintPlasticFace(
   face: Face,
@@ -336,71 +353,30 @@ function paintPlasticFace(
   anatomy: Anatomy,
 ) {
   const { ctx, k, width, height } = face;
-  const box = { x: 0, y: 0, w: width, h: height };
   const ink = (color: string) => adjustColor(color, 1, look.feedback.saturate);
-
   if (finish === "none") return;
 
   // .cz-input with the focus is --cz-surface-top alone, and hovered its well runs out at --cz-surface-top.
   const field = finish === "field";
   const faceColour = field && anatomy.focus ? colors.surfaceTop : look.face;
+  // What the piece wears over its colour: the satin dome, and the inset shadows its rule lists (plasticRecipe).
+  const recipe = plasticRecipe(finish === "popover" && !anatomy.shade ? "plain" : finish, relief, anatomy.pressed ? "pressed" : anatomy.disabled ? "disabled" : "rest");
 
   traceFacePath(face);
   ctx.fillStyle = ink(faceColour);
   ctx.fill();
 
+  // A background image is laid out on the padding box, and so is everything the rule puts inside the border.
+  const padding = paddingBox(face, anatomy.border);
+  const room = padding.w > 0 && padding.h > 0;
+
   ctx.save();
   traceFacePath(face);
   ctx.clip();
-  if (anatomy.shade) paintShade(ctx, anatomy.shade, box);
-  if (relief === "sunken") {
-    // .cz-input: the well lightens from --cz-surface-sunken to --cz-surface, then takes the well shadows.
-    // .cz-input:disabled is --cz-surface-sunken alone: no well, and the shadows stay.
-    const well = finish === "plain" || (field && (anatomy.focus || anatomy.disabled)) ? null : canvasGradient(
-      ctx,
-      [
-        { at: 0, color: ink(faceColour) },
-        { at: Math.min(1, (INPUT_WELL_DEPTH * k) / height), color: ink(field && anatomy.hover ? colors.surfaceTop : colors.surface) },
-      ],
-      180,
-      box,
-    );
-    if (well) {
-      ctx.fillStyle = well;
-      ctx.fillRect(0, 0, width, height);
-    }
-    paintWellShadows(ctx, face, tokens, anatomy.border);
-  } else if (finish === "well") {
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), box, k);
-  } else if (finish === "jewel" && anatomy.jewel) {
-    // .cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot: a radial gradient from where the light is.
-    paintJewel(ctx, width / 2, height / 2, Math.min(width, height) / 2, anatomy.jewel, ink);
-  } else if (finish === "button" || finish === "toast") {
-    // .cz-button: rim and bevel under the satin dome. .cz-toast: var(--cz-shadow-rim) under the dome, and no bevel.
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.rim), box, k);
-    if (finish === "button") paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.bevel), box, k);
-    fillGradientToken(ctx, tokens.shadow.plastic, box);
-    if (look.glint) paintGlint(ctx, k, width, tokens.shadow.specular);
-  } else if (finish === "popover" && anatomy.shade) {
-    // .cz-popover, .cz-menu: var(--cz-shadow-rim) over their surface gradient.
-    paintShade(ctx, anatomy.shade, box);
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.rim), box, k);
-  } else if ((finish === "dialog" || finish === "sheet") && anatomy.shade) {
-    // .cz-dialog, .cz-sheet: their gradient from --cz-surface-top over --cz-page, then the inset frame; a dialog
-    // also has the light inside its top edge and the shade inside its bottom one.
-    paintShade(ctx, anatomy.shade, box);
-    const frame = { color: colors.outlineSoft, alpha: 1, x: 0, spread: BOARD_FRAME };
-    paintInsetFrame(ctx, box, face.radius, { ...frame, y: 0 }, k);
-    if (finish === "dialog") {
-      paintInsetFrame(ctx, box, face.radius, { x: 0, y: DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#ffffff", alpha: DIALOG_EDGE.light }, k);
-      paintInsetFrame(ctx, box, face.radius, { x: 0, y: -DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#000000", alpha: DIALOG_EDGE.shade }, k);
-    }
-  } else if (finish === "tag") {
-    // .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18) over the tag's own gradient.
-    if (anatomy.shade) paintShade(ctx, anatomy.shade, box);
-    paintInsetShadows(ctx, [{ x: 0, y: 2, blur: 0, color: "#ffffff", alpha: TAG_LIGHT }], box, k);
-  } else if (finish === "card") {
-    // .cz-card: its surface gradient. A plain face is its colour alone, with what shade was given for it.
+  if (anatomy.shade && room) paintShade(ctx, anatomy.shade, padding);
+  if (recipe.dome && room) fillGradientToken(ctx, tokens.shadow.plastic, padding);
+  if (finish === "card" && room) {
+    // .cz-card: its surface gradient, --cz-surface-top over --cz-surface (38%) over --cz-surface-bottom.
     const gradient = canvasGradient(
       ctx,
       [
@@ -409,21 +385,71 @@ function paintPlasticFace(
         { at: 1, color: ink(colors.surfaceBottom) },
       ],
       180,
-      box,
+      padding,
     );
     if (gradient) {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
     }
   }
+  if (field && relief === "sunken" && !anatomy.focus && !anatomy.disabled && room) {
+    // .cz-input: the well lightens from --cz-surface-sunken to --cz-surface over its first 14px.
+    // .cz-input:disabled is --cz-surface-sunken alone, and with the focus the face is --cz-surface-top: no well either way.
+    const well = canvasGradient(
+      ctx,
+      [
+        { at: 0, color: ink(faceColour) },
+        { at: Math.min(1, (INPUT_WELL_DEPTH * k) / padding.h), color: ink(anatomy.hover ? colors.surfaceTop : colors.surface) },
+      ],
+      180,
+      padding,
+    );
+    if (well) {
+      ctx.fillStyle = well;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  // The inset shadows, from the padding edge, the first on top: the tokens the piece's rule lists.
+  const shadows = (rule: string) => insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(rule), padding, k));
+  for (const inset of recipe.insets) shadows(tokens.shadow[inset]);
+  if (finish === "jewel" && anatomy.jewel) {
+    // .cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot: a radial gradient from where the light is, on the padding box.
+    if (room) paintJewel(ctx, width / 2, height / 2, Math.min(padding.w, padding.h) / 2, anatomy.jewel, ink);
+  } else if ((finish === "dialog" || finish === "sheet") && anatomy.shade) {
+    // .cz-dialog, .cz-sheet: the inset frame, 4px of --cz-outline-soft; a dialog also has the light inside its
+    // top edge and the shade inside its bottom one.
+    const corner = Math.max(0, face.radius - padding.x);
+    insideBorder(face, padding, () => {
+      paintInsetFrame(ctx, padding, corner, { x: 0, y: 0, spread: BOARD_FRAME, color: colors.outlineSoft, alpha: 1 }, k);
+      if (finish === "dialog") {
+        paintInsetFrame(ctx, padding, corner, { x: 0, y: DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#ffffff", alpha: DIALOG_EDGE.light }, k);
+        paintInsetFrame(ctx, padding, corner, { x: 0, y: -DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#000000", alpha: DIALOG_EDGE.shade }, k);
+      }
+    });
+  } else if (finish === "tag") {
+    // .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18) over the tag's own gradient.
+    shadows(`inset 0 2px 0 rgb(255 255 255 / ${TAG_LIGHT})`);
+  } else if (finish === "card") {
+    // .cz-card: the light inside its top edge, --cz-surface-top 88% toward white, over 3px; the soft light under
+    // it, 24% (28% while the card is hovered); and the shade inside its bottom one.
+    shadows(
+      `inset 0 ${CARD_EDGE.top}px 0 ${ink(mixHexColors(colors.surfaceTop, "#ffffff", CARD_EDGE.topMix))}, inset 0 ${CARD_EDGE.light}px ${CARD_EDGE.lightBlur}px -8px rgb(255 255 255 / ${anatomy.hover ? CARD_EDGE.lightAlphaHover : CARD_EDGE.lightAlpha}), inset 0 -${CARD_EDGE.foot}px 0 rgb(0 0 0 / ${CARD_EDGE.footAlpha})`,
+    );
+  }
+
   // The dark lower lip inside a chosen checkbox, the kit's thumbs and a toast (.cz-toast: inset 0 -4px 0 rgb(0 0 0 / 0.07)).
   const lip = finish === "toast" ? TOAST_LIP.depth : anatomy.lip;
   const lipAlpha = finish === "toast" ? TOAST_LIP.alpha : anatomy.lipAlpha;
   if (lip > 0) {
     const depth = lip * k;
-    ctx.fillStyle = `rgb(0 0 0 / ${lipAlpha})`;
-    ctx.fillRect(0, height - depth, width, depth);
+    insideBorder(face, padding, () => {
+      ctx.fillStyle = `rgb(0 0 0 / ${lipAlpha})`;
+      ctx.fillRect(padding.x, padding.y + padding.h - depth, padding.w, depth);
+    });
   }
+  // .cz-button::before: the specular glint, over the shadows and under the label.
+  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular);
   ctx.restore();
 
   // .cz-input:focus: a hairline of --cz-primary along the inside of its border (the well shadows are there already).
@@ -756,7 +782,7 @@ function SpatialSurface({
       radius: (px(radiusPx) * canvasWidth) / width,
       shape,
     };
-    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled" };
+    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed" };
     if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen);
     else paintPlasticFace(face, painted, finish, relief, colors, tokens, anatomy);
     paint?.(made.ctx, face.k);

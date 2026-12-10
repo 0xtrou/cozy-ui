@@ -79,75 +79,7 @@ export function fillGradientToken(ctx: CanvasRenderingContext2D, token: string |
   return true;
 }
 
-export type InsetShadow = { x: number; y: number; blur: number; color: string; alpha: number };
-
-/** [r, g, b] of a hex or rgb() colour; black for anything else. */
-function rgbChannels(color: string): [number, number, number] {
-  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const raw = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
-    return [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16)) as [number, number, number];
-  }
-  const rgb = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-  return rgb?.length === 3 ? (rgb as [number, number, number]) : [0, 0, 0];
-}
-
-/**
- * Reads the inset entries of a --cz-shadow-* token ("inset 0 2px 0 rgb(255 255 255 / 0.65), ..."). Entries
- * whose colour carries no alpha (color-mix, a custom property) are skipped; there is nothing to fade.
- */
-export function parseInsetShadows(token: string | null | undefined): InsetShadow[] {
-  const out: InsetShadow[] = [];
-  for (const part of splitTopLevel(token ?? "")) {
-    const m = part.match(/^inset\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(?:-?[\d.]+px\s+)?(rgba?\([^)]*\)|#[0-9a-f]{3,8})$/i);
-    if (!m) continue;
-    const alpha = m[4].match(/\/\s*([\d.]+)\s*\)|,\s*([\d.]+)\s*\)$/);
-    out.push({ x: Number(m[1]), y: Number(m[2]), blur: Number(m[3]), color: m[4], alpha: alpha ? Number(alpha[1] ?? alpha[2]) : 1 });
-  }
-  return out;
-}
-
-const splitTopLevel = (text: string) => {
-  const parts: string[] = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === "(") depth++;
-    else if (ch === ")") depth--;
-    else if (ch === "," && depth === 0) {
-      parts.push(text.slice(start, i));
-      start = i + 1;
-    }
-  }
-  parts.push(text.slice(start));
-  return parts.map((p) => p.trim()).filter(Boolean);
-};
-
-/**
- * Paints inset box shadows into the current clip the way they read in 2D: a light or shade along the top or
- * bottom edge. A shadow without blur is a solid band `offset` deep; with blur it fades out over offset + blur.
- */
-export function paintInsetShadows(
-  ctx: CanvasRenderingContext2D,
-  shadows: readonly InsetShadow[],
-  box: { x: number; y: number; w: number; h: number },
-  scale: number,
-) {
-  for (const shadow of shadows) {
-    if (shadow.y === 0) continue;
-    const fromTop = shadow.y > 0;
-    const depth = (Math.abs(shadow.y) + (shadow.blur > 0 ? shadow.blur / 2 : 0)) * scale;
-    const edge = fromTop ? box.y : box.y + box.h;
-    const far = fromTop ? edge + depth : edge - depth;
-    const gradient = ctx.createLinearGradient(0, edge, 0, far);
-    const rgb = rgbChannels(shadow.color).join(", ");
-    gradient.addColorStop(0, `rgba(${rgb}, ${shadow.alpha})`);
-    gradient.addColorStop(1, shadow.blur > 0 ? `rgba(${rgb}, 0)` : `rgba(${rgb}, ${shadow.alpha})`);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(box.x, Math.min(edge, far), box.w, Math.abs(far - edge));
-  }
-}
+export { INSET_BLUR_START, parseInsetShadows, paintInsetShadows, plasticRecipe, type InsetShadow, type PlasticInset, type PlasticRecipe } from "./shadows";
 
 /** One inset box shadow of the kit, in design px: as CSS box-shadow writes it. */
 export type InsetFrame = { x: number; y: number; spread: number; color: string; alpha: number };

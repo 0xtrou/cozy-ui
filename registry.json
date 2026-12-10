@@ -1480,6 +1480,11 @@
           "path": "src/spatial/wheel.ts",
           "type": "registry:file",
           "target": "spatial/wheel.ts"
+        },
+        {
+          "path": "src/spatial/shadows.ts",
+          "type": "registry:file",
+          "target": "spatial/shadows.ts"
         }
       ]
     },

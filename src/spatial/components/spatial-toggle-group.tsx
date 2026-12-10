@@ -179,7 +179,8 @@ function SpatialToggleGroupItem({ value, label, disabled = false, box }: Spatial
         wall={colors.outline}
         border={tokens.border.thin}
         radius={glass ? tokens.radius.full : tokens.radius.md}
-        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "button"}
+        // .cz-toggle: the satin dome in the rim light, without the bevel and the glint of a button; chosen, the dome in the shadows of the well.
+        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "plastic"}
         veil={glass && (on || visual === "hover") ? (on ? "hover" : "fill") : undefined}
         // A segment that is only hovered takes the clear fill and nothing else (.cz-toggle:hover under glass).
         sheen={!glass || on}

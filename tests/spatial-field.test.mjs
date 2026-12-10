@@ -24,6 +24,7 @@ import {
 } from "../src/spatial/text-state.ts";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 import { resolveSpatialSkin, mixHexColors } from "../src/spatial/material.ts";
+import { plasticRecipe } from "../src/spatial/shadows.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const components = source("../src/styles/components.css");
@@ -342,16 +343,14 @@ test("a disabled field is --cz-surface-sunken alone: the well's gradient is left
   // .cz-input:disabled replaces the background and says nothing of the shadows, so the well's are still there.
   assert.ok(rule(components, ".cz-input").includes("box-shadow: var(--cz-shadow-well)"));
   assert.ok(!/box-shadow/.test(rule(components, ".cz-input:disabled")), ".cz-input:disabled now sets box-shadow: the field must follow");
-  // The painter leaves the well out for a disabled field, as it does for one with the focus.
-  assert.match(surface, /const well = finish === "plain" \|\| \(field && \(anatomy\.focus \|\| anatomy\.disabled\)\) \? null : canvasGradient\(/);
-  assert.match(surface, /disabled: state === "disabled"/);
-  // The shadows it keeps are the well's, and an inset shadow begins at the padding edge: inside the 3px border.
+  // The painter leaves the well's gradient out for a disabled field, as it does for one with the focus; the
+  // shadows stay in every state (plasticRecipe, tested with the shadows), and begin at the padding edge, inside the
+  // 3px border. Checked as text: assert.match would print the whole source should it fail.
+  assert.ok(surface.includes("if (field && relief === \"sunken\" && !anatomy.focus && !anatomy.disabled && room) {"), "a disabled field paints no well over its colour");
+  assert.ok(surface.includes("disabled: state === \"disabled\", pressed: state === \"pressed\""));
+  assert.deepEqual(plasticRecipe("field", "sunken", "disabled"), { dome: false, insets: ["well"] });
+  assert.deepEqual(plasticRecipe("field", "sunken", "rest"), { dome: false, insets: ["well"] });
   assert.match(components, /\.cz-input \{[^}]*box-shadow: var\(--cz-shadow-well\), 0 2px 0 color-mix\(in srgb, var\(--cz-surface-top\) 70%, transparent\);/);
-  // (matched as text: assert.match would print the whole source should it fail)
-  const shadowStart = surface.indexOf("function paintWellShadows(");
-  assert.ok(shadowStart >= 0, "the field paints the well's shadows through paintWellShadows");
-  assert.ok(surface.slice(shadowStart, shadowStart + 400).includes("const inset = border * face.k;"), "the well's shadows start inside the field's border, at the padding edge");
-  assert.ok(surface.includes("paintWellShadows(ctx, face, tokens, anatomy.border);\n  } else if (finish === \"well\")"), "a field at rest wears the well's shadows");
   // The skin it paints with: the sunken face, and the dashed border is outline half mixed with it.
   const colors = { surfaceSunken: "#e8d7ae", outline: "#5a3a28", textMuted: "#6b4e36" };
   const disabled = resolveSpatialSkin(colors, "surface", "disabled", tokens);
