@@ -88,12 +88,14 @@ test("a new component arrives as four new files and the command: no shared file 
   const item = registry.items[names.indexOf("spatial-tooltip")];
   assert.deepEqual(item.registryDependencies, ["Cozy-UI-Framework/cozy-ui/spatial-core"], "it is installed with the foundation");
   assert.deepEqual(item.files, [{ path: "src/spatial/components/spatial-tooltip.tsx", type: "registry:file", target: "spatial/components/spatial-tooltip.tsx" }]);
-  // In the order of the docs: after the Forms, because Overlays is the section after it.
-  assert.equal(names.indexOf("spatial-tooltip"), names.indexOf("spatial-slider") + 1);
+  // In the order of the docs: after the Forms, because Overlays is the section after it. The textarea is the
+  // last of the Forms there are (order 61); a component added to the Forms after it moves this one along.
+  assert.equal(names.indexOf("spatial-tooltip"), names.indexOf("spatial-textarea") + 1);
   assert.match(read(dir, "src/spatial/index.ts"), /export \* from "\.\/components\/spatial-tooltip";/);
-  assert.match(read(dir, "README.md"), /<!-- spatial:count:start -->69<!-- spatial:count:end -->/);
+  // The count is of the items in the registry: every component and spatial-core, so one more than there are components.
+  assert.match(read(dir, "README.md"), /<!-- spatial:count:start -->71<!-- spatial:count:end -->/);
   assert.match(read(dir, "README.md"), /Overlays: `SpatialTooltip`<!-- spatial:components:end -->/);
-  assert.match(read(dir, "packages/cozy-ui/README.md"), /<!-- spatial:count:start -->69<!-- spatial:count:end -->/);
+  assert.match(read(dir, "packages/cozy-ui/README.md"), /<!-- spatial:count:start -->71<!-- spatial:count:end -->/);
 
   const after = collect(dir, ["--check"]);
   assert.equal(after.status, 0, "one command is all it takes: " + after.stdout + after.stderr);
@@ -126,7 +128,7 @@ test("a component without its entry, or an entry that is wrong, is named and not
 test("--check fails, and says which file, when a shared file was edited away from what the entries say", (t) => {
   const dir = copyOfTheRepo(t);
   const readmePath = join(dir, "README.md");
-  writeFileSync(readmePath, read(dir, "README.md").replace("<!-- spatial:count:start -->68<!--", "<!-- spatial:count:start -->99<!--"));
+  writeFileSync(readmePath, read(dir, "README.md").replace("<!-- spatial:count:start -->70<!--", "<!-- spatial:count:start -->99<!--"));
 
   const run = collect(dir, ["--check"]);
   assert.equal(run.status, 1);

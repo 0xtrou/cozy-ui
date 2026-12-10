@@ -17,6 +17,7 @@ import {
 } from "./control-state";
 import { SpatialListRowContext, type SpatialListRow } from "./list-context";
 import type { SpatialListStep } from "./list-state";
+import type { SpatialCaret } from "./text-state";
 
 /** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
 export type SpatialLayerRole = "dialog" | "menu" | "listbox" | "tooltip";
@@ -115,6 +116,31 @@ export type SpatialMirrorItem = (
     }
   | {
       id: string;
+      /** A field you write in (SpatialField): a real <input>, or a <textarea> when it has several lines, in the mirror. */
+      kind: "textbox";
+      label: string;
+      value: string;
+      multiline?: boolean;
+      /** Hides what is written behind bullets, as type="password" does. */
+      masked?: boolean;
+      placeholder?: string;
+      disabled?: boolean;
+      readOnly?: boolean;
+      invalid?: boolean;
+      required?: boolean;
+      maxLength?: number;
+      /** Gives the value of the field as the user edits it. */
+      onChange: (value: string) => void;
+      /** Says where the caret and the selection stand, whenever they move. */
+      onSelection: (caret: SpatialCaret) => void;
+      /** Reads the keys of the field: a field that wraps moves its caret by its own lines with Up, Down, Home and End. */
+      onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+      onFocusChange?: (focused: boolean) => void;
+      /** What the scene asks of the DOM field: to put its caret, or its selection, somewhere. The field writes it; the scene reads it. */
+      handle: SpatialFieldHandle;
+    }
+  | {
+      id: string;
       /** A slider thumb: a value between its ends, moved by the arrow keys and its pages. */
       kind: "slider";
       label: string;
@@ -127,6 +153,11 @@ export type SpatialMirrorItem = (
       onFocusChange?: (focused: boolean) => void;
     }
 ) & { layer?: string };
+
+/** What the scene can ask of the DOM field of a text entry: to put its caret at `start`, or its selection from `start` to `end`. Null while the field is not drawn. */
+export type SpatialFieldHandle = {
+  select: ((start: number, end?: number, direction?: SpatialCaret["direction"]) => void) | null;
+};
 
 /** The sets of options a control can belong to, as the roles the DOM mirror gives them. */
 export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid";
@@ -356,7 +387,8 @@ function SpatialProvider({
     pendingFocus.current = null;
     const node = document.querySelector<HTMLElement>(`[data-spatial-mirror="${CSS.escape(id)}"]`);
     if (node) {
-      node.focus();
+      // The mirror is out of sight: the scene shows where the focus is, and the page does not jump to it.
+      node.focus({ preventScroll: true });
       return true;
     }
     // Not drawn yet: a control that has just registered is drawn by the mirror's next render.
@@ -824,9 +856,14 @@ function focusIsKeyboard(event: React.FocusEvent<HTMLElement>): boolean {
   return typeof event.currentTarget.matches === "function" ? event.currentTarget.matches(":focus-visible") : true;
 }
 
-/** The controls inside a node that take the focus, in the order the page reads them. */
+/** The controls inside a node that take the focus, in the order the page reads them. buttons, fields and anything with a tab index. */
 function focusable(node: HTMLElement): HTMLElement[] {
-  return [...node.querySelectorAll<HTMLElement>("button:not([disabled]), [tabindex='0']")];
+  return [...node.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex='0']")];
+}
+
+/** Whether a key was typed in a field of the mirror: its keys are its own, and only Escape is the layer's. */
+function typedInField(target: EventTarget | null): boolean {
+  return typeof HTMLElement !== "undefined" && target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
 }
 
 /** The id of the mirror node that has the focus, if one has. */
@@ -932,6 +969,8 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
           close.current();
           return;
         }
+        // A field inside the layer keeps its keys: its arrows and its Home and End are the text's.
+        if (typedInField(e.target)) return;
         const items = focusable(e.currentTarget);
         if (item.role === "menu" || item.role === "listbox") {
           // A list in the layer that mounts only the rows it shows is stepped through by the list itself, row by row.
@@ -972,6 +1011,90 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
     >
       {children}
     </div>
+  );
+}
+
+type TextBoxItem = Extract<SpatialMirrorItem, { kind: "textbox" }>;
+
+/**
+ * A field you write in, as the DOM mirror draws it: a real <input>, or a <textarea> for a field of several lines.
+ * The browser does the typing, the paste, the undo and the IME through it, as it does for the 2D kit, and the
+ * scene paints the value and the selection it holds. It is the user's own field: its value is written from
+ * outside only when the control's changed under it.
+ */
+function MirrorField({ item }: { item: TextBoxItem }) {
+  const ref = React.useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const spatial = React.useContext(SpatialContext);
+  // Read on the event they happen, without a render: every listener is registered once.
+  const live = React.useRef(item);
+  live.current = item;
+
+  /** Says where the caret and the selection stand. */
+  const read = React.useCallback(() => {
+    const node = ref.current;
+    if (!node) return;
+    live.current.onSelection({ start: node.selectionStart ?? 0, end: node.selectionEnd ?? 0, direction: (node.selectionDirection ?? "none") as SpatialCaret["direction"] });
+  }, []);
+
+  // The control's value is the field's when it changed from outside; what the user is typing is there already.
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || node.value === item.value) return;
+    node.value = item.value;
+    read();
+  }, [item.value, read]);
+
+  // What the scene asks of the field comes through the handle.
+  React.useEffect(() => {
+    const handle = item.handle;
+    handle.select = (start, end = start, direction = "none") => {
+      const node = ref.current;
+      if (!node) return;
+      node.setSelectionRange(start, end, direction);
+      read();
+    };
+    return () => {
+      handle.select = null;
+    };
+  }, [item.handle, read]);
+
+  // The caret moves by more than keys: by the pointer of the page, and by a selection undone.
+  React.useEffect(() => {
+    const changed = () => {
+      if (document.activeElement === ref.current) read();
+    };
+    document.addEventListener("selectionchange", changed);
+    return () => document.removeEventListener("selectionchange", changed);
+  }, [read]);
+
+  // A field is shown wherever the focus comes from: it is being written in.
+  const focusCame = () => {
+    live.current.onFocusChange?.(true);
+    spatial?.reportFocus(item.id);
+  };
+  const shared = {
+    "data-spatial-mirror": item.id,
+    "aria-label": item.label,
+    "aria-invalid": item.invalid || undefined,
+    "aria-required": item.required || undefined,
+    placeholder: item.placeholder,
+    maxLength: item.maxLength,
+    disabled: item.disabled,
+    readOnly: item.readOnly,
+    defaultValue: item.value,
+    autoComplete: "off",
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => live.current.onChange(event.currentTarget.value),
+    onSelect: read,
+    onKeyUp: read,
+    onFocus: focusCame,
+    onBlur: () => live.current.onFocusChange?.(false),
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => live.current.onKeyDown?.(event),
+  } as const;
+
+  return item.multiline ? (
+    <textarea ref={ref as React.RefObject<HTMLTextAreaElement>} rows={1} {...shared} />
+  ) : (
+    <input ref={ref as React.RefObject<HTMLInputElement>} type={item.masked ? "password" : "text"} {...shared} />
   );
 }
 
@@ -1063,6 +1186,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       }
       // An option is drawn inside its group.
       if ("group" in m && m.group !== undefined) return null;
+      if (m.kind === "textbox") return <MirrorField key={m.id} item={m} />;
       if (m.kind === "button") return option(m, 0);
       if ("onActivate" in m) return option(m, 0);
       if (m.kind === "slider") {

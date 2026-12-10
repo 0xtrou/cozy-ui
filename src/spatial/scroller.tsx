@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { resolveSpatialShade } from "./material";
 import { pointerOnCanvas, useOptionalSpatialContext, SpatialLayerStackContext } from "./input";
-import { layersFirst } from "./layer-order";
+import { useSpatialWheel } from "./wheel";
 import {
   beginScrollDrag,
   clampScroll,
@@ -489,20 +489,6 @@ function SpatialScroller({
   const owns = (object: object | null) =>
     object === backRef.current || standsIn(object, contentRef.current) || standsIn(object, barRef.current);
 
-  /**
-   * Whether a pointer on the canvas, at `clientX` and `clientY` of the page, is on this window: what its ray
-   * meets first, in the order the layers give the pointer, is the window's own. It is asked of the scene as it
-   * stands, so it holds for a pointer that came straight onto a row and never passed over the window's back.
-   */
-  const reached = (clientX: number, clientY: number) => {
-    const rect = gl.domElement.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
-    NDC.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    RAY.setFromCamera(NDC, camera);
-    const hits = layersFirst(RAY.intersectObjects(get().internal.interaction, true));
-    return hits.length > 0 && owns(hits[0].object);
-  };
-
   /** A press in the window: until the pointer has moved, it is the press of what it went down on. */
   const begin = (pointerId: number, point: { x: number; y: number } | null) => {
     if (drag.current || !point || !inside(point) || onBar(point)) return;
@@ -599,26 +585,18 @@ function SpatialScroller({
     // moveTo and end read the frame they run on, so they are not dependencies.
   }, [gl, pointFromClient]);
 
-  // The wheel: the canvas is listened to directly, since the content has to keep the page from scrolling with it.
-  React.useEffect(() => {
-    const canvas = gl.domElement;
-    const wheel = (event: WheelEvent) => {
-      const now = live.current;
-      if (!now.moves) return;
-      // Only a wheel whose pointer is on this window, and on nothing drawn over it.
-      if (!reached(event.clientX, event.clientY)) return;
-      // A horizontal window takes a wheel's own delta, or a vertical one while Shift is held, as a 2D one does.
-      const delta = now.alongX ? (event.shiftKey ? event.deltaY : event.deltaX) : event.deltaY;
-      const next = wheelScroll(now.at, delta, event.deltaMode, now.view, now.content);
-      if (next === now.at) return;
-      // Only a wheel the content can take is kept from the page: at an end the page goes on.
-      event.preventDefault();
-      setScroll(next);
-    };
-    // reached reads the scene as it stands, so it is not a dependency.
-    canvas.addEventListener("wheel", wheel, { passive: false });
-    return () => canvas.removeEventListener("wheel", wheel);
-  }, [gl, setScroll]);
+  // The wheel: the window takes it while the pointer is over it and its content has somewhere to go. A horizontal
+  // window takes a wheel's own delta, or a vertical one while Shift is held, as a 2D one does. Only a wheel the
+  // content can take is kept from the page: at an end the page goes on, or the window around this one.
+  useSpatialWheel(rootRef, (event) => {
+    const now = live.current;
+    if (!now.moves) return false;
+    const delta = now.alongX ? (event.shiftKey ? event.deltaY : event.deltaX) : event.deltaY;
+    const next = wheelScroll(now.at, delta, event.deltaMode, now.view, now.content);
+    if (next === now.at) return false;
+    setScroll(next);
+    return true;
+  });
 
   // What a pointer does over the window, as what it went down on or moves over says so: the one way a
   // controller's ray reaches the window, and on the canvas the way a press is told wherever in the window it is.

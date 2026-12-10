@@ -1460,6 +1460,26 @@
           "path": "src/spatial/scroller.tsx",
           "type": "registry:file",
           "target": "spatial/scroller.tsx"
+        },
+        {
+          "path": "src/spatial/field.tsx",
+          "type": "registry:file",
+          "target": "spatial/field.tsx"
+        },
+        {
+          "path": "src/spatial/text-entry.tsx",
+          "type": "registry:file",
+          "target": "spatial/text-entry.tsx"
+        },
+        {
+          "path": "src/spatial/text-state.ts",
+          "type": "registry:file",
+          "target": "spatial/text-state.ts"
+        },
+        {
+          "path": "src/spatial/wheel.ts",
+          "type": "registry:file",
+          "target": "spatial/wheel.ts"
         }
       ]
     },
@@ -1644,6 +1664,46 @@
           "path": "src/spatial/components/spatial-slider.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-input",
+      "type": "registry:ui",
+      "title": "Spatial Input",
+      "description": "3D Cozy input: a well you write in, with a blinking caret, a selection and a placeholder. Press in it and type; the keyboard is the browser's own, as it is for the 2D field.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-input.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-textarea",
+      "type": "registry:ui",
+      "title": "Spatial Textarea",
+      "description": "3D Cozy textarea: a field of several lines that wraps its text, moves the caret by its lines with Up and Down, and scrolls with a wheel when it is full.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-textarea.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-textarea.tsx"
         }
       ]
     }

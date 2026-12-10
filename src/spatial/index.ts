@@ -126,6 +126,34 @@ export type { SpatialListRow } from "./list-context";
 export { layoutList, listLength, listRowAt, listRowPlace, listRows, listStep, uniformList, SPATIAL_LIST_OVERSCAN } from "./list-state";
 export type { SpatialListLayout, SpatialListRows, SpatialListStep } from "./list-state";
 
+// A field you write in (SpatialField, which SpatialInput and SpatialTextarea are): its value is laid out on its
+// lines by pure functions, painted by the scene, and held by a real <input> or <textarea> in the DOM mirror.
+export {
+  caretAnchor,
+  caretEdge,
+  caretIsCollapsed,
+  caretPlace,
+  caretScroll,
+  caretTo,
+  graphemeStarts,
+  layoutText,
+  lineCaretStep,
+  lineEnd,
+  moveCaret,
+  offsetAtPoint,
+  selectionRects,
+  wordAround,
+  SPATIAL_CARET_BLINK_MS,
+  SPATIAL_TAB_SIZE,
+} from "./text-state";
+export type { SpatialCaret, SpatialCaretPlace, SpatialCaretStep, SpatialTextLayout, SpatialTextLine, SpatialTextRect } from "./text-state";
+export { SpatialField, useSpatialField } from "./field";
+export type { SpatialFieldProps, SpatialFieldState, UseSpatialFieldOptions } from "./field";
+
+// The wheel of a piece that scrolls by itself, taken before the page's, innermost first.
+export { useSpatialWheel } from "./wheel";
+export type { SpatialWheelTaker } from "./wheel";
+
 export {
   resolveSpatialLayerMotion,
   SPATIAL_EASE_IN,
@@ -167,6 +195,8 @@ export * from "./components/spatial-switch";
 export * from "./components/spatial-radio-group";
 export * from "./components/spatial-toggle-group";
 export * from "./components/spatial-slider";
+export * from "./components/spatial-input";
+export * from "./components/spatial-textarea";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
