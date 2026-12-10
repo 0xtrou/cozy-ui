@@ -160,11 +160,33 @@ export type { BoxShadow, InsetShadow } from "./shadows";
 export { useSpatialWheel } from "./wheel";
 export type { SpatialWheelTaker } from "./wheel";
 
+// The animations of the kit as its stylesheet writes them: kitAnimation reads the rule a component names
+// ("cz-bob 1.6s ease-in-out infinite"), and a piece plays it once with useSpatialPose or round after round with
+// useSpatialLoop, or simply stands inside a SpatialLoop that carries it.
 export {
+  resolveSpatialKeyframes,
   resolveSpatialLayerMotion,
   SPATIAL_EASE_IN,
+  SPATIAL_REST,
+  spatialPoseAt,
+  spatialRoundReversed,
 } from "./material";
-export type { SpatialAnimation, SpatialLayerMotion, SpatialPose, SpatialKey, SpatialKeyframes } from "./material";
+export type { SpatialAnimation, SpatialDirection, SpatialExtent, SpatialFill, SpatialKey, SpatialKeyframes, SpatialLayerMotion, SpatialLength, SpatialPose } from "./material";
+export { SPATIAL_EASINGS } from "./motion";
+export { readSpatialKeyframes } from "./keyframes";
+export { KIT_KEYFRAMES, kitAnimation } from "./kit-keyframes";
+export type { SpatialAnimationOptions } from "./kit-keyframes";
+export { useKitAnimation, useSpatialLoop, useSpatialPose, useSpatialTween } from "./use-motion";
+export { SpatialLoop, SpatialPoseGroup } from "./pose-group";
+export type { SpatialLoopProps, SpatialPoseGroupProps } from "./pose-group";
+// A background layer a pose's flow slides: the stripes of a progress, the sheen of a skeleton.
+export { SpatialFlow } from "./flow";
+export type { SpatialFlowProps } from "./flow";
+// A rounded box that clips what it holds, as overflow: hidden does: a track, a stage of slides, a scrolling strip.
+export { SpatialWindow } from "./window";
+export type { SpatialWindowProps } from "./window";
+export { createFaceGeometry } from "./geometry";
+export { paintRepeatingGradient } from "./paint";
 
 export {
   SpatialLayer,

@@ -45,6 +45,23 @@ export function createRingShape(shape: "rect" | "circle", width: number, height:
   return outer;
 }
 
+/**
+ * A flat face to lay a texture on: the outline createFaceShape gives, with UVs that run 0..1 across its width and
+ * height (v up), so an image lies on it the way a CSS background lies on a box, and a texture's offset and repeat
+ * move and tile it as background-position and background-size do. Its outline is geometry, not painted alpha: a
+ * piece whose edge is in view covers it with a border or lays it over a face that paints its own edge.
+ */
+export function createFaceGeometry(shape: "rect" | "circle", width: number, height: number, radius: number): THREE.ShapeGeometry {
+  const geometry = new THREE.ShapeGeometry(createFaceShape(shape, width, height, radius), FACE_CURVE_SEGMENTS[shape]);
+  const uv = geometry.getAttribute("uv") as THREE.BufferAttribute;
+  const position = geometry.getAttribute("position") as THREE.BufferAttribute;
+  // A ShapeGeometry gives each vertex its own position as its UV: brought to 0..1 over the face, the mapping is
+  // still exact on every triangle, as it is linear in the position.
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / width + 0.5, position.getY(i) / height + 0.5);
+  uv.needsUpdate = true;
+  return geometry;
+}
+
 /** Path for the face outline on a canvas, in the same place createFaceShape puts it in 3D. */
 export function traceFace(
   ctx: CanvasRenderingContext2D,

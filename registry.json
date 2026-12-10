@@ -1490,6 +1490,36 @@
           "path": "src/spatial/cast.tsx",
           "type": "registry:file",
           "target": "spatial/cast.tsx"
+        },
+        {
+          "path": "src/spatial/group-effects.ts",
+          "type": "registry:file",
+          "target": "spatial/group-effects.ts"
+        },
+        {
+          "path": "src/spatial/keyframes.ts",
+          "type": "registry:file",
+          "target": "spatial/keyframes.ts"
+        },
+        {
+          "path": "src/spatial/kit-keyframes.ts",
+          "type": "registry:file",
+          "target": "spatial/kit-keyframes.ts"
+        },
+        {
+          "path": "src/spatial/pose-group.tsx",
+          "type": "registry:file",
+          "target": "spatial/pose-group.tsx"
+        },
+        {
+          "path": "src/spatial/flow.tsx",
+          "type": "registry:file",
+          "target": "spatial/flow.tsx"
+        },
+        {
+          "path": "src/spatial/window.tsx",
+          "type": "registry:file",
+          "target": "spatial/window.tsx"
         }
       ]
     },

@@ -1,10 +1,10 @@
 import * as React from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
-import { prefersReducedMotion, type CozySpatialMaterial, type SpatialSurfaceState, type SpatialTone } from "../material";
+import type { CozySpatialMaterial, SpatialSurfaceState, SpatialTone } from "../material";
 import { useSpatialControl } from "../input";
 import { useCozySpatialTheme } from "../theme";
 import { fitText, type LayoutBox } from "../layout";
+import { SpatialLoop } from "../pose-group";
 import { makeSpinnerTexture } from "../paint";
 import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
@@ -56,8 +56,8 @@ const TONE = {
   outline: "surface",
 } as const satisfies Record<SpatialButtonVariant, SpatialTone>;
 
-/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn, one turn in 0.8 s. */
-const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5, turnSeconds: 0.8 } as const;
+/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn; cz-spin turns it once in 0.8 s. */
+const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5 } as const;
 
 /**
  * The pending ring of a button (.cz-spinner): a line border-thick wide with a round, solid head whose tail
@@ -68,24 +68,23 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
   const frame = useSpatialFrame();
   const { tokens, px, scale } = useCozySpatialTheme();
   const order = React.useContext(SpatialOrderContext);
-  const ring = React.useRef<THREE.Mesh>(null);
   const texture = React.useMemo(
     () => makeSpinnerTexture(SPINNER.diameterEm * tokens.font.sizeMd, tokens.border.thick, SPINNER.arc, colour, scale),
     [tokens.font.sizeMd, tokens.border.thick, colour, scale],
   );
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  useFrame((_, delta) => {
-    // The way 2D spins, clockwise, and not at all for someone who asked for less motion.
-    if (ring.current && !prefersReducedMotion()) ring.current.rotation.z -= (delta * Math.PI * 2) / SPINNER.turnSeconds;
-  });
-
   if (!frame) return null;
   return (
-    <mesh ref={ring} position={frame.place(box)} renderOrder={order + 3}>
-      <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
-      <SpatialUnlitMaterial map={texture} depthWrite={false} />
-    </mesh>
+    // The ring turns about its own centre, the way 2D spins, clockwise (cz-spin).
+    <group position={frame.place(box)}>
+      <SpatialLoop animation="cz-spin 0.8s linear infinite" unit={px(1)}>
+        <mesh renderOrder={order + 3}>
+          <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
+          <SpatialUnlitMaterial map={texture} depthWrite={false} />
+        </mesh>
+      </SpatialLoop>
+    </group>
   );
 }
 

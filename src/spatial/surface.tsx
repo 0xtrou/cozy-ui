@@ -9,7 +9,6 @@ import {
   colorWithAlpha,
   resolveSpatialSurface,
   mixHexColors,
-  spatialPulseScale,
   type CozySpatialColors,
   type CozySpatialMaterial,
   type SpatialFeedback,
@@ -22,7 +21,6 @@ import {
   type SpatialTone,
   resolveSpatialGlassVeil,
   resolveSpatialJewel,
-  prefersReducedMotion,
   SPATIAL_REST,
   type SpatialPose,
 } from "./material";
@@ -54,7 +52,8 @@ import {
   SpatialUnlitMaterial,
 } from "./materials";
 import { useCozySpatialTheme } from "./theme";
-import { useSpatialTween } from "./use-motion";
+import { kitAnimation } from "./kit-keyframes";
+import { useSpatialLoop, useSpatialTween } from "./use-motion";
 
 /**
  * How a face is painted over its colour, each the 2D rule it is named after: "button" the satin dome of .cz-button
@@ -264,8 +263,6 @@ export const SPATIAL_PLANE_GAP = 0.0006;
 const GLASS_FOOT_GLOW = 0.5;
 /** Smallest wall height that still renders: a zero scale would collapse the normals. */
 const MIN_WALL = 1e-4;
-/** Longest frame the pulse clock counts, so a hitch does not jump the beat. */
-const MAX_PULSE_FRAME_S = 0.1;
 
 type Face = { ctx: CanvasRenderingContext2D; k: number; width: number; height: number; radius: number; shape: SpatialFaceShape };
 
@@ -657,7 +654,7 @@ export type SpatialSurfaceProps = {
   feedback?: SpatialFeedback;
   /** Whether pressing is instant, as .cz-button is. Off for a piece that eases into its pressed shape (.cz-slider__thumb). Default on. */
   instantPress?: boolean;
-  /** Breathes cz-pulse-soft, scale 1 to 0.92 and back every 1.1s: the animation of a pending thumb. Default off. */
+  /** Breathes cz-pulse-soft, the animation of a pending thumb (.cz-switch[data-pending] .cz-switch__thumb). Default off. */
   pulse?: boolean;
   /** Carries the block through a one-shot animation of the kit (useSpatialPose): cz-jelly on a checkbox, cz-shake on a switch. */
   pose?: React.RefObject<SpatialPose>;
@@ -860,7 +857,8 @@ function SpatialSurface({
   const scaleX = useSpatialTween(look.feedback.scaleX, durationMs, tokens.motion.easeBounce);
   const scaleY = useSpatialTween(look.feedback.scaleY, durationMs, tokens.motion.easeBounce);
   const brightness = useSpatialTween(look.feedback.brightness, durationMs, tokens.motion.easeOut);
-  const pulseClock = React.useRef(0);
+  // cz-pulse-soft, read from its rule and timed on the frame loop; reduced motion holds the thumb still.
+  const beating = useSpatialLoop(kitAnimation("cz-pulse-soft 1.1s ease-in-out infinite", { tokens }), undefined, pulse);
 
   const movingRef = React.useRef<THREE.Group>(null);
   const wallRef = React.useRef<THREE.Mesh>(null);
@@ -875,12 +873,9 @@ function SpatialSurface({
   const frontM = raised ? (glass ? bodyM : depthM) : 0;
   const faceZ = frontM + SPATIAL_PLANE_GAP;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const front = raised ? (glass ? bodyM : animate ? lift.current : depthM) : 0;
-    // cz-pulse-soft, timed on the frame loop; reduced motion holds the thumb still.
-    const beating = pulse && !prefersReducedMotion();
-    if (beating) pulseClock.current += Math.min(delta, MAX_PULSE_FRAME_S);
-    const swell = beating ? spatialPulseScale(pulseClock.current * 1000) : 1;
+    const swell = beating.current.scaleX;
     const carried = pose?.current ?? SPATIAL_REST;
     movingRef.current?.scale.set(scaleX.current * swell * carried.scaleX, scaleY.current * swell * carried.scaleY, 1);
     movingRef.current?.position.set(carried.x * px(1), -carried.y * px(1), 0);

@@ -26,6 +26,7 @@ import { useSpatialValue } from "./state";
 import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
 import { createPointerShape, extrudeShape } from "./geometry";
+import { fadeGroup } from "./group-effects";
 import { SpatialScroller } from "./scroller";
 
 /** Space between the back of a layer anchored to a trigger and the surface the trigger stands on, in metres. */
@@ -140,34 +141,6 @@ export function rgbaColour(color: string): { color: string; alpha: number } {
   const parts = color.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?/);
   if (!parts) return { color, alpha: 1 };
   return { color: `rgb(${parts[1]}, ${parts[2]}, ${parts[3]})`, alpha: parts[4] === undefined ? 1 : Number(parts[4]) };
-}
-
-/** What a material had before a fade touched it, and what the fade last wrote, so nothing is multiplied twice. */
-type Fade = { opacity: number; transparent: boolean; written: number };
-
-/**
- * Fades everything under a group to `share` of its strength, frame by frame, the way opacity on a 2D element
- * fades what it holds. Each material keeps its own strength: one that React sets again while the fade runs is
- * read as that new strength. A share of 1 gives every material back what was its own.
- */
-function fadeGroup(root: THREE.Object3D, share: number) {
-  root.traverse((node) => {
-    const material = (node as THREE.Mesh).material as (THREE.Material & { userData: { spatialFade?: Fade } }) | undefined;
-    if (!material) return;
-    const faded = material.userData.spatialFade;
-    if (share >= 1) {
-      if (faded) {
-        material.opacity = faded.opacity;
-        material.transparent = faded.transparent;
-        delete material.userData.spatialFade;
-      }
-      return;
-    }
-    const own = faded && material.opacity === faded.written ? faded : { opacity: material.opacity, transparent: material.transparent };
-    material.opacity = own.opacity * share;
-    material.transparent = true;
-    material.userData.spatialFade = { ...own, written: material.opacity };
-  });
 }
 
 /** Handlers that keep a press on the board from reaching what is behind it. */

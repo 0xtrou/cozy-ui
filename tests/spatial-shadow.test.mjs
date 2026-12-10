@@ -352,6 +352,8 @@ test("a gradient token is handed to a canvas the way CSS interpolates it, in pre
   // Every gradient a face takes from a rule goes through it: the straight ones and the round ones.
   assert.ok(paint.includes("for (const stop of premultipliedStops(stops)) gradient.addColorStop(clamp01(stop.at), stop.color);"));
   assert.ok(paint.includes("for (const stop of premultipliedStops(jewel.stops)) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));"));
+  // The rounds of a repeating gradient too (.cz-progress__fill's stripes).
+  assert.ok(paint.includes("for (const stop of premultipliedStops(rounds)) gradient.addColorStop(clamp01(stop.at), stop.color);"));
   // The rest are of one colour each (a glow, a jewel's catchlight, a mask): nothing to interpolate but the alpha.
-  assert.equal([...paint.matchAll(/addColorStop\(/g)].length, 11);
+  assert.equal([...paint.matchAll(/addColorStop\(/g)].length, 12);
 });

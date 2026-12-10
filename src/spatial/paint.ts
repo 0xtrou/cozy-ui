@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
 import { colorWithAlpha } from "./material";
 import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
-import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
+import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient, type GradientStop } from "./units";
 import { premultipliedStops } from "./shadows";
 
 /** Rounded rectangle path with circular corners. */
@@ -68,6 +68,43 @@ export function canvasGradient(
   const gradient = ctx.createLinearGradient(cx - (dx * length) / 2, cy - (dy * length) / 2, cx + (dx * length) / 2, cy + (dy * length) / 2);
   for (const stop of premultipliedStops(stops)) gradient.addColorStop(clamp01(stop.at), stop.color);
   return gradient;
+}
+
+/**
+ * Fills `box` with a CSS repeating-linear-gradient(), the way the kit writes one for a stripe or a hatch:
+ * `stops` is one round of it, each a colour and where it stands from the start of the round in px
+ * (.cz-progress__fill: transparent 0 8px, rgb(255 255 255 / 0.18) 8px 16px), and the round comes round every
+ * so many px as its last stop stands at. As in CSS, the first round starts where the gradient line of `box`
+ * starts and the rounds run on from there, both ways. A colour that holds from one stop to the next is written
+ * as two stops (transparent at 0 and at 8), which is what the double position of the shorthand means.
+ */
+export function paintRepeatingGradient(
+  ctx: CanvasRenderingContext2D,
+  stops: readonly { at: number; color: string }[],
+  angle: number,
+  box: { x: number; y: number; w: number; h: number },
+) {
+  const period = stops[stops.length - 1]?.at ?? 0;
+  if (stops.length < 2 || !(period > 0)) return false;
+  const rad = (angle * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
+  const length = Math.abs(box.w * dx) + Math.abs(box.h * dy);
+  if (!(length > 0)) return false;
+  // The line runs one round past the box on each side, so every stop stands where it does in CSS and none is
+  // clipped to an end of the line.
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+  const reach = length + 2 * period;
+  const gradient = ctx.createLinearGradient(cx - (dx * reach) / 2, cy - (dy * reach) / 2, cx + (dx * reach) / 2, cy + (dy * reach) / 2);
+  const rounds: GradientStop[] = [];
+  for (let base = -period; base < length + period; base += period) {
+    for (const stop of stops) rounds.push({ at: (base + stop.at + period) / reach, color: stop.color });
+  }
+  for (const stop of premultipliedStops(rounds)) gradient.addColorStop(clamp01(stop.at), stop.color);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  return true;
 }
 
 /** Fills the current path with a --cz-shadow-* style gradient token. */

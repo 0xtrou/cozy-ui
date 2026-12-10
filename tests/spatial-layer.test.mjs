@@ -9,6 +9,7 @@ import { keepInside, placeSpatialLayer, placeSpatialLayerInView } from "../src/s
 import { LAYER_LOOK, LAYER_ORIGIN, LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { layerMarkOf, layersFirst } from "../src/spatial/layer-order.ts";
 import { SPATIAL_EASE_IN, SPATIAL_REST, resolveSpatialKeyframes, resolveSpatialLayerMotion, resolveSpatialShade } from "../src/spatial/material.ts";
+import { SPATIAL_EASINGS } from "../src/spatial/motion.ts";
 import { SPATIAL_DEFAULT_PALETTE, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -250,7 +251,9 @@ test("each animation takes the duration and the easing of the rule that first pl
   assert.equal(timingOf("pop"), `${m.base}:${m.easeOut.join(",")}`, ".cz-popover, .cz-menu");
   assert.equal(timingOf("bounce-in"), `${m.slow}:${m.easeOut.join(",")}`, ".cz-dialog");
   assert.equal(timingOf("drop-out"), `${m.base}:${SPATIAL_EASE_IN.join(",")}`, ".cz-dialog[data-state=\"closed\"]");
-  assert.equal(timingOf("fade-in"), `${m.base}:${m.easeOut.join(",")}`, ".cz-overlay");
+  // .cz-overlay says ease-out, the keyword: cubic-bezier(0, 0, 0.58, 1), which is not the kit's --cz-motion-ease-out.
+  assert.equal(timingOf("fade-in"), `${m.base}:${SPATIAL_EASINGS["ease-out"].join(",")}`, ".cz-overlay");
+  assert.notDeepEqual(SPATIAL_EASINGS["ease-out"], m.easeOut);
   assert.equal(timingOf("fade-out"), `${m.fast}:${SPATIAL_EASE_IN.join(",")}`, ".cz-popover[data-state=\"closed\"]");
   assert.equal(timingOf("swing"), `${m.slow}:${m.easeOut.join(",")}`, ".cz-tooltip");
   // The CSS keyword ease-in, which the kit's close animations are timed with, is cubic-bezier(0.42, 0, 1, 1).
@@ -268,10 +271,19 @@ test("a layer comes in and goes out as its 2D rule plays it", () => {
   const tooltip = resolveSpatialLayerMotion("tooltip");
   assert.equal(named(tooltip.enter), `${keyframes("cz-swing").length} keys, ${m.slow}ms, ${m.easeOut.join(",")}`);
   const overlay = resolveSpatialLayerMotion("overlay");
-  assert.equal(named(overlay.enter), `${keyframes("cz-fade-in").length} keys, ${m.base}ms, ${m.easeOut.join(",")}`);
+  assert.equal(named(overlay.enter), `${keyframes("cz-fade-in").length} keys, ${m.base}ms, ${SPATIAL_EASINGS["ease-out"].join(",")}`);
   assert.equal(named(overlay.exit), `${keyframes("cz-fade-out").length} keys, ${m.base}ms, ${SPATIAL_EASE_IN.join(",")}`, "the overlay closes on --cz-motion-base, a popover on --cz-motion-fast");
   // A toast comes in on cz-pop at the slow duration.
   assert.equal(named(resolveSpatialLayerMotion("toast").enter), `${keyframes("cz-pop").length} keys, ${m.slow}ms, ${m.easeOut.join(",")}`);
+  // Every closing rule plays its animation forwards, and no opening rule does: a layer keeps what its exit ends
+  // on until it is gone.
+  for (const kind of ["popover", "menu", "tooltip", "dialog", "overlay", "toast", "sheet-top", "sheet-right", "sheet-bottom", "sheet-left"]) {
+    const { enter, exit } = resolveSpatialLayerMotion(kind);
+    assert.equal(exit.fill, "forwards", `${kind} closes forwards`);
+    assert.equal(enter.fill, undefined, `${kind} opens without a fill`);
+  }
+  declares(css, '.cz-popover[data-state="closed"], .cz-menu[data-state="closed"]', "animation: cz-fade-out var(--cz-motion-fast) ease-in forwards;");
+  declares(css, ".cz-dialog[data-state=\"closed\"]", "animation: cz-drop-out var(--cz-motion-base) ease-in forwards;");
 });
 
 test("a sheet slides in from its own edge, 110% of its own size, and out the same way", () => {
