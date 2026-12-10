@@ -1098,7 +1098,24 @@ function MirrorField({ item }: { item: TextBoxItem }) {
   );
 }
 
-/** Keyboard & screen-reader DOM mirror for all mounted 3D Spatial controls. */
+/**
+ * What .cz-sr-only says, in the mirror's own attributes: with the kit's stylesheet or without it, the mirror takes
+ * no room in the page and shows nothing. Left to the class alone, a page that does not carry the stylesheet grows
+ * by the mirror's rows, and scrolls the scene away when the keyboard focus comes to one of them.
+ */
+const MIRROR_OFF_PAGE: React.CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  margin: -1,
+  padding: 0,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
+
+/** Keyboard & screen-reader DOM mirror for all mounted 3D Spatial controls. A `className` of its own dresses it instead of .cz-sr-only. */
 function SpatialA11yMirror({ className }: { className?: string }) {
   const { mirrors, announcement } = React.useContext(SpatialMirrorContext);
   const spatial = React.useContext(SpatialContext);
@@ -1247,6 +1264,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
     <div
       data-slot="spatial-a11y-mirror"
       className={className ?? "cz-sr-only"}
+      style={className ? undefined : MIRROR_OFF_PAGE}
       role="region"
       aria-label="3D spatial controls"
       onKeyDown={(e) => {

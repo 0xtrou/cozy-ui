@@ -280,3 +280,31 @@ test("what a window cuts out of its window is out of the reach of the pointer to
   assert.deepEqual([layerMarkOf(row), layerMarkOf(behind)], [layer, scene]);
   assert.deepEqual(layersFirst([{ object: behind }, { object: row }]).map((hit) => hit.object.name), ["row"], "what a layer holds out of reach is dropped");
 });
+
+test("the keyboard focus that comes to a control in a window moves the window to show it, never the page: the mirror takes no room, with the stylesheet or without it", () => {
+  // The bug this holds: the mirror of the keyboard was kept out of sight by .cz-sr-only alone. On a page that
+  // does not carry the stylesheet it took a row under the scene, and the focus coming to a control of it
+  // scrolled the page to show that row, scene and all.
+  const said = Object.fromEntries(
+    rule(css, ".cz-sr-only")
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean)
+      .map((declaration) => {
+        const at = declaration.indexOf(":");
+        const value = declaration.slice(at + 1).trim();
+        return [declaration.slice(0, at).trim().replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), /^-?\d+(\.\d+)?px$/.test(value) || value === "0" ? Number.parseFloat(value) : value];
+      }),
+  );
+  assert.deepEqual(said, { position: "absolute", width: 1, height: 1, margin: -1, padding: 0, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 });
+  const input = source("../src/spatial/input.tsx");
+  const own = input.match(/const MIRROR_OFF_PAGE: React\.CSSProperties = \{([^}]*)\}/)?.[1];
+  assert.ok(own, "the mirror carries what .cz-sr-only says as its own");
+  assert.deepEqual(
+    Object.fromEntries([...own.matchAll(/(\w+): ("[^"]*"|-?[\d.]+),/g)].map((m) => [m[1], m[2].startsWith('"') ? m[2].slice(1, -1) : Number(m[2])])),
+    said,
+    "every declaration of .cz-sr-only, and nothing the rule does not say",
+  );
+  assert.ok(input.includes('className={className ?? "cz-sr-only"}'));
+  assert.ok(input.includes("style={className ? undefined : MIRROR_OFF_PAGE}"), "a className of its own dresses the mirror instead");
+});

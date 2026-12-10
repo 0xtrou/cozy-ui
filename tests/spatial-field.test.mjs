@@ -361,6 +361,20 @@ test("a disabled field is --cz-surface-sunken alone: the well's gradient is left
   assert.match(glass, /\.cz-input:where\(:not\(:disabled\)\)/);
 });
 
+test("a release over a field is the field's only when the field took the press: a drag of the window around it, let go over the field, leaves the focus where it was", () => {
+  // The bug this holds: the field gave itself the focus on any pointer up that landed on it, so a drag of the
+  // window it stands in, let go over the field, put the keyboard focus there, as a 2D page never does.
+  const pressed = field.indexOf("onPointerDown: (event) => {");
+  assert.ok(pressed > 0);
+  assert.ok(field.slice(pressed, pressed + 400).includes("down.current = event.pointerId;"), "the field keeps the pointer whose press it took");
+  for (const name of ["onPointerUp", "onPointerCancel"]) {
+    const at = field.indexOf(`${name}: (event) => {`);
+    assert.ok(at > 0, name);
+    assert.ok(field.slice(at, at + 160).includes("if (event.pointerId === undefined || down.current !== event.pointerId) return;"), `${name} lets a pointer go that the field did not press`);
+  }
+  assert.ok(field.includes("if (!live.current.disabled && !live.current.focused) focusMirror?.(id);"), "the focus still comes back to the field after its own press");
+});
+
 test("the caret blinks on its own clock, a tab is as wide as the browser makes one, and the caret is as wide as the kit's hairline", () => {
   assert.equal(SPATIAL_CARET_BLINK_MS, 500);
   assert.equal(SPATIAL_TAB_SIZE, 8);

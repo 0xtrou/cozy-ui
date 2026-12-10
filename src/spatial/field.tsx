@@ -119,6 +119,8 @@ export function useSpatialField({
   const hit = React.useMemo(() => new THREE.Vector3(), []);
   // A press drags a selection from where it put the caret; a step by lines keeps the place across the line it aims at.
   const drag = React.useRef<{ pointerId: number; anchor: number } | null>(null);
+  /** The pointer whose press the field took, while it is down. A release over the field that did not press it (the end of a drag of a window around it, let go over the field) is not the field's: it takes no focus and plays nothing. */
+  const down = React.useRef<number | null>(null);
   const goal = React.useRef<number | null>(null);
 
   const focus = React.useCallback(() => spatial?.focusMirror(id), [spatial, id]);
@@ -197,6 +199,7 @@ export function useSpatialField({
       onPointerDown: (event) => {
         event.stopPropagation();
         if (event.pointerId === undefined || live.current.disabled) return;
+        down.current = event.pointerId;
         // The press is the field's, not the canvas's: left to itself the browser would take the focus from the
         // field for what was pressed on (the canvas), as a press on the page does.
         event.nativeEvent?.preventDefault();
@@ -223,8 +226,9 @@ export function useSpatialField({
         select(Math.min(held.anchor, at), Math.max(held.anchor, at), at < held.anchor ? "backward" : "forward");
       },
       onPointerUp: (event) => {
+        if (event.pointerId === undefined || down.current !== event.pointerId) return;
         event.stopPropagation();
-        if (event.pointerId === undefined) return;
+        down.current = null;
         releasePress?.(event.pointerId);
         voice.up(event.pointerId);
         event.target?.releasePointerCapture?.(event.pointerId);
@@ -233,7 +237,8 @@ export function useSpatialField({
         if (!live.current.disabled && !live.current.focused) focusMirror?.(id);
       },
       onPointerCancel: (event) => {
-        if (event.pointerId === undefined) return;
+        if (event.pointerId === undefined || down.current !== event.pointerId) return;
+        down.current = null;
         releasePress?.(event.pointerId);
         voice.cancel(event.pointerId);
         drag.current = null;
@@ -241,6 +246,7 @@ export function useSpatialField({
       // The browser took the captured pointer back without a release: the drag is over.
       onLostPointerCapture: (event) => {
         if (event.pointerId === undefined) return;
+        down.current = null;
         releasePress?.(event.pointerId);
         voice.cancel(event.pointerId);
         drag.current = null;
