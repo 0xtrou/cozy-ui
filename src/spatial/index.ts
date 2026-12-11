@@ -219,6 +219,10 @@ export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progr
 export type { ProgressState, ProgressTone } from "./progress-state";
 export { TOOLTIP, TOOLTIP_CLOSED, reduceTooltip } from "./tooltip-state";
 export type { TooltipEvent, TooltipState } from "./tooltip-state";
+// The arithmetic of the kit's toasts: what the toaster's stack holds, which of its boards show, where each
+// stands while the stack is collapsed and expanded, and when a timer closes one.
+export { TOAST, TOAST_EMPTY_STACK, reduceToasts, toastPlaces } from "./toast-state";
+export type { SpatialToastVariant, ToastEvent, ToastItem, ToastPlace, ToastStack } from "./toast-state";
 export { createFaceGeometry } from "./shapes";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
 export { SpatialImage, useSpatialImage } from "./image";
@@ -278,6 +282,7 @@ export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
+export * from "./components/spatial-toaster";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";

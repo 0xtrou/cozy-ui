@@ -151,8 +151,12 @@ export function brightnessInLinearLight(brightness: number): number {
 
 /** ------------------------------------------------------------------ tones */
 
-/** What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well (.cz-input); "tooltip" the tag of .cz-tooltip. */
-export type SpatialTone = "surface" | "sunken" | "primary" | "secondary" | "success" | "reward" | "danger" | "tooltip";
+/**
+ * What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well
+ * (.cz-input); "tooltip" the tag of .cz-tooltip; the tint ones are the pale faces a rule lays under `--tone`
+ * (.cz-toast--success: --tone: var(--cz-tint-success), the alert and the destructive and info toasts with it).
+ */
+export type SpatialTone = "surface" | "sunken" | "primary" | "secondary" | "success" | "reward" | "danger" | "tooltip" | "tint-success" | "tint-info" | "tint-danger";
 
 /** Status colours: label dots, selected rings, gauge zones. */
 export type SpatialAccent = "surface" | "primary" | "reward" | "success" | "danger" | "info";
@@ -174,6 +178,14 @@ function toneColours(colors: CozySpatialColors, tone: SpatialTone) {
     // .cz-tooltip: its tag on the outline colour it stands on (0 4px 0 var(--cz-outline)), its words in --cz-tooltip-text.
     case "tooltip":
       return { face: colors.tooltip, wall: colors.outline, fg: colors.tooltipText };
+    // A tint face (.cz-toast--success and the like, --tone: var(--cz-tint-*)): the satin dome of the rule lies
+    // over the pale tint, and the words stay --cz-text on it.
+    case "tint-success":
+      return { face: colors.tintSuccess, wall: colors.outline, fg: colors.text };
+    case "tint-info":
+      return { face: colors.tintInfo, wall: colors.outline, fg: colors.text };
+    case "tint-danger":
+      return { face: colors.tintDanger, wall: colors.outline, fg: colors.text };
     default:
       return { face: colors.surface, wall: colors.surfaceWall, fg: colors.text };
   }
@@ -659,8 +671,8 @@ export function resolveSpatialSkin(
 
 /** ------------------------------------------------------------------ Liquid Glass */
 
-/** "track" is a sunken glass well: the trays of segmented controls and tab lists. */
-export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface" | "track";
+/** "track" is a sunken glass well: the trays of segmented controls and tab lists; the tint ones a board keeps its --tone at --cz-glass-board (glass.css, .cz-toast under glass). */
+export type SpatialGlassVariant = "primary" | "reward" | "success" | "secondary" | "destructive" | "surface" | "track" | "tint-success" | "tint-info" | "tint-danger";
 
 export type SpatialGlassSwatch = {
   /** Tint colour for 3D MeshPhysicalMaterial. */
@@ -704,6 +716,10 @@ const GLASS_KEEP = {
   reward: "tintSoft",
   secondary: "tintSoft",
   track: "track",
+  // A tint board under glass keeps its --tone at --cz-glass-board (glass.css: color-mix(in srgb, var(--tone) var(--cz-glass-board), transparent)).
+  "tint-success": "board",
+  "tint-info": "board",
+  "tint-danger": "board",
 } as const;
 
 /** The glass variant each tone is cut as; a new tone has to say which. */
@@ -716,6 +732,10 @@ const GLASS_VARIANT: Record<SpatialTone, SpatialGlassVariant> = {
   reward: "reward",
   danger: "destructive",
   tooltip: "surface",
+  // A tint board keeps its --tone at --cz-glass-board (glass.css, .cz-toast), its words in --cz-text.
+  "tint-success": "tint-success",
+  "tint-info": "tint-info",
+  "tint-danger": "tint-danger",
 };
 
 /** The face of one Liquid Glass variant, before the rim and the mesh body. */
