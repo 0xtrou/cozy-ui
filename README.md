@@ -323,7 +323,7 @@ Play them in the browser — including fullscreen mode and live source — in th
 
 ## Components
 
-<!-- spatial:count:start -->82<!-- spatial:count:end --> React components across 2D core UI, Game Kit, simulation controls, and Cozy Spatial (3D / VR / AR on React Three Fiber + WebXR), plus procedural Web Audio UI sound. Each page has live previews, code, props and source.
+<!-- spatial:count:start -->83<!-- spatial:count:end --> React components across 2D core UI, Game Kit, simulation controls, and Cozy Spatial (3D / VR / AR on React Three Fiber + WebXR), plus procedural Web Audio UI sound. Each page has live previews, code, props and source.
 
 | Group | Components |
 |---|---|

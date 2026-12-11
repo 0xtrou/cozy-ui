@@ -26,15 +26,66 @@ export function ReplayStage({ children, className }: { children: React.ReactNode
 }
 
 /** A moment drawn one frame at a time: the slider sets the CozyFrame's time, so any point can be inspected. */
-export function ScrubStage({ duration, initial, className, children }: { duration: number; initial?: number; className?: string; children: React.ReactNode }) {
+export function ScrubStage({
+  duration,
+  initial,
+  className,
+  playable = false,
+  children,
+}: {
+  duration: number;
+  initial?: number;
+  className?: string;
+  playable?: boolean;
+  children: React.ReactNode;
+}) {
   const [time, setTime] = React.useState(initial ?? duration * 0.6);
+  const [playing, setPlaying] = React.useState(false);
+
+  // Play advances the clock at real speed from the current value, one animation frame at a time.
+  React.useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setTime((v) => Math.min(duration, v + dt));
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [playing, duration]);
+
+  // Stop at the end of the timeline.
+  React.useEffect(() => {
+    if (playing && time >= duration) setPlaying(false);
+  }, [playing, time, duration]);
+
+  const readout = <Badge variant="outline">t = {time.toFixed(2)} s</Badge>;
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-3">
       <CozyFrame time={time} className={cn(STAGE, className)}>
         {children}
       </CozyFrame>
       <Slider aria-label="Time" min={0} max={duration} step={0.01} value={[time]} onValueChange={([v]) => setTime(v)} />
-      <Badge variant="outline">t = {time.toFixed(2)} s</Badge>
+      {playable ? (
+        <div className="flex items-center gap-2">
+          {readout}
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              if (time >= duration) setTime(0);
+              setPlaying((p) => !p);
+            }}
+          >
+            {playing ? "Pause" : "Play"}
+          </Button>
+        </div>
+      ) : (
+        readout
+      )}
     </div>
   );
 }
