@@ -26,6 +26,7 @@ import {
   type ChartSeriesTone,
 } from "../chart-state";
 import {
+  CHART_PILL,
   CHART_PAINT,
   CHART_STATE,
   chartPillSize,
@@ -33,6 +34,7 @@ import {
   chartTooltipSize,
   paintChartBoardBorder,
   paintChartPill,
+  paintChartPillBorder,
   paintChartPlot,
   paintChartStateBorder,
   paintChartTooltip,
@@ -40,7 +42,7 @@ import {
 import { paintBackground } from "../gradient";
 import { useOptionalSpatialContext, useSpatialControl } from "../input";
 import { GLASS_INSET } from "../paint";
-import type { CozySpatialMaterial } from "../material";
+import { scaledSpatialFeedback, type CozySpatialMaterial } from "../material";
 import { SpatialUnlitMaterial } from "../materials";
 import { SpatialPaint } from "../paint-plane";
 import { SpatialLoop } from "../pose-group";
@@ -114,11 +116,14 @@ function ChartPill({ id, pill, box, material, selected, onSelect }: { id: string
   const { tokens, px, colors, read } = useCozySpatialTheme(material);
   const { state, pointerHandlers } = useSpatialControl({ id, label: pill.value ? `${pill.label}: ${pill.value}` : pill.label, onPress: onSelect });
   const placed = useSpatialPlacement(box, 0, [0, 0, 0], px(1));
+  // .cz-chart__pill:hover and [data-selected="true"] both set border-color: var(--cz-outline); at rest the border is --cz-outline-soft.
+  const strong = selected || state.phase === "hovered";
   const paint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
+      paintChartPillBorder(ctx, k, ctx.canvas.width, ctx.canvas.height, read, strong);
       paintChartPill(ctx, k, ctx.canvas.width, ctx.canvas.height, pill.label, pill.value, pill.tone, read, tokens.font.family);
     },
-    [pill, read, tokens.font.family],
+    [strong, pill, read, tokens.font.family],
   );
   return (
     <SpatialSurface
@@ -133,10 +138,13 @@ function ChartPill({ id, pill, box, material, selected, onSelect }: { id: string
       wall={colors.outline}
       border={tokens.border.thin}
       radius={tokens.radius.full}
-      depth={selected ? PILL_SELECTED_DROP : 0}
-      // Selected, the surface draws the rule's own ring round the pill (box-shadow 0 0 0 3px var(--cz-ring)).
+      // .cz-chart__pill:hover { translate: 0 -1px } and [data-selected] { box-shadow: 0 3px 0 var(--cz-outline) }: the pill stands 1px proud while hovered, 3px while selected. The rule gives no :active look, and no filter in any state.
+      depth={selected ? PILL_SELECTED_DROP : state.phase === "hovered" ? CHART_PILL.hoverRise : 0}
+      animate
+      feedback={scaledSpatialFeedback(1)}
+      // Selected, the surface draws the rule's own ring round the pill (box-shadow 0 0 0 3px var(--cz-ring)); focused, the ring of the page's :focus-visible.
       selected={selected}
-      animate={false}
+      focus={state.focused}
       handlers={pointerHandlers}
       hitPadding={tokens.space["1"]}
       paint={paint}
