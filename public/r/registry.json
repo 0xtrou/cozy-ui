@@ -1615,6 +1615,16 @@
           "path": "src/spatial/calendar-state.ts",
           "type": "registry:file",
           "target": "spatial/calendar-state.ts"
+        },
+        {
+          "path": "src/spatial/chart-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-paint.ts"
+        },
+        {
+          "path": "src/spatial/chart-state.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-state.ts"
         }
       ]
     },
@@ -1859,6 +1869,28 @@
           "path": "src/spatial/components/spatial-calendar.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-time-series-chart",
+      "type": "registry:ui",
+      "title": "Spatial Time Series Chart",
+      "description": "3D Cozy telemetry board: the 2D plot's own 560x200 viewBox painted in depth, with legend pills that select, dashed thresholds and a pointer- and keyboard-driven scrubber.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/selection-core",
+        "Cozy-UI-Framework/cozy-ui/time-series-chart"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-time-series-chart.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-time-series-chart.tsx"
         }
       ]
     },

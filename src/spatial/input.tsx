@@ -171,6 +171,18 @@ export type SpatialMirrorItem = (
       onKey: (key: SpatialSliderKey, shift: boolean) => void;
       onFocusChange?: (focused: boolean) => void;
     }
+  | {
+      id: string;
+      /** A chart plot (SpatialTimeSeriesChart): read as its 2D role="img" is, and scrubbed by its arrow keys. */
+      kind: "chart";
+      label: string;
+      /** The time the scrubber stands on, as the chart formats it; null while it is away. */
+      value: string | null;
+      pending?: boolean;
+      invalid?: boolean;
+      onKey: (key: "left" | "right" | "escape") => void;
+      onFocusChange?: (focused: boolean) => void;
+    }
 ) & { layer?: string };
 
 /** What the scene can ask of the DOM field of a text entry: to put its caret at `start`, or its selection from `start` to `end`. Null while the field is not drawn. */
@@ -1355,6 +1367,30 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       }
       if (m.kind === "image") {
         return <div key={m.id} data-spatial-mirror={m.id} role="img" aria-label={m.label} />;
+      }
+      if (m.kind === "chart") {
+        return (
+          <div
+            key={m.id}
+            data-spatial-mirror={m.id}
+            role="img"
+            tabIndex={m.pending ? -1 : 0}
+            aria-label={m.label}
+            aria-busy={m.pending || undefined}
+            aria-invalid={m.invalid || undefined}
+            onKeyDown={(e) => {
+              const key = e.key === "ArrowLeft" ? "left" : e.key === "ArrowRight" ? "right" : e.key === "Escape" ? "escape" : null;
+              if (!key) return;
+              e.preventDefault();
+              m.onKey(key);
+            }}
+            onFocus={(e) => focusCame(m, e)}
+            onBlur={() => m.onFocusChange?.(false)}
+          >
+            {m.label}
+            {m.value ? `. Scrubbing ${m.value}.` : ""}
+          </div>
+        );
       }
       if (m.kind !== "panel") return null;
       return (
