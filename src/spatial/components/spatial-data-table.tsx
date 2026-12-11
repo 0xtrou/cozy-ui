@@ -16,6 +16,8 @@ import {
   DT_ANIMATION,
   DT_GLASS_PAINT,
   DT_PAINT,
+  allSelected,
+  chosenRows,
   clampPage,
   facetChips,
   facetCounts,
@@ -23,6 +25,7 @@ import {
   pageCountOf,
   pageSlice,
   pagerRange,
+  togglePage,
   toggleValue,
 } from "../data-table-state";
 import { SpatialGlyph } from "../glyph";
@@ -854,10 +857,11 @@ function SpatialDataTable<T>({
     const next = cycleSort(current);
     setSort(next === "none" ? null : { id, desc: next === "desc" });
   };
-  const allOn = rowIds.length > 0 && rowIds.every((id) => selection.includes(id));
+  // The bulk selection, by the state module's arithmetic: the page's rows all, or one at a time.
+  const allOn = allSelected(selection, rowIds);
   const toggleRow = (id: string, on: boolean) => setSelection((prev) => toggleValue(prev, id, on));
-  const toggleAll = (on: boolean) => setSelection((prev) => (on ? [...new Set([...prev, ...rowIds])] : prev.filter((id) => !rowIds.includes(id))));
-  const chosen = selection.flatMap((id) => (byId.has(id) ? [byId.get(id) as T] : []));
+  const toggleAll = (on: boolean) => setSelection((prev) => togglePage(prev, rowIds, on));
+  const chosen = chosenRows(byId, selection);
   const showBar = selecting && chosen.length > 0;
   const boundActions = (bulkActions ?? []).map((action) => ({ label: action.label, glyph: action.glyph, onPress: () => action.onPress(chosen) }));
 

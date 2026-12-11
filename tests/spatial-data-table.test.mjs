@@ -18,10 +18,13 @@ import {
   facetKeeps,
   facetOptions,
   filterRows,
+  allSelected,
+  chosenRows,
   pageCountOf,
   pageSlice,
   pagerRange,
   rowMatchesQuery,
+  togglePage,
   toggleValue,
 } from "../src/spatial/data-table-state.ts";
 import { paintFacetFace, paintSelectBar, paintStateBox } from "../src/spatial/data-table-paint.ts";
@@ -203,6 +206,26 @@ test("the pages count, cut and hold, and the pager says the range", () => {
   assert.deepEqual(pagerRange(0, 10, 0), { from: 0, to: 0 }, "an empty table says nothing");
 });
 
+test("the bulk selection: the page's rows all, one at a time, and the rows the bar acts on", () => {
+  // The select-all checkbox of the head: on where every row of the page is chosen, off on an empty page.
+  assert.equal(allSelected(["a", "b"], ["a", "b"]), true);
+  assert.equal(allSelected(["a"], ["a", "b"]), false);
+  assert.equal(allSelected([], ["a", "b"]), false);
+  assert.equal(allSelected(["a"], []), false, "an empty page is never all on");
+  // Choosing the page adds it to the selection without a row twice; clearing the page leaves the rest.
+  assert.deepEqual(togglePage([], ["a", "b"], true), ["a", "b"]);
+  assert.deepEqual(togglePage(["b", "z"], ["a", "b"], true), ["b", "z", "a"], "a row already chosen keeps its place, the page's new ones join at the end");
+  assert.deepEqual(togglePage(["a", "z"], ["a", "b"], false), ["z"]);
+  // The bar acts on the rows the selection names, in the order they were chosen.
+  const byId = new Map([
+    ["a", "Row A"],
+    ["b", "Row B"],
+  ]);
+  assert.deepEqual(chosenRows(byId, ["b", "a"]), ["Row B", "Row A"]);
+  assert.deepEqual(chosenRows(byId, ["a", "gone"]), ["Row A"], "an id the table no longer holds falls away");
+  assert.deepEqual(chosenRows(byId, []), []);
+});
+
 test("the faces the pieces paint themselves with", () => {
   // The facet button: the surface face, then its border — dashed at rest, solid hovered and chosen.
   const facet = recorder();
@@ -268,6 +291,7 @@ test("the 3D data table is the kit's parts, on plain columns and rows", () => {
   assert.ok(spatial.includes("facetCounts("), "the facet's counts are the state module's");
   assert.ok(spatial.includes("filterRows("), "the search and the facets keep by the state module's arithmetic");
   assert.ok(spatial.includes("pagerRange("), "the pager's range is the state module's");
+  assert.ok(spatial.includes("allSelected(selection, rowIds)") && spatial.includes("togglePage(prev, rowIds, on)"), "the bulk selection runs by the state module's arithmetic");
   assert.ok(spatial.includes('useSpatialGroup(dtId, label, "grid")'), "the table reads as one set");
   assert.ok(spatial.includes("spatial?.announce(errorText)"), "the error is a live message on the mirror, as role=alert is");
   assert.ok(spatial.includes('role: "button"'), "a row that opens is a control");

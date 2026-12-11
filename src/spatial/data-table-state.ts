@@ -146,10 +146,25 @@ export function facetChips(chosen: readonly string[]): string[] {
   return chosen.length > 2 ? [`${chosen.length} selected`] : [...chosen];
 }
 
-/** What choosing or clearing one value of a facet leaves chosen. */
+/** What checking or unchecking one value leaves chosen (a facet's value, a row's checkbox): `on` is the state the checkbox turns to. */
 export function toggleValue(chosen: readonly string[], value: string, on: boolean): string[] {
   const rest = chosen.filter((kept) => kept !== value);
   return on ? [...rest, value] : rest;
+}
+
+/** Whether every row of the page is among the chosen ones (the select-all checkbox of the head). */
+export function allSelected(selection: readonly string[], pageIds: readonly string[]): boolean {
+  return pageIds.length > 0 && pageIds.every((id) => selection.includes(id));
+}
+
+/** What choosing every row of the page, or clearing them all, leaves chosen: the rest of the selection keeps its own order. */
+export function togglePage(selection: readonly string[], pageIds: readonly string[], on: boolean): string[] {
+  return on ? [...new Set([...selection, ...pageIds])] : selection.filter((id) => !pageIds.includes(id));
+}
+
+/** The rows a selection names, in the order they are chosen; ids the table no longer holds fall away. */
+export function chosenRows<T>(byId: ReadonlyMap<string, T>, selection: readonly string[]): T[] {
+  return selection.flatMap((id) => (byId.has(id) ? [byId.get(id) as T] : []));
 }
 
 /** How many pages the rows fill, one at the least (data-table.tsx: Math.max(1, getPageCount())). */
