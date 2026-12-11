@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { glass, kitPlays, plastic } from "./kit-css.mjs";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
-import { MENU, MENU_ANIMATION, MENU_CLOSED, MENU_PAINT, menuNextMatch, menuTypeaheadSearch, MENU_TYPEAHEAD_RESET_MS, reduceMenuOpen } from "../src/spatial/menu-state.ts";
+import { MENU, MENU_ANIMATION, MENU_BOARD_BACKGROUND, MENU_CLOSED, MENU_PAINT, MENU_SEARCH, foldMenuText, menuMatches, menuNextMatch, menuTypeaheadSearch, MENU_TYPEAHEAD_RESET_MS, reduceMenuOpen } from "../src/spatial/menu-state.ts";
 import { MENU_RADIO_DOT } from "../src/spatial/menu-paint.ts";
 import { resolveTextStyle } from "../src/spatial/text-style.ts";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
@@ -17,6 +17,7 @@ const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const twoD = source("../src/components/ui/dropdown-menu.tsx");
 const select2D = source("../src/components/ui/select.tsx");
 const spatial = source("../src/spatial/components/spatial-dropdown-menu.tsx");
+const layer = source("../src/spatial/layer.tsx");
 const mirror = source("../src/spatial/input.tsx");
 const entry = source("../src/docs/entries/spatial-dropdown-menu.ts");
 /** A component's source without its comments: what it says is what it does. */
@@ -84,7 +85,7 @@ test("the rows are parts the board lays out where each stands, and the select re
   // One export statement, the component first and the row parts after it.
   const exported = spatial.match(/^export \{ ([\w, ]+) \};$/m)[1].split(", ");
   assert.equal(exported[0], "SpatialDropdownMenu");
-  assert.deepEqual(exported.slice(1), ["SpatialMenuItem", "SpatialMenuCheckboxItem", "SpatialMenuRadioGroup", "SpatialMenuRadioItem", "SpatialMenuLabel", "SpatialMenuSeparator", "SpatialMenuSub"]);
+  assert.deepEqual(exported.slice(1), ["SpatialMenuItem", "SpatialMenuCheckboxItem", "SpatialMenuRadioGroup", "SpatialMenuRadioItem", "SpatialMenuLabel", "SpatialMenuSeparator", "SpatialMenuSub", "SpatialMenuSearch"]);
   // The board lays each row out in the box the list gives it, as a toggle group lays out its segments.
   assert.ok(spatial.includes("React.cloneElement(row, { box, material })"), "each row stands where its box says");
   // The 2D select is the same board on the same rows (.cz-menu--select is .cz-menu): it will import these parts.
@@ -177,7 +178,62 @@ test("the component decides no look of its own", () => {
 test("the page says what the board is and what is still missing", () => {
   assert.match(entry, /section: "Overlays"/);
   assert.match(entry, /role=\\"menu\\"/);
-  for (const gap of ["DropdownMenuSearch", "DropdownMenuGroup", "ArrowRight", "Enter on the trigger"]) {
+  for (const gap of ["DropdownMenuGroup", "ArrowRight", "Enter on the trigger", "takes no focus when the board opens", "ArrowDown and Enter in it do not step into the rows yet"]) {
     assert.ok(entry.includes(gap), `the page names what it does not carry: ${gap}`);
   }
+});
+
+test("the search row is the 2D one's field and wrap, cut from their rules, in plastic and under Liquid Glass", () => {
+  // .cz-menu__search: the field of the kit, a well on a thin border, its glyph 16px before the writing.
+  plastic.declares(".cz-menu__search", "display: flex", "gap: var(--cz-space-2)", "height: 40px", "padding: 0 var(--cz-space-3)", "border: var(--cz-border-thin) solid var(--cz-outline)", "border-radius: var(--cz-radius-md)", "background: var(--cz-surface-sunken)", "box-shadow: var(--cz-shadow-well)", "color: var(--cz-text-muted)");
+  plastic.declares(".cz-menu__search:focus-within", "border-color: var(--cz-primary)", "color: var(--cz-text)");
+  plastic.declares(".cz-menu__search svg", "width: 16px", "height: 16px");
+  plastic.declares(".cz-menu__search-input", "font-size: var(--cz-font-size-sm)");
+  plastic.declares(".cz-menu__search-input::placeholder", "color: var(--cz-text-muted)");
+  assert.deepEqual([MENU_SEARCH.fieldHeight, MENU_SEARCH.glyph, MENU_SEARCH.wrapBorder], [40, 16, 2]);
+  // The wrap: sticky in 2D — it stands outside the overflow, over the rule's padding, on the board's own background.
+  plastic.declares(".cz-menu__search-wrap", "position: sticky", "top: calc(-1 * var(--cz-space-1))", "margin: calc(-1 * var(--cz-space-1)) calc(-1 * var(--cz-space-1)) var(--cz-space-1)", "padding: var(--cz-space-2)", "background: inherit", "border-bottom: 2px solid var(--cz-surface-sunken)");
+  // The background it takes over is the board's own gradient, kept once as the rule writes it.
+  plastic.declares(".cz-menu", "background: linear-gradient(180deg, var(--cz-surface-top), var(--cz-surface) 50%, var(--cz-surface-bottom))");
+  assert.equal(MENU_BOARD_BACKGROUND, plastic.declaration(".cz-menu", "background"), "the wrap paints the slice of the board's own background, never a retyped one");
+  // What the board says when a query leaves it nothing.
+  plastic.declares(".cz-menu__empty", "padding: var(--cz-space-3) var(--cz-space-2) var(--cz-space-1)", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-sm)", "text-align: center");
+  assert.ok(twoD.includes('role="status"'), "the 2D empty state is a status");
+  // Under Liquid Glass: the field is the glass of the board, the wrap transparent, and the rules stand.
+  glass.declares(".cz-menu__search", "border-color: transparent", "background: color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)", "-webkit-backdrop-filter: var(--cz-glass-control-filter)", "box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.08)");
+  glass.declares(".cz-menu__search:focus-within", "border-color: var(--cz-primary)", "background: color-mix(in srgb, var(--cz-surface-top) 88%, transparent)");
+  glass.declares(".cz-menu__search-wrap", "background: transparent");
+  // The focus rim of the field is the field's own (finish "field"), on a thin border where the 2D one writes it.
+  assert.ok(spatial.includes('finish="field"') && spatial.includes("border={tokens.border.thin}"), "the search field is a field of the kit on the thin border");
+  assert.ok(spatial.includes("paintBackground(ctx, MENU_BOARD_BACKGROUND, read"), "the wrap's background is the board's slice, read through the theme");
+  assert.ok(spatial.includes("glyph=\"search\""), "the field's glyph is the kit's search");
+});
+
+test("the search row stands outside the board's window, and the query filters the rows", () => {
+  // The 2D wrap is sticky, so it stands outside the overflow: the layer holds a piece outside its window.
+  assert.ok(layer.includes("unscrolledHeight = 0") && layer.includes("{unscrolled}"), "the layer takes a piece outside its window");
+  assert.ok(layer.includes("Math.max(0, room.height - unscrolledHeight)"), "the window gives the rows the rest of the room");
+  assert.ok(layer.includes("+ unscrolledHeight"), "the board grows with what stands outside the window too");
+  assert.ok(spatial.includes("unscrolled={search ? React.cloneElement(search, { onValueChange: setQuery }) : null}"), "the search row is the layer's, and its field reports to the board's state");
+  // The matching is the 2D search's: every word of the query, folded, in the label and the keywords.
+  assert.ok(twoD.includes("normalize(\"NFD\")") && twoD.includes('replace(/[đĐ]/g, "d")'), "the 2D search folds case, accents and đ");
+  assert.equal(foldMenuText("Café"), "cafe");
+  assert.equal(foldMenuText("Đắp"), "dap");
+  // Every word must stand: "dec furn" is not Decorate, though both words are near it.
+  assert.equal(menuMatches("", "Decorate"), true, "an empty query matches everything");
+  assert.equal(menuMatches("dec", "Decorate"), true);
+  assert.equal(menuMatches("cafe", "Café"), true, "the accents are gone before the match");
+  assert.equal(menuMatches("furn", "Decorate", ["house", "furniture"]), true, "a keyword holds the word");
+  assert.equal(menuMatches("furn house", "Decorate", ["house", "furniture"]), true);
+  assert.equal(menuMatches("dec furn", "Decorate", ["house", "furniture"]), true, "each word only has to stand somewhere in the label and the keywords");
+  assert.equal(menuMatches("dec zzz", "Decorate", ["house", "furniture"]), false);
+  assert.equal(menuMatches("zzz", "Decorate"), false);
+  // While a query is typed the labels and the separators go, and the sub-boards are filtered like the board.
+  assert.ok(spatial.includes("row.type === SpatialMenuLabel || row.type === SpatialMenuSeparator) return false"), "the labels and the separators go while a query is typed");
+  assert.ok(spatial.includes("menuMatches(query, row.props.label ?? \"\", row.props.keywords)"), "a row stays when its label and keywords hold every word");
+  assert.ok(spatial.includes("sub.rows.filter(keep)"), "the sub-boards are filtered by the same query");
+  // A board left with nothing says so, as the 2D one's status does.
+  assert.ok(spatial.includes("<MenuEmpty"), "the board says what the query left");
+  assert.ok(spatial.includes("spatial?.announce(searchProps.emptyText"), "on the mirror's live region");
+  assert.ok(spatial.includes("keywords?: string[]"), "the rows carry the keywords the search matches");
 });
