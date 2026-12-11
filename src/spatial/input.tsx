@@ -540,6 +540,37 @@ export type UseSpatialControlOptions = {
   group?: string;
 };
 
+/** What a control is doing, as the component that wraps it needs to know it (a tooltip round its trigger). */
+export type SpatialTriggerState = {
+  id: string;
+  /** The pointer rests on the control. */
+  hovered: boolean;
+  /** The pointer, or the keyboard, holds the control down. */
+  pressed: boolean;
+  /** The keyboard focus is on the control. */
+  focused: boolean;
+};
+
+/**
+ * Given by a component that wraps one control (a tooltip's trigger, a popover's) to be told what that control
+ * is doing, as Radix's Trigger learns it from the element it stands on. useSpatialControl reads it and reports;
+ * the control needs to know nothing of what wraps it.
+ */
+export const SpatialTriggerContext = React.createContext<{ onChange?: (state: SpatialTriggerState) => void } | null>(null);
+
+/**
+ * For a component that wraps one control: the context to give the control through SpatialTriggerContext.Provider,
+ * and what the control last said it was doing (null until it has said).
+ */
+export function useSpatialTrigger() {
+  const [state, setState] = React.useState<SpatialTriggerState | null>(null);
+  const onChange = React.useCallback((next: SpatialTriggerState) => {
+    setState((last) => (last && last.id === next.id && last.hovered === next.hovered && last.pressed === next.pressed && last.focused === next.focused ? last : next));
+  }, []);
+  const context = React.useMemo(() => ({ onChange }), [onChange]);
+  return { context, state };
+}
+
 /** Unified press / release / cancel hook shared across mouse, touch, VR ray and DOM keyboard mirror. */
 export function useSpatialControl({
   id,
@@ -565,6 +596,8 @@ export function useSpatialControl({
   const rowControl = spatial?.rowControl;
   const sfx = useOptionalCozySound();
   const playSfx = sfx?.play;
+  // What wraps this one control (a tooltip) is told what it is doing, as Radix's Trigger is told by its element.
+  const tellTrigger = React.useContext(SpatialTriggerContext)?.onChange;
   const [state, setState] = React.useState<SpatialControlState>(() => createSpatialControlState(disabled, pending));
   const stateRef = React.useRef(state);
   stateRef.current = state;
@@ -661,6 +694,10 @@ export function useSpatialControl({
     }),
     [dispatch, disabled, pending, voice, holdPress, releasePress],
   );
+
+  React.useEffect(() => {
+    tellTrigger?.({ id, hovered: state.phase === "hovered", pressed: state.phase === "pressed", focused: state.focused });
+  }, [tellTrigger, id, state.phase, state.focused]);
 
   return { state, pointerHandlers, dispatch };
 }

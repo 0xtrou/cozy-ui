@@ -1575,6 +1575,11 @@
           "path": "src/spatial/texture.ts",
           "type": "registry:file",
           "target": "spatial/texture.ts"
+        },
+        {
+          "path": "src/spatial/tooltip-state.ts",
+          "type": "registry:file",
+          "target": "spatial/tooltip-state.ts"
         }
       ]
     },
@@ -1799,6 +1804,26 @@
           "path": "src/spatial/components/spatial-textarea.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tooltip",
+      "type": "registry:ui",
+      "title": "Spatial Tooltip",
+      "description": "3D Cozy tooltip: a little tag that swings in beside a control when the pointer rests on it, or at once when the keyboard reaches it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tooltip.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tooltip.tsx"
         }
       ]
     },

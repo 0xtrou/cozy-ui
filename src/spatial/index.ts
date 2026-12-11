@@ -28,6 +28,7 @@ export type {
 export {
   readCozySpatialColors,
   useCozySpatialColors,
+  useCozySpatialTheme,
   resolveSpatialMaterial,
   computeSpatialGlassSwatch,
   prefersReducedMotion,
@@ -40,6 +41,7 @@ export type {
   CozySpatialScheme,
   SpatialGlassVariant,
   SpatialGlassSwatch,
+  SpatialTheme,
 } from "./theme";
 
 export {
@@ -53,6 +55,8 @@ export {
   useSpatialGroup,
   useSpatialToggle,
   useSpatialSlider,
+  SpatialTriggerContext,
+  useSpatialTrigger,
 } from "./input";
 export type {
   SpatialMirrorItem,
@@ -65,6 +69,7 @@ export type {
   SpatialGroupRole,
   SpatialLayerRole,
   SpatialListEntry,
+  SpatialTriggerState,
 } from "./input";
 
 export {
@@ -212,6 +217,8 @@ export type { PaintBox } from "./gradient";
 // The arithmetic of the kit's progress bar: where its fill stands, how wide it is while pending, and its animations.
 export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progressState } from "./progress-state";
 export type { ProgressState, ProgressTone } from "./progress-state";
+export { TOOLTIP, TOOLTIP_CLOSED, reduceTooltip } from "./tooltip-state";
+export type { TooltipEvent, TooltipState } from "./tooltip-state";
 export { createFaceGeometry } from "./shapes";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
 export { SpatialImage, useSpatialImage } from "./image";
@@ -269,6 +276,7 @@ export * from "./components/spatial-toggle-group";
 export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
+export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
 // spatial:components:end
 
