@@ -1661,6 +1661,11 @@
           "path": "src/spatial/prop-look.ts",
           "type": "registry:file",
           "target": "spatial/prop-look.ts"
+        },
+        {
+          "path": "src/spatial/camera-state.ts",
+          "type": "registry:file",
+          "target": "spatial/camera-state.ts"
         }
       ]
     },

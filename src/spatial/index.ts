@@ -271,6 +271,10 @@ export type { SpatialClockProps, SpatialTimeOptions } from "./clock";
 export { treePaint } from "./prop-look";
 export type { TreePaint } from "./prop-look";
 
+// The arithmetic of a keyframed camera: keys eased between, a portrait pull-back and shake impulses.
+export { CAMERA, cameraAt, cameraFrame, cameraPortrait, cameraShake } from "./camera-state";
+export type { CameraKey, CameraPortrait, CameraShake, CameraShot } from "./camera-state";
+
 // The components, one line per entry file in src/docs/entries and in the order of the docs.
 // spatial:components:start
 export * from "./components/spatial-button";
