@@ -40,6 +40,7 @@ import { CodeBlock } from "../site/CodeBlock";
 import { BrandCta } from "../site/BrandCta";
 import { Link, withBase } from "../site/router";
 import { NewGameKit } from "./HomeNewKit";
+import { CommunityQuest } from "../site/CommunityQuest";
 import { plots, statusTone, type Plot } from "../examples/data-table-plots";
 
 export const faq: { q: string; a: string }[] = [
@@ -214,6 +215,8 @@ export function Home() {
         </div>
         <HeroVideo />
       </section>
+
+      <CommunityQuest />
 
       <section className="home-kit" aria-labelledby="spatial-spotlight">
         <div className="home-kit__head">

@@ -95,6 +95,8 @@ export type SpatialOrbitControlsProps = {
   cameraPosition?: [number, number, number];
   minDistance?: number;
   maxDistance?: number;
+  /** false hands the camera to something else (a SpatialCameraPath). Default true. */
+  enabled?: boolean;
 };
 
 /** Lightweight OrbitControls built directly on three/examples/jsm (zero drei dependency). */
@@ -103,6 +105,7 @@ function SpatialOrbitControls({
   cameraPosition,
   minDistance = 1.6,
   maxDistance = 8,
+  enabled = true,
 }: SpatialOrbitControlsProps) {
   const { camera, gl } = useThree();
   const spatial = useOptionalSpatialContext();
@@ -134,6 +137,10 @@ function SpatialOrbitControls({
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
+    if (!enabled) {
+      controls.enabled = false;
+      return;
+    }
     controls.enabled = !spatial?.isDraggingControl;
     if (desiredPos.current) {
       const alpha = Math.min(1, delta * 7);

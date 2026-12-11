@@ -50,7 +50,7 @@ test("every variant is the rule's own --face and --fg, cut from the tone that fa
     .slice(twoDee.indexOf("variant: {"), twoDee.indexOf("bounce:"))
     .match(/^\s+(\w+): "/gm)
     .map((line) => line.trim().split(":")[0]);
-  assert.deepEqual(offered, ["default", "primary", "secondary", "success", "info", "accent", "destructive", "outline"]);
+  assert.deepEqual(offered, ["default", "reward", "primary", "secondary", "success", "info", "accent", "destructive", "outline"]);
   assert.deepEqual(BADGE_VARIANTS, offered);
   // Each face is the one its rule sets, and the fg with it.
   for (const variant of BADGE_VARIANTS) {
@@ -60,7 +60,9 @@ test("every variant is the rule's own --face and --fg, cut from the tone that fa
   }
   // And the tone the chip is cut from is the role that face names, so the surface's own look — its wall, its
   // glass tint, its label ink — is that variant's.
-  const roleOf = { default: "reward", primary: "primary", secondary: "secondary", success: "success", info: "info", accent: "accent", destructive: "danger", outline: "surface" };
+  const roleOf = { default: "reward", reward: "reward", primary: "primary", secondary: "secondary", success: "success", info: "info", accent: "accent", destructive: "danger", outline: "surface" };
+  // reward is the default's face, named on its own: .cz-badge--reward sets the same --face and --fg as .cz-badge.
+  assert.deepEqual([BADGE_FACE.reward, BADGE_FG.reward], [BADGE_FACE.default, BADGE_FG.default]);
   for (const variant of BADGE_VARIANTS) assert.equal(BADGE_TONE[variant], roleOf[variant], `${variant} tone`);
 });
 
@@ -104,8 +106,8 @@ test("under Liquid Glass each variant is cut as its rule cuts it", () => {
     assert.equal(fill.alpha, tokens.glass.tint, `${variant} keeps --cz-glass-tint`);
     assert.equal(fill.tintHex, mixHexColors(face, palette.text, tokens.glass.deepen), `${variant} is deepened by --cz-glass-deepen`);
   }
-  // The soft set: reward, secondary and accent keep --cz-glass-tint-soft.
-  for (const variant of ["default", "secondary", "accent"]) {
+  // The soft set: the reward face (default and reward), secondary and accent keep --cz-glass-tint-soft.
+  for (const variant of ["default", "reward", "secondary", "accent"]) {
     const fill = spatialGlassFill(glassPalette, variantOf[BADGE_TONE[variant]]);
     assert.equal(fill.alpha, tokens.glass.tintSoft, `${variant} keeps --cz-glass-tint-soft`);
     assert.equal(fill.tintHex, palette[variant === "default" ? "reward" : variant]);

@@ -222,6 +222,267 @@
       ]
     },
     {
+      "name": "display-text",
+      "type": "registry:ui",
+      "title": "Display Text",
+      "description": "Chunky outlined lettering for titles and game moments.",
+      "dependencies": [
+        "radix-ui",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/display-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cozy-frame",
+      "type": "registry:ui",
+      "title": "Cozy Frame",
+      "description": "Draws the kit one frame at a time, for video and capture: a clock in seconds and no wall-clock motion.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/cozy-frame.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:lib",
+      "title": "Timeline",
+      "description": "Pure easing, progress, pop and keyframe helpers driven by a time in seconds.",
+      "files": [
+        {
+          "path": "src/lib/timeline.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "palette",
+      "type": "registry:lib",
+      "title": "Palette",
+      "description": "The palette colours as plain values for canvas, three.js and SVG code.",
+      "files": [
+        {
+          "path": "src/lib/palette.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/tokens/tokens.json",
+          "type": "registry:file",
+          "target": "tokens/tokens.json"
+        }
+      ]
+    },
+    {
+      "name": "moments",
+      "type": "registry:lib",
+      "title": "Moments",
+      "description": "Pure arithmetic for game moments: cut-in slide, letter stagger, charge, shake, bump and flash.",
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/timeline"
+      ],
+      "files": [
+        {
+          "path": "src/lib/moments.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "particles",
+      "type": "registry:lib",
+      "title": "Particles",
+      "description": "Pure speed-line and confetti particle arithmetic.",
+      "files": [
+        {
+          "path": "src/lib/particles.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "moment-core",
+      "type": "registry:ui",
+      "title": "Moment Core",
+      "description": "The clock hook behind every game moment: start time, frame or live, reduced motion.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/cozy-frame"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/moment-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "speed-lines",
+      "type": "registry:ui",
+      "title": "Speed Lines",
+      "description": "Radial and streak speed lines for action moments.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/particles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/speed-lines.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "character-portrait",
+      "type": "registry:ui",
+      "title": "Character Portrait",
+      "description": "A toy-style SVG face with moods and toppers, for cut-ins and result cards.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/character-portrait.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cut-in",
+      "type": "registry:ui",
+      "title": "Cut-in",
+      "description": "A diagonal manga-style banner with portrait, badges and a big title that slides in and out.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/speed-lines",
+        "Cozy-UI-Framework/cozy-ui/display-text"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/cut-in.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combo-counter",
+      "type": "registry:ui",
+      "title": "Combo Counter",
+      "description": "A combo badge that pops each time the count rises.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/badge"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/combo-counter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scoreboard",
+      "type": "registry:ui",
+      "title": "Scoreboard",
+      "description": "A HUD score card whose numbers bump when a score changes.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/scoreboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skill-charge",
+      "type": "registry:ui",
+      "title": "Skill Charge",
+      "description": "A full-panel special-move moment: iris, speed lines, portrait, move name and a power bar that charges and shakes.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/speed-lines",
+        "Cozy-UI-Framework/cozy-ui/display-text",
+        "Cozy-UI-Framework/cozy-ui/badge",
+        "Cozy-UI-Framework/cozy-ui/progress"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skill-charge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "victory-banner",
+      "type": "registry:ui",
+      "title": "Victory Banner",
+      "description": "Staggered bouncing letters with a confetti burst and a slot for a result card.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/particles",
+        "Cozy-UI-Framework/cozy-ui/timeline",
+        "Cozy-UI-Framework/cozy-ui/display-text"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/victory-banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "screen-flash",
+      "type": "registry:ui",
+      "title": "Screen Flash",
+      "description": "A full-frame impact flash at one or more times.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/screen-flash.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -1318,7 +1579,8 @@
         "@react-three/xr"
       ],
       "registryDependencies": [
-        "Cozy-UI-Framework/cozy-ui/sound"
+        "Cozy-UI-Framework/cozy-ui/sound",
+        "Cozy-UI-Framework/cozy-ui/cozy-frame"
       ],
       "files": [
         {
@@ -1582,124 +1844,24 @@
           "target": "spatial/tooltip-state.ts"
         },
         {
-          "path": "src/spatial/game-map-paint.ts",
+          "path": "src/spatial/clock.tsx",
           "type": "registry:file",
-          "target": "spatial/game-map-paint.ts"
+          "target": "spatial/clock.tsx"
         },
         {
-          "path": "src/spatial/game-map-state.ts",
+          "path": "src/spatial/timing.ts",
           "type": "registry:file",
-          "target": "spatial/game-map-state.ts"
+          "target": "spatial/timing.ts"
         },
         {
-          "path": "src/spatial/map-path.ts",
+          "path": "src/spatial/prop-look.ts",
           "type": "registry:file",
-          "target": "spatial/map-path.ts"
+          "target": "spatial/prop-look.ts"
         },
         {
-          "path": "src/spatial/menu-paint.ts",
+          "path": "src/spatial/camera-state.ts",
           "type": "registry:file",
-          "target": "spatial/menu-paint.ts"
-        },
-        {
-          "path": "src/spatial/menu-state.ts",
-          "type": "registry:file",
-          "target": "spatial/menu-state.ts"
-        },
-        {
-          "path": "src/spatial/calendar-paint.ts",
-          "type": "registry:file",
-          "target": "spatial/calendar-paint.ts"
-        },
-        {
-          "path": "src/spatial/calendar-state.ts",
-          "type": "registry:file",
-          "target": "spatial/calendar-state.ts"
-        },
-        {
-          "path": "src/spatial/chart-paint.ts",
-          "type": "registry:file",
-          "target": "spatial/chart-paint.ts"
-        },
-        {
-          "path": "src/spatial/chart-state.ts",
-          "type": "registry:file",
-          "target": "spatial/chart-state.ts"
-        },
-        {
-          "path": "src/spatial/status-paint.ts",
-          "type": "registry:file",
-          "target": "spatial/status-paint.ts"
-        },
-        {
-          "path": "src/spatial/status-state.ts",
-          "type": "registry:file",
-          "target": "spatial/status-state.ts"
-        },
-        {
-          "path": "src/spatial/dialog-state.ts",
-          "type": "registry:file",
-          "target": "spatial/dialog-state.ts"
-        },
-        {
-          "path": "src/spatial/toast-state.ts",
-          "type": "registry:file",
-          "target": "spatial/toast-state.ts"
-        },
-        {
-          "path": "src/spatial/badge-state.ts",
-          "type": "registry:file",
-          "target": "spatial/badge-state.ts"
-        },
-        {
-          "path": "src/spatial/avatar-state.ts",
-          "type": "registry:file",
-          "target": "spatial/avatar-state.ts"
-        },
-        {
-          "path": "src/spatial/separator-state.ts",
-          "type": "registry:file",
-          "target": "spatial/separator-state.ts"
-        },
-        {
-          "path": "src/spatial/skeleton-state.ts",
-          "type": "registry:file",
-          "target": "spatial/skeleton-state.ts"
-        },
-        {
-          "path": "src/spatial/item-info-state.ts",
-          "type": "registry:file",
-          "target": "spatial/item-info-state.ts"
-        },
-        {
-          "path": "src/spatial/character-state.ts",
-          "type": "registry:file",
-          "target": "spatial/character-state.ts"
-        },
-        {
-          "path": "src/spatial/select-paint.ts",
-          "type": "registry:file",
-          "target": "spatial/select-paint.ts"
-        },
-        {
-          "path": "src/spatial/select-state.ts",
-          "type": "registry:file",
-          "target": "spatial/select-state.ts"
-        },
-        {
-          "path": "src/spatial/breadcrumb-state.ts",
-          "type": "registry:file",
-          "target": "spatial/breadcrumb-state.ts"
-        },
-        {
-          "path": "src/spatial/pagination-state.ts",
-          "type": "registry:file",
-          "target": "spatial/pagination-state.ts"
-        },
-        {
-          "path": "src/spatial/tabs-state.ts",
-          "type": "registry:file",
-          "target": "spatial/tabs-state.ts"
+          "target": "spatial/camera-state.ts"
         },
         {
           "path": "src/spatial/accordion-paint.ts",
@@ -1717,14 +1879,44 @@
           "target": "spatial/alert-state.ts"
         },
         {
-          "path": "src/spatial/popover-state.ts",
+          "path": "src/spatial/avatar-state.ts",
           "type": "registry:file",
-          "target": "spatial/popover-state.ts"
+          "target": "spatial/avatar-state.ts"
         },
         {
-          "path": "src/spatial/inventory-state.ts",
+          "path": "src/spatial/badge-state.ts",
           "type": "registry:file",
-          "target": "spatial/inventory-state.ts"
+          "target": "spatial/badge-state.ts"
+        },
+        {
+          "path": "src/spatial/breadcrumb-state.ts",
+          "type": "registry:file",
+          "target": "spatial/breadcrumb-state.ts"
+        },
+        {
+          "path": "src/spatial/calendar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-paint.ts"
+        },
+        {
+          "path": "src/spatial/calendar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-state.ts"
+        },
+        {
+          "path": "src/spatial/character-state.ts",
+          "type": "registry:file",
+          "target": "spatial/character-state.ts"
+        },
+        {
+          "path": "src/spatial/chart-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-paint.ts"
+        },
+        {
+          "path": "src/spatial/chart-state.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-state.ts"
         },
         {
           "path": "src/spatial/data-table-paint.ts",
@@ -1737,6 +1929,96 @@
           "target": "spatial/data-table-state.ts"
         },
         {
+          "path": "src/spatial/dialog-state.ts",
+          "type": "registry:file",
+          "target": "spatial/dialog-state.ts"
+        },
+        {
+          "path": "src/spatial/gallery-state.ts",
+          "type": "registry:file",
+          "target": "spatial/gallery-state.ts"
+        },
+        {
+          "path": "src/spatial/game-map-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-paint.ts"
+        },
+        {
+          "path": "src/spatial/game-map-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-state.ts"
+        },
+        {
+          "path": "src/spatial/inventory-state.ts",
+          "type": "registry:file",
+          "target": "spatial/inventory-state.ts"
+        },
+        {
+          "path": "src/spatial/item-card-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-card-state.ts"
+        },
+        {
+          "path": "src/spatial/item-info-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-info-state.ts"
+        },
+        {
+          "path": "src/spatial/map-path.ts",
+          "type": "registry:file",
+          "target": "spatial/map-path.ts"
+        },
+        {
+          "path": "src/spatial/menu-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-paint.ts"
+        },
+        {
+          "path": "src/spatial/menu-state.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-state.ts"
+        },
+        {
+          "path": "src/spatial/pagination-state.ts",
+          "type": "registry:file",
+          "target": "spatial/pagination-state.ts"
+        },
+        {
+          "path": "src/spatial/popover-state.ts",
+          "type": "registry:file",
+          "target": "spatial/popover-state.ts"
+        },
+        {
+          "path": "src/spatial/select-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/select-paint.ts"
+        },
+        {
+          "path": "src/spatial/select-state.ts",
+          "type": "registry:file",
+          "target": "spatial/select-state.ts"
+        },
+        {
+          "path": "src/spatial/separator-state.ts",
+          "type": "registry:file",
+          "target": "spatial/separator-state.ts"
+        },
+        {
+          "path": "src/spatial/skeleton-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/status-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/status-paint.ts"
+        },
+        {
+          "path": "src/spatial/status-state.ts",
+          "type": "registry:file",
+          "target": "spatial/status-state.ts"
+        },
+        {
           "path": "src/spatial/table-paint.ts",
           "type": "registry:file",
           "target": "spatial/table-paint.ts"
@@ -1747,14 +2029,14 @@
           "target": "spatial/table-state.ts"
         },
         {
-          "path": "src/spatial/item-card-state.ts",
+          "path": "src/spatial/tabs-state.ts",
           "type": "registry:file",
-          "target": "spatial/item-card-state.ts"
+          "target": "spatial/tabs-state.ts"
         },
         {
-          "path": "src/spatial/gallery-state.ts",
+          "path": "src/spatial/toast-state.ts",
           "type": "registry:file",
-          "target": "spatial/gallery-state.ts"
+          "target": "spatial/toast-state.ts"
         }
       ]
     },
@@ -2588,6 +2870,46 @@
           "path": "src/spatial/components/spatial-gallery.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-gallery.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tree",
+      "type": "registry:ui",
+      "title": "Spatial Tree",
+      "description": "3D Cozy tree: a round green crown on a short trunk in three greens from the palette, with an optional breeze.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tree.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tree.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-camera-path",
+      "type": "registry:ui",
+      "title": "Spatial Camera Path",
+      "description": "3D Cozy camera path: keyed shots eased in time, a portrait widening and shake impulses, driven by a clock you control.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-camera-path.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-camera-path.tsx"
         }
       ]
     }

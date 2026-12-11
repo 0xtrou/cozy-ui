@@ -10,7 +10,7 @@ const AT = (column: number, row: number): [number, number, number] => [COLUMNS[c
 export default function SpatialBadgeDemo() {
   return (
     <SpatialDemoFrame
-      status="The chip of the kit: its eight variants, and one that bounces."
+      status="The chip of the kit: its eight faces, and one that bounces."
       camera={{ position: [0.05, 0.4, 1.62], fov: 38 }}
       target={[0, 0.26, 0]}
       orbit={{ minDistance: 0.7, maxDistance: 4.8 }}

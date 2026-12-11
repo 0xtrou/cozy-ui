@@ -7,6 +7,7 @@ const badgeVariants = cva("cz-badge", {
   variants: {
     variant: {
       default: "",
+      reward: "cz-badge--reward",
       primary: "cz-badge--primary",
       secondary: "cz-badge--secondary",
       success: "cz-badge--success",

@@ -3,14 +3,16 @@
 // the size a label gives it, and the animation it plays while it bounces. Dependency-free: pnpm test.
 
 /** The variants of the badge, as the 2D component's cva names them. */
-export type BadgeVariant = "default" | "primary" | "secondary" | "success" | "info" | "accent" | "destructive" | "outline";
+export type BadgeVariant = "default" | "reward" | "primary" | "secondary" | "success" | "info" | "accent" | "destructive" | "outline";
 
-/** The variants, in the order the 2D component lists them. */
-export const BADGE_VARIANTS: BadgeVariant[] = ["default", "primary", "secondary", "success", "info", "accent", "destructive", "outline"];
+/** The variants, in the order the 2D component lists them. `reward` is the default's face, named on its own (.cz-badge--reward). */
+export const BADGE_VARIANTS: BadgeVariant[] = ["default", "reward", "primary", "secondary", "success", "info", "accent", "destructive", "outline"];
 
-/** --face of each variant, as its rule sets it (.cz-badge, .cz-badge--primary, …). */
+/** --face of each variant, as its rule sets it (.cz-badge, .cz-badge--reward, .cz-badge--primary, …). */
 export const BADGE_FACE: Record<BadgeVariant, string> = {
   default: "var(--cz-reward)",
+  // .cz-badge--reward: --face: var(--cz-reward); --fg: var(--cz-reward-text)
+  reward: "var(--cz-reward)",
   primary: "var(--cz-primary)",
   secondary: "var(--cz-secondary)",
   success: "var(--cz-success)",
@@ -24,6 +26,7 @@ export const BADGE_FACE: Record<BadgeVariant, string> = {
 /** --fg of each variant, as its rule sets it. */
 export const BADGE_FG: Record<BadgeVariant, string> = {
   default: "var(--cz-reward-text)",
+  reward: "var(--cz-reward-text)",
   primary: "var(--cz-primary-text)",
   secondary: "var(--cz-secondary-text)",
   success: "var(--cz-success-text)",
@@ -36,6 +39,7 @@ export const BADGE_FG: Record<BadgeVariant, string> = {
 /** What a badge is cut from, for every variant: the tone of the rule's --face. */
 export const BADGE_TONE: Record<BadgeVariant, "reward" | "primary" | "secondary" | "success" | "info" | "accent" | "danger" | "surface"> = {
   default: "reward",
+  reward: "reward",
   primary: "primary",
   secondary: "secondary",
   success: "success",

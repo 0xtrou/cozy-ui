@@ -19,6 +19,15 @@ import { doc as game_shellDoc } from "./entries/game-shell";
 import { doc as plot_gridDoc } from "./entries/plot-grid";
 import { doc as growth_timerDoc } from "./entries/growth-timer";
 import { doc as day_clockDoc } from "./entries/day-clock";
+import { doc as speed_linesDoc } from "./entries/speed-lines";
+import { doc as screen_flashDoc } from "./entries/screen-flash";
+import { doc as character_portraitDoc } from "./entries/character-portrait";
+import { doc as cut_inDoc } from "./entries/cut-in";
+import { doc as combo_counterDoc } from "./entries/combo-counter";
+import { doc as scoreboardDoc } from "./entries/scoreboard";
+import { doc as skill_chargeDoc } from "./entries/skill-charge";
+import { doc as victory_bannerDoc } from "./entries/victory-banner";
+import { doc as game_momentsDoc } from "./entries/game-moments";
 import { doc as quest_logDoc } from "./entries/quest-log";
 import { doc as achievementsDoc } from "./entries/achievements";
 import { doc as daily_rewardDoc } from "./entries/daily-reward";
@@ -174,8 +183,43 @@ export const components: ComponentDoc[] = [
     examples: [{ id: "badge-demo" }, { id: "badge-bounce", title: "Bounce", description: "`bounce` makes a badge bob gently to draw the eye. Use one at a time." }],
     usage: `import { Badge } from "@/components/ui/badge"\n\n<Badge variant="success">Ripe</Badge>`,
     props: [
-      { name: "variant", type: '"default" | "primary" | "secondary" | "success" | "info" | "accent" | "destructive" | "outline"', default: '"default"', description: "Default is the reward colour." },
+      { name: "variant", type: '"default" | "reward" | "primary" | "secondary" | "success" | "info" | "accent" | "destructive" | "outline"', default: '"default"', description: "Default is the reward colour; `reward` names it, as Progress's `tone` does." },
       { name: "bounce", type: "boolean", default: "false", description: "Idle bobbing motion." },
+    ],
+  },
+  {
+    slug: "display-text", title: "Display Text", file: "display-text", dependencies: ["radix-ui", "class-variance-authority"],
+    description: "Big, chunky outlined lettering for titles, callouts and game moments: the kit's font at its heaviest, an outline in the palette's outline colour and a solid wall under it, like a toy block.",
+    examples: [
+      { id: "display-text-demo" },
+      { id: "display-text-tones", title: "Tones and sizes", description: "`tone` picks the face colour and `size` the step. Any `fontSize` works too: the outline and the wall are in em, so they scale with it." },
+    ],
+    usage: `import { DisplayText } from "@/components/ui/display-text"\n\n<DisplayText size="xl" tone="reward">LEVEL UP!</DisplayText>`,
+    props: [
+      { name: "size", type: '"md" | "lg" | "xl" | "hero"', default: '"lg"', description: "36, 56 or 80 px, or a fluid hero size (64 to 160 px)." },
+      { name: "tone", type: '"surface" | "reward" | "primary" | "success" | "info"', default: '"surface"', description: "Face colour. The outline is the palette outline, or the matching wall for primary and success." },
+      { name: "asChild", type: "boolean", default: "false", description: "Render your own element (an h1, a link) with the display look." },
+    ],
+    notes: ["Display text is decorative lettering. For a page heading, render a heading element with `asChild` so it stays in the document outline."],
+  },
+  {
+    slug: "cozy-frame", title: "Cozy Frame", file: "cozy-frame", dependencies: [],
+    description: "Draws the kit one frame at a time, for video and capture (Remotion, a canvas recorder, a server render). It gives every piece inside one clock in seconds and switches off the kit's wall-clock transitions and animations, so the same frame always draws the same picture.",
+    examples: [
+      { id: "cozy-frame-demo", description: "A slider scrubs `time`; the scene is a pure function of it. Outside a CozyFrame, `useCozyTime()` is a live clock from mount." },
+    ],
+    usage: `import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame"\nimport { pop, progress, ease } from "@/lib/timeline"\n\n// In a Remotion composition\nconst time = useCurrentFrame() / fps\n\n<CozyFrame time={time} palette="village">\n  <Scene />\n</CozyFrame>\n\nfunction Scene() {\n  const t = useCozyTime()\n  return <DisplayText style={{ scale: pop(t, 1.2) }}>LEVEL UP!</DisplayText>\n}`,
+    props: [
+      { name: "time", type: "number", default: "", description: "The moment to draw, in seconds." },
+      { name: "palette", type: '"village" | "meadow" | "lotus" | "river" | "lantern"', default: "", description: "Sets data-palette on the frame." },
+      { name: "useCozyTime({ paused? })", type: "() => number", default: "", description: "The frame's time inside a CozyFrame, else seconds since mount on a live clock." },
+      { name: "useIsCozyFrame()", type: "() => boolean", default: "", description: "Whether the caller is drawn one frame at a time." },
+      { name: "@/lib/timeline", type: "progress, pop, pulse, keyframes, ease, lerp, within", default: "", description: "Pure helpers that turn a time into a number: eased progress between two times, a springy pop, a pulse, keyframed numbers and tuples." },
+      { name: "@/lib/palette", type: "cozyColors(palette), cozyColor(role, palette)", default: "", description: "Palette colours as plain strings, from tokens.json, for canvas, three.js and SVG code." },
+    ],
+    notes: [
+      "Inside a CozyFrame, every transition and keyframe animation of the kit is off (`data-cz-motion=\"frame\"`). Hover, press and open states still apply; only their motion is gone.",
+      "Wait for the fonts before the first frame (in Remotion: delayRender until `document.fonts.ready`), or the first frames draw in the fallback font.",
     ],
   },
   {
@@ -509,6 +553,7 @@ const columns: ColumnDef<Plot>[] = [
   craftingDoc, order_boardDoc, leaderboardDoc,
   dialogue_boxDoc, reward_revealDoc, game_menuDoc, game_shellDoc,
   plot_gridDoc, growth_timerDoc, day_clockDoc,
+  game_momentsDoc, speed_linesDoc, screen_flashDoc, character_portraitDoc, cut_inDoc, combo_counterDoc, scoreboardDoc, skill_chargeDoc, victory_bannerDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
   knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
   ...SPATIAL_DOCS.map((doc) => ({ ...doc, extraFiles: SPATIAL_FOUNDATION_FILES })),
@@ -566,6 +611,7 @@ export const COMPONENT_SECTIONS: [string, string[]][] = [
   ["Feedback", ["alert", "toast", "progress", "skeleton"]],
   ["Data display", ["table", "data-table", "badge", "avatar"]],
   ["Navigation", ["breadcrumb", "pagination"]],
+  ["Motion & video", ["display-text", "cozy-frame"]],
 ];
 
 /** The game kit, grouped the way a game is built. Slugs are component pages. */
@@ -576,6 +622,7 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["World", ["game-map"]],
   ["Farm and time", ["plot-grid", "growth-timer", "day-clock"]],
   ["Story and screens", ["game-shell", "dialogue-box", "reward-reveal", "game-menu"]],
+  ["Moments", ["game-moments", "cut-in", "skill-charge", "victory-banner", "combo-counter", "scoreboard", "character-portrait", "speed-lines", "screen-flash"]],
   ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
   ["Social", ["leaderboard"]],
 ];
@@ -618,7 +665,7 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
-export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "display-text", "cozy-frame", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard", "speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard", "skill-charge", "victory-banner", "game-moments"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 
