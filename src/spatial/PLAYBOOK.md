@@ -73,7 +73,7 @@ component needs goes in a module of its own (`<name>-paint.ts`), which is a foun
 | A glyph of the kit | `SpatialGlyph glyph="chevron"` — every one of `components/ui/glyphs.tsx`: check, chevron, close, plus, search, rain, rice, info, spinner, arrow-up, dots, open, refresh, chevrons, filter, columns, drop, trash |
 | An icon the app gives | `SpatialIcon icon={<LucideIcon />} size={16}` |
 | An image | `SpatialImage` (`fit`, `radius`, `color`, `filter`) |
-| A place in a board, in design px | `useSpatialFrame()` → `frame.place(box, lift)`, or `useSpatialPlacement(box, lift, position, px(1))` |
+| A place in a board, in design px | `useSpatialFrame()` → `frame.place(box, lift)`, or `useSpatialPlacement(box, lift, position, px(1))` (`surface.tsx`) |
 | Rows, columns, a grid | `layoutRow`, `layoutColumn`, `layoutGrid`, `autoFill`, `fitText`, `inset` (`layout.ts`, dependency-free) |
 | A list of any length | `SpatialList` inside a `SpatialScroller` — from the first row, whatever its length |
 | A floating board | `SpatialLayer kind=…`, anchored to the view or to a control's group |
@@ -82,6 +82,10 @@ component needs goes in a module of its own (`<name>-paint.ts`), which is a foun
 | A piece the component paints once | `SpatialPaint size radius paint={(ctx, k) => …}` |
 | Overflow hidden | `SpatialWindow` |
 | A transition | `useSpatialTween(target, tokens.motion.slow, tokens.motion.easeBounce)` |
+
+A part is imported from its module, as the built components do: `import { layoutRow } from "../layout"`,
+`import { useSpatialFrame } from "../surface"`. `src/spatial/index.ts` is the entry apps import from: it re-exports
+the components and part of the layout, not every function above.
 
 ## 4. Lists
 
