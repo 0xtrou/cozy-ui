@@ -296,6 +296,7 @@ export * from "./components/spatial-badge";
 export * from "./components/spatial-avatar";
 export * from "./components/spatial-game-map";
 export * from "./components/spatial-item-info";
+export * from "./components/spatial-character-info";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
