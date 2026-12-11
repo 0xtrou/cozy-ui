@@ -45,6 +45,8 @@ export type SpatialMirrorItem = (
       id: string;
       kind: "button";
       label: string;
+      /** Whether the thing the button opens is open now (an accordion trigger, a disclosure): aria-expanded. */
+      expanded?: boolean;
       disabled?: boolean;
       pending?: boolean;
       onActivate: () => void;
@@ -203,6 +205,14 @@ export type SpatialMirrorItem = (
       label: string;
       /** The lamp alone (.cz-status--dot), which carries its name as an aria-label. */
       dot?: boolean;
+    }
+  | {
+      id: string;
+      /** An alert (SpatialAlert): the inline notice, read as the 2D role="alert" is, the moment it appears. */
+      kind: "alert";
+      label: string;
+      /** The line under the title (.cz-alert__description), read with it. */
+      description?: string;
     }
 ) & { layer?: string };
 
@@ -576,7 +586,7 @@ export type UseSpatialControlOptions = {
   role?: SpatialControlRole;
   /** Whether a checkbox, a switch, a radio or a toggle is on, or whether a tab is the chosen one. */
   checked?: boolean;
-  /** Whether the listbox of a combobox is open (aria-expanded). */
+  /** Whether the thing a button opens is open now — a combobox's listbox, an accordion trigger or a disclosure (aria-expanded). */
   expanded?: boolean;
   /** The group the control is an option of (useSpatialGroup). */
   group?: string;
@@ -1266,6 +1276,9 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       // The 2D select trigger: role="combobox", whether its listbox is open, and the listbox it opens.
       aria-expanded={m.kind === "combobox" ? m.expanded : undefined}
       aria-haspopup={m.kind === "combobox" ? "listbox" : undefined}
+      // An accordion trigger or a disclosure says whether the thing it opens is open, too; the combobox's own
+      // saying stands above, and this spread never reaches it.
+      {...("expanded" in m && m.kind !== "combobox" ? { "aria-expanded": m.expanded || undefined } : {})}
       // The row of a list that shows only some of its rows says where it stands in the whole of it.
       aria-posinset={m.list ? m.list.row + 1 : undefined}
       aria-setsize={m.list ? m.list.count : undefined}
@@ -1424,6 +1437,14 @@ function SpatialA11yMirror({ className }: { className?: string }) {
         return (
           <div key={m.id} data-spatial-mirror={m.id} role="status" aria-label={m.dot ? m.label : undefined}>
             {m.label}
+          </div>
+        );
+      }
+      if (m.kind === "alert") {
+        return (
+          <div key={m.id} data-spatial-mirror={m.id} role="alert">
+            {m.label}
+            {m.description ? `. ${m.description}` : ""}
           </div>
         );
       }

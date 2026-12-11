@@ -1700,6 +1700,21 @@
           "path": "src/spatial/tabs-state.ts",
           "type": "registry:file",
           "target": "spatial/tabs-state.ts"
+        },
+        {
+          "path": "src/spatial/accordion-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/accordion-paint.ts"
+        },
+        {
+          "path": "src/spatial/accordion-state.ts",
+          "type": "registry:file",
+          "target": "spatial/accordion-state.ts"
+        },
+        {
+          "path": "src/spatial/alert-state.ts",
+          "type": "registry:file",
+          "target": "spatial/alert-state.ts"
         }
       ]
     },
@@ -2031,6 +2046,26 @@
       ]
     },
     {
+      "name": "spatial-accordion",
+      "type": "registry:ui",
+      "title": "Spatial Accordion",
+      "description": "3D Cozy accordion: stacked boards on their 4px walls; the open row unfolds on the rule's own motion while its chevron flips with a bounce.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-accordion.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-accordion.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-separator",
       "type": "registry:ui",
       "title": "Spatial Separator",
@@ -2128,6 +2163,26 @@
           "path": "src/spatial/components/spatial-dropdown-menu.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-dropdown-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-alert",
+      "type": "registry:ui",
+      "title": "Spatial Alert",
+      "description": "3D Cozy alert: an inline notice board on its 4px drop of outline, the kit's glyph in the ink its variant sets, the title and the muted line beside it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-alert.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-alert.tsx"
         }
       ]
     },

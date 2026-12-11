@@ -29,7 +29,9 @@ export type SpatialTextVariant =
   /** size-xs, weight-regular: the smallest regular text (.cz-menu__label, .cz-menu__shortcut). */
   | "tiny"
   /** size-xl, weight-regular: the initials of a large avatar (.cz-avatar__fallback--lg, whose face the kit has no variant for). */
-  | "avatar";
+  | "avatar"
+  /** size-md on a line 1.35 times it, as .cz-alert__title writes it (the kit has no token for 1.35): the title of an alert. */
+  | "alert";
 
 export type SpatialTextStyle = {
   /** Font size in design px. */
@@ -66,6 +68,10 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
     case "avatar":
       // .cz-avatar__fallback sets only font-size; the weight and the line are the ones it inherits.
       return { size: f.sizeXl, weight: f.weightRegular, lineHeight: f.lineHeight };
+    case "alert":
+      // .cz-alert__title: font-size var(--cz-font-size-md), line-height 1.35; the weight is the regular one
+      // the :where(...) rule at the head of the sheet gives every heading-like title.
+      return { size: f.sizeMd, weight: f.weightRegular, lineHeight: 1.35 };
     default:
       return { size: f.sizeXs, weight: f.weightStrong, lineHeight: f.lineHeight };
   }
