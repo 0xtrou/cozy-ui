@@ -306,6 +306,103 @@ test("the tools are the bag's row, and the filter and the step are the 2D arithm
   assert.equal(tools.search.height, GALLERY_TOOLS.searchHeight, "the search is the bag's own 40px field");
 });
 
+test("the found bar, the locked entries, the groups and the search are the 2D component's, held line for line", () => {
+  // ---- the found bar: the label, the meter, and the share it fills
+  for (const line of [
+    "<span>{progressLabel} {found} / {entries.length}</span>",
+    'aria-label={`${found} of ${entries.length} found`}',
+    "aria-valuenow={found}",
+    "width: `${entries.length ? (found / entries.length) * 100 : 0}%`",
+    "{(title != null || showProgress) && (",
+    "{showProgress && (",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D head no longer says "${line}"`);
+  }
+  for (const line of [
+    "const meterLabel = `${found} of ${entries.length} found`;",
+    "register({ id: meterId, kind: \"progress\", label: meterLabel, value: found, min: 0, max: Math.max(1, entries.length) });",
+    "const fraction = entries.length > 0 ? found / entries.length : 0;",
+    "title != null || showProgress",
+  ]) {
+    assert.ok(spatial.includes(line), `the board no longer says "${line}"`);
+  }
+  // The share the meter carries is the 2D share, empty collection at none.
+  assert.equal(galleryFound(ENTRIES) / ENTRIES.length, 0.75);
+  assert.equal(galleryFound([]), 0, "an empty collection has found none");
+  // The fill runs to the share on the rule's own slow bounce, and the meter is the 2D meter's name.
+  assert.equal(GALLERY_FILL.transition, plastic.declaration(".cz-statbar__fill", "transition"));
+  assert.ok(spatial.includes("useSpatialTween(fraction, tokens.motion.slow, tokens.motion.easeBounce)"), "the fill rides the rule's own slow bounce");
+
+  // ---- the locked entries: what the 2D cell marks and says of one, and what the spatial card says
+  for (const line of [
+    "data-locked={isLocked || undefined}",
+    'aria-label={isLocked ? `Not found yet${openLocked ? "" : ", locked"}` : plain(e)}',
+    "aria-disabled={!openable(e) || undefined}",
+    "{isLocked ? lockedName : e.name}",
+    "{!isLocked && e.caption != null && <span className=\"cz-gallery__caption\">{e.caption}</span>}",
+    "{!isLocked && e.badge != null && <span className=\"cz-gallery__badge\">{e.badge}</span>}",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D grid no longer says "${line}"`);
+  }
+  for (const line of [
+    "const label = isLocked ? `Not found yet${openLocked ? \"\" : \", locked\"}` : galleryPlain(entry);",
+    "useSpatialControl({ id, label, role: \"button\", disabled: onOpen == null, onPress: onOpen ?? undefined })",
+    "name: isLocked ? lockedName : galleryPlain(entry),",
+    "caption: !isLocked ? entry.caption ?? null : null,",
+    "badge: !isLocked ? entry.badge ?? null : null,",
+  ]) {
+    assert.ok(spatial.includes(line), `the card no longer says "${line}"`);
+  }
+  // The locked ones stay in the grid (the 2D visible keeps them), hidden from the search, openable only when
+  // the board is told to let them open.
+  assert.ok(galleryVisible(ENTRIES, "__all", "").some((entry) => !galleryUnlocked(entry)), "the silhouettes stand in the grid");
+  assert.ok(!galleryOpenable(ENTRIES[2], false), "a locked card takes no press where openLocked is false");
+
+  // ---- the groups: the All tab before them, the choice handed to the row the bag lays out
+  for (const line of [
+    '[{ id: "__all", label: allLabel }, ...groups].map((g) => (',
+    "aria-selected={group === g.id}",
+    "onClick={() => { setGroup(g.id); setFocus(0); }}",
+    'role="tablist" aria-label="Groups"',
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D tools no longer say "${line}"`);
+  }
+  for (const line of [
+    "tabs: [{ id: \"__all\", label: allLabel, icon: false }, ...(groups ?? []).map((one) => ({ id: one.id, label: one.label, icon: false }))],",
+    "onCategoryChange={onGroup}",
+    "category={group}",
+  ]) {
+    assert.ok(spatial.includes(line), `the tools row no longer says "${line}"`);
+  }
+  // The 2D tab resets the roving focus to the first card; the mirror carries no focus state of its own, and the
+  // tab order re-flows by itself — the note says so, and the 2D line is held here so the difference stays named.
+
+  // ---- the search: the 2D placeholder default and the one the board passes the bag's field
+  for (const line of [
+    'placeholder={typeof search === "string" ? search : "Search…"}',
+    'aria-label="Search"',
+    "onChange={(e) => { setQuery(e.target.value); setFocus(0); }}",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D tools no longer say "${line}"`);
+  }
+  assert.equal(spatial.includes('search: search != null ? (typeof search === "string" ? search : "Search…") : null,'), true, "the placeholder default is the 2D gallery's own");
+  assert.equal(spatial.includes("onQuery={setQuery}"), true, "the query is the bag's field's to carry back");
+  assert.equal(spatial.includes("onQueryChange={onQuery}"), true, "the row hands the query to the bag's field");
+  // The field's name on the mirror is the bag's own ("Search items", spatial-inventory's InventoryToolsRow),
+  // where the 2D gallery says "Search": the row is the bag's exported piece, and its label is the inventory's
+  // own 2D aria-label. The difference is named in the page's notes.
+  assert.equal(spatial.includes('label="Search items"'), false, "the gallery hands its placeholder over, the bag's label stands");
+  assert.ok(twoDee.includes('aria-label="Search"'), "the 2D gallery no longer names its search");
+  assert.equal(galleryVisible(ENTRIES, "__all", "  CARP ").length, 1, "the query looks in the plain names, trimmed and caseless");
+
+  // ---- the grid: the window the rows scroll in starts at the rule's own padding, the scrollbar's edge
+  const m = { padding: tokens.space["4"], gap: tokens.space["3"], gridGap: tokens.space["3"], card: GALLERY.card };
+  const long = layoutGalleryBoard(608, m, { head: null, tools: null, rowHeights: Array.from({ length: 9 }, () => 180), cardHeight: null, emptyText: null }, 220, measure);
+  assert.equal(long.window.x, m.padding, "the window starts inside the rule's padding: the scrollbar stands at its inner edge");
+  assert.equal(long.window.height, 220, "the window is the height the board is given, not the rows'");
+  assert.ok(long.rowsHeight > long.window.height, "nine rows of 180 run past a 220px window: the rows scroll");
+});
+
 test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the name, the meta, the nav", () => {
   plastic.declares(".cz-gallery__viewer", "justify-items: center", "text-align: center", "max-width: 420px");
   assert.equal(GALLERY.viewerWidth, 420);
