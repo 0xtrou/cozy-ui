@@ -1720,6 +1720,16 @@
           "path": "src/spatial/popover-state.ts",
           "type": "registry:file",
           "target": "spatial/popover-state.ts"
+        },
+        {
+          "path": "src/spatial/table-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/table-paint.ts"
+        },
+        {
+          "path": "src/spatial/table-state.ts",
+          "type": "registry:file",
+          "target": "spatial/table-state.ts"
         }
       ]
     },
@@ -2268,6 +2278,26 @@
           "path": "src/spatial/components/spatial-toaster.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-toaster.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-table",
+      "type": "registry:ui",
+      "title": "Spatial Table",
+      "description": "3D Cozy table: the plain table on its board, the rows a list in a window that scrolls under the sticky header, the sort buttons of the rule on the columns that sort.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-table.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-table.tsx"
         }
       ]
     },

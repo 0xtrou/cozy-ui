@@ -1,0 +1,134 @@
+// The arithmetic of the kit's table (.cz-table__* in components.css and glass.css, drawn in 2D by
+// src/components/ui/table.tsx): the lengths its rules write, how a head's sort button cycles, and how the
+// columns share the width of the board. Dependency-free: the PR workflow runs the tests without node_modules.
+
+/** The direction of a sortable column, as .cz-table__sort's data-dir writes it. */
+export type SortDirection = "asc" | "desc" | "none";
+
+/** The lengths and faces of the table's rules, in design px, as components.css writes them. */
+export const TABLE = {
+  /** .cz-table__head: height 44px, with the 2px rule of --cz-outline under the strip. */
+  headHeight: 44,
+  headBorder: 2,
+  /** .cz-table--data .cz-table__cell: height 52px, its own 2px rule under the row. */
+  dataCellHeight: 52,
+  /** .cz-table__row: border-bottom 2px; .cz-table--data .cz-table__cell: border-bottom 2px. */
+  rowBorder: 2,
+  dataCellBorder: 2,
+  /** .cz-table__cell: padding var(--cz-space-3); the plain row stands one line of the table's small text tall. */
+  /** .cz-table__sort: gap 4px, padding 4px 6px, margin-left -6px; svg 14px square. */
+  sortGap: 4,
+  sortPadY: 4,
+  sortPadX: 6,
+  sortMargin: -6,
+  sortGlyph: 14,
+  /** .cz-table--data .cz-checkbox: 24px square; .cz-table--data .cz-checkbox svg: 15px. */
+  checkbox: 24,
+  /** The loading bar of a selection cell (data-table.tsx draws Skeleton with width 22px there). */
+  loadingSelect: 22,
+  /** .cz-table--data .cz-table__row.is-clickable:focus-visible: outline 3px solid var(--cz-ring), offset -3px in. */
+  focusOutline: 3,
+  focusOffset: 3,
+  /** .cz-table__head.is-num .cz-table__sort: margin-left 0, margin-right -6px — the button swings the other way. */
+  sortMarginNum: 6,
+} as const;
+
+/** What the table's rows paint themselves with in plastic, as .cz-table__row writes it, and the strip of head under it. */
+export const TABLE_PAINT = {
+  /** .cz-table__body .cz-table__row:hover: background color-mix(in srgb, var(--cz-secondary) 22%, transparent). */
+  rowHover: "color-mix(in srgb, var(--cz-secondary) 22%, transparent)",
+  /** .cz-table__row[data-state="selected"]: background color-mix(in srgb, var(--cz-reward) 26%, transparent). */
+  rowSelected: "color-mix(in srgb, var(--cz-reward) 26%, transparent)",
+  /** .cz-table__row: border-bottom 2px solid color-mix(in srgb, var(--cz-surface-sunken) 80%, transparent). */
+  rowBorder: "color-mix(in srgb, var(--cz-surface-sunken) 80%, transparent)",
+  /** .cz-table__head: border-bottom 2px solid var(--cz-outline). */
+  headBorder: "var(--cz-outline)",
+  /** .cz-table__sort:hover: background var(--cz-surface). */
+  sortHover: "var(--cz-surface)",
+  /** .cz-table__footer: background var(--cz-surface-sunken). */
+  footer: "var(--cz-surface-sunken)",
+  /** .cz-table__footer: box-shadow inset 0 2px 0 var(--cz-outline) — the light line along its top edge. */
+  footerLight: "inset 0 2px 0 var(--cz-outline)",
+} as const;
+
+/** What the data table's cells paint themselves with (.cz-table--data), where each cell carries its own face. */
+export const TABLE_DATA_PAINT = {
+  /** .cz-table--data .cz-table__cell: background var(--cz-surface). */
+  cell: "var(--cz-surface)",
+  /** .cz-table--data .cz-table__body .cz-table__row:hover .cz-table__cell. */
+  cellHover: "color-mix(in srgb, var(--cz-secondary) 22%, var(--cz-surface))",
+  /** .cz-table--data .cz-table__row[data-state="selected"] .cz-table__cell. */
+  cellSelected: "color-mix(in srgb, var(--cz-reward) 24%, var(--cz-surface))",
+  /** .cz-table--data .cz-table__cell: border-bottom 2px solid color-mix(in srgb, var(--cz-surface-sunken) 80%, transparent). */
+  cellBorder: "color-mix(in srgb, var(--cz-surface-sunken) 80%, transparent)",
+} as const;
+
+/** What the head's rule under the strip is under Liquid Glass (glass.css: .cz-table__head). */
+export const TABLE_GLASS_PAINT = {
+  headBorder: "color-mix(in srgb, var(--cz-outline) 25%, transparent)",
+} as const;
+
+/** How a head's sort button cycles (data-table.tsx: click cycles ascending → descending → off). */
+export function cycleSort(direction: SortDirection): SortDirection {
+  return direction === "none" ? "asc" : direction === "asc" ? "desc" : "none";
+}
+
+/** How far the sort glyph is turned about its centre, in degrees (.cz-table__sort[data-dir="desc"] svg: rotate 180deg). */
+export function sortGlyphTurn(direction: SortDirection): number {
+  return direction === "desc" ? 180 : 0;
+}
+
+/**
+ * How wide each column of a board stands, in design px: the fixed widths are kept, the "fill" ones share what
+ * is left of `room` equally, and a room too small for the fixed ones leaves the fill columns nothing.
+ */
+export function columnWidths(columns: readonly { width?: number | "fill" }[], room: number): number[] {
+  const wanted = columns.map((column) => column.width ?? "fill");
+  const fixed = wanted.reduce<number>((sum, width) => (width === "fill" ? sum : sum + width), 0);
+  const fills = wanted.filter((width) => width === "fill").length;
+  const each = fills > 0 ? Math.max(0, (room - fixed) / fills) : 0;
+  return wanted.map((width) => (width === "fill" ? each : width));
+}
+
+/** Where each column of the widths starts, from the left edge of the row. */
+export function columnStarts(widths: readonly number[]): number[] {
+  const starts: number[] = [];
+  let cursor = 0;
+  for (const width of widths) {
+    starts.push(cursor);
+    cursor += width;
+  }
+  return starts;
+}
+
+/** How tall a row of the plain table stands: the cell's --cz-space-3 above and below one line of the table's small text (.cz-table__cell, .cz-table). */
+export function tableRowHeight(tokens: { space: { "3": number }; font: { sizeSm: number; lineHeight: number } }): number {
+  return 2 * tokens.space["3"] + tokens.font.sizeSm * tokens.font.lineHeight;
+}
+
+/**
+ * How the rows of a sorted column stand: numbers by their value, words by the collator the 2D one sorts with
+ * (String.localeCompare), rows the column leaves wordless last.
+ */
+export function sortRows<T>(rows: readonly T[], read: (row: T) => string, direction: "asc" | "desc"): T[] {
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const rank = (row: T): number => {
+    const value = read(row);
+    return value === "" ? 1 : 0;
+  };
+  const ordered = [...rows].sort((a, b) => {
+    const wordless = rank(a) - rank(b);
+    if (wordless !== 0) return wordless;
+    const byValue = collator.compare(read(a), read(b));
+    return direction === "asc" ? byValue : -byValue;
+  });
+  return ordered;
+}
+
+/**
+ * The words of a row, as the mirror reads the row as one control's name (the 2D <tr> is named by its cells):
+ * the cells joined with ", ".
+ */
+export function rowLabel(cells: readonly string[]): string {
+  return cells.filter((cell) => cell.trim() !== "").join(", ");
+}
