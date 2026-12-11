@@ -1,0 +1,1 @@
+import{$ as e,ct as t,et as n}from"./index-38Cijkwo.js";t();var r=n();function i({className:t,...n}){return(0,r.jsx)(`div`,{"data-slot":`skeleton`,"aria-hidden":!0,className:e(`cz-skeleton`,t),...n})}export{i as t};

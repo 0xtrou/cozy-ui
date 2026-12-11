@@ -121,6 +121,7 @@ import { useFrame } from "@react-three/fiber";
 import { resolveSpatialFeedback, resolveSpatialKeyframes, resolveSpatialShade, type CozySpatialMaterial, type SpatialFeedback } from "../material";
 import { useSpatialToggle } from "../input";
 import { useCozySpatialTheme } from "../theme";
+import { GLASS_INSET } from "../paint";
 import { SpatialSurface } from "../surface";
 import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
 import { useSpatialPose, useSpatialTween } from "../use-motion";
@@ -205,6 +206,8 @@ function SpatialSwitch({
       material={material}
       relief={glass ? "flat" : "sunken"}
       finish="plain"
+      // glass.css, .cz-switch: inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+      glassShade={GLASS_INSET.track}
       radius={tokens.radius.full}
       // .cz-switch[data-state="checked"]: --cz-success-bright, its top 45% toward black.
       shade={on && !glass ? resolveSpatialShade(colors, "switch-on") : undefined}

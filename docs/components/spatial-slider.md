@@ -119,12 +119,12 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { resolveSpatialShade, resolveSpatialThumbFeedback, SPATIAL_THUMB_DRAG_DROP, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
-import { useSpatialSlider } from "../input";
+import { useOptionalSpatialContext, useSpatialPointerVoice, useSpatialSlider } from "../input";
 import { SpatialDimContext } from "../materials";
-import { paintSliderRange } from "../paint";
+import { GLASS_INSET, GLASS_RUN_LIGHT, paintSliderRange } from "../paint";
 import { sliderFractionOf, sliderValueAt } from "../control-state";
 import { useCozySpatialTheme } from "../theme";
-import { SpatialSurface, type SpatialSurfacePointerEvent } from "../surface";
+import { SpatialSurface, useSpatialPlacement, type SpatialBox, type SpatialSurfacePointerEvent } from "../surface";
 import { DISABLED, useSpatialValue } from "../state";
 import { useSpatialTween } from "../use-motion";
 
@@ -149,8 +149,16 @@ export type SpatialSliderProps = {
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
-  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own slider demo is given. */
+  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own slider demo is given. Not read when `box` places the slider. */
   width?: number;
+  /**
+   * Where the slider stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in design
+   * px, the way it is sized and placed on a board in 2D: as long as the box is wide, centred on the box's
+   * height (the slider is 44px tall). `width` and `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the slider stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
   sound?: boolean;
 };
 
@@ -180,14 +188,23 @@ function SpatialSlider({
   rotation = [0, 0, 0],
   scale = 1,
   width,
+  box,
+  lift = 0,
   sound = true,
 }: SpatialSliderProps) {
   const controlId = id ?? `spatial-slider-${React.useId()}`;
   const { tokens, px, colors } = useCozySpatialTheme(material);
+  const spatial = useOptionalSpatialContext();
+  // A window the thumb is dragged in lets the thumb keep the drag: it hears that the pointer holds a thing dragged along x.
+  const holdPress = spatial?.holdPress;
+  const releasePress = spatial?.releasePress;
+  const voice = useSpatialPointerVoice(controlId);
   const [current, set] = useSpatialValue(value, defaultValue ?? min, onValueChange);
   const slider = useSpatialSlider({ id: controlId, label, value: current, min, max, step, disabled, pending, sound, onChange: set });
 
-  const trackWidth = width ?? px(SLIDER.width);
+  // On a board the slider is as long and as far along as its box says, in design px of the board.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const trackWidth = placed.size ? placed.size[0] : (width ?? px(SLIDER.width));
   const trackHeight = px(SLIDER.track);
   const thumb = px(SLIDER.thumb);
   const thick = tokens.border.thick;
@@ -246,12 +263,16 @@ function SpatialSlider({
         if (disabled || pending || event.pointerId === undefined) return;
         // Captured, the hit volume keeps following the pointer that took the thumb, wherever it goes.
         event.target?.setPointerCapture?.(event.pointerId);
+        holdPress?.(event.pointerId, () => slider.dispatch({ type: "cancel" }), "x");
+        // What sits around the slider hears of the pointer: an open layer, and a window that is dragged from the slider when the pointer goes along its axis.
+        voice.down(event);
         slider.dispatch({ type: "down", pointerId: event.pointerId });
         const at = fractionAt(event);
         if (at !== null) slider.put(sliderValueAt(at, min, max, step));
       },
       onPointerMove: (event: SpatialSurfacePointerEvent) => {
         event.stopPropagation();
+        voice.move(event);
         if (slider.drag.dragging) {
           if (event.pointerId === slider.drag.pointerId) {
             const at = fractionAt(event);
@@ -263,36 +284,52 @@ function SpatialSlider({
       },
       onPointerUp: (event: SpatialSurfacePointerEvent) => {
         event.stopPropagation();
-        if (event.pointerId !== undefined && event.pointerId === slider.drag.pointerId) event.target?.releasePointerCapture?.(event.pointerId);
-        if (event.pointerId !== undefined) slider.dispatch({ type: "up", pointerId: event.pointerId });
+        if (event.pointerId !== undefined) {
+          releasePress?.(event.pointerId);
+          voice.up(event.pointerId);
+          if (event.pointerId === slider.drag.pointerId) event.target?.releasePointerCapture?.(event.pointerId);
+          slider.dispatch({ type: "up", pointerId: event.pointerId });
+        }
       },
-      onPointerCancel: () => slider.dispatch({ type: "cancel" }),
-      onLostPointerCapture: () => slider.dispatch({ type: "cancel" }),
+      onPointerCancel: (event: SpatialSurfacePointerEvent) => {
+        if (event.pointerId !== undefined) releasePress?.(event.pointerId);
+        voice.cancel(event.pointerId);
+        slider.dispatch({ type: "cancel" });
+      },
+      onLostPointerCapture: (event: SpatialSurfacePointerEvent) => {
+        if (event.pointerId !== undefined) releasePress?.(event.pointerId);
+        voice.cancel(event.pointerId);
+        slider.dispatch({ type: "cancel" });
+      },
     }),
-    [disabled, pending, slider, fractionAt, onThumb, min, max, step],
+    [disabled, pending, slider, fractionAt, onThumb, min, max, step, holdPress, releasePress, voice],
   );
 
   // .cz-slider__range: --cz-reward under the kit's shade, or --cz-danger alone while the slider is invalid.
+  // Under Liquid Glass the run wears an inner light along its top edge (glass.css).
   const shade = React.useMemo(() => (error ? null : resolveSpatialShade(colors, "range")), [error, colors]);
+  const runLight = glass ? GLASS_RUN_LIGHT : null;
   const run = fraction * innerWidth;
   const paintRange = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
-      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade);
+      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade, runLight);
     },
-    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade],
+    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade, runLight],
   );
 
   const thumbState: SpatialSurfaceState = slider.drag.dragging ? "pressed" : overThumb ? "hover" : "rest";
 
   return (
     <SpatialDimContext.Provider value={disabled && !pending ? DISABLED.control : 1}>
-      <group ref={rootRef} position={position} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
+      <group ref={rootRef} position={placed.at} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
         <SpatialSurface
           size={[trackWidth, trackHeight]}
           tone="sunken"
           material={material}
           relief={glass ? "flat" : "sunken"}
           finish="plain"
+          // glass.css, .cz-slider__track: inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+          glassShade={GLASS_INSET.track}
           radius={tokens.radius.full}
           band={0}
           animate={false}

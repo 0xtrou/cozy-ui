@@ -178,9 +178,9 @@ function SpatialCheckbox({
       relief={on || glass ? "raised" : "sunken"}
       depth={on ? CHECKBOX.wall : undefined}
       band={on ? CHECKBOX.band : undefined}
-      finish={on || glass ? "button" : "plain"}
-      // .cz-button::before is the glint; a checkbox has none, checked or not.
-      glint={glass ? undefined : false}
+      // A checked box is the satin dome in the rim light, over its dark lower lip: no bevel and no glint
+      // (.cz-checkbox[data-state="checked"]); under glass a chip that floats.
+      finish={on || glass ? "plastic" : "plain"}
       lip={on ? CHECKBOX.lip : 0}
       lipAlpha={CHECKBOX.lipAlpha}
       pose={jelly}

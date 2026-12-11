@@ -1,1 +1,0 @@
-import{t as e}from"./item-card-BemALAdd.js";import{n as t}from"./game-data-COLDaEPt.js";import{$ as n}from"./index-C-q5g7g-.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full`,cards:t,size:150,ownedIds:[`carp`,`pumpkin`,`lantern`,`sprout`,`hat`]})}export{i as default};

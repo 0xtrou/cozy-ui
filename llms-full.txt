@@ -1,6 +1,6 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) UI kit of 68 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
+Cozy UI is an open-source (MIT) UI kit of 72 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
 
 Registry: https://framework.solo.engineer/cozy-ui/r/{name}.json (namespace Cozy-UI-Framework/cozy-ui). License: MIT.
 
@@ -93,7 +93,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 
 ## Introduction
 
-Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 68 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
+Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 72 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
 
 ### What you get
 
@@ -772,7 +772,9 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 
 [Open Pump Station →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
 
-### Spatial controls
+### Spatial components
+
+#### Components
 
 - **SpatialButton**3D / XR: 3D Cozy plastic button mesh + dedicated hit area that depresses physically along its local -Z axis on press, with hover/focus rim, pending 3D spinner, disabled state and optional CozySound click.: `label``variant``position``rotation``travel``pending``disabled``onPress`
 
@@ -781,6 +783,8 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 - **SpatialPanel**3D / XR: Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.: `title``subtitle``metrics``size``anchor``facing``open``onClose`
 
 - **SpatialGauge**3D / XR: 3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.: `label``value``min``max``unit``zones``position``radius`
+
+#### Forms
 
 - **SpatialCheckbox**3D / XR: The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.: `label``checked``defaultChecked``onCheckedChange``disabled``size`
 
@@ -791,6 +795,18 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 - **SpatialToggleGroup**3D / XR: A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.: `label``type``value``onValueChange``gap``disabled`
 
 - **SpatialSlider**3D / XR: A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.: `label``value``min``max``step``onValueChange``pending``error``disabled``width`
+
+- **SpatialInput**3D / XR: A field of one line to type in: press in it, drag to select, double click for a word.: `label``value``defaultValue``onValueChange``placeholder``masked``invalid``disabled``width`
+
+- **SpatialTextarea**3D / XR: A field of several lines: the text wraps, Up and Down move by lines, a wheel scrolls it when it is full.: `label``value``defaultValue``onValueChange``placeholder``invalid``disabled``width``height`
+
+#### Overlays
+
+- **SpatialTooltip**3D / XR: The kit's tooltip in depth: a wooden tag with a real pointer, standing off what it explains.: `content``side``open``delay`
+
+#### Feedback
+
+- **SpatialProgress**3D / XR: The kit's progress with real depth: a fill that springs along a sunken tube, stripes rolling across it.: `label``value``max``tone``size``pending``error`
 
 ### Three modes, one callback
 
@@ -1228,7 +1244,7 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/unity/
 
 ### What is Cozy UI?
 
-Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 68 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
+Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 72 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
 
 ### Does Cozy UI support 3D, VR, and AR?
 
@@ -17319,13 +17335,13 @@ export default function SpatialButtonDemo() {
 ```tsx
 import * as React from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
-import { prefersReducedMotion, type CozySpatialMaterial, type SpatialSurfaceState, type SpatialTone } from "../material";
+import type { CozySpatialMaterial, SpatialSurfaceState, SpatialTone } from "../material";
 import { useSpatialControl } from "../input";
 import { useCozySpatialTheme } from "../theme";
 import { fitText, type LayoutBox } from "../layout";
-import { makeSpinnerTexture } from "../paint";
-import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialLoop } from "../pose-group";
+import { makeSpinnerTexture } from "../texture";
+import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialUnlitMaterial } from "../materials";
 
@@ -17334,10 +17350,20 @@ export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary
 export type SpatialButtonProps = {
   /** Unique control id used for A11y DOM mirror & focus sync. */
   id?: string;
+  /** The group the button is in: what a floating layer (SpatialLayer) anchors to. */
+  ref?: React.Ref<THREE.Group>;
   label: string;
   variant?: SpatialButtonVariant;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /**
+   * Where the button stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in
+   * design px, and how big it is there: the way a button is sized and placed on a board, as it is in 2D.
+   * `width`, `height` and `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the button stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
@@ -17365,8 +17391,19 @@ const TONE = {
   outline: "surface",
 } as const satisfies Record<SpatialButtonVariant, SpatialTone>;
 
-/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn, one turn in 0.8 s. */
-const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5, turnSeconds: 0.8 } as const;
+/**
+ * The shade a tinted button's label throws under itself, as its rule writes it (.cz-button--primary,
+ * --success, --destructive); a secondary, a reward or an outline one throws none. Glass.css gives every button
+ * text-shadow: none, as components.css does a disabled one, so it is painted in plastic alone.
+ */
+const LABEL_SHADOW: Partial<Record<SpatialButtonVariant, string>> = {
+  primary: "0 1px 0 var(--cz-primary-wall)",
+  success: "0 1px 0 var(--cz-success-wall)",
+  destructive: "0 1px 0 var(--cz-danger-wall)",
+};
+
+/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn; cz-spin turns it once in 0.8 s. */
+const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5 } as const;
 
 /**
  * The pending ring of a button (.cz-spinner): a line border-thick wide with a round, solid head whose tail
@@ -17377,24 +17414,23 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
   const frame = useSpatialFrame();
   const { tokens, px, scale } = useCozySpatialTheme();
   const order = React.useContext(SpatialOrderContext);
-  const ring = React.useRef<THREE.Mesh>(null);
   const texture = React.useMemo(
     () => makeSpinnerTexture(SPINNER.diameterEm * tokens.font.sizeMd, tokens.border.thick, SPINNER.arc, colour, scale),
     [tokens.font.sizeMd, tokens.border.thick, colour, scale],
   );
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  useFrame((_, delta) => {
-    // The way 2D spins, clockwise, and not at all for someone who asked for less motion.
-    if (ring.current && !prefersReducedMotion()) ring.current.rotation.z -= (delta * Math.PI * 2) / SPINNER.turnSeconds;
-  });
-
   if (!frame) return null;
   return (
-    <mesh ref={ring} position={frame.place(box)} renderOrder={order + 3}>
-      <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
-      <SpatialUnlitMaterial map={texture} depthWrite={false} />
-    </mesh>
+    // The ring turns about its own centre, the way 2D spins, clockwise (cz-spin).
+    <group position={frame.place(box)}>
+      <SpatialLoop animation="cz-spin 0.8s linear infinite" unit={px(1)}>
+        <mesh renderOrder={order + 3}>
+          <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
+          <SpatialUnlitMaterial map={texture} depthWrite={false} />
+        </mesh>
+      </SpatialLoop>
+    </group>
   );
 }
 
@@ -17404,7 +17440,7 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
  * leave, and never less than half the face; one too wide, or too tall for the face, shrinks in both
  * directions alike, with its ring and gap, so it keeps the letterforms of the kit's font.
  */
-function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
+function ButtonFace({ label, pending, shadow }: { label: string; pending: boolean; shadow: string }) {
   const frame = useSpatialFrame();
   const { tokens, colors } = useCozySpatialTheme();
   const ink = React.useContext(SpatialInkContext);
@@ -17424,7 +17460,7 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
           colour={ink ?? colors.text}
         />
       )}
-      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }}>
+      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }} shadow={shadow}>
         {label}
       </SpatialText>
     </>
@@ -17437,9 +17473,12 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
  */
 function SpatialButton({
   id,
+  ref,
   label,
   variant = "reward",
   material,
+  box,
+  lift = 0,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
@@ -17452,8 +17491,14 @@ function SpatialButton({
   onPress,
 }: SpatialButtonProps) {
   const controlId = id ?? `spatial-btn-${React.useId()}`;
-  const { tokens, px } = useCozySpatialTheme(material);
+  const { tokens, px, colors } = useCozySpatialTheme(material);
   const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
+  // The label's shade is thrown in plastic alone, and not by a disabled button.
+  const labelShadow = disabled || colors.isGlass ? "none" : (LABEL_SHADOW[variant] ?? "none");
+  // On a board the button is as big and as far along as its box says, in design px of the board.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const at = placed.at;
+  const size: [number, number] = placed.size ?? [width, height];
 
   const surfaceState: SpatialSurfaceState = disabled
     ? "disabled"
@@ -17470,7 +17515,8 @@ function SpatialButton({
 
   return (
     <SpatialSurface
-      size={[width, height]}
+      ref={ref}
+      size={size}
       tone={TONE[variant]}
       state={surfaceState}
       material={material}
@@ -17480,12 +17526,12 @@ function SpatialButton({
       depth={surfaceState === "pressed" ? pressedDepth : undefined}
       handlers={pointerHandlers}
       hitPadding={tokens.space["2"]}
-      position={position}
+      position={at}
       rotation={rotation}
       scale={scale}
       name={controlId}
     >
-      <ButtonFace label={label} pending={pending} />
+      <ButtonFace label={label} pending={pending} shadow={labelShadow} />
     </SpatialSurface>
   );
 }
@@ -18442,7 +18488,7 @@ import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
 import { colorWithAlpha, spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
-import { createPointerShape, extrudeShape } from "../geometry";
+import { createPointerShape, extrudeShape } from "../shapes";
 import { fitDialMarks, fitDialRows, type LayoutBox } from "../layout";
 import {
   SPATIAL_PLANE_GAP,
@@ -18934,9 +18980,9 @@ function SpatialCheckbox({
       relief={on || glass ? "raised" : "sunken"}
       depth={on ? CHECKBOX.wall : undefined}
       band={on ? CHECKBOX.band : undefined}
-      finish={on || glass ? "button" : "plain"}
-      // .cz-button::before is the glint; a checkbox has none, checked or not.
-      glint={glass ? undefined : false}
+      // A checked box is the satin dome in the rim light, over its dark lower lip: no bevel and no glint
+      // (.cz-checkbox[data-state="checked"]); under glass a chip that floats.
+      finish={on || glass ? "plastic" : "plain"}
       lip={on ? CHECKBOX.lip : 0}
       lipAlpha={CHECKBOX.lipAlpha}
       pose={jelly}
@@ -19080,6 +19126,7 @@ import { useFrame } from "@react-three/fiber";
 import { resolveSpatialFeedback, resolveSpatialKeyframes, resolveSpatialShade, type CozySpatialMaterial, type SpatialFeedback } from "../material";
 import { useSpatialToggle } from "../input";
 import { useCozySpatialTheme } from "../theme";
+import { GLASS_INSET } from "../paint";
 import { SpatialSurface } from "../surface";
 import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
 import { useSpatialPose, useSpatialTween } from "../use-motion";
@@ -19164,6 +19211,8 @@ function SpatialSwitch({
       material={material}
       relief={glass ? "flat" : "sunken"}
       finish="plain"
+      // glass.css, .cz-switch: inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+      glassShade={GLASS_INSET.track}
       radius={tokens.radius.full}
       // .cz-switch[data-state="checked"]: --cz-success-bright, its top 45% toward black.
       shade={on && !glass ? resolveSpatialShade(colors, "switch-on") : undefined}
@@ -19601,6 +19650,7 @@ import { fitText } from "../layout";
 import type { CozySpatialMaterial } from "../material";
 import { useSpatialGroup, useSpatialToggle } from "../input";
 import { useCozySpatialTheme } from "../theme";
+import { GLASS_INSET } from "../paint";
 import { SpatialSurface, useSpatialFrame } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
@@ -19718,6 +19768,8 @@ function SpatialToggleGroup({
         material={material}
         relief={glass ? "flat" : "sunken"}
         finish={glass ? "button" : "plain"}
+        // glass.css, .cz-toggle-group: inset 0 2px 6px rgb(0 0 0 / 0.1) in place of the well.
+        glassShade={GLASS_INSET.tray}
         radius={glass ? tokens.radius.full : tokens.radius.lg}
         position={position}
         rotation={rotation}
@@ -19777,7 +19829,8 @@ function SpatialToggleGroupItem({ value, label, disabled = false, box }: Spatial
         wall={colors.outline}
         border={tokens.border.thin}
         radius={glass ? tokens.radius.full : tokens.radius.md}
-        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "button"}
+        // .cz-toggle: the satin dome in the rim light, without the bevel and the glint of a button; chosen, the dome in the shadows of the well.
+        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "plastic"}
         veil={glass && (on || visual === "hover") ? (on ? "hover" : "fill") : undefined}
         // A segment that is only hovered takes the clear fill and nothing else (.cz-toggle:hover under glass).
         sheen={!glass || on}
@@ -19918,12 +19971,12 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { resolveSpatialShade, resolveSpatialThumbFeedback, SPATIAL_THUMB_DRAG_DROP, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
-import { useSpatialSlider } from "../input";
+import { useOptionalSpatialContext, useSpatialPointerVoice, useSpatialSlider } from "../input";
 import { SpatialDimContext } from "../materials";
-import { paintSliderRange } from "../paint";
+import { GLASS_INSET, GLASS_RUN_LIGHT, paintSliderRange } from "../paint";
 import { sliderFractionOf, sliderValueAt } from "../control-state";
 import { useCozySpatialTheme } from "../theme";
-import { SpatialSurface, type SpatialSurfacePointerEvent } from "../surface";
+import { SpatialSurface, useSpatialPlacement, type SpatialBox, type SpatialSurfacePointerEvent } from "../surface";
 import { DISABLED, useSpatialValue } from "../state";
 import { useSpatialTween } from "../use-motion";
 
@@ -19948,8 +20001,16 @@ export type SpatialSliderProps = {
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
-  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own slider demo is given. */
+  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own slider demo is given. Not read when `box` places the slider. */
   width?: number;
+  /**
+   * Where the slider stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in design
+   * px, the way it is sized and placed on a board in 2D: as long as the box is wide, centred on the box's
+   * height (the slider is 44px tall). `width` and `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the slider stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
   sound?: boolean;
 };
 
@@ -19979,14 +20040,23 @@ function SpatialSlider({
   rotation = [0, 0, 0],
   scale = 1,
   width,
+  box,
+  lift = 0,
   sound = true,
 }: SpatialSliderProps) {
   const controlId = id ?? `spatial-slider-${React.useId()}`;
   const { tokens, px, colors } = useCozySpatialTheme(material);
+  const spatial = useOptionalSpatialContext();
+  // A window the thumb is dragged in lets the thumb keep the drag: it hears that the pointer holds a thing dragged along x.
+  const holdPress = spatial?.holdPress;
+  const releasePress = spatial?.releasePress;
+  const voice = useSpatialPointerVoice(controlId);
   const [current, set] = useSpatialValue(value, defaultValue ?? min, onValueChange);
   const slider = useSpatialSlider({ id: controlId, label, value: current, min, max, step, disabled, pending, sound, onChange: set });
 
-  const trackWidth = width ?? px(SLIDER.width);
+  // On a board the slider is as long and as far along as its box says, in design px of the board.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const trackWidth = placed.size ? placed.size[0] : (width ?? px(SLIDER.width));
   const trackHeight = px(SLIDER.track);
   const thumb = px(SLIDER.thumb);
   const thick = tokens.border.thick;
@@ -20045,12 +20115,16 @@ function SpatialSlider({
         if (disabled || pending || event.pointerId === undefined) return;
         // Captured, the hit volume keeps following the pointer that took the thumb, wherever it goes.
         event.target?.setPointerCapture?.(event.pointerId);
+        holdPress?.(event.pointerId, () => slider.dispatch({ type: "cancel" }), "x");
+        // What sits around the slider hears of the pointer: an open layer, and a window that is dragged from the slider when the pointer goes along its axis.
+        voice.down(event);
         slider.dispatch({ type: "down", pointerId: event.pointerId });
         const at = fractionAt(event);
         if (at !== null) slider.put(sliderValueAt(at, min, max, step));
       },
       onPointerMove: (event: SpatialSurfacePointerEvent) => {
         event.stopPropagation();
+        voice.move(event);
         if (slider.drag.dragging) {
           if (event.pointerId === slider.drag.pointerId) {
             const at = fractionAt(event);
@@ -20062,36 +20136,52 @@ function SpatialSlider({
       },
       onPointerUp: (event: SpatialSurfacePointerEvent) => {
         event.stopPropagation();
-        if (event.pointerId !== undefined && event.pointerId === slider.drag.pointerId) event.target?.releasePointerCapture?.(event.pointerId);
-        if (event.pointerId !== undefined) slider.dispatch({ type: "up", pointerId: event.pointerId });
+        if (event.pointerId !== undefined) {
+          releasePress?.(event.pointerId);
+          voice.up(event.pointerId);
+          if (event.pointerId === slider.drag.pointerId) event.target?.releasePointerCapture?.(event.pointerId);
+          slider.dispatch({ type: "up", pointerId: event.pointerId });
+        }
       },
-      onPointerCancel: () => slider.dispatch({ type: "cancel" }),
-      onLostPointerCapture: () => slider.dispatch({ type: "cancel" }),
+      onPointerCancel: (event: SpatialSurfacePointerEvent) => {
+        if (event.pointerId !== undefined) releasePress?.(event.pointerId);
+        voice.cancel(event.pointerId);
+        slider.dispatch({ type: "cancel" });
+      },
+      onLostPointerCapture: (event: SpatialSurfacePointerEvent) => {
+        if (event.pointerId !== undefined) releasePress?.(event.pointerId);
+        voice.cancel(event.pointerId);
+        slider.dispatch({ type: "cancel" });
+      },
     }),
-    [disabled, pending, slider, fractionAt, onThumb, min, max, step],
+    [disabled, pending, slider, fractionAt, onThumb, min, max, step, holdPress, releasePress, voice],
   );
 
   // .cz-slider__range: --cz-reward under the kit's shade, or --cz-danger alone while the slider is invalid.
+  // Under Liquid Glass the run wears an inner light along its top edge (glass.css).
   const shade = React.useMemo(() => (error ? null : resolveSpatialShade(colors, "range")), [error, colors]);
+  const runLight = glass ? GLASS_RUN_LIGHT : null;
   const run = fraction * innerWidth;
   const paintRange = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
-      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade);
+      paintSliderRange(ctx, { x: 0, y: 0, w: (trackWidth / px(1)) * k, h: (trackHeight / px(1)) * k }, thick * k, tokens.radius.full * k, (run / px(1)) * k, error ? colors.danger : colors.reward, shade, runLight);
     },
-    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade],
+    [trackWidth, trackHeight, px, thick, tokens.radius.full, run, error, colors.danger, colors.reward, shade, runLight],
   );
 
   const thumbState: SpatialSurfaceState = slider.drag.dragging ? "pressed" : overThumb ? "hover" : "rest";
 
   return (
     <SpatialDimContext.Provider value={disabled && !pending ? DISABLED.control : 1}>
-      <group ref={rootRef} position={position} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
+      <group ref={rootRef} position={placed.at} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
         <SpatialSurface
           size={[trackWidth, trackHeight]}
           tone="sunken"
           material={material}
           relief={glass ? "flat" : "sunken"}
           finish="plain"
+          // glass.css, .cz-slider__track: inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+          glassShade={GLASS_INSET.track}
           radius={tokens.radius.full}
           band={0}
           animate={false}
@@ -20130,4 +20220,828 @@ function SpatialSlider({
 }
 
 export { SpatialSlider };
+```
+
+## Spatial Input
+
+3D Cozy input, the .cz-input of the kit cut into a 3D face: a well with its text, its caret and its selection painted on it, and a real text field behind it in the DOM. Press in it and type, drag to select, double click for a word. With invalid, disabled and read-only states. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-input/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-input`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialInput } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0, 2.2], fov: 38 }}>
+    <SpatialInput label="Village name" value={name} onValueChange={setName} placeholder="Name your village…" width={1.44} />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the field. It shows no text of its own: set the words around it with SpatialText. |
+| value / defaultValue | `string` | `""` | The text of the field: controlled with `value`, kept by the field from `defaultValue`. |
+| onValueChange | `(value: string) => void` | – | Called with the text each time it changes, by a key, a paste, a cut or an undo. |
+| placeholder | `string` | – | Shown while the field is empty, in --cz-text-muted mixed 82% with --cz-surface (.cz-input::placeholder). |
+| masked | `boolean` | `false` | Hides the text behind a bullet for each character, as `type="password"` does; the DOM field is a password field. |
+| invalid | `boolean` | `false` | Marks the field invalid (aria-invalid): a --cz-danger border, a flush 3px ring at 25%, and cz-shake once when it turns so. |
+| disabled | `boolean` | `false` | The dashed border and --cz-text-muted of .cz-input:disabled. The field cannot be focused. |
+| readOnly / required / maxLength | `boolean / boolean / number` | `false / false / -` | As the 2D input takes them: a read-only field can be selected but not changed; `maxLength` counts what the user types and pastes. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass: the field is the glass of the board it is on. |
+| width / height | `number` | `1.44 / 0.18` | Size in metres when `box` does not place it: the 384px (max-w-sm) the kit's own field demo is given, and the 48px of --cz-size-control-md. |
+| box / lift | `SpatialBox / number` | `- / 0` | Where the field stands in the frame around it (useSpatialFrame), in design px, as it is sized on a board in 2D. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| inset / children | `{ left, right } / ReactNode` | `0 / -` | An icon drawn on the face (`children`) and the room the text leaves for it, in design px. |
+| id | `string` | `auto` | Stable id for SpatialA11yMirror focus sync. |
+
+Built from the same numbers as the 2D `.cz-input`: 48px tall (--cz-size-control-md), its text 8px from the top and bottom (--cz-space-2) and 16px from the sides (--cz-space-4) inside a 3px --cz-border-thick border, corners of 12px, the well lightening from --cz-surface-sunken to --cz-surface in its first 14px under the well shadows, and the type at size-md (16px on a 23.2px line).
+
+Hovered, the well runs out at --cz-surface-top. With the focus, from the keyboard or from a press, the rim takes --cz-primary with a 1px hairline of it inside, the face is --cz-surface-top and the caret is --cz-primary: there is no ring, as `.cz-input:focus` has `outline: none`. A selection is --cz-reward at 45% behind the text, and the text keeps its colour.
+
+It is a real text field. Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` and the mirror holds an `<input>` with the value and the selection: typing, paste, cut, undo, IME composition, word to word with Alt or Option and the arrows, Select All, and what a screen reader reads are the browser's own, exactly as for the 2D Input. Tab reaches the field in the order the controls were mounted.
+
+On the face: a press puts the caret where the ray meets it and brings the keyboard focus; a drag selects; Shift with a press extends the selection; a double click selects a word. In a window that scrolls, a drag along the field selects instead of scrolling, as a mouse does in a text field.
+
+A line longer than the field scrolls along itself to keep the caret in view, and no further than its own end. The caret is 2px wide (--cz-border-thin) and blinks every 500ms; it shows again with every change, as a caret does while you type.
+
+Under Liquid Glass the field is cut from the glass of the board (--cz-surface at --cz-glass-board, no sheen) behind a clear 3px border; hovered it shows the plastic well, as glass.css cascades, and with the focus it keeps --cz-surface-top at 88% behind a primary rim.
+
+Not built: typing inside a WebXR session, which has no system keyboard yet (the field needs a physical keyboard or the one of a phone or tablet); the IME candidate window appears at the place of the mirror in the page, not at the field in the scene.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialInput, SpatialText, useSpatialMeasure } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** Width of a field, in metres: the 384px (max-w-sm) the kit's own field demo is given. */
+const WIDTH = 1.44;
+
+function FieldRows({ name, code, invalid, disabled, onName, onCode }: { name: string; code: string; invalid: boolean; disabled: boolean; onName: (value: string) => void; onCode: (value: string) => void }) {
+  // Two fields in a column, each with its name above it. Free text is centred on the position it is given, so
+  // the name is set half its width in from the left end of the field.
+  const measure = useSpatialMeasure();
+  const left = (text: string) => -WIDTH / 2 + (measure(text, "small").width * 0.00375) / 2;
+  return (
+    <>
+      <SpatialText variant="small" tone="muted" position={[left("Village name"), 0.508, 0.02]}>
+        Village name
+      </SpatialText>
+      <SpatialInput id="demo-input-name" label="Village name" placeholder="Name your village…" value={name} onValueChange={onName} invalid={invalid} disabled={disabled} width={WIDTH} position={[0, 0.35, 0.02]} />
+      <SpatialText variant="small" tone="muted" position={[left("Invite code"), 0.208, 0.02]}>
+        Invite code
+      </SpatialText>
+      <SpatialInput id="demo-input-code" label="Invite code" placeholder="Code" masked value={code} onValueChange={onCode} invalid={invalid} disabled={disabled} width={WIDTH} position={[0, 0.05, 0.02]} />
+    </>
+  );
+}
+
+export default function SpatialInputDemo() {
+  const [invalid, setInvalid] = React.useState(false);
+  const [disabled, setDisabled] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [code, setCode] = React.useState("");
+
+  return (
+    <SpatialDemoFrame
+      toggles={[
+        { id: "invalid", label: "Invalid", checked: invalid, onChange: setInvalid },
+        { id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled },
+      ]}
+      status={`Village name: "${name}" · Invite code: ${code.length} characters`}
+      camera={{ position: [0.16, 0.36, 1.38], fov: 38 }}
+      target={[0, 0.24, 0]}
+      orbit={{ minDistance: 0.7, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <FieldRows name={name} code={code} invalid={invalid} disabled={disabled} onName={setName} onCode={setCode} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-input.tsx)
+
+```tsx
+// SpatialInput: the .cz-input of the kit on one line in 3D, a SpatialField that does not wrap. Its text scrolls
+// along the line to keep the caret in view, as an input does.
+import { SpatialField, type SpatialFieldProps } from "../field";
+
+export type SpatialInputProps = Omit<SpatialFieldProps, "multiline">;
+
+/**
+ * 3D Cozy input, a field of one line: press in it and type, drag to select, double click for a word. Tab reaches
+ * it and a screen reader reads it as a text field. Tactile plastic or Liquid Glass.
+ */
+function SpatialInput(props: SpatialInputProps) {
+  return <SpatialField {...props} />;
+}
+
+export { SpatialInput };
+```
+
+## Spatial Textarea
+
+3D Cozy textarea, textarea.cz-input in 3D: the well of the input with several lines in it. The text wraps inside the field as a textarea wraps it, the caret moves by the lines it shows with Up and Down, Home and End, and a wheel scrolls it when it is longer than the field. Press in it and type, drag to select. Tactile plastic or Liquid Glass.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-textarea/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-textarea`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialTextarea } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0, 2.2], fov: 38 }}>
+    <SpatialTextarea label="Notes" value={notes} onValueChange={setNotes} placeholder="Write something…" width={1.44} />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the field. It shows no text of its own: set the words around it with SpatialText. |
+| value / defaultValue | `string` | `""` | The text of the field, line breaks included: controlled with `value`, kept by the field from `defaultValue`. |
+| onValueChange | `(value: string) => void` | – | Called with the text each time it changes. |
+| placeholder | `string` | – | Shown on the first line while the field is empty. |
+| invalid / disabled / readOnly / required / maxLength | `boolean / boolean / boolean / boolean / number` | `false / false / false / false / -` | As SpatialInput takes them: the same .cz-input rule. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass. |
+| width / height | `number` | `1.44 / 0.36` | Size in metres when `box` does not place it: 384px wide, and the 96px textarea.cz-input is at the least. |
+| box / lift | `SpatialBox / number` | `- / 0` | Where the field stands in the frame around it (useSpatialFrame), in design px. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| id | `string` | `auto` | Stable id for SpatialA11yMirror focus sync. |
+
+The field of SpatialInput, on several lines: the same .cz-input rule, 96px tall at the least (textarea.cz-input), its text set from the top left.
+
+The text wraps as a textarea does with `white-space: pre-wrap`: a line breaks at the last space or tab that fits, a space that does not fit stays at the end of its line, a word longer than a line of its own is cut where the line is full, and a tab is as wide as 8 spaces.
+
+The lines are laid out by the scene, so the keys that move by lines are too: Up and Down keep the place across the line the caret aims at, Home and End go to the start and the end of the line on Windows and Linux, and Cmd with Left and Right on a Mac, where Home and End only scroll. Everything else (typing, undo, IME, word to word) is the browser's own, through the real `<textarea>` the mirror holds.
+
+The field scrolls down its lines to keep the caret in view, and takes a wheel while its text is longer than the field; at its end the wheel goes on to what is around it. In a window that scrolls, a drag inside the field selects instead of scrolling.
+
+Not built: the resize handle of the 2D textarea (`resize: vertical`), and typing inside a WebXR session, which has no system keyboard yet.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialTextarea, SpatialText, useSpatialMeasure } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** Size of the field, in metres: 384px wide (max-w-sm), and 192px tall: four lines of the kit's 96px least. */
+const SIZE = { width: 1.44, height: 0.72 };
+
+const NOTES = "The mill turns twice before noon.\nBring four sacks of flour and one of sugar, and tell the baker the bread is for the festival.\n\nSigned, the miller";
+
+function FieldRows({ notes, invalid, disabled, onNotes }: { notes: string; invalid: boolean; disabled: boolean; onNotes: (value: string) => void }) {
+  // A field with its name above it, lifted clear of the console's shelf (its top is at y -0.21). Free text is centred
+  // on the position it is given, so the name is set half its width in from the left end of the field.
+  const measure = useSpatialMeasure();
+  const left = (text: string) => -SIZE.width / 2 + (measure(text, "small").width * 0.00375) / 2;
+  return (
+    <>
+      <SpatialText variant="small" tone="muted" position={[left("Mill notes"), 0.578, 0.02]}>
+        Mill notes
+      </SpatialText>
+      <SpatialTextarea id="demo-textarea-notes" label="Mill notes" placeholder="Write something…" value={notes} onValueChange={onNotes} invalid={invalid} disabled={disabled} width={SIZE.width} height={SIZE.height} position={[0, 0.19, 0.02]} />
+    </>
+  );
+}
+
+export default function SpatialTextareaDemo() {
+  const [invalid, setInvalid] = React.useState(false);
+  const [disabled, setDisabled] = React.useState(false);
+  const [notes, setNotes] = React.useState(NOTES);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[
+        { id: "invalid", label: "Invalid", checked: invalid, onChange: setInvalid },
+        { id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled },
+      ]}
+      status={`Mill notes: ${notes.length} characters, ${notes.split("\n").length} lines`}
+      camera={{ position: [0.16, 0.34, 1.5], fov: 38 }}
+      target={[0, 0.19, 0]}
+      orbit={{ minDistance: 0.7, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      <FieldRows notes={notes} invalid={invalid} disabled={disabled} onNotes={setNotes} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-textarea.tsx)
+
+```tsx
+// SpatialTextarea: textarea.cz-input in 3D, a SpatialField that wraps its lines and is 96px tall at the least.
+import { SpatialField, type SpatialFieldProps } from "../field";
+
+export type SpatialTextareaProps = Omit<SpatialFieldProps, "multiline" | "masked">;
+
+/**
+ * 3D Cozy textarea, a field of several lines: press in it and type, drag to select, double click for a word. The
+ * text wraps inside the field, Up and Down move the caret by its lines, and a wheel scrolls it when it is full.
+ */
+function SpatialTextarea(props: SpatialTextareaProps) {
+  return <SpatialField {...props} multiline />;
+}
+
+export { SpatialTextarea };
+```
+
+## Spatial Tooltip
+
+3D Cozy tooltip, the `.cz-tooltip` of the kit with real depth: a little tag in `--cz-tooltip` on a 4px outline, with an arrow to the control it explains, that swings in (`cz-swing`, on `--cz-motion-slow`) when the pointer has rested on the control for 120ms, or at once when the keyboard focus comes to it, and fades out when the pointer leaves. Wrap one control in it and say what the tooltip says: the board, where it stands beside the control, how it is read and how it moves are the floating layer's, from the rule.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-tooltip/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-tooltip`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialButton, SpatialTooltip } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialTooltip content="Save the village">
+      <SpatialButton label="Save" variant="primary" />
+    </SpatialTooltip>
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| children | `ReactElement` | `required` | The one control the tooltip explains (a SpatialButton, a SpatialCheckbox, ...). It stands where it would without the tooltip. |
+| content | `string` | `required` | What the tooltip says. The tag is as wide as this line, up to 260px (.cz-tooltip max-width); a longer one wraps. Assistive technology reads it as role="tooltip". |
+| side | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | The side of the control the tag stands on, 6px away (TooltipContent's sideOffset). Where it would leave the frame it is turned to the side that keeps it inside. |
+| open | `boolean` | `uncontrolled` | Opens and closes the tag yourself; leave it out and the pointer and the keyboard do. |
+| defaultOpen | `boolean` | `false` | Whether the tag is open when it first appears. |
+| onOpenChange | `(open: boolean) => void` | – | Called when the tag opens or closes by itself. |
+| delay | `number` | `120` | How long the pointer rests on the control before the tag comes in, in ms (TooltipProvider's delayDuration). The keyboard does not wait. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic: a tag on a 4px outline with an arrow. Liquid Glass: a clear pill with the glass rim and the floating shadow, with no border and no arrow (glass.css). |
+
+The tag is the kit's floating layer (`SpatialLayer`, kind `tooltip`): its look, its place, its swing in and its fade out are decided there from the rule, once, as they are for a popover, a menu, a dialog, a sheet and a toast.
+
+When it opens is the arithmetic of `tooltip-state.ts`, as the 2D tooltip does it: a pointer that rests opens it after `delay`, a pointer that leaves closes it whoever opened it, a focus opens it at once, a press on the control closes it.
+
+The control tells the tooltip what it is doing through `SpatialTriggerContext`, without knowing what wraps it: every control built on `useSpatialControl` can take a tooltip, and nothing in the control changes.
+
+The text is size-sm on a line 1.4 times its size, in `--cz-tooltip-text`, as `.cz-tooltip` writes it.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so the tag is a real `role="tooltip"` node for screen readers. The control is not yet given `aria-describedby` on the mirror, as the 2D trigger is.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialButton, SpatialCheckbox, SpatialText, SpatialTooltip, useCozySpatialTheme, useSpatialMeasure } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** Width of the buttons of the demo, in metres, and the row they stand on. */
+const WIDTH = 0.4;
+const ROW = 0.36;
+const COLUMNS = [-0.46, 0, 0.46];
+/** Where the checkbox of the last row stands, in metres. */
+const CHECK = { x: -0.3, y: 0.04, z: 0.02 };
+/** .cz-checkbox: 28px square. */
+const CHECK_SIDE = 28;
+const WATER = "Water at dawn";
+
+/** A checkbox and its name on one line: .cz-label sets them var(--cz-space-2) apart, centred on the line. */
+function WaterRow({ water, onChange }: { water: boolean; onChange: (on: boolean) => void }) {
+  const { tokens, px } = useCozySpatialTheme();
+  const measure = useSpatialMeasure();
+  // The name begins a gap past the checkbox's right edge; a text given only a position is centred on it.
+  const caption = measure(WATER, "small");
+  const left = CHECK.x + (CHECK_SIDE / 2 + tokens.space["2"]) * px(1);
+  return (
+    <>
+      <SpatialTooltip content="Water the crops before the sun is high: a field that is watered in the morning grows a day sooner." side="bottom">
+        <SpatialCheckbox id="demo-tooltip-water" label={WATER} checked={water} onCheckedChange={onChange} position={[CHECK.x, CHECK.y, CHECK.z]} />
+      </SpatialTooltip>
+      <SpatialText variant="small" tone="muted" position={[left + (caption.width / 2) * px(1), CHECK.y, CHECK.z]}>
+        {WATER}
+      </SpatialText>
+    </>
+  );
+}
+
+export default function SpatialTooltipDemo() {
+  const [water, setWater] = React.useState(true);
+  // One tag is open from the start, so the page shows the tag before anyone rests a pointer on it.
+  const [shown, setShown] = React.useState(false);
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setShown(true), 600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <SpatialDemoFrame
+      status={shown ? "Tooltip: Save the village" : "Rest the pointer on a control"}
+      camera={{ position: [0.1, 0.5, 1.55], fov: 38 }}
+      target={[0, 0.3, 0]}
+      orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      {/* Above the control (the 2D default), open from the start: the tag and its arrow, standing off the console. */}
+      <SpatialTooltip content="Save the village" defaultOpen>
+        <SpatialButton id="demo-tooltip-save" label="Save" variant="primary" width={WIDTH} position={[COLUMNS[0], ROW, 0.02]} />
+      </SpatialTooltip>
+      {/* To the right of the control, and below it. */}
+      <SpatialTooltip content="Plant rice in the plot you chose" side="right">
+        <SpatialButton id="demo-tooltip-plant" label="Plant" variant="success" width={WIDTH} position={[COLUMNS[1], ROW, 0.02]} />
+      </SpatialTooltip>
+      <SpatialTooltip content="Nothing to undo yet" side="bottom">
+        <SpatialButton id="demo-tooltip-undo" label="Undo" width={WIDTH} position={[COLUMNS[2], ROW, 0.02]} />
+      </SpatialTooltip>
+      {/* A line too long for one row wraps inside a tag 260px wide. */}
+      <WaterRow water={water} onChange={setWater} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-tooltip.tsx)
+
+```tsx
+// The kit's tooltip (.cz-tooltip in components.css, drawn in 2D by src/components/ui/tooltip.tsx on Radix): a little
+// tag that swings in beside the control it explains when the pointer rests on the control, or at once when the
+// keyboard reaches it. The board, where it stands, how it comes in and goes out and how it is read are
+// SpatialLayer's, once, from the rule (LAYER_RULE.tooltip); this is the rest: when the tag opens
+// (tooltip-state.ts), how wide it is, and the control it explains, which goes on telling what it is doing
+// through SpatialTriggerContext without knowing what wraps it.
+import * as React from "react";
+import * as THREE from "three";
+import type { CozySpatialMaterial } from "../material";
+import { SpatialTriggerContext, useSpatialTrigger } from "../input";
+import { SpatialLayer } from "../layer";
+import { LAYER_RULE } from "../layer-rule";
+import type { SpatialLayerSide } from "../layer-layout";
+import { spatialBorderPx } from "../surface";
+import { useCozySpatialTheme } from "../theme";
+import { reduceTooltip, TOOLTIP } from "../tooltip-state";
+import { SpatialText, useSpatialMeasure } from "../text";
+
+export type SpatialTooltipProps = {
+  /**
+   * The one control the tooltip explains (a SpatialButton, a SpatialCheckbox, ...): a control built on
+   * useSpatialControl, which tells the tooltip what it is doing. It stands where it would without the tooltip.
+   */
+  children: React.ReactElement;
+  /** What the tooltip says. Assistive technology reads it as the control's tooltip. */
+  content: string;
+  /** The side of the control the tag stands on. The 2D default: "top". */
+  side?: SpatialLayerSide;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** TooltipProvider's delayDuration: how long the pointer rests on the control before the tag comes in, in ms. */
+  delay?: number;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+};
+
+/** Runs `effect` when `value` is no longer what it was on the render before, and not on the first one: a tag that starts open is not closed for a pointer that was never there. */
+function useOnChange<T>(value: T, effect: (value: T) => void) {
+  const last = React.useRef(value);
+  const run = React.useRef(effect);
+  run.current = effect;
+  React.useEffect(() => {
+    if (last.current === value) return;
+    last.current = value;
+    run.current(value);
+  }, [value]);
+}
+
+function SpatialTooltip({ children, content, side = "top", open: controlledOpen, defaultOpen = false, onOpenChange, delay = TOOLTIP.delay, material }: SpatialTooltipProps) {
+  // What the control is doing, told through the context it is given below.
+  const trigger = useSpatialTrigger();
+  const { tokens, colors } = useCozySpatialTheme(material);
+  const measure = useSpatialMeasure();
+  // The control's own group: what it draws is what the tag is stood beside.
+  const control = React.useRef<THREE.Group>(null);
+
+  // ---- when the tag opens (tooltip-state.ts)
+
+  const [wanted, setWanted] = React.useState({ open: defaultOpen });
+  const hovered = trigger.state?.hovered ?? false;
+  const focused = trigger.state?.focused ?? false;
+  const pressed = trigger.state?.pressed ?? false;
+  useOnChange(hovered, (on) => setWanted((state) => reduceTooltip(state, { type: "hover", on })));
+  useOnChange(focused, (on) => setWanted((state) => reduceTooltip(state, { type: "focus", on })));
+  useOnChange(pressed, (press) => {
+    if (press) setWanted((state) => reduceTooltip(state, { type: "press" }));
+  });
+  // The pointer rests on the control for `delay`: then, and not before, the tag is told it may come in.
+  React.useEffect(() => {
+    if (!hovered) return;
+    const timer = window.setTimeout(() => setWanted((state) => reduceTooltip(state, { type: "tick", ms: delay })), delay);
+    return () => window.clearTimeout(timer);
+  }, [hovered, delay]);
+
+  // The app is told when the tag opens or closes by itself, not when it is told the same thing twice.
+  const told = React.useRef(onOpenChange);
+  told.current = onOpenChange;
+  const last = React.useRef(wanted.open);
+  React.useEffect(() => {
+    if (last.current === wanted.open) return;
+    last.current = wanted.open;
+    told.current?.(wanted.open);
+  }, [wanted.open]);
+  const open = controlledOpen ?? wanted.open;
+
+  // ---- how wide the tag is
+
+  // .cz-tooltip: max-width 260px. A line that fits has only its own width round it, inside the border and the padding.
+  const { padding } = LAYER_RULE.tooltip;
+  const border = spatialBorderPx("tag", colors.isGlass, tokens);
+  const round = 2 * border + padding.left + padding.right;
+  const room = TOOLTIP.maxWidth - round;
+  const line = measure(content, "tooltip");
+  const fits = line.width <= room;
+  // One that does not wraps inside the full width of the tag.
+  const text = fits ? line : measure(content, "tooltip", room);
+  const width = fits ? line.width + round : TOOLTIP.maxWidth;
+
+  return (
+    <>
+      <group ref={control}>
+        <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
+      </group>
+      {/* The tag: its look, its place beside the control, its swing in and its fade out are the layer's, from the rule. */}
+      <SpatialLayer
+        kind="tooltip"
+        size={{ width, height: "auto" }}
+        anchor={control}
+        side={side}
+        open={open}
+        onOpenChange={(next) => setWanted({ open: next })}
+        label={content}
+        material={material}
+      >
+        {/* .cz-tooltip: size-sm on a line 1.4 times its size, in --cz-tooltip-text (the ink of the tag). */}
+        <SpatialText variant="tooltip" box={{ x: 0, y: 0, width: width - round, height: text.height }} maxWidth={width - round}>
+          {content}
+        </SpatialText>
+      </SpatialLayer>
+    </>
+  );
+}
+
+export { SpatialTooltip };
+```
+
+## Spatial Progress
+
+3D Cozy progress, the .cz-progress of the kit with real depth: a sunken tube in a thick outline, and in it a fill that springs to its value on --cz-motion-slow with ease-bounce while stripes roll across it. A full bar glints; a pending one narrows and sweeps the tube; an invalid one turns to danger behind a flush ring. It reads to screen readers as a progressbar on its SpatialA11yMirror. Under Liquid Glass the tube is a strip of tinted glass and the fill wears an inner light along its top edge.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-progress/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-progress`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialProgress, SpatialText } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas shadows camera={{ position: [0, 0.5, 2.2], fov: 38 }}>
+    <SpatialText variant="small" tone="muted" position={[-0.46, 0.07, 0]}>Experience · 64%</SpatialText>
+    <SpatialProgress label="Experience" value={64} width={1.12} />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | `required` | The accessible name of the bar. It shows no text of its own: set the words beside it with SpatialText. |
+| value | `number` | `0` | How far the value has got, 0 to max. It is the value as given that fills the bar; what assistive technology reads is brought into the range. Left out, the bar is empty. |
+| max | `number` | `100` | The value that fills the bar. |
+| tone | `"reward" \| "success" \| "primary" \| "danger"` | `"reward"` | The colour of the fill (--cz-reward, --cz-success-bright, --cz-primary, --cz-danger). |
+| size | `"default" \| "sm"` | `"default"` | Small is 14px tall in a thin border (.cz-progress--sm); default is 22px in a thick one. |
+| pending | `boolean` | `false` | The fill narrows to 45% of the tube and sweeps across it over and over (cz-indeterminate), its stripes rolling faster. Sets aria-busy on the DOM mirror, which then reads no value. |
+| error | `boolean` | `false` | Marks the bar invalid (.cz-progress[data-error]): a --cz-danger border with a flush 3px ring at 24%, and a danger fill. Sets aria-invalid on the DOM mirror. |
+| material | `"plastic" \| "glass"` | `inherits data-material` | Tactile plastic, or Liquid Glass: a strip of tinted glass for the tube, and a fill with an inner light along its top edge in place of the edge it throws in plastic. |
+| position / rotation / scale | `[number, number, number] / number` | `[0, 0, 0] / 1` | 3D transform in scene units (meters). |
+| width | `number` | `1.44` | Physical width in scene units (meters): the 384px (max-w-sm) the kit's own progress demos are given. How tall the bar is stays its own. |
+| box | `SpatialBox` | – | Where the bar stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in design px: as long as the box is wide, centred on the box's height. `width` and `position` are then not read. |
+| lift | `number` | `0` | How far the bar stands off the face it is on, in design px, when `box` places it. |
+| id | `string` | `auto` | Stable id for SpatialA11yMirror. |
+
+Built from the same numbers as the 2D `.cz-progress`: a 22px tube in a 3px outline with the well shadows, and a fill whose background is three layers: `linear-gradient(180deg, rgb(255 255 255 / 0.55) 0 22%, …)` over stripes of 8px clear and 8px white at 18% on a 22.63px tile, over `--fill`. In plastic the fill throws 2px of `--cz-outline` before its right end.
+
+Every animation is the rule's own shorthand read by `kitAnimation`: `cz-stripes` slides the stripe layer (a `SpatialFlow`), `cz-indeterminate` sweeps a pending fill and `cz-glint` brightens a full one (loops through `useSpatialLoop`). The tube's `overflow: hidden` is a `SpatialWindow`: what leaves the tube is not drawn, however it moves.
+
+The fill slides to its value on `--cz-motion-slow` with ease-bounce. While the bar is pending the transform is the identity and the animation translates the fill instead, as the two properties read in CSS. Under `prefers-reduced-motion` nothing rolls, sweeps or glints, and the fill is simply where it belongs.
+
+In Liquid Glass the tube wears the rim and `inset 0 2px 6px rgb(0 0 0 / 0.12)` in place of the well, and the fill `inset 0 1px 0 rgb(255 255 255 / 0.6)` in place of its edge.
+
+Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so it is a real `role="progressbar"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax` for screen readers. Nothing can focus it or change it by key.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialProgress, SpatialText } from "@/spatial";
+import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+
+/** Length of the bar the demo fills, in metres. */
+const BAR = 1.12;
+/** Length of each bar of the row of tones, in metres, and where the row has its centres: wide enough for a name over each. */
+const SHORT = 0.34;
+const COLUMNS = [-0.6, -0.2, 0.2, 0.6];
+/** Length of the bars of the last row, in metres. */
+const HALF = 0.5;
+
+export default function SpatialProgressDemo() {
+  const [value, setValue] = React.useState(18);
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState(false);
+
+  // The bar fills a step at a time, as the 2D demo does, and begins again from the bottom once it is full.
+  React.useEffect(() => {
+    const id = window.setInterval(() => setValue((v) => (v >= 100 ? 12 : Math.min(100, v + 22))), 1200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[
+        { id: "pending", label: "Pending", checked: pending, onChange: setPending },
+        { id: "error", label: "Error", checked: error, onChange: setError },
+      ]}
+      status={`Experience: ${pending ? "in progress" : value + "%"}`}
+      camera={{ position: [0.1, 0.52, 1.5], fov: 38 }}
+      target={[0, 0.3, 0]}
+      orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
+    >
+      <CozyConsole />
+      {/* The bar of the 2D demo: its name above it on the left, how far it has got on the right. */}
+      <SpatialText variant="small" tone="muted" position={[-BAR / 2 + 0.1, 0.56, 0.02]}>
+        Experience
+      </SpatialText>
+      <SpatialText variant="small" position={[BAR / 2 - 0.07, 0.56, 0.02]}>
+        {pending ? "…" : `${value}%`}
+      </SpatialText>
+      <SpatialProgress id="demo-progress-experience" label="Experience" value={value} pending={pending} error={error} width={BAR} position={[0, 0.47, 0.02]} />
+      {/* The tones of the kit, and small; a full bar glints. */}
+      <SpatialText variant="small" tone="muted" align="center" position={[COLUMNS[0], 0.33, 0.02]}>
+        Reward
+      </SpatialText>
+      <SpatialProgress id="demo-progress-reward" label="Reward" value={35} width={SHORT} position={[COLUMNS[0], 0.24, 0.02]} />
+      <SpatialText variant="small" tone="muted" align="center" position={[COLUMNS[1], 0.33, 0.02]}>
+        Success
+      </SpatialText>
+      <SpatialProgress id="demo-progress-success" label="Success" value={80} tone="success" width={SHORT} position={[COLUMNS[1], 0.24, 0.02]} />
+      <SpatialText variant="small" tone="muted" align="center" position={[COLUMNS[2], 0.33, 0.02]}>
+        Primary · sm
+      </SpatialText>
+      <SpatialProgress id="demo-progress-primary" label="Primary" value={12} tone="primary" size="sm" width={SHORT} position={[COLUMNS[2], 0.24, 0.02]} />
+      <SpatialText variant="small" tone="muted" align="center" position={[COLUMNS[3], 0.33, 0.02]}>
+        Complete
+      </SpatialText>
+      <SpatialProgress id="demo-progress-complete" label="Complete" value={100} tone="success" width={SHORT} position={[COLUMNS[3], 0.24, 0.02]} />
+      {/* Something in flight, and something that went wrong. */}
+      <SpatialProgress id="demo-progress-syncing" label="Syncing" value={72} pending width={HALF} position={[-HALF / 2 - 0.05, 0.04, 0.02]} />
+      <SpatialProgress id="demo-progress-failed" label="Upload failed" value={46} error width={HALF} position={[HALF / 2 + 0.05, 0.04, 0.02]} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-progress.tsx)
+
+```tsx
+// The kit's progress bar with real depth (.cz-progress in components.css, drawn in 2D by
+// src/components/ui/progress.tsx): a sunken tube in a thick outline, and in it a fill that slides along as the
+// value grows while stripes roll across it, glints when it is full, and crosses the tube over and over while
+// something is pending. The fill is the rule composed piece by piece: its colour, the stripe layer a pose of
+// cz-stripes slides (SpatialFlow), the gloss over both, and the edge the fill throws before it in plastic; the
+// tube's overflow: hidden is a SpatialWindow. Each animation is the rule's own shorthand, read by kitAnimation;
+// its gloss and its edge are the rule's own words, read by css.ts; and the transition of the transform is the
+// tween of the kit. To assistive technology it is a progressbar on its SpatialA11yMirror: nothing can focus it
+// or change it by key.
+import * as React from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { cssOuterShadows } from "../css";
+import { SpatialFlow } from "../flow";
+import { paintGradient } from "../gradient";
+import { disposeGpu } from "../geometry";
+import { createFaceGeometry } from "../shapes";
+import { useOptionalSpatialContext } from "../input";
+import { spatialAccent, type CozySpatialMaterial } from "../material";
+import { SpatialUnlitMaterial } from "../materials";
+import { GLASS_INSET, GLASS_RUN_LIGHT, paintInsetLight, paintProgressEdge, paintProgressStripes } from "../paint";
+import { SpatialPaint } from "../paint-plane";
+import { SpatialPoseGroup } from "../pose-group";
+import { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressState, type ProgressTone } from "../progress-state";
+import { SPATIAL_PLANE_GAP, SpatialOrderContext, SpatialSurface, useSpatialPlacement, type SpatialBox } from "../surface";
+import { useCozySpatialTheme } from "../theme";
+import { useKitAnimation, useSpatialLoop, useSpatialTween } from "../use-motion";
+import { SpatialWindow } from "../window";
+
+export type SpatialProgressProps = {
+  /** Stable id for SpatialA11yMirror: automatic when omitted. */
+  id?: string;
+  /** The accessible name of the bar: it shows no text of its own. */
+  label: string;
+  /** How far the value has got, 0 to max. Left out, the bar is empty. */
+  value?: number | null;
+  max?: number;
+  /** --fill of .cz-progress__fill. */
+  tone?: ProgressTone;
+  /** Small is 14px tall, in a thin border (.cz-progress--sm). */
+  size?: "default" | "sm";
+  /** The fill crosses the tube over and over while something is in flight (.cz-progress[data-pending]). Sets aria-busy on the DOM mirror. */
+  pending?: boolean;
+  /** Marks the bar invalid (.cz-progress[data-error]): a --cz-danger border with a flush 3px ring at 24%, and a danger fill. */
+  error?: boolean;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+  /** Physical width in scene units (meters). Default: the 384px (max-w-sm) the kit's own progress demos are given. Not read when `box` places the bar. */
+  width?: number;
+  /**
+   * Where the bar stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in design
+   * px: as long as the box is wide, centred on the box's height (the bar is 22px tall, 14px small). `width` and
+   * `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the bar stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
+};
+
+/**
+ * 3D Cozy progress, the .cz-progress of the kit with real depth. Its fill slides to its value on
+ * --cz-motion-slow with ease-bounce, the stripes roll across it, it brightens and dims (cz-glint) while it is
+ * full, and while something is pending it narrows to 45% and sweeps the tube (cz-indeterminate). Under Liquid
+ * Glass the tube is a strip of tinted glass and the fill wears an inner light along its top edge.
+ */
+function SpatialProgress({
+  id,
+  label,
+  value,
+  max = 100,
+  tone = "reward",
+  size = "default",
+  pending = false,
+  error = false,
+  material,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  width,
+  box,
+  lift = 0,
+}: SpatialProgressProps) {
+  const controlId = id ?? `spatial-progress-${React.useId()}`;
+  const { tokens, px, colors, read } = useCozySpatialTheme(material);
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  const order = React.useContext(SpatialOrderContext);
+  const state = progressState(value, max, pending, error, tone);
+
+  React.useEffect(() => {
+    if (!registerMirror || !unregisterMirror) return;
+    registerMirror({ id: controlId, kind: "progress", label, value: state.now, min: 0, max, pending, invalid: error });
+    return () => unregisterMirror(controlId);
+  }, [controlId, label, state.now, max, pending, error, registerMirror, unregisterMirror]);
+
+  // On a board the bar is as long and as far along as its box says, in design px of the board; how tall it is, is its own.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const each = px(1);
+  const tall = size === "sm" ? PROGRESS.smallHeight : PROGRESS.height;
+  const border = size === "sm" ? tokens.border.thin : tokens.border.thick;
+  const trackWidth = placed.size ? placed.size[0] : (width ?? px(PROGRESS.width));
+  const trackHeight = px(tall);
+  // What the tube holds inside its border, where the fill is laid out: the fill is as wide as all of it, or 45% while pending.
+  const inner = { width: Math.max(0, trackWidth / each - 2 * border), height: tall - 2 * border };
+  const fill = { width: inner.width * state.fill, height: inner.height };
+  const cap = fill.height / 2;
+  const glass = colors.isGlass;
+
+  // The fill's animations, each the shorthand its rule plays.
+  const tile = { width: PROGRESS.stripe.tile, height: PROGRESS.stripe.tile };
+  const stripeAnimation = useKitAnimation(pending ? PROGRESS_ANIMATION.stripesPending : PROGRESS_ANIMATION.stripes);
+  const stripes = useSpatialLoop(stripeAnimation, { width: fill.width, height: fill.height, image: tile });
+  const sweep = useSpatialLoop(useKitAnimation(PROGRESS_ANIMATION.indeterminate), fill, pending);
+  const glint = useSpatialLoop(useKitAnimation(PROGRESS_ANIMATION.glint), undefined, state.complete);
+
+  // transform: translateX(-N%) on the fill, on --cz-motion-slow with ease-bounce. It is the identity while the
+  // bar is pending: the rule then leaves the transform out, and the animation translates the fill instead.
+  const slide = useSpatialTween(state.shift * inner.width * each, tokens.motion.slow, tokens.motion.easeBounce);
+  const slideRef = React.useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (slideRef.current) slideRef.current.position.x = slide.current;
+  });
+
+  // --fill: the tone's own colour (.cz-progress--success is --cz-success-bright), danger while the bar is invalid.
+  const colour = spatialAccent(colors, state.tone);
+  // The gloss and the edge are the rule's own words (PROGRESS_PAINT), read through the theme: no colour of the kit is typed here.
+  const paintGloss = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      const face = { x: 0, y: 0, w: fill.width * k, h: fill.height * k };
+      // linear-gradient(180deg, …): the top layer of the fill's background.
+      paintGradient(ctx, PROGRESS_PAINT.gloss, read, face);
+      // glass.css, .cz-progress__fill: an inner light along its top edge, in place of the edge it throws in plastic.
+      if (glass) paintInsetLight(ctx, face, cap * k, GLASS_RUN_LIGHT);
+    },
+    [fill.width, fill.height, cap, glass, read],
+  );
+  // The edge the fill throws to its right in plastic (box-shadow: 2px 0 0 var(--cz-outline)), clipped by the tube as it leaves.
+  const edge = React.useMemo(() => (glass ? null : (cssOuterShadows(PROGRESS_PAINT.edge, read)?.[0] ?? null)), [glass, read]);
+  const paintEdge = React.useMemo(
+    () =>
+      edge
+        ? (ctx: CanvasRenderingContext2D, k: number) => paintProgressEdge(ctx, { x: 0, y: 0, w: (cap + edge.x) * k, h: fill.height * k }, cap * k, edge)
+        : null,
+    [cap, fill.height, edge],
+  );
+
+  const body = React.useMemo(() => createFaceGeometry("rect", fill.width * each, fill.height * each, cap * each), [fill.width, fill.height, cap, each]);
+  React.useEffect(() => () => disposeGpu(body), [body]);
+
+  return (
+    <group position={placed.at} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: label }}>
+      <SpatialSurface
+        size={[trackWidth, trackHeight]}
+        tone="sunken"
+        material={material}
+        relief={glass ? "flat" : "sunken"}
+        finish="plain"
+        // glass.css, .cz-progress: the rim and inset 0 2px 6px rgb(0 0 0 / 0.12) in place of the well.
+        glassShade={GLASS_INSET.track}
+        radius={tokens.radius.full}
+        border={border}
+        band={0}
+        animate={false}
+        invalid={error}
+        invalidAlpha={PROGRESS.errorAlpha}
+      />
+      {fill.width > 0 && (
+        // A plane's gap above the face of the tube, as the content of a surface stands.
+        <group position={[0, 0, 2 * SPATIAL_PLANE_GAP]}>
+          {/* overflow: hidden: what leaves the tube is not drawn, the moving fill and its edge included. */}
+          <SpatialWindow size={inner} radius={inner.height / 2} unit={each}>
+            <group ref={slideRef}>
+              {/* The fill stands with its left edge on the tube's left inner edge; the transform takes it on from there. */}
+              <group position={[-((inner.width - fill.width) / 2) * each, 0, 0]}>
+                <SpatialPoseGroup pose={sweep} unit={each}>
+                  <SpatialPoseGroup pose={glint} unit={each}>
+                    {/* var(--fill) */}
+                    <mesh geometry={body} renderOrder={order + 2}>
+                      <SpatialUnlitMaterial color={colour} />
+                    </mesh>
+                    {edge && paintEdge && (
+                      <group position={[((fill.width + edge.x - cap) / 2) * each, 0, 0]}>
+                        <SpatialPaint size={{ width: cap + edge.x, height: fill.height }} paint={paintEdge} unit={each} z={SPATIAL_PLANE_GAP} renderOrder={order + 2} />
+                      </group>
+                    )}
+                    {/* repeating-linear-gradient(-45deg, …), slid by cz-stripes */}
+                    <SpatialFlow pose={stripes} size={fill} radius={cap} image={tile} paint={paintProgressStripes} unit={each} z={2 * SPATIAL_PLANE_GAP} renderOrder={order + 3} />
+                    {/* linear-gradient(180deg, …): the top layer of the fill's background */}
+                    <SpatialPaint size={fill} radius={cap} paint={paintGloss} unit={each} z={3 * SPATIAL_PLANE_GAP} renderOrder={order + 4} />
+                  </SpatialPoseGroup>
+                </SpatialPoseGroup>
+              </group>
+            </group>
+          </SpatialWindow>
+        </group>
+      )}
+    </group>
+  );
+}
+
+export { SpatialProgress };
 ```

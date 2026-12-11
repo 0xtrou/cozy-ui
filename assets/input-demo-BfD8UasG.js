@@ -1,0 +1,1 @@
+import{t as e}from"./input-BLyFZPIP.js";import{et as t}from"./index-38Cijkwo.js";var n=t();function r(){return(0,n.jsx)(e,{className:`max-w-sm`,placeholder:`Name your village…`})}export{r as default};

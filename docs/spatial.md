@@ -10,7 +10,9 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 
 [Open Pump Station →](https://framework.solo.engineer/cozy-ui/demos/pump-station/)
 
-## Spatial controls
+## Spatial components
+
+### Components
 
 - **SpatialButton**3D / XR: 3D Cozy plastic button mesh + dedicated hit area that depresses physically along its local -Z axis on press, with hover/focus rim, pending 3D spinner, disabled state and optional CozySound click.: `label``variant``position``rotation``travel``pending``disabled``onPress`
 
@@ -19,6 +21,8 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 - **SpatialPanel**3D / XR: Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.: `title``subtitle``metrics``size``anchor``facing``open``onClose`
 
 - **SpatialGauge**3D / XR: 3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.: `label``value``min``max``unit``zones``position``radius`
+
+### Forms
 
 - **SpatialCheckbox**3D / XR: The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.: `label``checked``defaultChecked``onCheckedChange``disabled``size`
 
@@ -29,6 +33,18 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 - **SpatialToggleGroup**3D / XR: A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.: `label``type``value``onValueChange``gap``disabled`
 
 - **SpatialSlider**3D / XR: A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.: `label``value``min``max``step``onValueChange``pending``error``disabled``width`
+
+- **SpatialInput**3D / XR: A field of one line to type in: press in it, drag to select, double click for a word.: `label``value``defaultValue``onValueChange``placeholder``masked``invalid``disabled``width`
+
+- **SpatialTextarea**3D / XR: A field of several lines: the text wraps, Up and Down move by lines, a wheel scrolls it when it is full.: `label``value``defaultValue``onValueChange``placeholder``invalid``disabled``width``height`
+
+### Overlays
+
+- **SpatialTooltip**3D / XR: The kit's tooltip in depth: a wooden tag with a real pointer, standing off what it explains.: `content``side``open``delay`
+
+### Feedback
+
+- **SpatialProgress**3D / XR: The kit's progress with real depth: a fill that springs along a sunken tube, stripes rolling across it.: `label``value``max``tone``size``pending``error`
 
 ## Three modes, one callback
 

@@ -1,0 +1,1 @@
+import{t as e}from"./item-card-DNTEJoia.js";import{n as t}from"./game-data-BvjbDVj3.js";import{et as n}from"./index-38Cijkwo.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full`,cards:t,size:150,ownedIds:[`carp`,`pumpkin`,`lantern`,`sprout`,`hat`]})}export{i as default};

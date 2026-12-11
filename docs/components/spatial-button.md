@@ -176,13 +176,13 @@ export default function SpatialButtonDemo() {
 ```tsx
 import * as React from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
-import { prefersReducedMotion, type CozySpatialMaterial, type SpatialSurfaceState, type SpatialTone } from "../material";
+import type { CozySpatialMaterial, SpatialSurfaceState, SpatialTone } from "../material";
 import { useSpatialControl } from "../input";
 import { useCozySpatialTheme } from "../theme";
 import { fitText, type LayoutBox } from "../layout";
-import { makeSpinnerTexture } from "../paint";
-import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
+import { SpatialLoop } from "../pose-group";
+import { makeSpinnerTexture } from "../texture";
+import { SpatialInkContext, SpatialOrderContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialUnlitMaterial } from "../materials";
 
@@ -191,10 +191,20 @@ export type SpatialButtonVariant = "primary" | "reward" | "success" | "secondary
 export type SpatialButtonProps = {
   /** Unique control id used for A11y DOM mirror & focus sync. */
   id?: string;
+  /** The group the button is in: what a floating layer (SpatialLayer) anchors to. */
+  ref?: React.Ref<THREE.Group>;
   label: string;
   variant?: SpatialButtonVariant;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /**
+   * Where the button stands in the frame around it (useSpatialFrame: a board, a window that scrolls), in
+   * design px, and how big it is there: the way a button is sized and placed on a board, as it is in 2D.
+   * `width`, `height` and `position` are then not read.
+   */
+  box?: SpatialBox;
+  /** How far the button stands off the face it is on, in design px, when `box` places it. */
+  lift?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
@@ -222,8 +232,19 @@ const TONE = {
   outline: "surface",
 } as const satisfies Record<SpatialButtonVariant, SpatialTone>;
 
-/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn, one turn in 0.8 s. */
-const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5, turnSeconds: 0.8 } as const;
+/**
+ * The shade a tinted button's label throws under itself, as its rule writes it (.cz-button--primary,
+ * --success, --destructive); a secondary, a reward or an outline one throws none. Glass.css gives every button
+ * text-shadow: none, as components.css does a disabled one, so it is painted in plastic alone.
+ */
+const LABEL_SHADOW: Partial<Record<SpatialButtonVariant, string>> = {
+  primary: "0 1px 0 var(--cz-primary-wall)",
+  success: "0 1px 0 var(--cz-success-wall)",
+  destructive: "0 1px 0 var(--cz-danger-wall)",
+};
+
+/** .cz-spinner: a 1.1em ring, border-thick wide, three quarters drawn; cz-spin turns it once in 0.8 s. */
+const SPINNER = { diameterEm: 1.1, arc: Math.PI * 1.5 } as const;
 
 /**
  * The pending ring of a button (.cz-spinner): a line border-thick wide with a round, solid head whose tail
@@ -234,24 +255,23 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
   const frame = useSpatialFrame();
   const { tokens, px, scale } = useCozySpatialTheme();
   const order = React.useContext(SpatialOrderContext);
-  const ring = React.useRef<THREE.Mesh>(null);
   const texture = React.useMemo(
     () => makeSpinnerTexture(SPINNER.diameterEm * tokens.font.sizeMd, tokens.border.thick, SPINNER.arc, colour, scale),
     [tokens.font.sizeMd, tokens.border.thick, colour, scale],
   );
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  useFrame((_, delta) => {
-    // The way 2D spins, clockwise, and not at all for someone who asked for less motion.
-    if (ring.current && !prefersReducedMotion()) ring.current.rotation.z -= (delta * Math.PI * 2) / SPINNER.turnSeconds;
-  });
-
   if (!frame) return null;
   return (
-    <mesh ref={ring} position={frame.place(box)} renderOrder={order + 3}>
-      <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
-      <SpatialUnlitMaterial map={texture} depthWrite={false} />
-    </mesh>
+    // The ring turns about its own centre, the way 2D spins, clockwise (cz-spin).
+    <group position={frame.place(box)}>
+      <SpatialLoop animation="cz-spin 0.8s linear infinite" unit={px(1)}>
+        <mesh renderOrder={order + 3}>
+          <planeGeometry args={[box.width * px(1), box.height * px(1)]} />
+          <SpatialUnlitMaterial map={texture} depthWrite={false} />
+        </mesh>
+      </SpatialLoop>
+    </group>
   );
 }
 
@@ -261,7 +281,7 @@ function PendingSpinner({ box, colour }: { box: LayoutBox; colour: string }) {
  * leave, and never less than half the face; one too wide, or too tall for the face, shrinks in both
  * directions alike, with its ring and gap, so it keeps the letterforms of the kit's font.
  */
-function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
+function ButtonFace({ label, pending, shadow }: { label: string; pending: boolean; shadow: string }) {
   const frame = useSpatialFrame();
   const { tokens, colors } = useCozySpatialTheme();
   const ink = React.useContext(SpatialInkContext);
@@ -281,7 +301,7 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
           colour={ink ?? colors.text}
         />
       )}
-      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }}>
+      <SpatialText variant="label" scale={scale} box={{ x: x + (ring + gap) * scale, y: 0, width: text.width * scale, height: frame.height }} shadow={shadow}>
         {label}
       </SpatialText>
     </>
@@ -294,9 +314,12 @@ function ButtonFace({ label, pending }: { label: string; pending: boolean }) {
  */
 function SpatialButton({
   id,
+  ref,
   label,
   variant = "reward",
   material,
+  box,
+  lift = 0,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
@@ -309,8 +332,14 @@ function SpatialButton({
   onPress,
 }: SpatialButtonProps) {
   const controlId = id ?? `spatial-btn-${React.useId()}`;
-  const { tokens, px } = useCozySpatialTheme(material);
+  const { tokens, px, colors } = useCozySpatialTheme(material);
   const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
+  // The label's shade is thrown in plastic alone, and not by a disabled button.
+  const labelShadow = disabled || colors.isGlass ? "none" : (LABEL_SHADOW[variant] ?? "none");
+  // On a board the button is as big and as far along as its box says, in design px of the board.
+  const placed = useSpatialPlacement(box, lift, position, px(1));
+  const at = placed.at;
+  const size: [number, number] = placed.size ?? [width, height];
 
   const surfaceState: SpatialSurfaceState = disabled
     ? "disabled"
@@ -327,7 +356,8 @@ function SpatialButton({
 
   return (
     <SpatialSurface
-      size={[width, height]}
+      ref={ref}
+      size={size}
       tone={TONE[variant]}
       state={surfaceState}
       material={material}
@@ -337,12 +367,12 @@ function SpatialButton({
       depth={surfaceState === "pressed" ? pressedDepth : undefined}
       handlers={pointerHandlers}
       hitPadding={tokens.space["2"]}
-      position={position}
+      position={at}
       rotation={rotation}
       scale={scale}
       name={controlId}
     >
-      <ButtonFace label={label} pending={pending} />
+      <ButtonFace label={label} pending={pending} shadow={labelShadow} />
     </SpatialSurface>
   );
 }
