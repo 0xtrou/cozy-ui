@@ -15,20 +15,22 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { cssGradient } from "../css";
-import { paintGradient } from "../gradient";
+import { paintBackground, paintGradient } from "../gradient";
+import { useSpatialField } from "../field";
+import { SpatialTextEntry } from "../text-entry";
 import { SpatialGlyph } from "../glyph";
-import { SpatialLayer } from "../layer";
+import { SpatialLayer, useSpatialLayerSpace } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialList } from "../list";
-import { MENU, MENU_ANIMATION, MENU_CLOSED, MENU_PAINT, reduceMenuOpen, type MenuState } from "../menu-state";
+import { MENU, MENU_ANIMATION, MENU_BOARD_BACKGROUND, MENU_CLOSED, MENU_PAINT, MENU_SEARCH, menuMatches, reduceMenuOpen, type MenuState } from "../menu-state";
 import { MENU_RADIO_DOT, paintRadioDot } from "../menu-paint";
 import { SpatialPaint } from "../paint-plane";
 import { useSpatialValue } from "../state";
-import { SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
+import { SpatialOrderContext, SpatialSurface, spatialBorderPx, useSpatialFrame, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { resolveTextStyle } from "../text-style";
 import { useCozySpatialTheme, type CozySpatialMaterial } from "../theme";
-import { SpatialTriggerContext, useSpatialControl, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialTrigger } from "../input";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
 
 export type SpatialMenuVariant =
@@ -163,6 +165,8 @@ export type SpatialMenuItemProps = {
   variant?: SpatialMenuVariant;
   /** The key combination's name at the right of the row (.cz-menu__shortcut), as the app writes it. */
   shortcut?: string;
+  /** Extra words the search matches, as the 2D row's keywords. */
+  keywords?: string[];
   /** Where the row stands. The board sets it. */
   box?: SpatialMenuRowBox;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
@@ -200,6 +204,8 @@ export type SpatialMenuCheckboxItemProps = {
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
   shortcut?: string;
+  /** Extra words the search matches, as the 2D row's keywords. */
+  keywords?: string[];
   box?: SpatialMenuRowBox;
   material?: CozySpatialMaterial;
 };
@@ -258,6 +264,8 @@ export type SpatialMenuRadioItemProps = {
   value: string;
   disabled?: boolean;
   shortcut?: string;
+  /** Extra words the search matches, as the 2D row's keywords. */
+  keywords?: string[];
   box?: SpatialMenuRowBox;
   material?: CozySpatialMaterial;
 };
@@ -386,6 +394,115 @@ function SpatialMenuSub({ label, disabled = false, box, material, rowId }: Spati
   );
 }
 
+export type SpatialMenuSearchProps = {
+  /** The field's placeholder, as the 2D one's. */
+  placeholder?: string;
+  /** What the board says when nothing matches, announced on the mirror's live region (role="status" in 2D). */
+  emptyText?: string;
+  /** The accessible name of the field. The placeholder by default, as the 2D one names it. */
+  label?: string;
+  /** The query; leave it out and the row keeps its own. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  material?: CozySpatialMaterial;
+};
+
+/**
+ * The search row of the board, as DropdownMenuSearch draws it: a field in a wrap that lies over the rule's
+ * padding at the head of the board and does not scroll with the rows — its 2D wrap is sticky, so it stands
+ * outside the overflow (SpatialLayer's `unscrolled`). Declare it first among the children: while a query is
+ * typed, the rows whose label and keywords hold every word of it stay, and the labels and the separators go;
+ * when nothing stays, the board says `emptyText`.
+ */
+function SpatialMenuSearch({ placeholder = "Search…", label, value, defaultValue = "", onValueChange, material }: SpatialMenuSearchProps) {
+  const { tokens, px, colors, read } = useCozySpatialTheme(material);
+  const frame = useSpatialFrame();
+  const room = useSpatialLayerSpace();
+  const order = React.useContext(SpatialOrderContext);
+  const fieldId = `spatial-menu-search-${React.useId()}`;
+  const field = useSpatialField({ id: fieldId, label: label ?? placeholder, value, defaultValue, onValueChange, placeholder });
+  if (!frame || !room) return null;
+
+  const glass = colors.isGlass;
+  const border = spatialBorderPx("popover", glass, tokens);
+  // .cz-menu__search-wrap: over the rule's padding, from the border's inside edge, a --cz-space-2 pad around the
+  // field and a 2px rule at its foot, reaching a --cz-space-1 past the room on both sides.
+  const wrap: SpatialBox = {
+    x: border,
+    y: border,
+    width: room.width + 2 * tokens.space["1"],
+    height: tokens.space["2"] + MENU_SEARCH.fieldHeight + tokens.space["2"] + MENU_SEARCH.wrapBorder,
+  };
+  // .cz-menu__search: the field the wrap pads by --cz-space-2.
+  const searchBox: SpatialBox = {
+    x: wrap.x + tokens.space["2"],
+    y: wrap.y + tokens.space["2"],
+    width: wrap.width - 2 * tokens.space["2"],
+    height: MENU_SEARCH.fieldHeight,
+  };
+  // .cz-menu__search: border var(--cz-border-thin), padding 0 var(--cz-space-3); the glyph, then a --cz-space-2 gap, then the writing.
+  const fieldBorder = spatialBorderPx("field", glass, tokens);
+  const across = fieldBorder + tokens.space["3"];
+  const content: SpatialBox = {
+    x: across + MENU_SEARCH.glyph + tokens.space["2"],
+    y: fieldBorder,
+    width: Math.max(0, searchBox.width - 2 * across - MENU_SEARCH.glyph - tokens.space["2"]),
+    height: MENU_SEARCH.fieldHeight - 2 * fieldBorder,
+  };
+  // .cz-menu__search-wrap { background: inherit }: the slice of the board's own gradient that stands behind the
+  // wrap, painted in the wrap's canvas from the board's frame. Under Liquid Glass the wrap is transparent.
+  const paintInherit = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      paintBackground(ctx, MENU_BOARD_BACKGROUND, read, { x: -wrap.x * k, y: -wrap.y * k, w: (room.width + 2 * border) * k, h: (room.height + 2 * border) * k }, k);
+    },
+    [read, border, wrap.x, wrap.y, room.width, room.height],
+  );
+  // .cz-menu__search-wrap { border-bottom: 2px solid var(--cz-surface-sunken) }.
+  const paintFoot = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      ctx.fillStyle = colors.surfaceSunken;
+      ctx.fillRect(0, 0, wrap.width * k, MENU_SEARCH.wrapBorder * k);
+    },
+    [colors.surfaceSunken, wrap.width],
+  );
+
+  return (
+    <group>
+      {!glass && (
+        <group position={frame.place(wrap)}>
+          <SpatialPaint size={{ width: wrap.width, height: wrap.height }} paint={paintInherit} renderOrder={order + 3} />
+        </group>
+      )}
+      <group position={frame.place({ x: wrap.x, y: wrap.y + wrap.height - MENU_SEARCH.wrapBorder, width: wrap.width, height: MENU_SEARCH.wrapBorder })}>
+        <SpatialPaint size={{ width: wrap.width, height: MENU_SEARCH.wrapBorder }} paint={paintFoot} renderOrder={order + 3} />
+      </group>
+      {/* .cz-menu__search: a field of the kit on a thin border — the well, the primary rim with the focus (finish field), the search glyph, then the writing. */}
+      <group position={frame.place(searchBox)}>
+        <SpatialSurface
+          size={[searchBox.width * px(1), MENU_SEARCH.fieldHeight * px(1)]}
+          tone="sunken"
+          state="rest"
+          material={material}
+          relief={glass ? "flat" : "sunken"}
+          finish="field"
+          animate={false}
+          band={0}
+          border={tokens.border.thin}
+          radius={tokens.radius.md}
+          focus={field.focused}
+          handlers={field.handlers}
+          hitPadding={0}
+        >
+          <SpatialTextEntry value={field.value} caret={field.caret} focused={field.focused} view={field.view} box={content} multiline={false} masked={false} placeholder={placeholder} material={material} scrollTo={field.scrollTo} />
+          {/* .cz-menu__search svg: 16px, in the colour the rule gives it (--cz-text-muted, the row's ink with the focus). */}
+          <SpatialGlyph glyph="search" size={MENU_SEARCH.glyph} tone={field.focused ? "auto" : "muted"} at={{ x: across + MENU_SEARCH.glyph / 2, y: MENU_SEARCH.fieldHeight / 2 }} material={material} />
+        </SpatialSurface>
+      </group>
+    </group>
+  );
+}
+
 /* ------------------------------------------------------------------ the board */
 
 /** The rows of one board: the elements the board lays out, cloned with the box each stands in. */
@@ -480,13 +597,29 @@ function useOnChange<T>(value: T, effect: (value: T) => void) {
   }, [value]);
 }
 
+/** What the board says when a query leaves it nothing (.cz-menu__empty): the smallest text of a row, in --cz-text-muted, centred. */
+function MenuEmpty({ text, material }: { text: string; material?: CozySpatialMaterial }) {
+  const { tokens } = useCozySpatialTheme(material);
+  const frame = useSpatialFrame();
+  const measure = useSpatialMeasure();
+  if (!frame) return null;
+  // .cz-menu__empty: padding var(--cz-space-3) var(--cz-space-2) var(--cz-space-1); the rule's --cz-space-1 top is the window's own padding.
+  const line = measure(text, "small").height;
+  return (
+    <SpatialText variant="small" tone="muted" align="center" box={{ x: frame.width / 2, y: tokens.space["3"] + line / 2 }}>
+      {text}
+    </SpatialText>
+  );
+}
+
 export type SpatialDropdownMenuProps = {
   /** The accessible name of the menu. */
   label: string;
   /**
    * What the board holds: the row parts (SpatialMenuItem, SpatialMenuCheckboxItem, SpatialMenuRadioItem under a
-   * SpatialMenuRadioGroup, SpatialMenuLabel, SpatialMenuSeparator, SpatialMenuSub) and, among them, the one
-   * control of the app that opens the board. Without a trigger the board stands in the middle of the view.
+   * SpatialMenuRadioGroup, SpatialMenuLabel, SpatialMenuSeparator, SpatialMenuSub), a SpatialMenuSearch at their
+   * head, and, among them, the one control of the app that opens the board. Without a trigger the board stands
+   * in the middle of the view.
    */
   children: React.ReactNode;
   open?: boolean;
@@ -527,19 +660,48 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
   }, [wanted.open]);
   const open = controlledOpen ?? wanted.open;
 
-  // ---- the rows, the trigger among the children, and the sub-boards under them
+  // ---- the rows, the trigger among the children, the search row, and the sub-boards under them
 
-  const { rows, triggerChild, subs } = React.useMemo(() => {
-    const rows: MenuRowElement[] = [];
-    const subs: MenuSubBoard[] = [];
-    let found: React.ReactElement | null = null;
+  const { tokens } = useCozySpatialTheme(material);
+  const spatial = useOptionalSpatialContext();
+  const { rows, triggerChild, subs, search } = React.useMemo(() => {
+    const out: { rows: MenuRowElement[]; subs: MenuSubBoard[]; triggerChild: React.ReactElement | null; search: React.ReactElement<SpatialMenuSearchProps> | null } = { rows: [], subs: [], triggerChild: null, search: null };
     React.Children.forEach(children, (child) => {
-      if (!React.isValidElement(child) || isMenuRow(child)) return;
-      found = child;
+      if (!React.isValidElement(child)) return;
+      if (child.type === SpatialMenuSearch) {
+        out.search = child as React.ReactElement<SpatialMenuSearchProps>;
+        return;
+      }
+      if (isMenuRow(child)) return;
+      out.triggerChild = child;
     });
-    collectMenuRows(children, "", rows, subs);
-    return { rows, triggerChild: found, subs };
+    collectMenuRows(children, "", out.rows, out.subs);
+    return out;
   }, [children]);
+
+  // ---- the search: what the query leaves on the board (menu-state.ts)
+
+  const searchProps = (search?.props ?? {}) as SpatialMenuSearchProps;
+  // The field of the search row reports to this state: the row keeps it when the app does not.
+  const [query, setQuery] = useSpatialValue(searchProps.value, searchProps.defaultValue ?? "", searchProps.onValueChange);
+  const searching = query.trim() !== "";
+  // The rows a query leaves: labels and separators go while it is typed, and a row stays when its label and its
+  // keywords hold every word of it. The sub-boards are filtered by the same query.
+  const keep = React.useCallback(
+    (row: MenuRowElement): boolean => {
+      if (!searching) return true;
+      if (row.type === SpatialMenuLabel || row.type === SpatialMenuSeparator) return false;
+      return menuMatches(query, row.props.label ?? "", row.props.keywords);
+    },
+    [searching, query],
+  );
+  const shownRows = React.useMemo(() => rows.filter(keep), [rows, keep]);
+  const shownSubs = React.useMemo(() => subs.map((sub) => ({ ...sub, rows: sub.rows.filter(keep) })), [subs, keep]);
+  const empty = searching && shownRows.length === 0;
+  // .cz-menu__empty is role="status" in the 2D one: the mirror says it on its live region.
+  React.useEffect(() => {
+    if (empty) spatial?.announce(searchProps.emptyText ?? "Nothing found");
+  }, [empty, spatial, searchProps.emptyText]);
 
   // ---- the sub-boards: one chain of them, closed when a row is chosen or when a row leaves its board
 
@@ -580,13 +742,24 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
           <SpatialTriggerContext.Provider value={trigger.context}>{triggerChild}</SpatialTriggerContext.Provider>
         </group>
       )}
-      {/* The board: its look, its place under the trigger, its pop in and its fade out are the layer's, from the rule. */}
-      <SpatialLayer kind="menu" size={{ width, height: "auto" }} anchor={triggerChild ? triggerAnchor : "view"} open={open} onOpenChange={(next) => setWanted({ open: next })} label={label} material={material}>
-        <MenuBoard rows={rows} material={material} />
+      {/* The board: its look, its place under the trigger, its pop in and its fade out are the layer's, from the rule.
+          The search row stands outside its window (the 2D wrap is sticky), and the window gives the rows the rest of the room. */}
+      <SpatialLayer
+        kind="menu"
+        size={{ width, height: "auto" }}
+        anchor={triggerChild ? triggerAnchor : "view"}
+        open={open}
+        onOpenChange={(next) => setWanted({ open: next })}
+        label={label}
+        material={material}
+        unscrolled={search ? React.cloneElement(search, { onValueChange: setQuery }) : null}
+        unscrolledHeight={search ? tokens.space["2"] + MENU_SEARCH.fieldHeight + tokens.space["2"] + MENU_SEARCH.wrapBorder : 0}
+      >
+        {empty ? <MenuEmpty text={searchProps.emptyText ?? "Nothing found"} material={material} /> : <MenuBoard rows={shownRows} material={material} />}
       </SpatialLayer>
       {/* The boards of the open sub-menus, beside their rows, the way the 2D content stands out of its own. */}
       {openSubs.map((subId) => {
-        const sub = subs.find((candidate) => candidate.id === subId);
+        const sub = shownSubs.find((candidate) => candidate.id === subId);
         if (!sub) return null;
         return (
           <SpatialLayer
@@ -614,4 +787,4 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
   );
 }
 
-export { SpatialDropdownMenu, SpatialMenuItem, SpatialMenuCheckboxItem, SpatialMenuRadioGroup, SpatialMenuRadioItem, SpatialMenuLabel, SpatialMenuSeparator, SpatialMenuSub };
+export { SpatialDropdownMenu, SpatialMenuItem, SpatialMenuCheckboxItem, SpatialMenuRadioGroup, SpatialMenuRadioItem, SpatialMenuLabel, SpatialMenuSeparator, SpatialMenuSub, SpatialMenuSearch };

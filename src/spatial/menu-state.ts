@@ -30,6 +30,48 @@ export const MENU_ANIMATION = {
   stamp: "cz-stamp var(--cz-motion-base) var(--cz-motion-ease-bounce)",
 } as const;
 
+/** The lengths of the menu's search row that are numbers of the rule, not of a token. */
+export const MENU_SEARCH = {
+  /** .cz-menu__search: height 40px; its glyph 16px (.cz-menu__search svg). */
+  fieldHeight: 40,
+  glyph: 16,
+  /** .cz-menu__search-wrap: border-bottom 2px solid var(--cz-surface-sunken). Its padding and margins are the --cz-space-1 and --cz-space-2 of the rules, read from the theme. */
+  wrapBorder: 2,
+} as const;
+
+/**
+ * The board's own background (.cz-popover, .cz-menu), as its rules write it. The sticky search wrap takes it
+ * over (background: inherit), so the rows that scroll under it show nothing past it: the wrap is painted with
+ * the slice of this gradient that stands where the wrap stands, in the board's own frame.
+ */
+export const MENU_BOARD_BACKGROUND = "linear-gradient(180deg, var(--cz-surface-top), var(--cz-surface) 50%, var(--cz-surface-bottom))";
+
+/**
+ * The fold the 2D search matches with (src/components/ui/dropdown-menu.tsx): the case gone, the accents gone
+ * (É to e), and đ a d. "Café" matches "cafe".
+ */
+export function foldMenuText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase();
+}
+
+/**
+ * Whether a row shows for the query, as the 2D search matches: every word of the query (folded) stands in the
+ * row's label and its keywords (folded). An empty query matches everything.
+ */
+export function menuMatches(query: string, label: string, keywords?: readonly string[]): boolean {
+  const wanted = foldMenuText(query).trim();
+  if (!wanted) return true;
+  const hay = foldMenuText([label, ...(keywords ?? [])].join(" "));
+  return wanted
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => hay.includes(word));
+}
+
 /**
  * What .cz-menu__item[data-highlighted] paints itself with, as its rule writes it: `background:
  * var(--cz-shadow-plastic), var(--cz-secondary)` — the satin dome of the kit over the secondary face the

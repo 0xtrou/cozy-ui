@@ -75,6 +75,13 @@ export type SpatialLayerProps = {
   distance?: number;
   /** The content of the board, in design px from the top-left corner of the room its rule keeps for it (useSpatialFrame), inside the border. */
   children: React.ReactNode;
+  /**
+   * A piece of the board that stands outside its window, in the board's own frame: the sticky head of a menu's
+   * search (the 2D wrap stands outside the overflow). It is drawn over what the window shows.
+   */
+  unscrolled?: React.ReactNode;
+  /** How much of the room the unscrolled piece takes, in design px: the window gives the rest to the content. */
+  unscrolledHeight?: number;
 };
 
 /** The room a floating layer gives its content, in design px: inside its border. Null outside a layer. */
@@ -235,6 +242,8 @@ function SpatialLayer({
   material,
   distance = SPATIAL_LAYER_DISTANCE,
   children,
+  unscrolled,
+  unscrolledHeight = 0,
 }: SpatialLayerProps) {
   const id = `${kind}-${React.useId()}`;
   const theme = useCozySpatialTheme(material);
@@ -267,8 +276,8 @@ function SpatialLayer({
 
   // The content is kept inside the border of the board, in the room its rule pads around it.
   const border = spatialBorderPx(look.finish, glass, tokens);
-  /** How tall the board is with no content in it: its border and the room the rule keeps around the content. */
-  const empty = 2 * border + rule.padding.top + rule.padding.bottom;
+  /** How tall the board is with no content in it: its border, the room the rule keeps around the content, and what stands outside the window. */
+  const empty = 2 * border + rule.padding.top + rule.padding.bottom + unscrolledHeight;
   /** How tall the board is once it has grown with its content (size.height "auto"); null until the content has been measured. */
   const [grown, setGrown] = React.useState<number | null>(null);
   const grownRef = React.useRef(grown);
@@ -621,16 +630,18 @@ function SpatialLayer({
                     {/* What the board holds: cut to the board, inside its border, and scrolling when the rule of the board scrolls. */}
                     <SpatialScroller
                       width={room.width}
-                      height={room.height}
+                      height={Math.max(0, room.height - unscrolledHeight)}
                       padding={rule.padding}
                       scrollable={rule.scrolls}
                       onMeasure={(content) => {
-                        const total = content.height + rule.padding.top + rule.padding.bottom + 2 * border;
+                        const total = content.height + rule.padding.top + rule.padding.bottom + 2 * border + unscrolledHeight;
                         if (grown !== total) setGrown(total);
                       }}
                     >
                       {children}
                     </SpatialScroller>
+                    {/* What stands outside the window, over what it shows (the sticky head of a menu's search). */}
+                    {unscrolled}
                   </SpatialSurface>
                 </SpatialLayerSpaceContext.Provider>
               </SpatialLayerStackContext.Provider>
