@@ -63,7 +63,7 @@ import {
 } from "../item-card-state";
 import { cssBackground, cssColor, cssColorText, cssInsetShadows, cssOuterShadows, withContainer, withVars, type CssRead } from "../css";
 import { SpatialCast } from "../cast";
-import { paintBackground, paintGradient } from "../gradient";
+import { paintBackground } from "../gradient";
 import { useSpatialFontsReady } from "../fonts";
 import { SpatialIcon } from "../icon";
 import { SpatialImage } from "../image";
@@ -208,7 +208,7 @@ function paintPanel(
   ctx.save();
   drawRoundedRect(ctx, (box.x + border / 2) * k, (box.y + border / 2) * k, (box.width - border) * k, (box.height - border) * k, (radius - border / 2) * k);
   ctx.clip();
-  paintGradient(ctx, look.background, reads, { x: box.x + border, y: box.y + border, w: box.width - 2 * border, h: box.height - 2 * border }, k);
+  paintBackground(ctx, look.background, reads, { x: box.x + border, y: box.y + border, w: box.width - 2 * border, h: box.height - 2 * border }, k);
   ctx.restore();
   ctx.lineWidth = line;
   ctx.strokeStyle = inkOf(borderInk(look.border), reads, "the border of a panel of the item card");
@@ -600,7 +600,7 @@ function CardMesh({
           const imageH = ((layer.size[1].percent !== 0 ? layer.size[1].percent : 0) / 100) * tall + layer.size[1].px;
           const atX = ((width - imageW) * layer.at[0].percent) / 100 + layer.at[0].px;
           const atY = ((tall - imageH) * layer.at[1].percent) / 100 + layer.at[1].px;
-          paintGradient(ctx, foilWords.background, readsPointer, { x: atX * k, y: atY * k, w: imageW * k, h: imageH * k }, k);
+          paintBackground(ctx, foilWords.background, readsPointer, { x: atX * k, y: atY * k, w: imageW * k, h: imageH * k }, k);
         }
         ctx.restore();
       }
@@ -660,7 +660,7 @@ function CardMesh({
       ctx.beginPath();
       ctx.arc(centreX, centreY, (side / 2) * k, 0, Math.PI * 2);
       ctx.clip();
-      paintGradient(ctx, TCARD_BACK_MARK.background, readsPointer, { x: (centreX - side / 2) * k, y: (centreY - side / 2) * k, w: side * k, h: side * k }, k);
+      paintBackground(ctx, TCARD_BACK_MARK.background, readsPointer, { x: (centreX - side / 2) * k, y: (centreY - side / 2) * k, w: side * k, h: side * k }, k);
       ctx.restore();
       ctx.beginPath();
       ctx.arc(centreX, centreY, (side / 2 - metrics.border / 2) * k, 0, Math.PI * 2);

@@ -458,7 +458,7 @@ test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the
 
 test("the gallery is the rule composed: the bag's board, the bag's tools, a list in a window, the viewer in a dialog", () => {
   // The board is the shared rule painted from the words it keeps once (the bag's own tables).
-  assert.ok(spatial.includes("paintGradient(ctx, GALLERY_BOARD.background, read"), "the board is the rule's own background");
+  assert.ok(spatial.includes("paintBackground(ctx, GALLERY_BOARD.background, read"), "the board is the rule's own background");
   assert.ok(spatial.includes("cssInsetShadows(GALLERY_BOARD.boxShadow, read)"), "the light along the top edge is the rule's own box-shadow");
   assert.ok(spatial.includes('relief={glass ? "flat" : "raised"}'), "the board is a raised block in plastic, a flat board under glass");
   assert.ok(spatial.includes("shadow={GALLERY_GLASS.boxShadow}"), "the glass board's soft drops are the rule's own");

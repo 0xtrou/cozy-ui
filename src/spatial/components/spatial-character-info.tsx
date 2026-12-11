@@ -372,7 +372,7 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
               ctx.save();
               drawRoundedRect(ctx, 0, 0, side, side, r);
               ctx.clip();
-              paintGradient(ctx, CHARACTER_PORTRAIT.background, reads, { x: 0, y: 0, w: side, h: side }, k);
+              paintBackground(ctx, CHARACTER_PORTRAIT.background, reads, { x: 0, y: 0, w: side, h: side }, k);
               ctx.restore();
               const line = tokens.border.thick * k;
               ctx.lineWidth = line;
@@ -531,7 +531,7 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
                       ctx.save();
                       drawRoundedRect(ctx, 0, 0, wide, tall, tokens.radius.md * k);
                       ctx.clip();
-                      paintGradient(ctx, CHARACTER_ATTR_GLASS.background, read, { x: 0, y: 0, w: wide, h: tall }, k);
+                      paintBackground(ctx, CHARACTER_ATTR_GLASS.background, read, { x: 0, y: 0, w: wide, h: tall }, k);
                       ctx.restore();
                     }
                   : undefined
@@ -672,7 +672,7 @@ function SpatialCharacterInfo({
       if (glass) return;
       const line = tokens.border.thick * k;
       const face = { x: line, y: line, w: boardWidth * k - 2 * line, h: layout.height * k - 2 * line };
-      paintGradient(ctx, CHARACTER_BOARD.background, read, face, k);
+      paintBackground(ctx, CHARACTER_BOARD.background, read, face, k);
       const light = cssInsetShadows(CHARACTER_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "CHARACTER_BOARD.boxShadow" cannot be read as the light of the character board`);
       paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);

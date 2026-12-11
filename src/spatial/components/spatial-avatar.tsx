@@ -11,7 +11,7 @@ import { cssColorText } from "../css";
 import { SpatialCast } from "../cast";
 import { SpatialImage } from "../image";
 import { AVATAR, AVATAR_FALLBACK, AVATAR_GLASS, AVATAR_HOVER, AVATAR_SIZE_RULE, type AvatarSize } from "../avatar-state";
-import { paintGradient } from "../gradient";
+import { paintBackground } from "../gradient";
 import { SpatialInkContext, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText } from "../text";
 import { useCozySpatialTheme } from "../theme";
@@ -84,7 +84,7 @@ function SpatialAvatar({
   // is there, and shows again when the image cannot be loaded.
   const paint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
-      paintGradient(ctx, AVATAR_FALLBACK.background, read, { x: border * k, y: border * k, w: (width - 2 * border) * k, h: (height - 2 * border) * k }, k);
+      paintBackground(ctx, AVATAR_FALLBACK.background, read, { x: border * k, y: border * k, w: (width - 2 * border) * k, h: (height - 2 * border) * k }, k);
     },
     [border, width, height, read],
   );

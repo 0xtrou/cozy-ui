@@ -30,7 +30,7 @@ import type { RarityConfig } from "@/components/ui/game-core";
 import { useOptionalCozySound } from "@/components/ui/sound";
 import { cssColorText, cssInsetShadows, cssOuterShadows, cssPx, withVars, type CssRead } from "../css";
 import { SpatialCast } from "../cast";
-import { paintBackground, paintGradient } from "../gradient";
+import { paintBackground } from "../gradient";
 import { SpatialIcon } from "../icon";
 import { SpatialImage } from "../image";
 import {
@@ -239,7 +239,7 @@ function paintSlotFace(
   ctx.save();
   drawRoundedRect(ctx, 0, 0, wide, wide, radius * k);
   ctx.clip();
-  paintGradient(ctx, locked ? INVENTORY_SLOT.lockedBackground : look.background, reads, { x: 0, y: 0, w: wide, h: wide }, k);
+  paintBackground(ctx, locked ? INVENTORY_SLOT.lockedBackground : look.background, reads, { x: 0, y: 0, w: wide, h: wide }, k);
   ctx.restore();
   if (!glass) {
     const well = cssInsetShadows(INVENTORY_SLOT.boxShadow, reads);
@@ -661,7 +661,7 @@ function SpatialInventory({
       if (glass) return;
       const line = tokens.border.thick * k;
       const face = { x: line, y: line, w: boardWidth * k - 2 * line, h: boardHeight * k - 2 * line };
-      paintGradient(ctx, INVENTORY_BOARD.background, read, face, k);
+      paintBackground(ctx, INVENTORY_BOARD.background, read, face, k);
       const light = cssInsetShadows(INVENTORY_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "${INVENTORY_BOARD.boxShadow}" cannot be read as the light of the inventory board`);
       paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);

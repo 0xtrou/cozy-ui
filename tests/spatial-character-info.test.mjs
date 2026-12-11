@@ -347,20 +347,20 @@ test("the gear's +/- is the 2D component's own, in the inks the rule names", () 
 
 test("the sheet is the rules composed: painted from their words, built from the kit's own parts", () => {
   // The board paints the shared game board's own background and light; the drop is the wall of the block.
-  assert.ok(spatial.includes("paintGradient(ctx, CHARACTER_BOARD.background, read, face, k)"), "the board is the rule's own background");
+  assert.ok(spatial.includes("paintBackground(ctx, CHARACTER_BOARD.background, read, face, k)"), "the board is the rule's own background");
   assert.ok(spatial.includes("cssInsetShadows(CHARACTER_BOARD.boxShadow, read)"), "the light along the top edge is the rule's own box-shadow");
   assert.ok(spatial.includes("depth={glass ? undefined : tokens.depth.lift}"), "the drop stands at --cz-depth-lift");
   assert.ok(spatial.includes("wall={colors.surfaceWall}"), "the wall is the board's own --cz-surface-wall");
   assert.ok(spatial.includes("fillAlpha={glass ? tokens.glass.board : undefined}"), "under glass the board is the surface at --cz-glass-board");
   assert.ok(spatial.includes("shadow={CHARACTER_GLASS.boxShadow}"), "the soft drops are the glass rule's own");
   // The portrait, the chip and the tiles paint the rules' own words, never a colour of their own.
-  assert.ok(spatial.includes("paintGradient(ctx, CHARACTER_PORTRAIT.background, reads,"), "the portrait's stage is the rule's own radial");
+  assert.ok(spatial.includes("paintBackground(ctx, CHARACTER_PORTRAIT.background, reads,"), "the portrait's stage is the rule's own radial");
   assert.ok(spatial.includes("inkOf(glass ? CHARACTER_PORTRAIT_GLASS.border : CHARACTER_PORTRAIT.border)"), "the ring is the rule's own mix of the rarity");
   assert.ok(spatial.includes("shadow={glass ? GLASS_FLOAT : `0 4px 0 ${colors.outline}`}"), "the portrait's drop is the rule's own, resolved for the cast");
   assert.ok(spatial.includes('inkOf("var(--cz-reward)")'), "the chip's face is --cz-reward");
   assert.ok(spatial.includes('paintGradient(ctx, "var(--cz-shadow-plastic)", read,'), "the chip wears the dome of the kit, the rule's own first layer");
   assert.ok(spatial.includes("inkOf(CHARACTER_LEVEL.ink)"), "the level is in --cz-reward-text");
-  assert.ok(spatial.includes("paintGradient(ctx, CHARACTER_ATTR_GLASS.background, read,"), "a glass tile lies at half its sunken tone, the rule's own");
+  assert.ok(spatial.includes("paintBackground(ctx, CHARACTER_ATTR_GLASS.background, read,"), "a glass tile lies at half its sunken tone, the rule's own");
   assert.ok(spatial.includes("paintBackground(ctx, locked ? CHARACTER_SLOT.lockedBackground : look.background, reads,"), "a slot tile paints the wash of the rule, or the stripes of a locked one");
   assert.ok(spatial.includes('inkOf("color-mix(in srgb, var(--cz-reward) 55%, transparent)")'), "the chosen tile's ring is the rule's own");
   assert.ok(spatial.includes("{ stroke: { width: CHARACTER_SLOT.qtyStrokeWidth, color: CHARACTER_SLOT.qtyStrokeColour } }"), "the stack count wears the rule's own stroke");

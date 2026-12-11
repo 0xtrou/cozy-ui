@@ -427,7 +427,7 @@ test("the card is the rule composed in depth: painted from the rule's words, tur
   assert.ok(spatial.includes("paintInnerRing(ctx, frontShadow"), "the front's inner states are the rule's own box-shadow");
   assert.ok(spatial.includes("glass ? TCARD_PANEL_GLASS : TCARD_HEAD"), "the head is the rule's own gradient");
   assert.ok(spatial.includes("background: TCARD_ART.background,"), "the art is the rule's own wash, under glass as in plastic");
-  assert.ok(spatial.includes("paintGradient(ctx, TCARD_BACK_MARK.background"), "the back mark is the rule's own radial");
+  assert.ok(spatial.includes("paintBackground(ctx, TCARD_BACK_MARK.background"), "the back mark is the rule's own radial");
   // The foil and the glare are painted in the face's one canvas, with the canvas's own composite operations
   // standing for the rule's mix-blend-mode.
   assert.ok(spatial.includes("TCARD_FOIL[foil]"), "the foil is the finish's own table");

@@ -4,7 +4,7 @@
 // pnpm test.
 import { cssInsetShadows, type CssRead } from "./css";
 import { pathRoundedRect } from "./geometry";
-import { paintGradient } from "./gradient";
+import { paintBackground } from "./gradient";
 import { paintInsetShadows } from "./shadows";
 import { ACCORDION_TRIGGER } from "./accordion-state";
 import { colorWithAlpha } from "./material";
@@ -38,7 +38,7 @@ export function paintTriggerStrip(
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
     }
   } else {
-    paintGradient(ctx, hovered ? ACCORDION_TRIGGER.hover : ACCORDION_TRIGGER.background, read, rect, k);
+    paintBackground(ctx, hovered ? ACCORDION_TRIGGER.hover : ACCORDION_TRIGGER.background, read, rect, k);
   }
   if (open) {
     // .cz-accordion__trigger[data-state="open"]: inset 0 -2px 0 var(--cz-surface-sunken).

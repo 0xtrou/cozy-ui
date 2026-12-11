@@ -56,7 +56,7 @@ import { ITEMINFO_RARITY_CHIP, rarityColour, rarityLabel } from "../item-info-st
 import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock, type TextBlock } from "../paint";
-import { paintBackground, paintGradient } from "../gradient";
+import { paintBackground } from "../gradient";
 import { paintInsetShadows } from "../shadows";
 import { useSpatialFontsReady } from "../fonts";
 import { SpatialImage } from "../image";
@@ -342,7 +342,7 @@ function SpatialGallery({
       if (glass) return;
       const line = tokens.border.thick * k;
       const face = { x: line, y: line, w: boardWidth * k - 2 * line, h: board.height * k - 2 * line };
-      paintGradient(ctx, GALLERY_BOARD.background, read, face, k);
+      paintBackground(ctx, GALLERY_BOARD.background, read, face, k);
       const light = cssInsetShadows(GALLERY_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "${GALLERY_BOARD.boxShadow}" cannot be read as the light of the gallery board`);
       paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);

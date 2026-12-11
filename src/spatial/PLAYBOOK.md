@@ -49,7 +49,10 @@ cssGradient("linear-gradient(180deg, var(--cz-surface-top) 0%, …)", read)
 - `withVars(read, { "--rarity": "…", "--kc": "…" })` gives the rule the properties it sets on its own element.
 - `withContainer(read, width)` gives it the width its `cqw` are of.
 - What cannot be read is `null` (or, for a painter, an error that names the text): never a guess.
-- Paint with `paintGradient(ctx, text, read, box, k)` and `paintBackground(ctx, background, read, box, k)`.
+- Paint a rule's `background` with `paintBackground(ctx, background, read, box, k)`: under the other material the
+  same property may be a plain colour or several layers where it is a gradient here. `paintGradient(ctx, text, read, box, k)`
+  is for a text that is one gradient (a sheen, a dome, a catchlight); handed a readable background it paints it as
+  `paintBackground` does, but say which one you mean.
 
 ## 2. What a component may do, and may not
 

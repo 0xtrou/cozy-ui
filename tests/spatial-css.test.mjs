@@ -24,6 +24,10 @@ import {
 } from "../src/spatial/css.ts";
 import { paintBackground, paintGradient } from "../src/spatial/gradient.ts";
 import { mixHexColors } from "../src/spatial/material.ts";
+import { ACCORDION_TRIGGER } from "../src/spatial/accordion-state.ts";
+import { CHARACTER_ATTR_GLASS, CHARACTER_BOARD } from "../src/spatial/character-state.ts";
+import { INVENTORY_SLOT } from "../src/spatial/inventory-state.ts";
+import { TCARD_PANEL_GLASS } from "../src/spatial/item-card-state.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
@@ -292,6 +296,30 @@ test("a gradient is filled in the way the browser fills it: along its line, abou
   const unreadable = recorder();
   assert.throws(() => paintGradient(unreadable.ctx, "var(--face)", theme, box), /Cozy Spatial: "var\(--face\)" cannot be read as a gradient/);
   assert.deepEqual(unreadable.calls, []);
+});
+
+test("a rule's background paints through paintGradient as it does through paintBackground, so no page goes blank under the other material", () => {
+  const box = { x: 0, y: 0, w: 120, h: 60 };
+  const paints = (rec) => rec.calls.filter((call) => call[0] === "style").map((call) => (typeof call[1] === "string" ? call[1] : call[1].kind));
+  // What glass.css defines for itself (the sheen, the board), read from its own words as the sweep below reads them.
+  const own = {};
+  for (const [, name, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (!/light-dark\(/.test(value)) own[name] = value.trim();
+  const reads = withVars(cssReadFrom(palette, tokens, own), { "--rarity": palette.reward });
+  // The backgrounds that blanked four pages on 2026-12-11, each handed to the painter of one gradient: two layers
+  // in plastic (.cz-accordion__trigger, .cz-slot), the frost of a sheen over a board under Liquid Glass (.cz-tcard's
+  // panels), and a plain colour under Liquid Glass where the rule gives a gradient in plastic (.cz-character__attr).
+  for (const text of [ACCORDION_TRIGGER.background, ACCORDION_TRIGGER.hover, INVENTORY_SLOT.background, TCARD_PANEL_GLASS.background, CHARACTER_ATTR_GLASS.background]) {
+    const through = recorder();
+    const ground = recorder();
+    paintGradient(through.ctx, text, reads, box);
+    paintBackground(ground.ctx, text, reads, box);
+    assert.ok(paints(through).length > 0, `"${text}" paints something`);
+    assert.deepEqual(paints(through), paints(ground), `"${text}" paints the same through either painter`);
+  }
+  // What is one gradient is still painted as the one gradient it is (.cz-character in plastic).
+  const one = recorder();
+  paintGradient(one.ctx, CHARACTER_BOARD.background, theme, box);
+  assert.deepEqual([one.made().kind, paints(one)], ["linear", ["linear"]]);
 });
 
 test("a background is painted layer by layer, the last of the rule first, and a layer that cannot be read is named", () => {

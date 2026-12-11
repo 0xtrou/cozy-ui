@@ -353,7 +353,7 @@ test("the keyboard map is the 2D grid's, held line for line and step for step", 
 test("the board and its tiles are the rule composed: painted from the rule's words, on the mirror as the 2D one is", () => {
   // The board: the gradient and the light read whole; the drop is the wall the raised block stands on; under
   // glass the board is the surface at --cz-glass-board and the soft drops are cast behind it.
-  assert.ok(spatial.includes("paintGradient(ctx, INVENTORY_BOARD.background, read, face, k)"), "the board is the rule's own background");
+  assert.ok(spatial.includes("paintBackground(ctx, INVENTORY_BOARD.background, read, face, k)"), "the board is the rule's own background");
   assert.ok(spatial.includes("cssInsetShadows(INVENTORY_BOARD.boxShadow, read)"), "the light along the top edge is the rule's own box-shadow");
   assert.ok(spatial.includes('relief={glass ? "flat" : "raised"}'), "the board is a raised block in plastic, a flat board under glass");
   assert.ok(spatial.includes("depth={glass ? undefined : tokens.depth.lift}"), "the drop is the wall the block stands on");
@@ -361,7 +361,7 @@ test("the board and its tiles are the rule composed: painted from the rule's wor
   assert.ok(spatial.includes('shadow={INVENTORY_GLASS.boxShadow}'), "the glass board's soft drops are the rule's own");
   // The tile: the wash (the stripes on a locked tile), the well, the rarity-tinted edge, the chosen ring, and
   // the ring and halo of an epic or a legendary item cast round the tile, as the rule's box-shadow lays them.
-  assert.ok(spatial.includes("paintGradient(ctx, locked ? INVENTORY_SLOT.lockedBackground : look.background, reads"), "the tile is the rule's own wash");
+  assert.ok(spatial.includes("paintBackground(ctx, locked ? INVENTORY_SLOT.lockedBackground : look.background, reads"), "the tile is the rule's own wash");
   assert.ok(spatial.includes("cssInsetShadows(INVENTORY_SLOT.boxShadow, reads)"), "the well is the rule's own box-shadow");
   assert.ok(spatial.includes("dropTarget ? INVENTORY_DRAG.dropEdge : selected ? look.selectedBorder : look.border"), "the edge is the rarity's, the reward's while chosen, the primary's under an item");
   assert.ok(spatial.includes("castOf(glass ? INVENTORY_SLOT_GLASS.selectedRing : INVENTORY_SLOT.selectedRing, reads)"), "the chosen ring is the rule's own shadow");
