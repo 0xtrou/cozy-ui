@@ -1595,6 +1595,11 @@
           "path": "src/spatial/separator-state.ts",
           "type": "registry:file",
           "target": "spatial/separator-state.ts"
+        },
+        {
+          "path": "src/spatial/skeleton-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skeleton-state.ts"
         }
       ]
     },
@@ -1879,6 +1884,26 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-skeleton",
+      "type": "registry:ui",
+      "title": "Spatial Skeleton",
+      "description": "3D Cozy skeleton: a sunken placeholder in --cz-radius-md whose sheen slides across it, round after round, on the rule's own cz-sheen.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skeleton.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skeleton.tsx"
         }
       ]
     },
