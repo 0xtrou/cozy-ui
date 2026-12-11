@@ -11,14 +11,33 @@ const PLAYER = { x: 520, y: 300, heading: 120, label: "Mai (you)" };
 /** The ferry across the river: the one solid route of the board, the kind its dashed ones are dashed against. */
 const FERRY = { id: "ferry", label: "River ferry", points: [[300, 560], [420, 600]] as MapPoint[] };
 
+/** The art of a place, as an image URL (the only form a WebGL face draws; the 2D demo gives a React node). */
+const BANYAN_IMAGE =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140"><rect width="320" height="140" fill="#B5D86A"/><circle cx="160" cy="86" r="58" fill="#6F9440"/><circle cx="96" cy="104" r="34" fill="#7DAA45"/><circle cx="230" cy="108" r="30" fill="#7DAA45"/><rect x="152" y="108" width="16" height="26" fill="#8A5B3C"/></svg>',
+  );
+
+/** The old banyan, with a picture, a second line and a description: the sheet of the demo reads all three. */
+const BANYAN = {
+  id: "banyan",
+  x: 560,
+  y: 360,
+  label: "Old banyan tree",
+  kind: "quest",
+  subtitle: "The lantern tree",
+  description: "Hang five lanterns on the old banyan and the festival begins. Climb carefully: the low bough is for sitting.",
+  image: BANYAN_IMAGE,
+};
+
 export default function SpatialGameMapDemo() {
   const [regions, setRegions] = React.useState(REGIONS);
-  const [selected, setSelected] = React.useState<string | null>("festival");
+  const [selected, setSelected] = React.useState<string | null>("banyan");
   const [waypoint, setWaypoint] = React.useState(false);
   const [clusterNote, setClusterNote] = React.useState<string | null>(null);
   const underClouds = regions.filter((region) => region.discovered === false).length;
   const cloudsAtFirst = REGIONS.filter((region) => region.discovered === false).length;
-  const chosen = MARKERS.find((marker: MapMarker) => marker.id === selected);
+  const chosen = [...MARKERS, BANYAN].find((marker: MapMarker) => marker.id === selected);
 
   return (
     <SpatialDemoFrame
@@ -63,7 +82,7 @@ export default function SpatialGameMapDemo() {
         mapHeight={MAP_H}
         regions={regions}
         paths={[...ROUTE, FERRY]}
-        markers={MARKERS}
+        markers={[...MARKERS, BANYAN]}
         kinds={KINDS}
         player={{ x: PLAYER.x, y: PLAYER.y, heading: PLAYER.heading, label: PLAYER.label, icon: PLAYER_ICON }}
         waypoint={waypoint ? [560, 360] : null}

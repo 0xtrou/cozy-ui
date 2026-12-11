@@ -6,9 +6,9 @@ export const doc: ComponentDoc = {
   file: "spatial-game-map",
   section: "Game kit",
   order: 10,
-  short: "3D Cozy game map: the board and what stands on it — water, regions, routes, the clouds of the undiscovered, the pins, their bubbles, the player and a waypoint.",
+  short: "3D Cozy game map: the board, what stands on it, and the sheet a chosen place opens — water, regions, routes, clouds, pins, bubbles, the player, a waypoint.",
   card: {
-    what: "The kit's map in depth: regions, routes, clouds, names, and the pins, bubbles, player and waypoint on them.",
+    what: "The kit's map in depth: regions, routes, clouds, pins and bubbles, the player, a waypoint, and the sheet a chosen place opens.",
     props: "mapWidth, mapHeight, regions, paths, markers, kinds, player, waypoint, selectedId",
   },
   dependencies: ["three", "@react-three/fiber"],
@@ -17,7 +17,7 @@ export const doc: ComponentDoc = {
   examples: [
     {
       id: "spatial-game-map-demo",
-      description: "The village board of the 2D demo: the pins and kinds of the 2D map, one pin chosen in its 1.35 scale and ring, the player turned to its heading with the ring playing, a waypoint flag, and two regions under clouds. Press a pin; Explore lifts the clouds off a region.",
+      description: "The village board of the 2D demo: the pins and kinds of the 2D map, one pin chosen — its sheet open at the foot of the board with the art, the chip of --kc, the title and the description — the player turned to its heading with the ring playing, a waypoint flag, and two regions under clouds. Press a pin to open its sheet; press the disc to close it; Explore lifts the clouds off a region.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"
@@ -69,6 +69,8 @@ import { SpatialProvider, SpatialA11yMirror, SpatialGameMap } from "@0xtrou/cozy
     "Every word is read from the rule through the theme, once, in `game-map-state.ts` (MAP_LOOK, MAP_BOARD, MAP_MARK, MARK_ANIMATION), and the shapes are painted by `game-map-paint.ts` on the face canvas and on each mark's own. `map-path.ts` keeps the path data of the board: the fog tile, the centroid a name hangs from, the box a polygon covers, the region that contains a point, and the arrow and the flag.",
     "The march of a dashed route (`cz-map-march 1.2s linear infinite`) is a stroke's dash offset, which no pose of the kit carries: the dashes draw where the rule starts them and are named `unsupported` by the kit's own reader, not dropped in silence.",
     "Under Liquid Glass the board is a glass slab and the locked pill takes the 80% clouds and the sheen of glass.css; the faint 30%-outline border the rule keeps on a glass board is not carried (the slab wears its own rim), and neither is the soft cast of the rule's box-shadow, which the block's own depth stands in for.",
-    "The 2D component scales its pins and names with the view's zoom so they stay screen-sized; this board has no view to zoom yet, so the world draws at one map unit to its design px while the marks keep the screen sizes their rule writes (a pin stays 30 × 38). Not carried yet either: the view itself (drag, wheel, pinch, the keyboard of the 2D viewport, the scale bar), a marker icon given as an image URL (only a node that renders one `<svg>` is rasterised), `renderMarker` and `renderDetails` (React nodes), the label that moves the place panel of the 2D component — the panel, the search, the chips and the controls are the piece after this one — and the `font-variant-numeric: tabular-nums` of a bubble's count, which a canvas cannot set.",
+    "The 2D component scales its pins and names with the view's zoom so they stay screen-sized; this board has no view to zoom yet, so the world draws at one map unit to its design px while the marks keep the screen sizes their rule writes (a pin stays 30 × 38). Not carried yet either: the view itself (drag, wheel, pinch, the keyboard of the 2D viewport, the scale bar), a marker icon given as an image URL (only a node that renders one `<svg>` is rasterised), `renderMarker` and `renderDetails` (React nodes), `markerActions` and a `subtitle` or `description` given as a React node (the sheet reads strings — actions of the app need buttons of the app, which a WebGL face cannot draw from nodes), and the `font-variant-numeric: tabular-nums` of a bubble's count, which a canvas cannot set.",
+    "The sheet is a `SpatialLayer` of the kind the rule matches: the 2D map opens its place panel as a sheet (`cz-map-sheet-in` on the narrow layout), so it is the layer's — its face and its rim are the sheet kind's (`LAYER_LOOK.sheet`: a frame of `--cz-border-frame` and the shade of `.cz-sheet`, where the 2D panel wears a 2.5px outline on `--cz-surface-top` with a `0 4px 0` drop), its room is the sheet kind's padding (24px above, 20px at the sides, where the panel pads 16px), and its slide in from the foot of the board is the layer's own (`--cz-motion-slow` on ease-bounce, out on `--cz-motion-base` ease-in — the 280ms of `cz-map-sheet-in` and the 260ms of `cz-map-panel-in` are the 2D ones; the wide layout's side panel is the one of the two not carried, for a board has one shape). A press outside closes it, as a press on the 2D map clears the chosen pin, and it takes no veil, as the 2D panel does.",
+    "The sheet's own lines are the rule's: the art of the place, given as an image URL, on its sunken strip over the 2.5px outline; the chip of `--kc` (46px, radius 14, `0 2.5px` shadow) with the place's icon turned upright in it; the title in the kit's 20px type (`SpatialText`, variant title); the small of its kind and region, its second line and its description painted at the rule's own 13.5px, 14px and 14.5px, wrapped to the sheet's room, the description under its 2px dashed edge. The close disc is the rule's — a 32px disc of `--cz-surface-top` on a 2px outline, over its `0 2px` shadow (`SpatialCast`), with the kit's own × glyph — a `role=\"button\"` on the mirror named `Close` and the place, with the keyboard ring of the rule; the drag handle of the 2D sheet is not carried (nothing drags a sheet in the scene).",
   ],
 };
