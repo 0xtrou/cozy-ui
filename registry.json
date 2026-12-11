@@ -1635,6 +1635,11 @@
           "path": "src/spatial/status-state.ts",
           "type": "registry:file",
           "target": "spatial/status-state.ts"
+        },
+        {
+          "path": "src/spatial/dialog-state.ts",
+          "type": "registry:file",
+          "target": "spatial/dialog-state.ts"
         }
       ]
     },
@@ -1941,6 +1946,47 @@
           "path": "src/spatial/components/spatial-status-indicator.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-status-indicator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-dialog",
+      "type": "registry:ui",
+      "title": "Spatial Dialog",
+      "description": "3D Cozy dialog: a framed board that bounces in over a dimmed scene, and drops away on close.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dialog.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-sheet",
+      "type": "registry:ui",
+      "title": "Spatial Sheet",
+      "description": "3D Cozy sheet: a framed board that slides in from an edge with a springy settle, and slides back out on close.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-sheet.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-sheet.tsx"
         }
       ]
     },
