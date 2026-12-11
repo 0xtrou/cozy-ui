@@ -25,6 +25,7 @@ import { doc as character_portraitDoc } from "./entries/character-portrait";
 import { doc as cut_inDoc } from "./entries/cut-in";
 import { doc as combo_counterDoc } from "./entries/combo-counter";
 import { doc as scoreboardDoc } from "./entries/scoreboard";
+import { doc as skill_chargeDoc } from "./entries/skill-charge";
 import { doc as quest_logDoc } from "./entries/quest-log";
 import { doc as achievementsDoc } from "./entries/achievements";
 import { doc as daily_rewardDoc } from "./entries/daily-reward";
@@ -550,7 +551,7 @@ const columns: ColumnDef<Plot>[] = [
   craftingDoc, order_boardDoc, leaderboardDoc,
   dialogue_boxDoc, reward_revealDoc, game_menuDoc, game_shellDoc,
   plot_gridDoc, growth_timerDoc, day_clockDoc,
-  speed_linesDoc, screen_flashDoc, character_portraitDoc, cut_inDoc, combo_counterDoc, scoreboardDoc,
+  speed_linesDoc, screen_flashDoc, character_portraitDoc, cut_inDoc, combo_counterDoc, scoreboardDoc, skill_chargeDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
   knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
   ...SPATIAL_DOCS.map((doc) => ({ ...doc, extraFiles: SPATIAL_FOUNDATION_FILES })),
@@ -619,7 +620,7 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["World", ["game-map"]],
   ["Farm and time", ["plot-grid", "growth-timer", "day-clock"]],
   ["Story and screens", ["game-shell", "dialogue-box", "reward-reveal", "game-menu"]],
-  ["Moments", ["speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard"]],
+  ["Moments", ["speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard", "skill-charge"]],
   ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
   ["Social", ["leaderboard"]],
 ];
@@ -662,7 +663,7 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
-export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "display-text", "cozy-frame", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard", "speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard"];
+export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "display-text", "cozy-frame", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard", "speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard", "skill-charge"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

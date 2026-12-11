@@ -895,6 +895,20 @@
   .cz-scoreboard__score { display: inline-flex; align-items: baseline; gap: 0.15em; font-size: 1.5em; min-width: 3.2em; justify-content: center; font-variant-numeric: tabular-nums; }
   .cz-scoreboard__score > span { display: inline-block; }
 
+  /* Skill charge: a full-panel special move. The gradient and speed lines use palette roles only. --cz-moment-u is
+     declared on the stage (a child) so that cqw resolves against .cz-charge, the container. */
+  .cz-charge { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-charge__bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--cz-reward) 45%, white) 0%, var(--cz-reward) 38%, var(--cz-primary) 100%); }
+  .cz-charge .cz-speed-lines { color: color-mix(in srgb, var(--cz-surface-top) 55%, transparent); }
+  .cz-charge__stage { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cz-moment-u) * 2.5); }
+  .cz-charge__portrait { width: calc(var(--cz-moment-u) * 24); aspect-ratio: 1; }
+  .cz-charge__name { display: flex; flex-direction: column; align-items: center; gap: calc(var(--cz-moment-u) * 0.3); text-align: center; }
+  .cz-charge__line { font-size: calc(var(--cz-moment-u) * 7.5); }
+  .cz-charge__power { display: flex; align-items: center; gap: calc(var(--cz-moment-u) * 2); width: calc(var(--cz-moment-u) * 70); font-size: calc(var(--cz-moment-u) * 2.4); }
+  .cz-charge__power .cz-badge { font-size: inherit; }
+  .cz-charge__power .cz-progress { flex: 1; }
+  .cz-charge__percent { min-width: 3.4em; justify-content: center; }
+
   /* ---------- Progress ---------- */
   .cz-progress {
     position: relative;

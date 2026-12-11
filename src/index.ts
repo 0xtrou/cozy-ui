@@ -17,6 +17,7 @@ export * from "./components/ui/character-portrait";
 export * from "./components/ui/cut-in";
 export * from "./components/ui/combo-counter";
 export * from "./components/ui/scoreboard";
+export * from "./components/ui/skill-charge";
 export * from "./components/ui/character-info";
 export * from "./components/ui/checkbox";
 export * from "./components/ui/data-table";

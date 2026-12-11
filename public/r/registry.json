@@ -422,6 +422,28 @@
       ]
     },
     {
+      "name": "skill-charge",
+      "type": "registry:ui",
+      "title": "Skill Charge",
+      "description": "A full-panel special-move moment: iris, speed lines, portrait, move name and a power bar that charges and shakes.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/speed-lines",
+        "Cozy-UI-Framework/cozy-ui/display-text",
+        "Cozy-UI-Framework/cozy-ui/badge",
+        "Cozy-UI-Framework/cozy-ui/progress"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skill-charge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "screen-flash",
       "type": "registry:ui",
       "title": "Screen Flash",
