@@ -374,6 +374,11 @@ export function mapMarkerColour(marker: { color?: string; kind?: string }, kinds
   return marker.color ?? (marker.kind ? kinds?.[marker.kind]?.color : undefined) ?? MAP_LOOK.defaultRegionColour;
 }
 
+/** The icon a pin's disc or the sheet's chip draws: the marker's own, or its kind's (m.icon ?? kind?.icon, as the 2D component draws it); undefined where neither has one, or an image URL string the board cannot rasterise. */
+export function mapMarkerIcon(marker: { icon?: ReactNode; kind?: string }, kinds?: Record<string, { icon?: ReactNode }>): ReactNode | undefined {
+  return marker.icon ?? (marker.kind ? kinds?.[marker.kind]?.icon : undefined);
+}
+
 /** A pin label's colour, of --kc: the text the marker's colour pulls 30% of the way. */
 export function mapLabelColour(read: CssRead, colour: string): string {
   return readColour(MAP_LOOK.labelColour, withVars(read, { "--kc": colour }));

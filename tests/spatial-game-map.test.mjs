@@ -11,7 +11,7 @@ import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { colorWithAlpha, spatialPoseAt } from "../src/spatial/material.ts";
 import { paintCloseDisc, paintCluster, paintFlag, paintMapBoard, paintPanelIcon, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
 import { fogTilesOver, mapCentroid, mapPolygonBox, mapRegionAt, MAP_FOG_TILE, MAP_SHAPES } from "../src/spatial/map-path.ts";
-import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
+import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 
@@ -465,6 +465,27 @@ test("a pin's icon stands at the pin's centre, in the pin group's own frame", ()
   // frame.place(centre) as well paid the group's place twice and threw the icon to the face's top-left corner.
   assert.ok(!spatial.includes("offsetFrame("), "no icon's frame is offset about a place its group already stands at");
   assert.ok(spatial.includes("const about = localFrame(frame, { x: 0, y: 0 });"), "the pin's icon takes the pin group's own frame, as the player's icon does");
+});
+
+test("a pin and the sheet's chip draw the kind's icon where the marker has none", () => {
+  // The 2D component draws m.icon ?? kind?.icon on the pin, in the search results and on the panel head.
+  assert.ok(map.includes("icon={m.icon ?? kind?.icon}"), "the 2D pin takes the kind's icon where the marker has none");
+  assert.ok(map.includes('icon={selected.icon ?? kindOf(selected)?.icon}'), "the 2D panel head does the same");
+  // The kinds are the colour and the icon of each: a pin of a kind that brings an icon draws it where its
+  // marker brings none, and the marker's own wins where it brings one.
+  const own = { own: true };
+  const lantern = { lantern: true };
+  const kinds = { quest: { icon: lantern } };
+  assert.equal(mapMarkerIcon({ icon: own, kind: "quest" }, kinds), own, "the marker's own icon wins");
+  assert.equal(mapMarkerIcon({ kind: "quest" }, kinds), lantern, "the kind's icon stands in where the marker brings none");
+  assert.equal(mapMarkerIcon({ kind: "nope" }, kinds), undefined, "no kind of that name draws nothing, as the 2D component's undefined does");
+  assert.equal(mapMarkerIcon({}, undefined), undefined);
+  // The board draws it: the pin and the sheet take the resolved icon, and only a node (an image URL is a
+  // string, which no WebGL face rasterises and the notes carry as missing).
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  assert.ok(spatial.includes("icon={mapMarkerIcon(marker, kinds)}"), "the pin takes the resolved icon");
+  assert.ok(spatial.includes("icon={mapMarkerIcon(selected, kinds)}"), "the sheet's chip takes the resolved icon");
+  assert.ok(spatial.includes("{icon != null && typeof icon !== \"string\" && <PinIcon"), "a pin draws the icon only where it is a node");
 });
 
 test("a cluster is the pill of --kc its rule draws, with the count set in it", () => {

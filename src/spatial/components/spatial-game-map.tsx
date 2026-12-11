@@ -13,7 +13,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { MapKind, MapMarker, MapPath, MapPlayer, MapPoint, MapRegion } from "@/components/ui/game-map";
-import { MAP_BOARD, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapRegionNames, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
+import { MAP_BOARD, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapRegionNames, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
 import { paintCloseDisc, paintCluster, paintFlag, paintLabel, paintPanelIcon, paintPin, paintPlayerArrow, paintPlayerDisc, paintRing, pinLabelBox, paintMapBoard } from "../game-map-paint";
 import { mapRegionAt, MAP_SHAPES } from "../map-path";
 import { SpatialCast } from "../cast";
@@ -96,6 +96,7 @@ function localFrame(frame: SpatialSurfaceFrame, centre: { x: number; y: number }
 function MapPin({
   boardId,
   marker,
+  icon,
   side,
   selected,
   unit,
@@ -106,6 +107,8 @@ function MapPin({
 }: {
   boardId: string;
   marker: MapMarkerLike;
+  /** The icon the pin's disc draws: the marker's own, or its kind's (mapMarkerIcon). A string is an image URL, which no WebGL face rasterises. */
+  icon: React.ReactNode;
   /** The side of the pin its label stands on, where the layout found room; null keeps the label hidden until hover. */
   side: "right" | "left" | null;
   selected: boolean;
@@ -161,7 +164,7 @@ function MapPin({
       <SpatialSurface size={[mark.width * px(1), mark.height * px(1)]} position={frame.place(box)} finish="none" relief="flat" animate={false} handlers={pointerHandlers} hitPadding={0} />
       <group ref={pin} position={frame.place({ x: centre.x, y: centre.y, width: 0, height: 0 })}>
         <SpatialPaint size={{ width: mark.width + 2 * mark.canvasMargin, height: mark.height + 2 * mark.canvasMargin }} paint={paint} z={SPATIAL_PLANE_GAP} />
-        {marker.icon != null && typeof marker.icon !== "string" && <PinIcon frame={frame} icon={marker.icon} size={mark.pin - 2 * mark.iconInset} />}
+        {icon != null && typeof icon !== "string" && <PinIcon frame={frame} icon={icon} size={mark.pin - 2 * mark.iconInset} />}
       </group>
       <MapLabel marker={marker} side={side} hovered={state.phase === "hovered"} selected={selected} unit={unit} colour={mapMarkColour(read, colour)} look={look} read={read} />
     </group>
@@ -565,6 +568,7 @@ function SpatialGameMap<T = unknown>({
             key={marker.id}
             boardId={boardId}
             marker={marker}
+            icon={mapMarkerIcon(marker, kinds)}
             side={layout.labels.get(marker.id) ?? null}
             selected={marker.id === selectedId}
             unit={unit}
@@ -600,6 +604,7 @@ function SpatialGameMap<T = unknown>({
           boardId={boardId}
           boardAnchor={boardAnchor}
           marker={selected}
+          icon={mapMarkerIcon(selected, kinds)}
           kindLabel={selected.kind ? kinds?.[selected.kind]?.label : undefined}
           regionName={selectedRegionName}
           colour={mapMarkColour(read, mapMarkerColour(selected, kinds))}
@@ -617,6 +622,7 @@ function PlaceSheet({
   boardId,
   boardAnchor,
   marker,
+  icon,
   kindLabel,
   regionName,
   colour,
@@ -626,6 +632,8 @@ function PlaceSheet({
   boardId: string;
   boardAnchor: React.RefObject<THREE.Group | null>;
   marker: MapMarkerLike;
+  /** The icon the chip of --kc draws: the marker's own, or its kind's (mapMarkerIcon). A string is an image URL, which no WebGL face rasterises. */
+  icon: React.ReactNode;
   kindLabel: string | undefined;
   regionName: string | undefined;
   colour: string;
@@ -729,8 +737,8 @@ function PlaceSheet({
           paint={(ctx, k) => paintPanelIcon(ctx, { box: { x: 0, y: 0, w: panel.iconSide * k, h: panel.iconSide * k }, colour, outline: colors.outline, scale: k })}
         />
       </group>
-      {marker.icon != null && typeof marker.icon !== "string" && (
-        <SpatialIcon icon={marker.icon} size={panel.iconSide - 2 * panel.iconPad} at={iconCentre} lift={2} />
+      {icon != null && typeof icon !== "string" && (
+        <SpatialIcon icon={icon} size={panel.iconSide - 2 * panel.iconPad} at={iconCentre} lift={2} />
       )}
       <SpatialText variant="title" box={{ x: titleBox.x, y: titleBox.y, width: Math.max(0, innerW - panel.headRoom - panel.iconSide - panel.headGap), height: title.height }} maxWidth={Math.max(0, innerW - panel.headRoom - panel.iconSide - panel.headGap)}>
         {marker.label}
