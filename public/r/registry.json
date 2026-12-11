@@ -1383,7 +1383,8 @@
         "@react-three/xr"
       ],
       "registryDependencies": [
-        "Cozy-UI-Framework/cozy-ui/sound"
+        "Cozy-UI-Framework/cozy-ui/sound",
+        "Cozy-UI-Framework/cozy-ui/cozy-frame"
       ],
       "files": [
         {
@@ -1645,6 +1646,16 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/clock.tsx",
+          "type": "registry:file",
+          "target": "spatial/clock.tsx"
+        },
+        {
+          "path": "src/spatial/timing.ts",
+          "type": "registry:file",
+          "target": "spatial/timing.ts"
         }
       ]
     },

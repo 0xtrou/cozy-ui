@@ -263,6 +263,10 @@ export type {
   SpatialArPlacementRigProps,
 } from "./xr";
 
+// The clock the props and the camera are drawn by: a `t` prop, a SpatialClock, or the kit's own clock.
+export { SpatialClock, useSpatialTime } from "./clock";
+export type { SpatialClockProps, SpatialTimeOptions } from "./clock";
+
 // The components, one line per entry file in src/docs/entries and in the order of the docs.
 // spatial:components:start
 export * from "./components/spatial-button";

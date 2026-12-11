@@ -172,7 +172,7 @@ package is reached.
    `src/spatial/<name>-state.ts` when there is arithmetic.
 2. `src/docs/entries/spatial-<name>.ts` (`doc: ComponentDoc`: slug, title, file, section, order, short, card,
    dependencies, description, examples, usage, props, notes). Sections are `Components`, `Forms`,
-   `Simulation & controls`, `Layout`, `Overlays`, `Feedback`, `Data display`, `Navigation`, `Game kit`.
+   `Simulation & controls`, `Layout`, `Overlays`, `Feedback`, `Data display`, `Navigation`, `Game kit`, `Props & camera`.
 3. `src/docs/examples/spatial-<name>-demo.tsx` (the default export; its id in the entry is `<file>-demo`), on
    `SpatialDemoFrame` with `CozyConsole`. The frame is where the theme is: a hook that needs it
    (`useSpatialMeasure`, `useCozySpatialTheme`) runs in a child component inside the frame, not in the demo's
@@ -222,3 +222,13 @@ backdrop blur under Liquid Glass; `mix-blend-mode`, `mask-image` and `clip-path`
 of the piece, with the canvas's own `globalCompositeOperation`); `backdrop-filter`; a filter over a glyph other
 than an image's (`SpatialImage filter`); `currentColor`, `light-dark()` and colour spaces outside srgb in the
 reader. `prefers-reduced-motion` and a real WebXR session have not been exercised in a browser.
+
+## 15. Props and cameras: pieces with no 2D rule
+
+`SpatialTree` and `SpatialCameraPath` ("Props & camera") have no `.cz-*` rule to read. They stay in the kit's spirit by the same split section 2 asks for:
+
+- **The rule is a table in a dependency-free module** (`treePaint` in `prop-look.ts`, `cameraAt`, `cameraShake` and `cameraFrame` in `camera-state.ts`) with unit tests that pin the numbers. A component never retypes one.
+- **Colour is a palette role, read through the theme.** `prop-look.ts` turns the palette's roles into the strings a prop is drawn with; a component holds no colour literal.
+- **Materials are the kit's** (`SpatialLitMaterial`, `SpatialUnlitMaterial`); a prop's shape is plain three.js geometry elements in the component.
+- **Time** is `t` (seconds), else `<SpatialClock time>`, else the live clock, through `useSpatialTime`. React context does not cross an R3F `<Canvas>`, so a `CozyFrame` outside the canvas cannot drive a piece inside it. Under `prefers-reduced-motion` a piece without `t` shows its settled state (`rest`).
+- Pure modules import only `./timing` (a copy of `src/lib/timeline.ts`, held to it by `tests/spatial-timing.test.mjs`), never `@/lib` and never `../lib`: the registry installs foundation files into `spatial/`, where those paths do not exist.
