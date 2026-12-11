@@ -1580,6 +1580,11 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/badge-state.ts",
+          "type": "registry:file",
+          "target": "spatial/badge-state.ts"
         }
       ]
     },
@@ -1844,6 +1849,26 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-badge",
+      "type": "registry:ui",
+      "title": "Spatial Badge",
+      "description": "3D Cozy badge: a small raised chip on its variant's face, dropping 3px of outline in plastic or lying flat under Liquid Glass, bobbing when it bounces.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-badge.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-badge.tsx"
         }
       ]
     }
