@@ -157,8 +157,14 @@ package is reached.
 - Put arithmetic and the rule's words in a dependency-free module (`<name>-state.ts`): it imports nothing but
   other such modules and types.
 - A test that must read what three makes loads three when it is installed and says it is skipped otherwise
-  (`tests/spatial-geometry.test.mjs`): it never imports it at the top.
+  (`tests/spatial-geometry.test.mjs`): it never imports it at the top. A test that starts a program from
+  `node_modules` (the registry build) is skipped the same way when it is not installed.
 - Run one file: `node --import ./tests/resolve-ts.mjs --test tests/<file>.test.mjs`.
+- To see what that job sees, run the suite in a clean checkout that was never installed, not in your worktree
+  (where a test that starts a program from `node_modules` still finds it):
+  `git worktree add --detach /tmp/cozy-ui-clean HEAD`, then in that directory
+  `node --import ./tests/resolve-ts.mjs --test tests/*.test.mjs`, then `git worktree remove --force /tmp/cozy-ui-clean`.
+  Do not go through `pnpm` there: pnpm installs the dependencies by itself when it finds none.
 
 ## 10. A component is four files and a collect
 

@@ -49,12 +49,16 @@ test("what is committed is in step: pnpm spatial:check", () => {
   assert.match(run.stdout, /everything is in step/);
 });
 
-test("the built registry that the docs serve is what the sources build today", (t) => {
+/** The shadcn CLI builds the registry. The PR workflow's first job runs the tests without node_modules (no pnpm install): there the registry cannot be built, so this test says so and is skipped. It runs wherever the dependencies are installed, as the pre-commit hook does. */
+const SHADCN = join(root, "node_modules/.bin/shadcn");
+const skipRegistry = existsSync(SHADCN) ? false : "the shadcn CLI is not installed: the registry cannot be built to compare.";
+
+test("the built registry that the docs serve is what the sources build today", { skip: skipRegistry }, (t) => {
   // pnpm spatial:collect ends with the registry build. A component added, or edited, without it leaves the
   // registry the shadcn CLI downloads without it, or with its old source.
   const dir = mkdtempSync(join(tmpdir(), "cozy-ui-registry-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const build = spawnSync(join(root, "node_modules/.bin/shadcn"), ["build", "-o", dir], { cwd: root, encoding: "utf8" });
+  const build = spawnSync(SHADCN, ["build", "-o", dir], { cwd: root, encoding: "utf8" });
   assert.equal(build.status, 0, build.stderr + build.stdout);
 
   const served = join(root, "public/r");
