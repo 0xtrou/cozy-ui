@@ -2,11 +2,19 @@
 // the live endpoint (workers/site-stats). Plain JavaScript with no Node or Worker APIs, so both can import it.
 // Only aggregates leave PostHog: counts and country codes, never anything about a single visitor.
 
+// The PostHog project is shared with other sites (solo.engineer, publication, gumpbox, snapfzz, ...). These numbers
+// are public, so the scope is pinned here, in code: one host, one project, one fixed query, and a fixed list of
+// output fields. Nothing a caller sends can change any of them.
 export const DEFAULT_HOST = "https://us.posthog.com";
 export const DEFAULT_PROJECT_ID = "233876";
+/** The only site counted: the public Cozy UI docs. */
+export const SITE_HOST = "framework.solo.engineer";
+export const SITE_PATH = "/cozy-ui/";
+/** The only fields that ever leave this module, in this order. */
+export const PUBLIC_FIELDS = ["visitors", "sessions", "pageviews", "countries", "componentsExplored", "since", "updatedAt"];
 
-// Pageviews from the docs only: src/docs/analytics.ts tags every event with app = "cozy-ui" and loads PostHog only on
-// the public host. Bots that run JavaScript are dropped with PostHog's traffic classifier.
+// Pageviews from the Cozy UI docs only: tagged app = "cozy-ui" (src/docs/analytics.ts), on the public host, under
+// /cozy-ui/. Bots that run JavaScript are dropped with PostHog's traffic classifier.
 export const QUERY = `
 SELECT
   count() AS pageviews,
@@ -18,6 +26,8 @@ SELECT
 FROM events
 WHERE event = '$pageview'
   AND properties.app = 'cozy-ui'
+  AND properties.$host = '${SITE_HOST}'
+  AND startsWith(properties.$pathname, '${SITE_PATH}')
   AND NOT isLikelyBot(properties.$raw_user_agent)
 `;
 
@@ -38,7 +48,7 @@ export function parseStats(response, now = new Date()) {
   };
   const countries = (get("countries") ?? []).filter((c) => typeof c === "string" && /^[A-Z]{2}$/.test(c));
   const since = get("since");
-  return {
+  return pick({
     visitors: int("visitors"),
     sessions: int("sessions"),
     pageviews: int("pageviews"),
@@ -46,7 +56,12 @@ export function parseStats(response, now = new Date()) {
     componentsExplored: int("components_explored"),
     since: since ? new Date(since).toISOString() : null,
     updatedAt: now.toISOString(),
-  };
+  });
+}
+
+/** Copies only PUBLIC_FIELDS, so a field added anywhere upstream can never reach the public endpoint by accident. */
+export function pick(stats) {
+  return Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, stats[k]]));
 }
 
 /**

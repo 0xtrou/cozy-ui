@@ -3,10 +3,11 @@
 //
 // The PostHog key stays in the Worker (secret POSTHOG_PERSONAL_API_KEY, scope `query:read` only). PostHog is asked at
 // most once per FRESH_SECONDS per data centre: the answer is kept in the Workers Cache API. A second copy is kept for
-// STALE_SECONDS so the page still gets numbers while PostHog is down. Only aggregates are returned.
+// STALE_SECONDS so the page still gets numbers while PostHog is down. Only aggregates of the Cozy UI docs are returned:
+// the project is shared with other sites, and site-stats-core.mjs pins the query and the output fields.
 //
 // Deploy: see workers/site-stats/README.md.
-import { fetchStats } from "../../scripts/site-stats-core.mjs";
+import { DEFAULT_HOST, DEFAULT_PROJECT_ID, fetchStats, pick } from "../../scripts/site-stats-core.mjs";
 
 export const FRESH_SECONDS = 600;
 export const STALE_SECONDS = 7 * 24 * 3600;
@@ -31,8 +32,9 @@ export async function handle(request, env, ctx, { cache, fetchImpl = fetch } = {
   if (hit) return withHeader(hit, "X-Stats-Cache", "hit", { "Cache-Control": `public, max-age=${BROWSER_SECONDS}` });
 
   try {
-    const stats = await fetchStats({ key: env.POSTHOG_PERSONAL_API_KEY, host: env.POSTHOG_HOST, projectId: env.POSTHOG_PROJECT_ID, timeoutMs: 8_000, fetchImpl });
-    const body = { ...stats, live: true };
+    // Host, project and query are pinned in code; nothing from the request or the Worker's vars is passed on.
+    const stats = await fetchStats({ key: env.POSTHOG_PERSONAL_API_KEY, host: DEFAULT_HOST, projectId: DEFAULT_PROJECT_ID, timeoutMs: 8_000, fetchImpl });
+    const body = { ...pick(stats), live: true };
     const res = json(body, 200, `public, max-age=${BROWSER_SECONDS}, s-maxage=${FRESH_SECONDS}`, { "X-Stats-Cache": "miss" });
     ctx.waitUntil(Promise.all([
       cache.put(fresh, json(body, 200, `public, max-age=${FRESH_SECONDS}`)),

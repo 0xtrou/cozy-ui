@@ -29,7 +29,7 @@ async function main() {
     return;
   }
   try {
-    const stats = await fetchStats({ key, host: process.env.POSTHOG_HOST, projectId: process.env.POSTHOG_PROJECT_ID });
+    const stats = await fetchStats({ key });
     writeFileSync(OUT, renderModule(stats));
     console.log(`site-stats: ${stats.visitors} visitors, ${stats.sessions} sessions, ${stats.pageviews} pageviews, ${stats.countries.length} countries.`);
   } catch (err) {
