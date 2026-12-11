@@ -1645,6 +1645,26 @@
           "path": "src/spatial/toast-state.ts",
           "type": "registry:file",
           "target": "spatial/toast-state.ts"
+        },
+        {
+          "path": "src/spatial/badge-state.ts",
+          "type": "registry:file",
+          "target": "spatial/badge-state.ts"
+        },
+        {
+          "path": "src/spatial/avatar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/avatar-state.ts"
+        },
+        {
+          "path": "src/spatial/separator-state.ts",
+          "type": "registry:file",
+          "target": "spatial/separator-state.ts"
+        },
+        {
+          "path": "src/spatial/skeleton-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skeleton-state.ts"
         }
       ]
     },
@@ -1955,6 +1975,26 @@
       ]
     },
     {
+      "name": "spatial-separator",
+      "type": "registry:ui",
+      "title": "Spatial Separator",
+      "description": "3D Cozy separator: a carved groove 2px thick with the light line of its rule beside it, running across or down, or a strip of tinted glass under Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-separator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-separator.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-dialog",
       "type": "registry:ui",
       "title": "Spatial Dialog",
@@ -2056,6 +2096,26 @@
       ]
     },
     {
+      "name": "spatial-skeleton",
+      "type": "registry:ui",
+      "title": "Spatial Skeleton",
+      "description": "3D Cozy skeleton: a sunken placeholder in --cz-radius-md whose sheen slides across it, round after round, on the rule's own cz-sheen.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skeleton.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skeleton.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-toaster",
       "type": "registry:ui",
       "title": "Spatial Toaster",
@@ -2072,6 +2132,46 @@
           "path": "src/spatial/components/spatial-toaster.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-toaster.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-badge",
+      "type": "registry:ui",
+      "title": "Spatial Badge",
+      "description": "3D Cozy badge: a small raised chip on its variant's face, dropping 3px of outline in plastic or lying flat under Liquid Glass, bobbing when it bounces.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-badge.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-avatar",
+      "type": "registry:ui",
+      "title": "Spatial Avatar",
+      "description": "3D Cozy avatar: a round disc of accent in an outline that leans back on hover, with a fitted picture or the gem of a fallback and its initials.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-avatar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-avatar.tsx"
         }
       ]
     },

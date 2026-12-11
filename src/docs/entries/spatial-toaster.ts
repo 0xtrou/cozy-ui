@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   title: "Spatial Toaster",
   file: "spatial-toaster",
   section: "Feedback",
-  order: 40,
+  order: 50,
   short: "3D Cozy toaster: a stack of pale boards hung at the top of the view, the newest in front, each with its glyph, its own timer and the rule's cz-pop.",
   card: {
     what: "The kit's toast in depth: pale boards on a 6px drop, hung at the top of the view, a gap apart, each closing itself.",

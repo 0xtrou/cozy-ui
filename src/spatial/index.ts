@@ -284,12 +284,16 @@ export * from "./components/spatial-calendar";
 export * from "./components/spatial-knob";
 export * from "./components/spatial-time-series-chart";
 export * from "./components/spatial-status-indicator";
+export * from "./components/spatial-separator";
 export * from "./components/spatial-dialog";
 export * from "./components/spatial-sheet";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-dropdown-menu";
 export * from "./components/spatial-progress";
+export * from "./components/spatial-skeleton";
 export * from "./components/spatial-toaster";
+export * from "./components/spatial-badge";
+export * from "./components/spatial-avatar";
 export * from "./components/spatial-game-map";
 // spatial:components:end
 
