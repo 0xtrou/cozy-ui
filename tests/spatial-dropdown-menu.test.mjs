@@ -1,0 +1,183 @@
+// The kit's dropdown menu (menu-state.ts, menu-paint.ts, components/spatial-dropdown-menu.tsx) held against the
+// 2D one (src/components/ui/dropdown-menu.tsx on Radix) and the rules that draw it (.cz-menu and its rows in
+// components.css, the same rows under Liquid Glass in glass.css): the lengths of its rows, when it opens and
+// closes, the typeahead its keyboard plays, the board it is cut from (already the floating layer's,
+// LAYER_RULE.menu), and the way its rows and sub-boards are built. Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { glass, kitPlays, plastic } from "./kit-css.mjs";
+import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
+import { MENU, MENU_ANIMATION, MENU_CLOSED, MENU_PAINT, menuNextMatch, menuTypeaheadSearch, MENU_TYPEAHEAD_RESET_MS, reduceMenuOpen } from "../src/spatial/menu-state.ts";
+import { MENU_RADIO_DOT } from "../src/spatial/menu-paint.ts";
+import { resolveTextStyle } from "../src/spatial/text-style.ts";
+import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const twoD = source("../src/components/ui/dropdown-menu.tsx");
+const select2D = source("../src/components/ui/select.tsx");
+const spatial = source("../src/spatial/components/spatial-dropdown-menu.tsx");
+const mirror = source("../src/spatial/input.tsx");
+const entry = source("../src/docs/entries/spatial-dropdown-menu.ts");
+/** A component's source without its comments: what it says is what it does. */
+const code = (text) => text.replace(/\/\/.*$/gm, "").replace(/\/\*[^]*?\*\//g, "");
+
+test("the rows are cut from .cz-menu and its rows, in plastic and under Liquid Glass", () => {
+  // .cz-menu__item: min-height 40px, its label from 34px in with --cz-space-3 at the right.
+  plastic.declares(".cz-menu__item", "min-height: 40px", "padding: 0 var(--cz-space-3) 0 34px", "gap: var(--cz-space-2)", "border: var(--cz-border-thin) solid transparent", "border-radius: var(--cz-radius-md)", "font-size: var(--cz-font-size-sm)");
+  assert.deepEqual([MENU.itemHeight, MENU.labelLeft], [40, 34]);
+  // The highlight, and the motion its rule writes: a 3px drop and a 2px rise on the fast bounce.
+  plastic.declares(".cz-menu__item[data-highlighted]", "border-color: var(--cz-outline)", "background: var(--cz-shadow-plastic), var(--cz-secondary)", "color: var(--cz-secondary-text)", "box-shadow: 0 3px 0 var(--cz-outline)", "translate: 0 -2px");
+  plastic.declares(".cz-menu__item", "transition: translate var(--cz-motion-fast) var(--cz-motion-ease-bounce)");
+  assert.deepEqual([MENU.rowDrop, MENU.rowRise], [3, 2]);
+  assert.equal(MENU_PAINT.dome, "var(--cz-shadow-plastic)", "the first layer of the highlight's background, read by cssGradient, never retyped");
+  assert.equal(plastic.declaration(".cz-menu__item[data-highlighted]", "background").split(",")[0], MENU_PAINT.dome);
+  // A row that cannot be chosen keeps half its strength.
+  plastic.declares(".cz-menu__item[data-disabled]", "opacity: 0.5");
+  assert.equal(MENU.disabledOpacity, 0.5);
+  // A destructive row: --cz-danger-ink at rest, --cz-danger under its highlight.
+  plastic.declares(".cz-menu__item--danger", "color: var(--cz-danger-ink)");
+  plastic.declares(".cz-menu__item--danger[data-highlighted]", "background: var(--cz-shadow-plastic), var(--cz-danger)", "color: var(--cz-danger-text)");
+  // The indicator: a square at 9px, 18px wide, its svg 16px.
+  plastic.declares(".cz-menu__indicator", "left: 9px", "width: 18px", "height: 18px");
+  plastic.declares(".cz-menu__indicator svg", "width: 16px", "height: 16px");
+  assert.deepEqual([MENU.indicatorAt, MENU.indicatorSide, MENU.indicatorGlyph], [9, 18, 16]);
+  // The name of a group of rows, the smallest regular text there is: the ramp has a variant of its own.
+  plastic.declares(".cz-menu__label", "padding: var(--cz-space-2) var(--cz-space-3) var(--cz-space-1) 34px", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-xs)");
+  assert.deepEqual(resolveTextStyle(tokens, "tiny"), { size: tokens.font.sizeXs, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight });
+  // The rule between two groups of rows.
+  plastic.declares(".cz-menu__separator", "height: 2px", "margin: var(--cz-space-1) var(--cz-space-2)", "background: var(--cz-surface-sunken)");
+  assert.equal(MENU.separatorHeight, 2);
+  // The shortcut at the right of a row.
+  plastic.declares(".cz-menu__shortcut", "margin-left: auto", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-xs)");
+  plastic.declares(".cz-menu__item[data-highlighted] .cz-menu__shortcut", "color: inherit");
+  // Under Liquid Glass a highlighted row is a clear capsule with the glass rim, and no border.
+  glass.declares(".cz-menu__item[data-highlighted]", "border-width: 0", "border-radius: var(--cz-radius-full)", "background: var(--cz-glass-fill-hover)", "color: var(--cz-text)", "box-shadow: var(--cz-glass-rim)");
+  glass.declares(".cz-menu__item--danger[data-highlighted]", "color: var(--cz-danger)");
+  // The dot of a radio row: the 2D component draws it as an inline span, in both materials.
+  assert.ok(twoD.includes('className="block size-3 rounded-full border-2 border-[var(--cz-outline)] bg-[var(--cz-success-bright)]"'), "the 2D radio indicator, as its span is written");
+  assert.deepEqual([MENU_RADIO_DOT.side, MENU_RADIO_DOT.ring], [12, 2]);
+});
+
+test("the board is the rule's own (already the floating layer's): the rows are a list in its window", () => {
+  // .cz-menu: min-width 200px, the room of --cz-space-1, and a window that scrolls. Held against the layer here:
+  // the motion and the look of the board are tests/spatial-layer.test.mjs's.
+  plastic.declares(".cz-menu", "min-width: 200px", "padding: var(--cz-space-1)", "overflow-y: auto");
+  assert.equal(LAYER_RULE.menu.width, 200);
+  assert.deepEqual([LAYER_RULE.menu.padding.top, LAYER_RULE.menu.padding.left], [tokens.space["1"], tokens.space["1"]]);
+  assert.equal(LAYER_RULE.menu.scrolls, true);
+  // The component gives the layer its kind and its size, and anchors it to the trigger it stands under.
+  assert.ok(spatial.includes('<SpatialLayer\n            key={subId}') || spatial.includes("<SpatialLayer"), "the boards are SpatialLayers");
+  assert.ok(spatial.includes('kind="menu"'), "of the menu kind");
+  assert.ok(spatial.includes('size={{ width, height: "auto" }}'), "as tall as its rows, no taller than the view");
+  assert.ok(spatial.includes('anchor={triggerChild ? triggerAnchor : "view"}'), "stood under the trigger, or in the middle of the view");
+  assert.ok(spatial.includes("width = LAYER_RULE.menu.width"), "as wide as the rule's min-width by default");
+  // The rows are a SpatialList from the first row, as wide as the window's content frame.
+  assert.ok(spatial.includes("<SpatialList"), "the rows are a SpatialList");
+  assert.ok(spatial.includes("itemAcross={frame.width}"), "each row as wide as the window's content frame");
+  assert.ok(spatial.includes("isDisabled={(row) => row.type === SpatialMenuLabel || row.type === SpatialMenuSeparator || row.props.disabled === true}"), "the arrows pass over what cannot be chosen");
+  // The scrollbar of the window is the scroller's, not the component's.
+  assert.ok(!code(spatial).includes("SpatialScroller"), "the board's window is the layer's own");
+});
+
+test("the rows are parts the board lays out where each stands, and the select reuses them", () => {
+  // One export statement, the component first and the row parts after it.
+  const exported = spatial.match(/^export \{ ([\w, ]+) \};$/m)[1].split(", ");
+  assert.equal(exported[0], "SpatialDropdownMenu");
+  assert.deepEqual(exported.slice(1), ["SpatialMenuItem", "SpatialMenuCheckboxItem", "SpatialMenuRadioGroup", "SpatialMenuRadioItem", "SpatialMenuLabel", "SpatialMenuSeparator", "SpatialMenuSub"]);
+  // The board lays each row out in the box the list gives it, as a toggle group lays out its segments.
+  assert.ok(spatial.includes("React.cloneElement(row, { box, material })"), "each row stands where its box says");
+  // The 2D select is the same board on the same rows (.cz-menu--select is .cz-menu): it will import these parts.
+  assert.ok(select2D.includes('cn("cz-menu", position === "popper" && "cz-menu--select", className)'), "the 2D select is built on the menu");
+  assert.match(entry, /The row parts are exported for the select/);
+  // The rows say where they stand on the mirror, as list rows: the keyboard steps through them by row.
+  assert.ok(spatial.includes('role: "menuitem"'), "a row is a menuitem on the mirror");
+  assert.ok(mirror.includes('"menuitem"'), "the mirror reads a menu item's checked state (aria-checked)");
+});
+
+test("the board opens under its trigger and closes when a row is chosen, as the 2D one does", () => {
+  // The trigger toggles; the rows close it; Escape, Tab and a press outside are the layer's (dismissible).
+  let state = MENU_CLOSED;
+  assert.deepEqual(reduceMenuOpen(state, { type: "select" }), MENU_CLOSED);
+  state = reduceMenuOpen(state, { type: "trigger" });
+  assert.deepEqual(state, { open: true });
+  // The trigger again closes it, as the 2D trigger's click does.
+  assert.deepEqual(reduceMenuOpen(state, { type: "trigger" }), MENU_CLOSED);
+  // A closed menu is closed by a choice too, and nothing opens by one.
+  assert.deepEqual(reduceMenuOpen({ open: true }, { type: "select" }), MENU_CLOSED);
+  // The component does as the state says: the trigger's press, and a row's choice, go through the state.
+  assert.ok(spatial.includes('setWanted((state) => reduceMenuOpen(state, { type: "trigger" }))'), "the trigger toggles through the state");
+  assert.ok(spatial.includes("board?.select()"), "a row's choice closes the whole menu");
+  assert.ok(spatial.includes("const open = controlledOpen ?? wanted.open;"), "controlled when the app says, by the trigger's doing otherwise");
+  assert.ok(LAYER_RULE.menu.dismissible, "the 2D one closes on a press outside, and so does the layer");
+});
+
+test("the typeahead is the 2D menu's own, on the mirror and in the state module", () => {
+  // Radix react-menu keeps the search a second after the last key, and appends every printable key to it.
+  assert.equal(MENU_TYPEAHEAD_RESET_MS, 1000);
+  assert.equal(menuTypeaheadSearch("de", "c"), "dec");
+  const labels = ["Visit a friend", "Decorate", "Market (opens at dawn)", "Music", "Sign out"];
+  // A letter goes to the first row that starts with it, without case.
+  assert.equal(menuNextMatch(labels, "d", null), "Decorate");
+  assert.equal(menuNextMatch(labels, "s", "Music"), "Sign out");
+  // From the row it is on, wrapping round.
+  assert.equal(menuNextMatch(labels, "m", "Music"), "Market (opens at dawn)");
+  assert.equal(menuNextMatch(labels, "m", "Sign out"), "Market (opens at dawn)", "the search wraps past the end of the board");
+  // The same letter typed again steps past the row it is on, one match each time (a search of one letter, repeated).
+  assert.equal(menuNextMatch(labels, "mm", "Market (opens at dawn)"), "Music");
+  assert.equal(menuNextMatch(labels, "mm", "Music"), "Market (opens at dawn)", "and back round the board");
+  // A longer search may land on the row it is on, and then moves nothing.
+  assert.equal(menuNextMatch(labels, "de", "Decorate"), null);
+  // Nothing starts with it: nothing moves.
+  assert.equal(menuNextMatch(labels, "x", null), null);
+  // A longer search is looked for whole, from the row it is on: past the wrap it still finds Music.
+  assert.equal(menuNextMatch(labels, "mu", "Decorate"), "Music");
+  // The mirror plays it: the printable keys, with no modifier, after the arrows have had their say.
+  assert.ok(mirror.includes("typeaheadMenu(e, typeahead, items, at)"), "the layer's keydown hands the rest of the keys to the typeahead");
+  assert.ok(mirror.includes("menuTypeaheadSearch(search.current.word, key)") && mirror.includes("menuNextMatch(words, word, current)"), "from the same arithmetic the tests hold");
+  assert.ok(mirror.includes("MENU_TYPEAHEAD_RESET_MS"), "and it is forgotten on the 2D one's own timer");
+  assert.ok(mirror.includes('key.length !== 1 || key === " " || event.ctrlKey || event.altKey || event.metaKey'), "a printable key with no modifier, and a space keeps its own work");
+});
+
+test("a marked row is stamped in, as the rule's own animation plays", () => {
+  // .cz-menu__indicator svg: animation: cz-stamp var(--cz-motion-base) var(--cz-motion-ease-bounce).
+  assert.equal(MENU_ANIMATION.stamp, "cz-stamp var(--cz-motion-base) var(--cz-motion-ease-bounce)");
+  plastic.declares(".cz-menu__indicator svg", "animation: cz-stamp var(--cz-motion-base) var(--cz-motion-ease-bounce)");
+  for (const material of ["plastic", "glass"]) {
+    const stamp = kitPlays(MENU_ANIMATION.stamp, { material });
+    assert.equal(stamp.durationMs, tokens.motion.base);
+  }
+  assert.ok(spatial.includes("useSpatialPose(useKitAnimation(MENU_ANIMATION.stamp), on, on)"), "the check is carried by it each time the row is marked");
+  // The board's own pop and fade are the layer's: the component names no animation of the board.
+  assert.ok(!/cz-pop |cz-fade-out /.test(code(spatial)), "SpatialDropdownMenu names no animation of the board: SpatialLayer does");
+});
+
+test("a sub-menu is a board of the same parts standing beside its row, out of its board's window", () => {
+  // The 2D kit has no sub-menu rule; the spatial one builds the sub on the same rows, from the same parts.
+  assert.ok(spatial.includes('side="right"'), "beside its row, as the 2D sub-menu content stands");
+  assert.ok(spatial.includes("<MenuBoard rows={sub.rows}"), "built on the same rows");
+  assert.ok(spatial.includes("board?.openSub(id)"), "opened when the row is chosen");
+  assert.ok(spatial.includes("board?.anchorSub(id, anchor.current)"), "anchored to the row it opened from");
+  assert.ok(spatial.includes("const at = chain.indexOf(id)"), "closed with the boards under it when its row is gone");
+  // The chevron that marks the row is the kit's glyph, where a shortcut would stand.
+  assert.ok(spatial.includes('glyph="chevron"'), "the kit's chevron marks the row");
+  assert.ok(entry.includes("does not carry those two keys yet") && entry.includes("ArrowRight") && entry.includes("ArrowLeft"), "said plainly: not yet ArrowRight and ArrowLeft");
+});
+
+test("the component decides no look of its own", () => {
+  // No mesh, no canvas, no colour of its own: surfaces, text, glyphs, paint and the parts.
+  assert.ok(!/<mesh\b|<planeGeometry|<canvasGeometry|getContext\(|createLinearGradient\(|rgba?\(|"#[0-9a-fA-F]{3,8}"/.test(code(spatial)), "no mesh, no canvas, no colour literal");
+  // The dome it paints is the rule's own words, read through the theme.
+  assert.ok(spatial.includes("paintGradient(ctx, MENU_PAINT.dome, read"), "the highlight's background is read, not designed");
+  // The look of the rows is the surface's, with what the rules make of each material.
+  assert.ok(spatial.includes('veil={highlighted && glass ? "hover" : undefined}'), "the glass highlight is the clear hover veil");
+  assert.ok(spatial.includes("radius={highlighted && glass ? tokens.radius.full : tokens.radius.md}"), "a capsule under glass, --cz-radius-md in plastic");
+});
+
+test("the page says what the board is and what is still missing", () => {
+  assert.match(entry, /section: "Overlays"/);
+  assert.match(entry, /role=\\"menu\\"/);
+  for (const gap of ["DropdownMenuSearch", "DropdownMenuGroup", "ArrowRight", "Enter on the trigger"]) {
+    assert.ok(entry.includes(gap), `the page names what it does not carry: ${gap}`);
+  }
+});
