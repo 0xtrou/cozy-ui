@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-toggle-group",
   title: "Spatial Toggle Group",
   file: "spatial-toggle-group",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Forms",
+  order: 40,
+  short: "3D Cozy toggle group with real depth: a sunken tray of keys that stay pressed in while chosen, one choice or several; tactile plastic or Liquid Glass.",
+  card: {
+    what: "A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.",
+    props: "label, type, value, onValueChange, gap, disabled",
+  },
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy toggle group, the .cz-toggle-group of the kit with real depth: a sunken tray of keys, each a small block that stays pressed in and turns reward while it is chosen. One choice or several. Press a segment with the pointer, a touch or a controller ray; on the keyboard one choice is a radio group. Tactile plastic or Liquid Glass.",

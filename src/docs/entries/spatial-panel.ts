@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-panel",
   title: "Spatial Panel",
   file: "spatial-panel",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Components",
+  order: 30,
+  short: "3D Cozy rounded panel for machine-mounted or beside-object inspection with metrics, embedded SpatialButton CTAs, close callback and real depth occlusion.",
+  card: {
+    what: "Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.",
+    props: "title, subtitle, metrics, size, anchor, facing, open, onClose",
+  },
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "Sculpted 3D Cozy board for machine-mounted or beside-object telemetry and controls in WebGL, VR and AR scenes. Displays title, subtitle, tone-coded metrics, an optional close SpatialButton, child 3D controls mounted flush on its face, real depth occlusion and DOM accessibility mirroring.",

@@ -26,21 +26,15 @@ import { doc as knobDoc } from "./entries/knob";
 import { doc as gaugeDoc } from "./entries/gauge";
 import { doc as status_indicatorDoc } from "./entries/status-indicator";
 import { doc as time_series_chartDoc } from "./entries/time-series-chart";
-import { doc as spatial_buttonDoc } from "./entries/spatial-button";
-import { doc as spatial_labelDoc } from "./entries/spatial-label";
-import { doc as spatial_panelDoc } from "./entries/spatial-panel";
-import { doc as spatial_gaugeDoc } from "./entries/spatial-gauge";
-import { doc as spatial_checkboxDoc } from "./entries/spatial-checkbox";
-import { doc as spatial_switchDoc } from "./entries/spatial-switch";
-import { doc as spatial_radio_groupDoc } from "./entries/spatial-radio-group";
-import { doc as spatial_toggle_groupDoc } from "./entries/spatial-toggle-group";
-import { doc as spatial_sliderDoc } from "./entries/spatial-slider";
+import { SPATIAL_COMPONENTS, SPATIAL_DOCS, SPATIAL_SECTIONS } from "./entries/spatial";
 
 const exampleLoaders = import.meta.glob<{ default: ComponentType }>("./examples/*.tsx");
 const exampleSources = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" });
 const uiSources = import.meta.glob<string>("../components/ui/*.tsx", { query: "?raw", import: "default" });
 const spatialComponentSources = import.meta.glob<string>("../spatial/components/*.tsx", { query: "?raw", import: "default" });
 const spatialCoreSources = import.meta.glob<string>("../spatial/*.{ts,tsx}", { query: "?raw", import: "default" });
+/** Every foundation module, for the Manual tab of each Spatial page: the files the registry's spatial-core item installs. Read from the same list loadUiSource loads them by. */
+const SPATIAL_FOUNDATION_FILES = Object.keys(spatialCoreSources).map((path) => path.replace("../", "")).filter((path) => path !== "spatial/index.ts").sort();
 
 export type Example = {
   id: string;
@@ -62,6 +56,12 @@ export type ComponentDoc = {
   usage: string;
   props?: Prop[];
   notes?: string[];
+  // What a Cozy Spatial page states on top of that (every field, see SpatialDoc in ./entries/spatial): the
+  // sidebar section it stands in, its place in that section, its line in the registry and its overview card.
+  section?: string;
+  order?: number;
+  short?: string;
+  card?: { what: string; props: string };
 };
 
 const lazyCache = new Map<string, LazyExoticComponent<ComponentType>>();
@@ -511,8 +511,7 @@ const columns: ColumnDef<Plot>[] = [
   plot_gridDoc, growth_timerDoc, day_clockDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
   knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
-  spatial_buttonDoc, spatial_labelDoc, spatial_panelDoc, spatial_gaugeDoc,
-  spatial_checkboxDoc, spatial_switchDoc, spatial_radio_groupDoc, spatial_toggle_groupDoc, spatial_sliderDoc,
+  ...SPATIAL_DOCS.map((doc) => ({ ...doc, extraFiles: SPATIAL_FOUNDATION_FILES })),
 ];
 
 export const demos = [
@@ -548,7 +547,7 @@ export const pages: Page[] = [
   gs("motion", "Motion", "Springy, physical motion for every component and cz-motion utilities, with reduced-motion support."),
   gs("tokens", "Tokens", "Design tokens for radius, borders, depth, shadows, spacing, type and motion, generated from one JSON file."),
   gs("sound", "UI Sound & Theme Packs", "Optional procedural Web Audio tactile cues (press, panel, drag/drop, tick, success, error) with mute, volume, per-cue overrides and theme pack hooks."),
-  gs("spatial", "Cozy Spatial (3D / VR / AR)", "3D Cozy UI components on React Three Fiber + WebXR (@0xtrou/cozy-ui/spatial): SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge, SpatialCheckbox, SpatialSwitch, SpatialRadioGroup, SpatialToggleGroup, SpatialSlider, shared Desktop/VR/AR input and accessible DOM mirrors."),
+  gs("spatial", "Cozy Spatial (3D / VR / AR)", "3D Cozy UI components on React Three Fiber + WebXR (@0xtrou/cozy-ui/spatial): the kit's controls and panels as real meshes in tactile plastic or Liquid Glass, with one input model for Desktop, VR and AR and accessible DOM mirrors."),
   gs("game-ui", "Game Kit", "Dedicated Game Kit showcase for 2D, 3D, VR and AR games: GameShell, inventory, item info, character sheet, collection book, collectible cards, world map and minimap, shop, perks, skill tree, buffs, quest log and tracker, achievements, daily rewards, farm plots, day clock, dialogue, pause menu, crafting, orders and leaderboard."),
   gs("mcp", "MCP server", "Give AI assistants the Cozy UI docs: an MCP server for Claude, Cursor, VS Code and mcpfs, with 2D, Game Kit, simulation, sound and 3D / VR / AR Spatial docs, install commands and tokens."),
   gs("unity", "Unity UI Toolkit", "How Cozy UI tokens and class names map to Unity UI Toolkit (USS)."),
@@ -582,12 +581,8 @@ export const GAME_SECTIONS: [string, string[]][] = [
 ];
 export const GAME_COMPONENTS = GAME_SECTIONS.flatMap(([, slugs]) => slugs);
 
-/** Cozy Spatial (3D / VR / AR) controls, shown under the Spatial sidebar group. */
-export const SPATIAL_SECTIONS: [string, string[]][] = [
-  ["Components", ["spatial-button", "spatial-label", "spatial-panel", "spatial-gauge"]],
-  ["Forms", ["spatial-checkbox", "spatial-switch", "spatial-radio-group", "spatial-toggle-group", "spatial-slider"]],
-];
-export const SPATIAL_COMPONENTS = SPATIAL_SECTIONS.flatMap(([, slugs]) => slugs);
+/** Cozy Spatial (3D / VR / AR) components and their sidebar sections, collected from src/docs/entries/spatial-*.ts. */
+export { SPATIAL_COMPONENTS, SPATIAL_SECTIONS };
 
 /** The docs sidebar: top-level groups, each with optional sub-sections of page paths. */
 export type NavGroup = { title: string; sections: { title?: string; paths: string[] }[] };
@@ -623,7 +618,7 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
-export const NEW_COMPONENTS = ["spatial-button", "spatial-label", "spatial-panel", "spatial-gauge", "spatial-checkbox", "spatial-switch", "spatial-radio-group", "spatial-toggle-group", "spatial-slider", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

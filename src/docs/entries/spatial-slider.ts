@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-slider",
   title: "Spatial Slider",
   file: "spatial-slider",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Forms",
+  order: 50,
+  short: "3D Cozy slider with real depth: a sunken track, a reward-coloured run and a jewel thumb to drag, click or step with the keyboard; pending, error and disabled states.",
+  card: {
+    what: "A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.",
+    props: "label, value, min, max, step, onValueChange, pending, error, disabled, width",
+  },
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy slider, the .cz-slider of the kit with real depth: a sunken track with the reward-coloured run up to its jewel thumb. Drag the thumb or the track with the pointer, a touch or a controller ray; the keyboard steps it. With pending, error and disabled states. Tactile plastic or Liquid Glass.",

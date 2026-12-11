@@ -9,7 +9,7 @@ import {
   type SpatialScheme,
   type SpatialTokens,
 } from "./tokens";
-import { easeProgress } from "./motion";
+import { easeProgress, SPATIAL_EASINGS } from "./motion";
 import type { Bezier } from "./units";
 
 export type CozySpatialMaterial = "plastic" | "glass";
@@ -137,10 +137,22 @@ export function adjustColor(color: string, brightness = 1, saturate = 1): string
   return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/**
+ * What a material multiplies its colour by to read as the 2D `filter: brightness(b)`, which scales the sRGB
+ * channels (what adjustColor does to a paint colour). A material multiplies in linear light, where the same b
+ * is too small a change: 0.95 takes 7 levels off a 255 where CSS takes 13, and 1.06 leaves a 240 eight levels
+ * short of what CSS makes of it. The sRGB curve is a power of 2.2 away from black, so b to that power reads as
+ * b to within a level over the kit's plastic feedback (0.95, 1.06); 1.12, the glass press, is a level and a
+ * half off at its worst, near black.
+ */
+export function brightnessInLinearLight(brightness: number): number {
+  return brightness === 1 ? 1 : Math.pow(brightness, 2.2);
+}
+
 /** ------------------------------------------------------------------ tones */
 
-/** What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well (.cz-input). */
-export type SpatialTone = "surface" | "sunken" | "primary" | "secondary" | "success" | "reward" | "danger";
+/** What a surface is cut from. Five are the button variants; "surface" is the default face; "sunken" a well (.cz-input); "tooltip" the tag of .cz-tooltip. */
+export type SpatialTone = "surface" | "sunken" | "primary" | "secondary" | "success" | "reward" | "danger" | "tooltip";
 
 /** Status colours: label dots, selected rings, gauge zones. */
 export type SpatialAccent = "surface" | "primary" | "reward" | "success" | "danger" | "info";
@@ -159,6 +171,9 @@ function toneColours(colors: CozySpatialColors, tone: SpatialTone) {
       return { face: colors.danger, wall: colors.dangerWall, fg: colors.dangerText };
     case "sunken":
       return { face: colors.surfaceSunken, wall: colors.surfaceWall, fg: colors.text };
+    // .cz-tooltip: its tag on the outline colour it stands on (0 4px 0 var(--cz-outline)), its words in --cz-tooltip-text.
+    case "tooltip":
+      return { face: colors.tooltip, wall: colors.outline, fg: colors.tooltipText };
     default:
       return { face: colors.surface, wall: colors.surfaceWall, fg: colors.text };
   }
@@ -271,8 +286,8 @@ export function resolveSpatialFeedback(
   return { brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: tokens.depth.lift };
 }
 
-/** What .cz-slider__thumb does when it is used, and cz-pulse-soft, which a pending thumb runs. */
-const THUMB = { hover: 1.1, dragScaleX: 1.12, dragScaleY: 0.92, dragDrop: 2, pulseScale: 0.92, pulseMs: 1100 } as const;
+/** What .cz-slider__thumb does when it is used. */
+const THUMB = { hover: 1.1, dragScaleX: 1.12, dragScaleY: 0.92, dragDrop: 2 } as const;
 
 /**
  * The feedback of a slider thumb (.cz-slider__thumb): scale 1.1 while hovered, 1.12 by 0.92 while it is dragged.
@@ -287,20 +302,20 @@ export function resolveSpatialThumbFeedback(state: SpatialSurfaceState): Spatial
 /** How far a thumb sinks while it is dragged (.cz-slider__thumb:active, translate: 0 2px), in design px. */
 export const SPATIAL_THUMB_DRAG_DROP = THUMB.dragDrop;
 
-/** The scale of cz-pulse-soft at `ms` into its loop: 1, 0.92 at half way, back to 1, easing in and out. */
-export function spatialPulseScale(ms: number): number {
-  const phase = (((ms % THUMB.pulseMs) + THUMB.pulseMs) % THUMB.pulseMs) / THUMB.pulseMs;
-  return 1 - (1 - THUMB.pulseScale) * (1 - Math.cos(phase * 2 * Math.PI)) / 2;
-}
-
 /** A press that only scales, as .cz-checkbox:active does (scale: 0.9): no sink, no filter. */
 export function scaledSpatialFeedback(scale: number): SpatialFeedback {
   return { brightness: 1, saturate: 1, scaleX: scale, scaleY: scale, lift: null };
 }
 
-/** ------------------------------------------------------------------ one-shot animations */
+/** ------------------------------------------------------------------ keyframes and one-shot animations */
 
-/** How far a piece is from how it rests, while a one-shot animation of the kit carries it. */
+/**
+ * A CSS length as a keyframe writes it: so many design px, and a share of what it is taken of (a translate in %
+ * of the piece's own size; a background's position in % of the room between the box and its image).
+ */
+export type SpatialLength = { px: number; share: number };
+
+/** How far a piece is from how it rests, while a keyframe animation of the kit carries it. */
 export type SpatialPose = {
   scaleX: number;
   scaleY: number;
@@ -310,64 +325,269 @@ export type SpatialPose = {
   opacity: number;
   /** Turn about its centre in degrees. */
   turn: number;
+  /** The brightness() of the filter the keyframes animate, 1 when they animate none. */
+  brightness: number;
+  /** Where the keyframes have moved the image of a background by its position, in design px: x right and y down, as CSS writes it. */
+  flowX: number;
+  flowY: number;
 };
 
 /** A piece at rest. */
-export const SPATIAL_REST: SpatialPose = { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0 };
-
-/** One keyframe of the kit: at a share of the run, the parts it moves written as the CSS keyframes write them. */
-export type SpatialKey = Partial<SpatialPose> & { at: number };
-
-/** A one-shot animation: its keyframes, and the duration and easing its rule gives it. */
-export type SpatialKeyframes = { keys: SpatialKey[]; durationMs: number; ease: Bezier };
-
-/** The one-shot animations components.css defines, each as the rule that plays it times it. */
-export type SpatialAnimation = "jelly" | "squish" | "stamp" | "shake";
+export const SPATIAL_REST: SpatialPose = { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0, brightness: 1, flowX: 0, flowY: 0 };
 
 /**
- * @keyframes cz-jelly (a checkbox and a radio dot when they are chosen, --cz-motion-slow on ease-out), cz-squish
- * (the switch thumb landing, --cz-motion-base on ease-out), cz-stamp (the check mark appearing, --cz-motion-base
- * on ease-bounce) and cz-shake (an invalid switch, 360ms on ease-out: the --cz-motion-slow duration).
+ * One keyframe of the kit: at a share of the run, the parts it moves written as the CSS keyframes write them.
+ * A part a keyframe leaves out is not at rest there: it goes on from the last keyframe that names it to the next
+ * that does, as it does in CSS.
  */
+export type SpatialKey = Partial<SpatialPose> & {
+  at: number;
+  /** translate in %, a share of the piece's own width (height); y up, where CSS translate runs down. */
+  xShare?: number;
+  yShare?: number;
+  /** background-position of the layer the keyframes move. */
+  flow?: { x: SpatialLength; y: SpatialLength };
+};
+
+/** What the relative lengths of keyframes are taken of. */
+export type SpatialExtent = {
+  /** The piece's own size in design px: what a translate in % is. */
+  width: number;
+  height: number;
+  /** One image of the background: with the piece for its box, what a position in % is. */
+  image?: { width: number; height: number };
+};
+
+/**
+ * How an animation fills the time outside its run, as CSS animation-fill-mode does: `forwards` leaves its last
+ * keyframe on the piece after the run, `backwards` shows its first during the delay, `both` do both, and `none`
+ * (the CSS default, and what a keyframe animation without it means here) leaves the piece as it rests.
+ */
+export type SpatialFill = "none" | "forwards" | "backwards" | "both";
+
+/**
+ * How the rounds of an animation run, as CSS animation-direction does: every round from its start (the default,
+ * and what an animation without it means here), every round from its end (reverse), or one way and back
+ * (alternate, which starts from the start, and alternate-reverse, which starts from the end).
+ */
+export type SpatialDirection = "normal" | "reverse" | "alternate" | "alternate-reverse";
+
+/**
+ * A keyframe animation: its keyframes, and the duration and easing its rule gives it; the delay it waits before
+ * it starts, if it has one; how it fills the time outside its run and which way its rounds run, if not as CSS
+ * defaults; and what it declares that a pose cannot carry (a height, a box-shadow), named.
+ */
+export type SpatialKeyframes = {
+  keys: SpatialKey[];
+  durationMs: number;
+  ease: Bezier;
+  delayMs?: number;
+  fill?: SpatialFill;
+  direction?: SpatialDirection;
+  unsupported?: string[];
+};
+
+/** The CSS keyword ease-in, which times the close of every floating layer in components.css. */
+export const SPATIAL_EASE_IN: Bezier = SPATIAL_EASINGS["ease-in"];
+
+/**
+ * The one-shot animations components.css defines: @keyframes cz-jelly (a checkbox and a radio dot when they
+ * are chosen), cz-squish (the switch thumb landing), cz-stamp (the check mark appearing), cz-shake (an invalid
+ * switch), and those that bring a floating layer in and out: cz-pop (.cz-popover, .cz-menu, .cz-toast), cz-bounce-in
+ * (.cz-dialog), cz-drop-out (a dialog closing), cz-fade-in (.cz-overlay), cz-fade-out (a popover, a menu or a
+ * tooltip closing) and cz-swing (.cz-tooltip).
+ */
+export type SpatialAnimation = "jelly" | "squish" | "stamp" | "shake" | "pop" | "bounce-in" | "drop-out" | "fade-in" | "fade-out" | "swing";
+
+const WHOLE: SpatialPose = { ...SPATIAL_REST };
+const atRest = (at: number): SpatialKey => ({ ...WHOLE, at });
+
+/**
+ * The keyframes as components.css writes them. A part a keyframe leaves out stays where the piece rests, as it
+ * does in CSS. `turn` is degrees clockwise, as CSS rotate; `y` is design px up, where CSS translate runs down.
+ */
+const KEYS: Record<SpatialAnimation, SpatialKey[]> = {
+  jelly: [atRest(0), { at: 0.3, scaleX: 1.18, scaleY: 0.86 }, { at: 0.5, scaleX: 0.9, scaleY: 1.1 }, { at: 0.7, scaleX: 1.05, scaleY: 0.96 }, atRest(1)],
+  squish: [atRest(0), { at: 0.4, scaleX: 1.35, scaleY: 0.8 }, atRest(1)],
+  stamp: [{ at: 0, opacity: 0, scaleX: 1.8, scaleY: 1.8, turn: -12 }, atRest(1)],
+  shake: [atRest(0), { at: 0.2, x: -6 }, { at: 0.4, x: 5 }, { at: 0.6, x: -3 }, { at: 0.8, x: 2 }, atRest(1)],
+  pop: [{ at: 0, opacity: 0, scaleX: 0.6, scaleY: 0.6 }, { at: 0.6, opacity: 1, scaleX: 1.08, scaleY: 1.08 }, atRest(1)],
+  "bounce-in": [{ at: 0, opacity: 0, scaleX: 0.7, scaleY: 0.7 }, { at: 0.55, opacity: 1, scaleX: 1.05, scaleY: 1.05 }, { at: 0.75, scaleX: 0.98, scaleY: 0.98 }, atRest(1)],
+  "drop-out": [atRest(0), { at: 1, opacity: 0, scaleX: 0.9, scaleY: 0.9 }],
+  "fade-in": [{ at: 0, opacity: 0 }, atRest(1)],
+  "fade-out": [atRest(0), { at: 1, opacity: 0 }],
+  swing: [{ at: 0, opacity: 0, turn: 14 }, { at: 0.35, opacity: 1, turn: -8 }, { at: 0.6, turn: 4 }, { at: 0.8, turn: -2 }, atRest(1)],
+};
+
+/** How long and on what easing the first rule of the kit plays each animation. */
+const TIMING: Record<SpatialAnimation, (motion: SpatialTokens["motion"]) => { durationMs: number; ease: Bezier }> = {
+  // cz-jelly, .cz-checkbox[data-state="checked"], and cz-shake: --cz-motion-slow on ease-out
+  jelly: (m) => ({ durationMs: m.slow, ease: m.easeOut }),
+  // cz-squish, .cz-switch__thumb: --cz-motion-base on ease-out
+  squish: (m) => ({ durationMs: m.base, ease: m.easeOut }),
+  // cz-stamp, .cz-checkbox__check: --cz-motion-base on ease-bounce
+  stamp: (m) => ({ durationMs: m.base, ease: m.easeBounce }),
+  shake: (m) => ({ durationMs: m.slow, ease: m.easeOut }),
+  // .cz-popover, .cz-menu: --cz-motion-base on ease-out
+  pop: (m) => ({ durationMs: m.base, ease: m.easeOut }),
+  // .cz-dialog: --cz-motion-slow on ease-out
+  "bounce-in": (m) => ({ durationMs: m.slow, ease: m.easeOut }),
+  // .cz-dialog[data-state="closed"]: --cz-motion-base on ease-in
+  "drop-out": (m) => ({ durationMs: m.base, ease: SPATIAL_EASE_IN }),
+  // .cz-overlay: --cz-motion-base on the keyword ease-out, not on the kit's --cz-motion-ease-out
+  "fade-in": (m) => ({ durationMs: m.base, ease: SPATIAL_EASINGS["ease-out"] }),
+  // .cz-popover[data-state="closed"]: --cz-motion-fast on ease-in
+  "fade-out": (m) => ({ durationMs: m.fast, ease: SPATIAL_EASE_IN }),
+  // .cz-tooltip: --cz-motion-slow on ease-out
+  swing: (m) => ({ durationMs: m.slow, ease: m.easeOut }),
+};
+
+/** An animation of the kit, as the rule that plays it times it. */
 export function resolveSpatialKeyframes(name: SpatialAnimation, tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS): SpatialKeyframes {
+  return { keys: KEYS[name], ...TIMING[name](tokens.motion) };
+}
+
+/** How far a sheet slides in from, and out to: its own size and a tenth more (cz-slide-r, -l, -t, -b). */
+const SHEET_TRAVEL = 1.1;
+
+/**
+ * How a floating layer comes in and goes out, as the rule of each times it:
+ * - popover and menu: cz-pop on --cz-motion-base, and cz-fade-out on --cz-motion-fast when closed;
+ * - tooltip: cz-swing on --cz-motion-slow, and cz-fade-out on --cz-motion-fast when closed;
+ * - dialog: cz-bounce-in on --cz-motion-slow, and cz-drop-out on --cz-motion-base on ease-in when closed;
+ * - overlay: cz-fade-in on --cz-motion-base, and cz-fade-out on --cz-motion-base on ease-in when closed;
+ * - toast: cz-pop on --cz-motion-slow (sonner closes a toast its own way; the kit styles its entrance);
+ * - a sheet: cz-slide-r, -l, -t or -b on --cz-motion-slow on ease-bounce, and its -out on --cz-motion-base on
+ *   ease-in, over `size` design px: the slide is 110% of the sheet's own size.
+ * Every closing rule plays its animation `forwards`, so what a layer leaves at the end of its exit it keeps
+ * until the layer is gone: a sheet closed stays out of sight, a popover stays transparent.
+ */
+export type SpatialLayerMotion = "popover" | "menu" | "tooltip" | "dialog" | "overlay" | "toast" | "sheet-top" | "sheet-right" | "sheet-bottom" | "sheet-left";
+
+export function resolveSpatialLayerMotion(
+  name: SpatialLayerMotion,
+  tokens: SpatialTokens = SPATIAL_TOKEN_DEFAULTS,
+  size: { width: number; height: number } = { width: 0, height: 0 },
+): { enter: SpatialKeyframes; exit: SpatialKeyframes } {
   const m = tokens.motion;
-  const whole: SpatialPose = { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0 };
-  const rest = (at: number): SpatialKey => ({ ...whole, at });
+  // A closing rule plays its animation forwards (.cz-popover[data-state="closed"], .cz-tooltip, .cz-dialog,
+  // .cz-overlay, .cz-sheet--*), so what the layer ends its exit on it keeps until it is gone.
+  const play = (animation: SpatialAnimation, closing = false, durationMs = TIMING[animation](m).durationMs): SpatialKeyframes => ({
+    keys: KEYS[animation],
+    durationMs,
+    ease: TIMING[animation](m).ease,
+    ...(closing ? { fill: "forwards" as const } : {}),
+  });
   switch (name) {
-    case "jelly":
+    case "popover":
+    case "menu":
+      return { enter: play("pop"), exit: play("fade-out", true) };
+    case "tooltip":
+      return { enter: play("swing"), exit: play("fade-out", true) };
+    case "dialog":
+      return { enter: play("bounce-in"), exit: play("drop-out", true) };
+    case "overlay":
+      return { enter: play("fade-in"), exit: play("fade-out", true, m.base) };
+    case "toast":
+      return { enter: play("pop", false, m.slow), exit: play("fade-out", true) };
+    default: {
+      // The slide runs along the axis the sheet comes from, toward its own edge: right is x up and top is y up.
+      const horizontal = name === "sheet-right" || name === "sheet-left";
+      const travel = Number((SHEET_TRAVEL * (horizontal ? size.width : size.height)).toFixed(4)) * (name === "sheet-right" || name === "sheet-top" ? 1 : -1);
+      const slide = (at: number): SpatialKey => (horizontal ? { at, x: travel } : { at, y: travel });
       return {
-        keys: [rest(0), { at: 0.3, scaleX: 1.18, scaleY: 0.86 }, { at: 0.5, scaleX: 0.9, scaleY: 1.1 }, { at: 0.7, scaleX: 1.05, scaleY: 0.96 }, rest(1)],
-        durationMs: m.slow,
-        ease: m.easeOut,
+        enter: { keys: [slide(0), atRest(1)], durationMs: m.slow, ease: m.easeBounce },
+        exit: { keys: [atRest(0), slide(1)], durationMs: m.base, ease: SPATIAL_EASE_IN, fill: "forwards" },
       };
-    case "squish":
-      return { keys: [rest(0), { at: 0.4, scaleX: 1.35, scaleY: 0.8 }, rest(1)], durationMs: m.base, ease: m.easeOut };
-    case "stamp":
-      return { keys: [{ at: 0, opacity: 0, scaleX: 1.8, scaleY: 1.8, turn: -12 }, rest(1)], durationMs: m.base, ease: m.easeBounce };
-    case "shake":
-      return { keys: [rest(0), { at: 0.2, x: -6 }, { at: 0.4, x: 5 }, { at: 0.6, x: -3 }, { at: 0.8, x: 2 }, rest(1)], durationMs: m.slow, ease: m.easeOut };
+    }
+  }
+}
+
+/** Every part of a pose: the ones a keyframe moves on its own, and the ones a keyframe writes as a length that may be relative. */
+const SCALAR_PARTS = ["scaleX", "scaleY", "opacity", "turn", "brightness"] as const;
+const LENGTH_PARTS = ["x", "y", "flowX", "flowY"] as const;
+
+/** Whether a keyframe names a part: a scalar by its own name, a length as px or as a share (for a background, as its position). */
+function names(key: SpatialKey, part: string): boolean {
+  if ((SCALAR_PARTS as readonly string[]).includes(part)) return part in key;
+  if (part === "x") return "x" in key || "xShare" in key;
+  if (part === "y") return "y" in key || "yShare" in key;
+  return key.flow !== undefined;
+}
+
+/** A length a keyframe gives a part, in design px, for an extent; one that names nothing is rest. */
+function lengthOf(key: SpatialKey | undefined, part: (typeof LENGTH_PARTS)[number], extent: SpatialExtent): number {
+  if (!key) return 0;
+  const image = extent.image;
+  switch (part) {
+    case "x":
+      return (key.x ?? 0) + (key.xShare ?? 0) * extent.width;
+    case "y":
+      return (key.y ?? 0) + (key.yShare ?? 0) * extent.height;
+    case "flowX":
+      return key.flow ? key.flow.x.px + (image ? key.flow.x.share * (extent.width - image.width) : 0) : 0;
+    default:
+      return key.flow ? key.flow.y.px + (image ? key.flow.y.share * (extent.height - image.height) : 0) : 0;
+  }
+}
+
+/** Whether round `round` of an animation runs from its end back to its start (the first round is 0), as its direction says. */
+export function spatialRoundReversed(animation: SpatialKeyframes, round: number): boolean {
+  switch (animation.direction) {
+    case "reverse":
+      return true;
+    case "alternate":
+      return round % 2 === 1;
+    case "alternate-reverse":
+      return round % 2 === 0;
+    default:
+      return false;
   }
 }
 
 /**
- * The pose of a piece `ms` into an animation. As a CSS animation does, the easing runs inside every step from one
- * keyframe to the next; a keyframe that leaves a part out leaves that part where the piece rests. Past the end
- * the piece is at rest.
+ * The pose of a piece `ms` into an animation. As a CSS animation does, every part goes from the last keyframe
+ * that names it to the next that does, the easing running inside each step (a keyframe that leaves the part out
+ * is stepped over); where no keyframe names a part before or after, the piece's own rest stands in. A length
+ * written in % is taken of `extent`, the piece's own size (and, for a background's position, of the room between
+ * the piece and one image of it). Before the animation's delay the piece is at rest, or holds the first keyframe
+ * when the animation fills backwards; past the end the pose is the last keyframe's, which the piece keeps only
+ * while the animation fills forwards (useSpatialPose puts it back at rest otherwise).
  */
-export function spatialPoseAt(animation: SpatialKeyframes, ms: number): SpatialPose {
+export function spatialPoseAt(animation: SpatialKeyframes, ms: number, extent: SpatialExtent = { width: 0, height: 0 }): SpatialPose {
   const { keys } = animation;
-  if (ms < 0 || keys.length === 0) return SPATIAL_REST;
-  const share = Math.min(1, ms / animation.durationMs);
-  let index = 0;
-  while (index < keys.length - 2 && keys[index + 1].at <= share) index++;
-  const from = keys[index];
-  const to = keys[Math.min(index + 1, keys.length - 1)];
-  const span = to.at - from.at;
-  const progress = ms >= animation.durationMs ? 1 : span > 0 ? easeProgress((share - from.at) / span, 1, animation.ease) : 1;
+  const delayMs = animation.delayMs ?? 0;
+  // In its delay: the first keyframe when it fills backwards, rest otherwise.
+  if (ms < delayMs && animation.fill !== "backwards" && animation.fill !== "both") return SPATIAL_REST;
+  if (keys.length === 0) return SPATIAL_REST;
+  const time = Math.max(0, ms - delayMs);
+  // An animation with no duration shows its end at once, as CSS does.
+  const share = animation.durationMs > 0 ? Math.min(1, time / animation.durationMs) : 1;
+  // The one round of a one-shot that runs backwards goes from its end to its start, easing and all.
+  const moment = spatialRoundReversed(animation, 0) ? 1 - share : share;
   const pose = { ...SPATIAL_REST };
-  for (const part of Object.keys(SPATIAL_REST) as (keyof SpatialPose)[]) {
-    const start = from[part] ?? SPATIAL_REST[part];
-    pose[part] = start + ((to[part] ?? SPATIAL_REST[part]) - start) * progress;
+  for (const part of [...SCALAR_PARTS, ...LENGTH_PARTS]) {
+    if (!keys.some((key) => names(key, part))) continue;
+    // The last keyframe up to now that names the part, and the first from now on; with none, the moment's own stop, at rest.
+    let from: SpatialKey | undefined;
+    let to: SpatialKey | undefined;
+    for (const key of keys) {
+      if (!names(key, part)) continue;
+      if (key.at <= moment) from = key;
+      if (key.at >= moment && !to) to = key;
+    }
+    const fromAt = from?.at ?? 0;
+    const toAt = to?.at ?? 1;
+    const span = toAt - fromAt;
+    const progress = time >= animation.durationMs ? 1 : span > 0 ? easeProgress(moment - fromAt, span, animation.ease) : 1;
+    if ((SCALAR_PARTS as readonly string[]).includes(part)) {
+      const start = from?.[part as (typeof SCALAR_PARTS)[number]] ?? SPATIAL_REST[part as (typeof SCALAR_PARTS)[number]];
+      const end = to?.[part as (typeof SCALAR_PARTS)[number]] ?? SPATIAL_REST[part as (typeof SCALAR_PARTS)[number]];
+      pose[part as (typeof SCALAR_PARTS)[number]] = start + (end - start) * progress;
+    } else {
+      const length = part as (typeof LENGTH_PARTS)[number];
+      pose[length] = lengthOf(from, length, extent) + (lengthOf(to, length, extent) - lengthOf(from, length, extent)) * progress;
+    }
   }
   return pose;
 }
@@ -495,6 +715,7 @@ const GLASS_VARIANT: Record<SpatialTone, SpatialGlassVariant> = {
   success: "success",
   reward: "reward",
   danger: "destructive",
+  tooltip: "surface",
 };
 
 /** The face of one Liquid Glass variant, before the rim and the mesh body. */
@@ -541,10 +762,21 @@ export function computeSpatialGlassSwatch(
  */
 export type SpatialShade = { stops: { at: number; color: string }[]; angle: number };
 
-/** The shades the kit paints: the track of a checked switch and the filled range of a slider. */
-export type SpatialShadeName = "switch-on" | "range";
+/** Where --cz-page sits in the background gradient of a floating board (.cz-dialog, .cz-sheet). */
+const BOARD_PAGE_AT = { dialog: 0.52, sheet: 0.4 } as const;
+/** .cz-popover and .cz-menu: --cz-surface halfway down their background gradient. */
+const POPOVER_FACE_MID = 0.5;
+/** .cz-tooltip: its top is --cz-tooltip mixed 82% with white, and the plain colour from 60%. */
+const TAG_TOP = { share: 0.82, at: 0.6 } as const;
 
-/** The shades, as .cz-switch[data-state="checked"] and .cz-slider__range write them; the white and black are the rule's own. */
+/**
+ * The shades the kit paints: the track of a checked switch, the filled range of a slider, the surface gradient
+ * of a floating board (.cz-popover, .cz-menu), the boards of a dialog and a sheet, and the tag of a tooltip. A
+ * shade of any other rule is read from the rule's own words (cssGradient, paintGradient).
+ */
+export type SpatialShadeName = "switch-on" | "range" | "popover" | "dialog" | "sheet" | "tag";
+
+/** The shades, as .cz-switch[data-state="checked"], .cz-slider__range, .cz-popover, .cz-dialog, .cz-sheet and .cz-tooltip write them; the white and black are the rule's own. */
 const SHADES: Record<SpatialShadeName, (colors: CozySpatialColors) => SpatialShade> = {
   "switch-on": (colors) => ({
     angle: 180,
@@ -562,7 +794,22 @@ const SHADES: Record<SpatialShadeName, (colors: CozySpatialColors) => SpatialSha
       { at: 1, color: colorWithAlpha("#000000", 0.15) },
     ],
   }),
+  popover: (colors) => ({ angle: 180, stops: [{ at: 0, color: colors.surfaceTop }, { at: POPOVER_FACE_MID, color: colors.surface }, { at: 1, color: colors.surfaceBottom }] }),
+  dialog: (colors) => board(colors, BOARD_PAGE_AT.dialog),
+  sheet: (colors) => board(colors, BOARD_PAGE_AT.sheet),
+  tag: (colors) => ({
+    angle: 180,
+    stops: [
+      { at: 0, color: mixHexColors(colors.tooltip, "#ffffff", TAG_TOP.share) },
+      { at: TAG_TOP.at, color: colors.tooltip },
+    ],
+  }),
 };
+
+/** linear-gradient(180deg, var(--cz-surface-top) 0, var(--cz-page) <at>, var(--cz-surface-bottom) 100%) */
+function board(colors: CozySpatialColors, pageAt: number): SpatialShade {
+  return { angle: 180, stops: [{ at: 0, color: colors.surfaceTop }, { at: pageAt, color: colors.page }, { at: 1, color: colors.surfaceBottom }] };
+}
 
 /** One of the kit's shades over a face, for a palette. */
 export function resolveSpatialShade(colors: CozySpatialColors, shade: SpatialShadeName): SpatialShade {
@@ -651,7 +898,9 @@ export function resolveSpatialSurface(
   // A disabled control is never glass, as in 2D: the glass rules exclude :disabled, it keeps the dashed plastic look.
   if (colors.isGlass && state !== "disabled") {
     const variant = GLASS_VARIANT[tone];
-    const fill = spatialGlassFill(colors, variant, tokens);
+    // A tooltip tag keeps its own opaque colour under glass (glass.css changes its border and shadows, not its background).
+    const tag = tone === "tooltip";
+    const fill = tag ? { tintHex: colors.tooltip, alpha: 1, fg: colors.tooltipText } : spatialGlassFill(colors, variant, tokens);
     const swatch = computeSpatialGlassSwatch(colors, variant, tokens);
     return {
       material: "glass",
@@ -665,7 +914,7 @@ export function resolveSpatialSurface(
       fillAlpha: fill.alpha,
       rimRgba: swatch.rimRgba,
       hairlineRgba: swatch.hairlineRgba,
-      meshOpacity: swatch.meshOpacity,
+      meshOpacity: tag ? 1 : swatch.meshOpacity,
       feedback: resolveSpatialFeedback("glass", state, tokens),
     };
   }

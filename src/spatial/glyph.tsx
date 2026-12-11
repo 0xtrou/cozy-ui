@@ -4,7 +4,8 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { spatialInk, type CozySpatialMaterial, type SpatialAccent, type SpatialPose } from "./material";
-import { createCanvas, GLYPH, makeCanvasTexture, paintGlyph, type SpatialGlyphName } from "./paint";
+import { createCanvas, paintGlyph, type SpatialGlyphName } from "./paint";
+import { makeCanvasTexture } from "./texture";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, SPATIAL_TEXTURE_MAX_PX } from "./units";
 import { SpatialInkContext, SpatialOrderContext, useSpatialFrame } from "./surface";
 import { useCozySpatialTheme } from "./theme";
@@ -43,14 +44,13 @@ function SpatialGlyph({ glyph, size, tone = "auto", rotation = 0, at, lift = 0, 
   const color = tone === "auto" ? (surfaceInk ?? colors.text) : tone === "muted" ? colors.textMuted : spatialInk(colors, tone);
   const side = size + 2 * GLYPH_MARGIN;
   const k = Math.max(0.5, Math.min(SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale, SPATIAL_TEXTURE_MAX_PX / side));
-  const stroke = (GLYPH.stroke * size) / GLYPH.box;
 
   const texture = React.useMemo(() => {
     const made = createCanvas(side * k, side * k);
     if (!made) return null;
-    paintGlyph(made.ctx, k, glyph, side / 2, side / 2, size, stroke, color, rotation);
+    paintGlyph(made.ctx, k, glyph, side / 2, side / 2, size, color, rotation);
     return makeCanvasTexture(made.canvas);
-  }, [glyph, color, rotation, side, size, stroke, k]);
+  }, [glyph, color, rotation, side, size, k]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   if (!frame) return null;

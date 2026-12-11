@@ -3,6 +3,7 @@ import { fitText } from "../layout";
 import type { CozySpatialMaterial } from "../material";
 import { useSpatialGroup, useSpatialToggle } from "../input";
 import { useCozySpatialTheme } from "../theme";
+import { GLASS_INSET } from "../paint";
 import { SpatialSurface, useSpatialFrame } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { DISABLED, spatialChoiceState, useSpatialValue } from "../state";
@@ -120,6 +121,8 @@ function SpatialToggleGroup({
         material={material}
         relief={glass ? "flat" : "sunken"}
         finish={glass ? "button" : "plain"}
+        // glass.css, .cz-toggle-group: inset 0 2px 6px rgb(0 0 0 / 0.1) in place of the well.
+        glassShade={GLASS_INSET.tray}
         radius={glass ? tokens.radius.full : tokens.radius.lg}
         position={position}
         rotation={rotation}
@@ -179,7 +182,8 @@ function SpatialToggleGroupItem({ value, label, disabled = false, box }: Spatial
         wall={colors.outline}
         border={tokens.border.thin}
         radius={glass ? tokens.radius.full : tokens.radius.md}
-        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "button"}
+        // .cz-toggle: the satin dome in the rim light, without the bevel and the glint of a button; chosen, the dome in the shadows of the well.
+        finish={on ? "well" : glass ? (visual === "hover" ? "plain" : "none") : "plastic"}
         veil={glass && (on || visual === "hover") ? (on ? "hover" : "fill") : undefined}
         // A segment that is only hovered takes the clear fill and nothing else (.cz-toggle:hover under glass).
         sheen={!glass || on}

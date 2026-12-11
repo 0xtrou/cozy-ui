@@ -36,8 +36,10 @@
     "contrast": "node scripts/check-contrast.mjs",
     "registry": "node scripts/build-tokens.mjs && shadcn build",
     "registry:validate": "shadcn registry validate ./registry.json",
+    "spatial:collect": "node --import ./tests/resolve-ts.mjs scripts/spatial-collect.mjs && pnpm exec shadcn build",
+    "spatial:check": "node --import ./tests/resolve-ts.mjs scripts/spatial-collect.mjs --check",
     "typecheck": "tsc -b",
-    "build": "node scripts/build-tokens.mjs && shadcn build && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/build-tokens.mjs && pnpm spatial:check && shadcn build && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:single": "node scripts/build-tokens.mjs && vite build --mode single && node scripts/inline-single.mjs",
     "preview": "vite preview",
     "deploy": "node scripts/deploy-docs.mjs",
@@ -48,7 +50,7 @@
     "check-pr": "node scripts/check-pr.mjs",
     "prepare": "husky",
     "release": "node scripts/release.mjs",
-    "build:package": "node scripts/build-tokens.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/pack-assets.mjs",
+    "build:package": "node scripts/build-tokens.mjs && pnpm spatial:check && vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/pack-assets.mjs",
     "deploy:check": "node scripts/deploy-docs.mjs check"
   },
   "dependencies": {

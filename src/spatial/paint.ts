@@ -1,10 +1,12 @@
-// Canvas painting for Cozy Spatial faces: textures, the kit's gradients and inset shadows, and text.
-import * as React from "react";
-import * as THREE from "three";
+// Canvas painting for Cozy Spatial faces: the kit's gradients and inset shadows, glyphs and text. Dependency-free
+// (a canvas is asked for when something is painted, three and react are never imported): the PR workflow runs the
+// tests without node_modules. A canvas becomes a texture in texture.ts, and a web font is waited for in fonts.ts.
 import { fontShorthand, lineHeightPx, wrapLines, type SpatialTextStyle } from "./text-style";
 import { colorWithAlpha } from "./material";
-import { traceDisc, traceRoundedRect } from "./geometry";
-import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, parseLinearGradient } from "./units";
+import { PROGRESS } from "./progress-state";
+import { pathRoundedRect, traceDisc, traceRoundedRect } from "./geometry";
+import { parseLinearGradient, type GradientStop } from "./units";
+import { parseInsetShadows, paintInsetShadows, premultipliedStops, type BoxShadow } from "./shadows";
 
 /** Rounded rectangle path with circular corners. */
 export function drawRoundedRect(
@@ -25,15 +27,6 @@ export function drawRoundedRect(
   ctx.closePath();
 }
 
-/** Canvas texture that reads as sRGB and stays sharp at grazing angles. */
-export function makeCanvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 /** An offscreen canvas, or null where there is no 2D context (SSR, headless). */
 export function createCanvas(width: number, height: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
   if (typeof document === "undefined") return null;
@@ -48,7 +41,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
  * A canvas gradient for a CSS linear-gradient() over `box`. The angle is the CSS one: 180deg runs top to
- * bottom, 90deg left to right. Returns null for a box with no extent along the gradient line.
+ * bottom, 90deg left to right. Returns null for a box with no extent along the gradient line. The stops are
+ * handed over the way CSS interpolates them (premultipliedStops), not the way a canvas would read them.
  */
 export function canvasGradient(
   ctx: CanvasRenderingContext2D,
@@ -64,8 +58,93 @@ export function canvasGradient(
   const cx = box.x + box.w / 2;
   const cy = box.y + box.h / 2;
   const gradient = ctx.createLinearGradient(cx - (dx * length) / 2, cy - (dy * length) / 2, cx + (dx * length) / 2, cy + (dy * length) / 2);
-  for (const stop of stops) gradient.addColorStop(clamp01(stop.at), stop.color);
+  for (const stop of premultipliedStops(stops)) gradient.addColorStop(clamp01(stop.at), stop.color);
   return gradient;
+}
+
+/**
+ * Fills `box` with a CSS repeating-linear-gradient(), the way the kit writes one for a stripe or a hatch:
+ * `stops` is one round of it, each a colour and where it stands from the start of the round in px
+ * (.cz-progress__fill: transparent 0 8px, rgb(255 255 255 / 0.18) 8px 16px), and the round comes round every
+ * so many px as its last stop stands at. As in CSS, the first round starts where the gradient line of `box`
+ * starts and the rounds run on from there, both ways. A colour that holds from one stop to the next is written
+ * as two stops (transparent at 0 and at 8), which is what the double position of the shorthand means.
+ */
+export function paintRepeatingGradient(
+  ctx: CanvasRenderingContext2D,
+  stops: readonly { at: number; color: string }[],
+  angle: number,
+  box: { x: number; y: number; w: number; h: number },
+) {
+  const period = stops[stops.length - 1]?.at ?? 0;
+  if (stops.length < 2 || !(period > 0)) return false;
+  const rad = (angle * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
+  const length = Math.abs(box.w * dx) + Math.abs(box.h * dy);
+  if (!(length > 0)) return false;
+  // The line runs one round past the box on each side, so every stop stands where it does in CSS and none is
+  // clipped to an end of the line.
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+  const reach = length + 2 * period;
+  const gradient = ctx.createLinearGradient(cx - (dx * reach) / 2, cy - (dy * reach) / 2, cx + (dx * reach) / 2, cy + (dy * reach) / 2);
+  const rounds: GradientStop[] = [];
+  for (let base = -period; base < length + period; base += period) {
+    for (const stop of stops) rounds.push({ at: (base + stop.at + period) / reach, color: stop.color });
+  }
+  for (const stop of premultipliedStops(rounds)) gradient.addColorStop(clamp01(stop.at), stop.color);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  return true;
+}
+
+/**
+ * Strokes an arc of `radius` about (`cx`, `cy`), from `fromDeg` round to `toDeg`, clockwise, with 0 at the top:
+ * the ring of a knob (.cz-knob__track, .cz-knob__arc: 7 wide, its ends round), the run of a gauge.
+ */
+export function paintArc(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, fromDeg: number, toDeg: number, width: number, color: string, cap: CanvasLineCap = "round") {
+  if (!(toDeg > fromDeg)) return false;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, ((fromDeg - 90) * Math.PI) / 180, ((toDeg - 90) * Math.PI) / 180, false);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  return true;
+}
+
+/** Strokes the line from one point to another: a tick of a dial (.cz-knob__tick: 2 wide, its ends round), a divider. */
+export function paintSegment(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number, color: string, cap: CanvasLineCap = "round") {
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+/** How a line is stroked: its ends and its corners round unless said otherwise, and solid unless dashed. */
+export type StrokeStyle = { cap?: CanvasLineCap; join?: CanvasLineJoin; dash?: readonly [length: number, gap: number] };
+
+/**
+ * Strokes a path through `points`: the line of a chart, the route on a map. A line of fewer than two points
+ * draws nothing.
+ */
+export function paintPolyline(ctx: CanvasRenderingContext2D, points: readonly { x: number; y: number }[], width: number, color: string, { cap = "round", join = "round", dash }: StrokeStyle = {}) {
+  if (points.length < 2) return false;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+  ctx.lineWidth = width;
+  ctx.lineCap = cap;
+  ctx.lineJoin = join;
+  ctx.strokeStyle = color;
+  ctx.setLineDash(dash ? [...dash] : []);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  return true;
 }
 
 /** Fills the current path with a --cz-shadow-* style gradient token. */
@@ -79,74 +158,35 @@ export function fillGradientToken(ctx: CanvasRenderingContext2D, token: string |
   return true;
 }
 
-export type InsetShadow = { x: number; y: number; blur: number; color: string; alpha: number };
+export { INSET_BLUR_START, GLASS_INSET, glassInset, parseInsetShadows, paintInsetShadows, plasticRecipe, premultipliedStops, type InsetShadow, type PlasticInset, type PlasticRecipe } from "./shadows";
 
-/** [r, g, b] of a hex or rgb() colour; black for anything else. */
-function rgbChannels(color: string): [number, number, number] {
-  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const raw = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
-    return [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16)) as [number, number, number];
-  }
-  const rgb = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-  return rgb?.length === 3 ? (rgb as [number, number, number]) : [0, 0, 0];
-}
+/** One inset box shadow of the kit, in design px: as CSS box-shadow writes it. */
+export type InsetFrame = { x: number; y: number; spread: number; color: string; alpha: number };
 
 /**
- * Reads the inset entries of a --cz-shadow-* token ("inset 0 2px 0 rgb(255 255 255 / 0.65), ..."). Entries
- * whose colour carries no alpha (color-mix, a custom property) are skipped; there is nothing to fade.
+ * An inset box shadow that has no blur, the way the browser draws it: everything of the face its own shape
+ * leaves when shrunk by `spread` and moved by the offset (x, y; y down, as in CSS). The kit's frames are of
+ * this kind: .cz-dialog and .cz-sheet carry `inset 0 0 0 4px var(--cz-outline-soft)` and a light and a shade
+ * band under their top and bottom edges. `box` and `radius` are canvas px; the shadow is design px at `scale`.
  */
-export function parseInsetShadows(token: string | null | undefined): InsetShadow[] {
-  const out: InsetShadow[] = [];
-  for (const part of splitTopLevel(token ?? "")) {
-    const m = part.match(/^inset\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(?:-?[\d.]+px\s+)?(rgba?\([^)]*\)|#[0-9a-f]{3,8})$/i);
-    if (!m) continue;
-    const alpha = m[4].match(/\/\s*([\d.]+)\s*\)|,\s*([\d.]+)\s*\)$/);
-    out.push({ x: Number(m[1]), y: Number(m[2]), blur: Number(m[3]), color: m[4], alpha: alpha ? Number(alpha[1] ?? alpha[2]) : 1 });
-  }
-  return out;
-}
-
-const splitTopLevel = (text: string) => {
-  const parts: string[] = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === "(") depth++;
-    else if (ch === ")") depth--;
-    else if (ch === "," && depth === 0) {
-      parts.push(text.slice(start, i));
-      start = i + 1;
-    }
-  }
-  parts.push(text.slice(start));
-  return parts.map((p) => p.trim()).filter(Boolean);
-};
-
-/**
- * Paints inset box shadows into the current clip the way they read in 2D: a light or shade along the top or
- * bottom edge. A shadow without blur is a solid band `offset` deep; with blur it fades out over offset + blur.
- */
-export function paintInsetShadows(
+export function paintInsetFrame(
   ctx: CanvasRenderingContext2D,
-  shadows: readonly InsetShadow[],
   box: { x: number; y: number; w: number; h: number },
+  radius: number,
+  shadow: InsetFrame,
   scale: number,
 ) {
-  for (const shadow of shadows) {
-    if (shadow.y === 0) continue;
-    const fromTop = shadow.y > 0;
-    const depth = (Math.abs(shadow.y) + (shadow.blur > 0 ? shadow.blur / 2 : 0)) * scale;
-    const edge = fromTop ? box.y : box.y + box.h;
-    const far = fromTop ? edge + depth : edge - depth;
-    const gradient = ctx.createLinearGradient(0, edge, 0, far);
-    const rgb = rgbChannels(shadow.color).join(", ");
-    gradient.addColorStop(0, `rgba(${rgb}, ${shadow.alpha})`);
-    gradient.addColorStop(1, shadow.blur > 0 ? `rgba(${rgb}, 0)` : `rgba(${rgb}, ${shadow.alpha})`);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(box.x, Math.min(edge, far), box.w, Math.abs(far - edge));
-  }
+  const { x, y, w, h } = box;
+  const inset = shadow.spread * scale;
+  ctx.save();
+  traceRoundedRect(ctx, x, y, w, h, radius);
+  ctx.clip();
+  traceRoundedRect(ctx, x, y, w, h, radius);
+  // The hole: the same shape shrunk and moved. Its corners are rounder by what was taken off each side.
+  pathRoundedRect(ctx, x + inset + shadow.x * scale, y + inset + shadow.y * scale, w - 2 * inset, h - 2 * inset, Math.max(0, radius - inset));
+  ctx.fillStyle = colorWithAlpha(shadow.color, shadow.alpha);
+  ctx.fill("evenodd");
+  ctx.restore();
 }
 
 /* ------------------------------------------------------------------ text */
@@ -194,52 +234,6 @@ export function paintLamp(
   ctx.stroke();
 }
 
-/* ------------------------------------------------------------------ spinners */
-
-/**
- * The kit's pending ring (.cz-spinner) as a texture: `arc` radians of a circle `diameter` design px across
- * the outside of the line, drawn `border` design px wide in `colour`, for a theme at `scale`. The head of the
- * arc is round and solid; from there the line runs out evenly towards its tail, so the eye is carried round
- * the turn. Where a canvas has no conic gradient the arc is simply solid.
- */
-export function makeSpinnerTexture(diameter: number, border: number, arc: number, colour: string, scale = 1): THREE.Texture | null {
-  // An empty design px all round, so the round ends and the anti-aliasing are not clipped.
-  const margin = 1;
-  const k = SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale;
-  const side = (diameter + 2 * margin) * k;
-  const made = createCanvas(side, side);
-  if (!made) return null;
-  const { ctx } = made;
-  const c = made.canvas.width / 2;
-  const r = ((diameter - border) / 2) * k;
-  const start = -Math.PI / 2;
-
-  ctx.lineCap = "round";
-  ctx.lineWidth = border * k;
-  ctx.strokeStyle = colour;
-  ctx.beginPath();
-  ctx.arc(c, c, r, start, start + arc);
-  ctx.stroke();
-
-  // Keep the head, lose the tail: the mask is clear where the arc begins and opaque where it ends. The conic
-  // gradient turns the way the arc is drawn, from the same angle.
-  if (typeof ctx.createConicGradient === "function") {
-    const turn = Math.PI * 2;
-    const head = arc / turn;
-    // The round head reaches this far past the end of the arc.
-    const cap = ((border * k) / 2 / r) / turn;
-    const mask = ctx.createConicGradient(start, c, c);
-    mask.addColorStop(0, "rgba(0, 0, 0, 0)");
-    mask.addColorStop(head, "rgba(0, 0, 0, 1)");
-    mask.addColorStop(Math.min(1, head + cap), "rgba(0, 0, 0, 1)");
-    mask.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.fillStyle = mask;
-    ctx.fillRect(0, 0, made.canvas.width, made.canvas.height);
-  }
-  return makeCanvasTexture(made.canvas);
-}
-
 /* ------------------------------------------------------------------ round pieces and shades */
 
 /**
@@ -260,7 +254,7 @@ export function paintJewel(
   const cy = y + (jewel.at.y - 0.5) * 2 * radius;
   const reach = Math.max(...[x - radius, x + radius].flatMap((cornerX) => [y - radius, y + radius].map((cornerY) => Math.hypot(cornerX - cx, cornerY - cy))));
   const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
-  for (const stop of jewel.stops) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));
+  for (const stop of premultipliedStops(jewel.stops)) gradient.addColorStop(clamp01(stop.at), adjust(stop.color));
   ctx.fillStyle = gradient;
   traceDisc(ctx, x, y, radius);
   ctx.fill();
@@ -274,11 +268,27 @@ export function paintShade(ctx: CanvasRenderingContext2D, shade: { stops: readon
   ctx.fillRect(box.x, box.y, box.w, box.h);
 }
 
+/** glass.css, .cz-slider__range and .cz-progress__fill: an inner light 1px down from the top edge of a filled run, 60% white. */
+export const GLASS_RUN_LIGHT = "inset 0 1px 0 rgb(255 255 255 / 0.6)";
+
+/**
+ * An inset box shadow of a rule, painted inside a piece `box` canvas px whose corners are `radius` round, as a
+ * 2D inset shadow is clipped to the piece (GLASS_RUN_LIGHT: the light along the top of a filled run under glass).
+ */
+export function paintInsetLight(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, shadow: string) {
+  ctx.save();
+  traceRoundedRect(ctx, box.x, box.y, box.w, box.h, radius);
+  ctx.clip();
+  paintInsetShadows(ctx, parseInsetShadows(shadow), box, 1, radius);
+  ctx.restore();
+}
+
 /**
  * .cz-slider__range: the filled run of a slider track, from the track's left inner edge as far as the thumb.
  * The track clips what it holds inside its border (overflow: hidden), so the run is painted last, over the well
  * and inside the outline: `box` is the whole track face in canvas px, `inset` its border, `radius` its corner,
- * `width` the run, `colour` --cz-reward (or --cz-danger on its own when the slider is invalid).
+ * `width` the run, `colour` --cz-reward (or --cz-danger on its own when the slider is invalid). `light` is the
+ * inner light glass.css gives the run (GLASS_RUN_LIGHT), and nothing in plastic.
  */
 export function paintSliderRange(
   ctx: CanvasRenderingContext2D,
@@ -288,6 +298,7 @@ export function paintSliderRange(
   width: number,
   colour: string,
   shade: { stops: readonly { at: number; color: string }[]; angle: number } | null,
+  light?: string | null,
 ) {
   if (!(width > 0) || !(box.w > 2 * inset) || !(box.h > 2 * inset)) return;
   ctx.save();
@@ -300,76 +311,158 @@ export function paintSliderRange(
   ctx.fillRect(box.x, box.y, box.w, box.h);
   if (shade) paintShade(ctx, shade, box);
   ctx.restore();
+  if (light) paintInsetLight(ctx, { x: box.x + inset, y: box.y + inset, w: width, h: box.h - 2 * inset }, Math.max(0, radius - inset), light);
+}
+
+/**
+ * One tile of the stripes of .cz-progress__fill (repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255
+ * / 0.18) 8px 16px)), 22.63px square in design px at `k` canvas px to a design px: what a SpatialFlow tiles over the
+ * fill and slides (cz-stripes). Clear where the stripe is clear, so the fill's colour and its gloss show through.
+ */
+export function paintProgressStripes(ctx: CanvasRenderingContext2D, k: number) {
+  const { clear, band, alpha, angle, tile } = PROGRESS.stripe;
+  const side = tile * k;
+  const none = colorWithAlpha("#ffffff", 0);
+  const white = colorWithAlpha("#ffffff", alpha);
+  paintRepeatingGradient(ctx, [{ at: 0, color: none }, { at: clear * k, color: none }, { at: clear * k, color: white }, { at: (clear + band) * k, color: white }], angle, { x: 0, y: 0, w: side, h: side });
+}
+
+/**
+ * What shows of the box-shadow a pill throws straight to its right (.cz-progress__fill: box-shadow: 2px 0 0
+ * var(--cz-outline), read by cssOuterShadows): the pill moved by the shadow's offset, less the pill itself, which
+ * is the band as deep as the offset along its straight part and the crescent its rounded right end uncovers.
+ * `box` is the canvas, whose right edge is the offset past the pill's and whose left edge is `radius` (the
+ * pill's own, the half of its height) back from the pill's right edge. A shadow that is blurred, or thrown any
+ * other way than straight to the right, is not drawn.
+ */
+export function paintProgressEdge(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, shadow: BoxShadow) {
+  const edge = shadow.x;
+  if (!(radius > 0) || !(edge > 0) || !(box.h > 0) || shadow.y !== 0 || shadow.blur !== 0 || shadow.spread !== 0) return;
+  const across = box.y + box.h / 2;
+  const cap = box.x + box.w - radius;
+  // The moved pill: its straight part, and the half of its right end that lies past the centre of it.
+  ctx.fillStyle = shadow.color;
+  ctx.beginPath();
+  ctx.rect(cap - edge, across - radius, edge, 2 * radius);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cap, across, radius, -Math.PI / 2, Math.PI / 2);
+  ctx.closePath();
+  ctx.fill();
+  // Less the pill itself, standing where it does: what is left is its edge alone.
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(cap - edge, across, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
 }
 
 /* ------------------------------------------------------------------ glyphs */
 
-/** The kit's glyphs (components/ui/glyphs.tsx): a 24-unit box and a 3.2 wide round stroke, no fill. */
+/** The kit's glyphs (components/ui/glyphs.tsx): a 24-unit box and a round stroke, no fill. */
 export const GLYPH = { box: 24, stroke: 3.2 } as const;
 
-/** The glyph paths, each a list of strokes, in the kit's 24-unit box. */
-export const GLYPH_PATHS = {
-  /** CheckGlyph */
-  check: [[[5, 12.6], [10, 17.2], [19.2, 7]]],
-  /** ChevronGlyph, pointing right */
-  chevron: [[[9, 5.5], [15.5, 12], [9, 18.5]]],
+/** One shape of a glyph, as the 2D <svg> holds it: a path in its own `d`, a circle, or a rectangle with round corners. */
+export type GlyphShape = { path: string; width?: number } | { circle: readonly [number, number, number]; width?: number } | { rect: readonly [number, number, number, number]; radius?: number; width?: number };
+
+export type Glyph = {
+  /** The stroke's width in the 24-unit box: the <svg>'s own, where it says another than the kit's 3.2. */
+  width: number;
+  /** Its shapes in the order the 2D <svg> draws them; one that carries a `width` of its own is stroked that wide. */
+  shapes: readonly GlyphShape[];
+};
+
+/**
+ * Every glyph of the kit, in the order components/ui/glyphs.tsx defines them, each as that <svg> draws it: its
+ * `d` strings exactly as written (the canvas reads them itself, through Path2D), its circles and its rounded
+ * rectangles. tests/spatial-glyph.test.mjs holds them against that file.
+ */
+const GLYPH_TABLE = {
   /** CloseGlyph */
-  close: [
-    [
-      [6.5, 6.8],
-      [17.3, 17.4],
-    ],
-    [
-      [17.4, 6.6],
-      [6.6, 17.2],
-    ],
-  ],
+  close: { width: 3.2, shapes: [{ path: "M6.5 6.8 17.3 17.4M17.4 6.6 6.6 17.2" }] },
+  /** CheckGlyph */
+  check: { width: 3.2, shapes: [{ path: "M5 12.6 10 17.2 19.2 7" }] },
   /** PlusGlyph */
-  plus: [
-    [
-      [12, 5.5],
-      [12, 18.5],
+  plus: { width: 3.2, shapes: [{ path: "M12 5.5v13M5.5 12h13" }] },
+  /** ChevronGlyph, pointing right */
+  chevron: { width: 3.2, shapes: [{ path: "M9 5.5 15.5 12 9 18.5" }] },
+  /** SearchGlyph */
+  search: { width: 3.2, shapes: [{ circle: [10.5, 10.5, 5.5] }, { path: "m15 15 4.5 4.5" }] },
+  /** RainGlyph: the kit's warning (cloud with rain) */
+  rain: {
+    width: 2.6,
+    shapes: [
+      { path: "M7 14.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A2.9 2.9 0 0 0 7 14.5Z" },
+      { path: "M9 18v1.5M13 18v1.5M17 18v1.5" },
     ],
-    [
-      [5.5, 12],
-      [18.5, 12],
+  },
+  /** RiceGlyph: a ripe rice ear, success and rewards */
+  rice: {
+    width: 2.4,
+    shapes: [
+      { path: "M6 20c3-3 4.5-7 4.5-12" },
+      { path: "M10.5 8c1.8-.3 3-1.6 3.2-3.5-1.8.2-3 1.4-3.2 3.5ZM10 11.5c1.9 0 3.4-1 4-2.8-1.9 0-3.4 1-4 2.8ZM9 15c1.9.2 3.5-.6 4.3-2.3-1.9-.2-3.5.6-4.3 2.3Z" },
     ],
-  ],
+  },
+  /** InfoGlyph */
+  info: { width: 3.2, shapes: [{ circle: [12, 12, 8.5], width: 2.6 }, { path: "M12 11v5.5M12 7.6v.1" }] },
+  /** SpinnerGlyph: three quarters of a ring, turned by cz-spin */
+  spinner: { width: 3.2, shapes: [{ path: "M12 4a8 8 0 1 1-8 8" }] },
+  /** ArrowUpGlyph */
+  "arrow-up": { width: 3.2, shapes: [{ path: "M12 19V5.5M6 11l6-6 6 6" }] },
+  /** DotsGlyph */
+  dots: { width: 4, shapes: [{ path: "M6 12h.01M12 12h.01M18 12h.01" }] },
+  /** OpenGlyph: an arrow up-right */
+  open: { width: 3.2, shapes: [{ path: "M8 16 16.5 7.5M9.5 7h7.5v7.5" }] },
+  /** RefreshGlyph */
+  refresh: { width: 2.8, shapes: [{ path: "M19 12a7 7 0 1 1-2.1-5M19 4.5V9h-4.5" }] },
+  /** ChevronsGlyph: two to the right */
+  chevrons: { width: 3.2, shapes: [{ path: "M6.5 6 12.5 12l-6 6M12.5 6l6 6-6 6" }] },
+  /** FilterGlyph */
+  filter: { width: 2.6, shapes: [{ path: "M4.5 5.5h15l-5.8 7v5.3l-3.4 1.7v-7z" }] },
+  /** ColumnsGlyph */
+  columns: { width: 2.6, shapes: [{ rect: [4, 5, 16, 14], radius: 2.5 }, { path: "M9.5 5v14M14.5 5v14" }] },
+  /** DropGlyph */
+  drop: { width: 2.6, shapes: [{ path: "M12 4.5c3.2 4 5 6.8 5 9.2a5 5 0 0 1-10 0c0-2.4 1.8-5.2 5-9.2Z" }] },
+  /** TrashGlyph */
+  trash: { width: 2.6, shapes: [{ path: "M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" }] },
 } as const;
 
-export type SpatialGlyphName = keyof typeof GLYPH_PATHS;
+/** Every glyph of the kit, by the name its component wears less "Glyph" (CloseGlyph is "close", ArrowUpGlyph is "arrow-up"). */
+export const GLYPHS: { readonly [Name in keyof typeof GLYPH_TABLE]: Glyph } = GLYPH_TABLE;
+
+export type SpatialGlyphName = keyof typeof GLYPHS;
 
 /**
  * Draws a kit glyph: a box `size` design px across centred on (x, y) design px, the glyph's 24 units in it, as
- * the 2D components place their <svg>. A stroke `stroke` design px wide in `colour`, round caps and joins, turned
- * by `rotation` degrees about its centre (the chevron of a select). `k` is canvas px per design px.
+ * the 2D components place their <svg>, its stroke as wide as that <svg> makes it, round caps and joins, no fill,
+ * turned by `rotation` degrees about its centre (the chevron of a select). `k` is canvas px per design px.
  */
-export function paintGlyph(
-  ctx: CanvasRenderingContext2D,
-  k: number,
-  glyph: SpatialGlyphName,
-  x: number,
-  y: number,
-  size: number,
-  stroke: number,
-  colour: string,
-  rotation = 0,
-) {
+export function paintGlyph(ctx: CanvasRenderingContext2D, k: number, glyph: SpatialGlyphName, x: number, y: number, size: number, colour: string, rotation = 0) {
+  const { width, shapes } = GLYPHS[glyph];
+  // Drawn in the glyph's own units from here on: one of the 24 units is `size / 24` design px.
   const unit = (size / GLYPH.box) * k;
   ctx.save();
   ctx.translate(x * k, y * k);
   if (rotation) ctx.rotate((rotation * Math.PI) / 180);
+  ctx.scale(unit, unit);
+  ctx.translate(-GLYPH.box / 2, -GLYPH.box / 2);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.lineWidth = stroke * k;
   ctx.strokeStyle = colour;
-  for (const line of GLYPH_PATHS[glyph]) {
-    ctx.beginPath();
-    line.forEach(([px, py], i) => {
-      if (i === 0) ctx.moveTo((px - GLYPH.box / 2) * unit, (py - GLYPH.box / 2) * unit);
-      else ctx.lineTo((px - GLYPH.box / 2) * unit, (py - GLYPH.box / 2) * unit);
-    });
-    ctx.stroke();
+  for (const shape of shapes) {
+    // A stroke as wide as the <svg> makes it, in its units.
+    ctx.lineWidth = shape.width ?? width;
+    if ("path" in shape) ctx.stroke(new Path2D(shape.path));
+    else if ("circle" in shape) {
+      traceDisc(ctx, shape.circle[0], shape.circle[1], shape.circle[2]);
+      ctx.stroke();
+    } else {
+      // pathRoundedRect adds to the path being built: one is begun for the rectangle alone.
+      ctx.beginPath();
+      pathRoundedRect(ctx, shape.rect[0], shape.rect[1], shape.rect[2], shape.rect[3], shape.radius ?? 0);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -409,7 +502,50 @@ export function measureTextBlock(text: string, style: SpatialTextStyle, family: 
   return { lines, width, height: lineHeightPx(style) * lines.length };
 }
 
-/** Draws a measured block, its first line box starting at (x, y) canvas px. `scale` is canvas px per design px. */
+/** What a rule draws round and under its letters: the stroke of a -webkit-text-stroke, and the shadows of a text-shadow. */
+export type TextDecor = { stroke?: { width: number; color: string } | null; shadows?: readonly BoxShadow[] | null };
+
+/** How far in design px what is drawn round and under the letters reaches past their line boxes: half a stroke, and each shadow where it is thrown and how far it blurs. */
+export function textDecorReach(decor: TextDecor): number {
+  const stroke = (decor.stroke?.width ?? 0) / 2;
+  const shadows = (decor.shadows ?? []).map((shadow) => Math.hypot(shadow.x, shadow.y) + shadow.blur);
+  return Math.max(stroke, ...shadows);
+}
+
+/**
+ * Casts the shadows of a block on a canvas of their own: a canvas takes one shadow at a time and draws what
+ * casts it too, so the lines are filled under each shadow, and then wiped off (destination-out), which leaves
+ * the shadows alone, whole under letters of any translucency, as CSS lays a text-shadow under its text.
+ */
+export function castTextShadows(ctx: CanvasRenderingContext2D, block: TextBlock, style: SpatialTextStyle, family: string, color: string, box: { x: number; y: number }, align: "left" | "center" | "right", scale: number, shadows: readonly BoxShadow[]) {
+  ctx.font = fontShorthand({ ...style, size: style.size * scale }, family);
+  ctx.textBaseline = "middle";
+  ctx.textAlign = align;
+  const anchor = align === "center" ? box.x + (block.width * scale) / 2 : align === "right" ? box.x + block.width * scale : box.x;
+  const line = lineHeightPx(style) * scale;
+  const fill = () => block.lines.forEach((text, i) => ctx.fillText(text, anchor, box.y + line * (i + 0.5)));
+  for (const shadow of shadows) {
+    ctx.save();
+    ctx.shadowColor = colorWithAlpha(shadow.color, shadow.alpha);
+    ctx.shadowOffsetX = shadow.x * scale;
+    ctx.shadowOffsetY = shadow.y * scale;
+    // A blur of the canvas and a blur of CSS are the same Gaussian: half the radius for its standard deviation.
+    ctx.shadowBlur = shadow.blur * scale;
+    ctx.fillStyle = color;
+    fill();
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = "destination-out";
+  fill();
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/**
+ * Draws a measured block, its first line box starting at (x, y) canvas px. `scale` is canvas px per design px.
+ * Where `decor` has a stroke, each line is stroked first and filled over it, as paint-order: stroke fill draws
+ * it: what shows of the stroke is its outer half. Where it has shadows, they are cast apart (castTextShadows)
+ * and laid under the letters before the letters are filled.
+ */
 export function paintTextBlock(
   ctx: CanvasRenderingContext2D,
   block: TextBlock,
@@ -419,52 +555,33 @@ export function paintTextBlock(
   box: { x: number; y: number },
   align: "left" | "center" | "right",
   scale: number,
+  decor: TextDecor = {},
 ) {
   if (scale <= 0) return;
   ctx.font = fontShorthand({ ...style, size: style.size * scale }, family);
-  ctx.fillStyle = color;
   ctx.textBaseline = "middle";
   ctx.textAlign = align;
   const line = lineHeightPx(style) * scale;
   const anchor = align === "center" ? box.x + (block.width * scale) / 2 : align === "right" ? box.x + block.width * scale : box.x;
+  const stroke = decor.stroke ?? null;
+  const shadows = decor.shadows ?? [];
+  if (stroke && stroke.width > 0) {
+    ctx.save();
+    // Round joins: a mitered stroke would spike past the points of a letter.
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = stroke.width * scale;
+    block.lines.forEach((text, i) => ctx.strokeText(text, anchor, box.y + line * (i + 0.5)));
+    ctx.restore();
+  }
+  if (shadows.length > 0) {
+    const cast = createCanvas(ctx.canvas.width, ctx.canvas.height);
+    if (cast) {
+      castTextShadows(cast.ctx, block, style, family, color, box, align, scale, shadows);
+      ctx.drawImage(cast.canvas, 0, 0);
+    }
+  }
+  ctx.fillStyle = color;
   block.lines.forEach((text, i) => ctx.fillText(text, anchor, box.y + line * (i + 0.5)));
 }
 
-/* ------------------------------------------------------------------ web fonts */
-
-let fontsReady = false;
-const fontWaiters = new Set<() => void>();
-let fontsRequested = false;
-
-/**
- * Text on a canvas needs its web font loaded before the first paint, and a font only loads once something
- * asks for it. Asks for the kit family on first use and tells every waiting face when it has arrived, so text
- * painted before that moment is painted again.
- */
-function requestFonts(family: string, weights: readonly number[]) {
-  if (typeof document === "undefined") return;
-  if (!document.fonts) {
-    fontsReady = true;
-    return;
-  }
-  if (fontsRequested) return;
-  fontsRequested = true;
-  const faces = weights.map((weight) => document.fonts.load(`${weight} 16px ${family}`).catch(() => undefined));
-  Promise.all(faces).then(() => {
-    fontsReady = true;
-    for (const waiter of fontWaiters) waiter();
-  });
-}
-
-/** True once the family is loaded in `weights` and canvas text can be painted with it. */
-export function useSpatialFontsReady(family: string, weights: readonly number[]): boolean {
-  return React.useSyncExternalStore(
-    (listener) => {
-      requestFonts(family, weights);
-      fontWaiters.add(listener);
-      return () => fontWaiters.delete(listener);
-    },
-    () => fontsReady,
-    () => false,
-  );
-}

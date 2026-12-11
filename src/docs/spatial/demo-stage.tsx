@@ -12,6 +12,7 @@ import {
   SpatialArPlacementRig,
   SpatialOrbitControls,
   SpatialProvider,
+  SpatialSessionContext,
   useCozySpatialColors,
   useCozyXR,
   useSpatialContext,
@@ -239,12 +240,15 @@ export function SpatialDemoCanvas({ camera, target, orbit, onXrApi, children }: 
     <Canvas shadows dpr={[2, 3]} camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 40 }}>
       <StageLens fov={camera.fov} />
       <XR store={store}>
-        <SpatialArPlacementRig>
+        {/* In a real session a floating board is put down in the world when it opens; on a screen it follows the camera. */}
+        <SpatialSessionContext.Provider value={xrState.sessionMode !== "none"}>
+          <SpatialArPlacementRig>
           <group ref={cluster} scale={table ? AR_SCALE : 1} position={[0, table ? foot : 0, 0]}>
             {children}
           </group>
-          <VrRayHint target={aim} inSession={xrState.sessionMode !== "none"} />
-        </SpatialArPlacementRig>
+            <VrRayHint target={aim} inSession={xrState.sessionMode !== "none"} />
+          </SpatialArPlacementRig>
+        </SpatialSessionContext.Provider>
         <SpatialOrbitControls target={table ? look : target} cameraPosition={table ? tabletop : camera.position} minDistance={orbit?.minDistance} maxDistance={maxDistance} />
       </XR>
     </Canvas>

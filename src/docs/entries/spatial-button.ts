@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-button",
   title: "Spatial Button",
   file: "spatial-button",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Components",
+  order: 10,
+  short: "3D Cozy plastic button mesh with dedicated hit area, local-axis press travel, pending spinner, focus rim and CozySound feedback.",
+  card: {
+    what: "3D Cozy plastic button mesh + dedicated hit area that depresses physically along its local -Z axis on press, with hover/focus rim, pending 3D spinner, disabled state and optional CozySound click.",
+    props: "label, variant, position, rotation, travel, pending, disabled, onPress",
+  },
   dependencies: ["three", "@react-three/fiber", "@react-three/xr"],
   description:
     "3D Cozy plastic button mesh mounted directly inside React Three Fiber and WebXR scenes. Depresses physically along its local -Z axis on press, with a generous invisible hit box, hover/focus collar, 3D pending spinner, disabled state, procedural CozySound click and keyboard/screen-reader DOM mirror.",

@@ -16,6 +16,19 @@ const { render, pages, SITE, COMPONENT_SECTIONS, GAME_SECTIONS, GAME_COMPONENTS,
 const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
 // The AI agent install prompt: one source, shared with the docs pages and the READMEs.
 const agentPrompt = readFileSync(join(root, "src/docs/agent-prompt.md"), "utf8").trim();
+// The READMEs' count of components is written by scripts/spatial-collect.mjs: what the docs list is what it must say.
+for (const file of ["README.md", "packages/cozy-ui/README.md"]) {
+  const counted = readFileSync(join(root, file), "utf8").match(/<!-- spatial:count:start -->(\d+)<!-- spatial:count:end -->/);
+  if (Number(counted?.[1]) !== components.length) throw new Error(`${file} counts ${counted?.[1]} components, the docs have ${components.length}. Run: pnpm spatial:collect`);
+}
+// A Spatial page offers the foundation of its Manual tab, and that is exactly what the registry's spatial-core installs.
+const coreFiles = JSON.parse(readFileSync(join(root, "registry.json"), "utf8")).items.find((item) => item.name === "spatial-core").files.map((file) => file.target).sort();
+for (const doc of components.filter((candidate) => candidate.slug.startsWith("spatial-"))) {
+  const listed = [...(doc.extraFiles ?? [])].sort();
+  if (listed.join() !== coreFiles.join() || listed.length === 0) {
+    throw new Error(`${doc.slug}: its Manual tab lists ${listed.length} foundation files (${listed.slice(0, 3).join(", ")}…), the registry's spatial-core has ${coreFiles.length}. Run: pnpm spatial:collect`);
+  }
+}
 
 // ---- performance: inline the (single, global) stylesheet so the first paint needs no extra request,
 //      and preload the body font. Pages are ~20 KB gzip heavier, but nothing blocks rendering.

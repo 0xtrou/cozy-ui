@@ -13,10 +13,11 @@ import {
   resolveSpatialThumbFeedback,
   scaledSpatialFeedback,
   spatialPoseAt,
-  spatialPulseScale,
   SPATIAL_FALLBACK_COLORS,
   SPATIAL_REST,
 } from "../src/spatial/material.ts";
+import { kitAnimation } from "../src/spatial/kit-keyframes.ts";
+import { SPATIAL_EASINGS } from "../src/spatial/motion.ts";
 import { SPATIAL_TOKEN_DEFAULTS as t } from "../src/spatial/tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -95,13 +96,21 @@ test("a slider thumb scales when hovered and squashes when dragged, and never li
   assert.deepEqual([press.scaleX, press.scaleY, press.lift, press.brightness], [0.9, 0.9, null, 1], "a checkbox pressed only scales");
 });
 
-test("cz-pulse-soft breathes 1 to 0.92 and back every 1.1s", () => {
-  near(spatialPulseScale(0), 1, "at rest");
-  near(spatialPulseScale(550), 0.92, "half way");
-  near(spatialPulseScale(1100), 1, "one loop");
-  near(spatialPulseScale(275), 0.96, "a quarter way, easing in and out");
-  near(spatialPulseScale(-550), 0.92, "a clock that starts late still breathes");
-  for (let ms = 0; ms <= 1100; ms += 25) assert.ok(spatialPulseScale(ms) >= 0.92 - 1e-9 && spatialPulseScale(ms) <= 1 + 1e-9);
+test("cz-pulse-soft breathes 1 to 0.92 and back every 1.1s, on the keyword ease-in-out", () => {
+  // .cz-switch[data-pending="true"] .cz-switch__thumb, read from the rule and the keyframes of components.css.
+  const pulse = kitAnimation("cz-pulse-soft 1.1s ease-in-out infinite");
+  assert.deepEqual([pulse.durationMs, pulse.ease, pulse.unsupported], [1100, SPATIAL_EASINGS["ease-in-out"], undefined]);
+  near(spatialPoseAt(pulse, 0).scaleX, 1, "at rest");
+  near(spatialPoseAt(pulse, 550).scaleX, 0.92, "half way");
+  near(spatialPoseAt(pulse, 0).scaleY, 1, "both axes alike");
+  near(spatialPoseAt(pulse, 550).scaleY, 0.92, "both axes alike");
+  near(spatialPoseAt(pulse, 275).scaleX, 0.96, "a quarter way: ease-in-out is half way at half a step");
+  for (let ms = 0; ms <= 1100; ms += 25) {
+    const scale = spatialPoseAt(pulse, ms).scaleX;
+    assert.ok(scale >= 0.92 - 1e-9 && scale <= 1 + 1e-9, `${ms}ms: ${scale}`);
+  }
+  // The keyword's curve, not a wave: a tenth into the first step it has covered less than a cosine would (0.0955).
+  assert.ok(spatialPoseAt(pulse, 55).scaleX > 1 - 0.08 * 0.0955, "ease-in-out at a tenth of a step: " + spatialPoseAt(pulse, 55).scaleX);
 });
 
 /* ------------------------------------------------------------------ one-shot animations */
@@ -111,7 +120,7 @@ test("each one-shot animation takes the duration and the easing its 2D rule give
   assert.deepEqual([jelly.durationMs, jelly.ease, jelly.keys.map((key) => key.at)], [t.motion.slow, t.motion.easeOut, [0, 0.3, 0.5, 0.7, 1]]);
   assert.deepEqual(jelly.keys.map((key) => [key.scaleX, key.scaleY]), [[1, 1], [1.18, 0.86], [0.9, 1.1], [1.05, 0.96], [1, 1]]);
   const squish = resolveSpatialKeyframes("squish", t);
-  assert.deepEqual([squish.durationMs, squish.ease, squish.keys], [t.motion.base, t.motion.easeOut, [{ scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0, at: 0 }, { at: 0.4, scaleX: 1.35, scaleY: 0.8 }, { scaleX: 1, scaleY: 1, x: 0, y: 0, opacity: 1, turn: 0, at: 1 }]]);
+  assert.deepEqual([squish.durationMs, squish.ease, squish.keys], [t.motion.base, t.motion.easeOut, [{ ...SPATIAL_REST, at: 0 }, { at: 0.4, scaleX: 1.35, scaleY: 0.8 }, { ...SPATIAL_REST, at: 1 }]]);
   const stamp = resolveSpatialKeyframes("stamp", t);
   assert.deepEqual([stamp.durationMs, stamp.ease], [t.motion.base, t.motion.easeBounce]);
   const shake = resolveSpatialKeyframes("shake", t);

@@ -21,7 +21,9 @@ export type SpatialTextVariant =
   /** size-sm, weight-strong: the label of a status pill (.cz-status__label, whose 600 the kit has no token for). */
   | "status"
   /** size-xs, weight-strong: the smallest permitted text (.cz-gauge__tick-text). */
-  | "caption";
+  | "caption"
+  /** size-sm on a line 1.4 times its size, as .cz-tooltip writes it (the kit has no token for 1.4): the tag of a tooltip. */
+  | "tooltip";
 
 export type SpatialTextStyle = {
   /** Font size in design px. */
@@ -49,6 +51,8 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "status":
       return { size: f.sizeSm, weight: f.weightStrong, lineHeight: f.lineHeightTight };
+    case "tooltip":
+      return { size: f.sizeSm, weight: f.weightRegular, lineHeight: 1.4 };
     default:
       return { size: f.sizeXs, weight: f.weightStrong, lineHeight: f.lineHeight };
   }

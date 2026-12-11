@@ -1,64 +1,19 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { components, SPATIAL_SECTIONS } from "../content";
 import { CodeBlock } from "../site/CodeBlock";
 import { Link } from "../site/router";
 
-const SPATIAL_COMPONENTS = [
-  {
-    slug: "spatial-button",
-    name: "SpatialButton",
-    what: "3D Cozy plastic button mesh + dedicated hit area that depresses physically along its local -Z axis on press, with hover/focus rim, pending 3D spinner, disabled state and optional CozySound click.",
-    props: "label, variant, position, rotation, travel, pending, disabled, onPress",
-  },
-  {
-    slug: "spatial-label",
-    name: "SpatialLabel",
-    what: "High-DPI 3D anchor pill that either faces the camera (billboard) or keeps a fixed angle, with occlusion rules (depth, hide or fade) when scene geometry blocks the view.",
-    props: "text, subtitle, position, facing, occlusion, selected, tone",
-  },
-  {
-    slug: "spatial-panel",
-    name: "SpatialPanel",
-    what: "Sculpted 3D Cozy board with title, metrics, embedded SpatialButton CTAs and close button — mounted flush on a machine or floating beside the selected object, with real depth occlusion.",
-    props: "title, subtitle, metrics, size, anchor, facing, open, onClose",
-  },
-  {
-    slug: "spatial-gauge",
-    name: "SpatialGauge",
-    what: "3D beveled circular dial with high-contrast scale ticks, threshold colour zones, oblique-readable numeric readout and a spring-driven 3D needle.",
-    props: "label, value, min, max, unit, zones, position, radius",
-  },
-  {
-    slug: "spatial-checkbox",
-    name: "SpatialCheckbox",
-    what: "The kit's checkbox with real depth: a well that turns into a raised success block carrying the check mark, with the kit's jelly and stamp animations.",
-    props: "label, checked, defaultChecked, onCheckedChange, disabled, size",
-  },
-  {
-    slug: "spatial-switch",
-    name: "SpatialSwitch",
-    what: "The kit's switch with real depth: a jewel thumb sliding across its well, with pending, error and disabled states.",
-    props: "label, checked, onCheckedChange, pending, error, disabled, size",
-  },
-  {
-    slug: "spatial-radio-group",
-    name: "SpatialRadioGroup",
-    what: "Round wells in a row or a column, the chosen one holding the success jewel. One keyboard tab stop with arrow keys.",
-    props: "label, value, onValueChange, orientation, gap, disabled",
-  },
-  {
-    slug: "spatial-toggle-group",
-    name: "SpatialToggleGroup",
-    what: "A sunken tray of keys that stay pressed in while chosen: one choice or several, laid out from their labels.",
-    props: "label, type, value, onValueChange, gap, disabled",
-  },
-  {
-    slug: "spatial-slider",
-    name: "SpatialSlider",
-    what: "A sunken track with a reward-coloured run and a jewel thumb to drag, click or step with the keyboard.",
-    props: "label, value, min, max, step, onValueChange, pending, error, disabled, width",
-  },
-];
+// One card per component page, grouped like the sidebar. The words come from the page's entry file (`card`), so
+// a new component is on this page from the moment its entry exists.
+const SECTIONS = SPATIAL_SECTIONS.map(([title, slugs]) => ({
+  title,
+  items: slugs.map((slug) => {
+    const doc = components.find((candidate) => candidate.slug === slug);
+    if (!doc?.card) throw new Error(`${slug}: its entry has no card { what, props } for the Spatial overview page`);
+    return { slug, name: doc.title.replace(/\s+/g, ""), ...doc.card };
+  }),
+}));
 
 export function Spatial() {
   return (
@@ -92,28 +47,33 @@ export function Spatial() {
         </Button>
       </div>
 
-      <h2 className="doc-h2" id="components">Spatial controls</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {SPATIAL_COMPONENTS.map((item) => (
-          <Link
-            key={item.name}
-            to={`/docs/components/${item.slug}`}
-            className="cz-card cz-card--interactive"
-            style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)", textDecoration: "none" }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-[var(--cz-text)]">{item.name}</strong>
-              <Badge variant="outline">3D / XR</Badge>
-            </div>
-            <p className="m-0 text-xs leading-relaxed text-[var(--cz-text-muted)]">{item.what}</p>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {item.props.split(", ").map((p) => (
-                <code key={p} className="doc-inline text-[11px]">{p}</code>
-              ))}
-            </div>
-          </Link>
-        ))}
-      </div>
+      <h2 className="doc-h2" id="components">Spatial components</h2>
+      {SECTIONS.map(({ title, items }) => (
+        <section key={title} className="mb-6">
+          <h3 className="doc-h3 mb-3">{title}</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {items.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/docs/components/${item.slug}`}
+                className="cz-card cz-card--interactive"
+                style={{ gap: "var(--cz-space-2)", padding: "var(--cz-space-4)", textDecoration: "none" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[var(--cz-text)]">{item.name}</strong>
+                  <Badge variant="outline">3D / XR</Badge>
+                </div>
+                <p className="m-0 text-xs leading-relaxed text-[var(--cz-text-muted)]">{item.what}</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {item.props.split(", ").map((p) => (
+                    <code key={p} className="doc-inline text-[11px]">{p}</code>
+                  ))}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <h2 className="doc-h2" id="modes">Three modes, one callback</h2>
       <div className="doc-table-wrap">

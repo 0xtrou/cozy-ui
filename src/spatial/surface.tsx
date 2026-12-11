@@ -5,9 +5,10 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
   adjustColor,
+  brightnessInLinearLight,
   colorWithAlpha,
   resolveSpatialSurface,
-  spatialPulseScale,
+  mixHexColors,
   type CozySpatialColors,
   type CozySpatialMaterial,
   type SpatialFeedback,
@@ -20,22 +21,26 @@ import {
   type SpatialTone,
   resolveSpatialGlassVeil,
   resolveSpatialJewel,
-  prefersReducedMotion,
   SPATIAL_REST,
   type SpatialPose,
 } from "./material";
 import { canvasSizeFor, SPATIAL_METERS_PER_PX } from "./units";
 import type { SpatialTokens } from "./tokens";
-import { createFaceShape, createRingShape, disposeGpu, FACE_CURVE_SEGMENTS, traceFace, traceRoundedRect } from "./geometry";
+import { disposeGpu, traceFace, traceRoundedRect } from "./geometry";
+import { createFaceShape, createRingShape, FACE_CURVE_SEGMENTS } from "./shapes";
+import { makeCanvasTexture } from "./texture";
 import {
   canvasGradient,
   createCanvas,
   fillGradientToken,
-  makeCanvasTexture,
+  paintInsetFrame,
   parseInsetShadows,
   paintInsetShadows,
   paintJewel,
   paintShade,
+  plasticRecipe,
+  GLASS_INSET,
+  glassInset,
 } from "./paint";
 import {
   createSpatialGlassMaterial,
@@ -44,18 +49,26 @@ import {
   SpatialDimContext,
   SpatialGlassMaterial,
   SpatialLitMaterial,
+  SpatialOverlayContext,
   SpatialUnlitMaterial,
 } from "./materials";
 import { useCozySpatialTheme } from "./theme";
-import { useSpatialTween } from "./use-motion";
+import { kitAnimation } from "./kit-keyframes";
+import { useSpatialLoop, useSpatialTween } from "./use-motion";
 
 /**
- * How a face is painted over its colour: "button" the satin dome of .cz-button (and the .cz-input well when the
- * relief is sunken); "card" the surface gradient of .cz-card; "plain" nothing but the colour; "well" the inset
- * shadows of a well on a raised block (.cz-toggle[data-state="on"]); "jewel" the radial gradient of a round
- * piece (.cz-switch__thumb, .cz-radio__dot); "none" no face at all, for a piece that is only its content.
+ * How a face is painted over its colour, each the 2D rule it is named after: "button" the satin dome of .cz-button
+ * (and the .cz-input well when the relief is sunken); "card" the surface gradient of .cz-card; "popover" the
+ * floating board of .cz-popover and .cz-menu; "dialog" and "sheet" the framed boards of .cz-dialog and .cz-sheet;
+ * "tag" the little tag of .cz-tooltip; "toast" .cz-toast: the satin dome and the rim with its dark foot line; "field" the well
+ * you write in (.cz-input), by its own states: hovered it lightens to --cz-surface-top, and with the focus its rim
+ * takes --cz-primary with a hairline of it inside; "plastic" the satin dome and the rim light without the bevel and
+ * without the glint (.cz-toggle, a checked .cz-checkbox); "plain" nothing but the colour; "well" the satin dome in the
+ * shadows of a well, on a raised block (.cz-toggle[data-state="on"]); "jewel" the radial gradient of a round piece
+ * (.cz-switch__thumb, .cz-radio__dot); "none" no face at all, for a piece that is only its content.
+ * Every inset shadow begins at the padding edge, inside the border, as a browser draws one.
  */
-export type SpatialSurfaceFinish = "button" | "card" | "plain" | "well" | "jewel" | "none";
+export type SpatialSurfaceFinish = "button" | "card" | "popover" | "dialog" | "sheet" | "tag" | "toast" | "field" | "plastic" | "plain" | "well" | "jewel" | "none";
 export type SpatialSurfaceRelief = "raised" | "sunken" | "flat";
 export type SpatialFaceShape = "rect" | "circle";
 
@@ -68,6 +81,10 @@ export type SpatialSurfacePointerEvent = {
   pointerId?: number;
   /** Where the ray met the hit volume, in world coordinates. */
   point?: { x: number; y: number; z: number };
+  /** The ray that met it: facePointOf finds where it meets the face itself, behind the hit volume. */
+  ray?: THREE.Ray;
+  /** The DOM event behind it, when the pointer is on the page. */
+  nativeEvent?: Event & { shiftKey?: boolean };
   target?: { setPointerCapture?: (pointerId: number) => void; releasePointerCapture?: (pointerId: number) => void } | null;
 };
 
@@ -82,7 +99,14 @@ export type SpatialSurfaceHandlers = {
   /** The browser took the captured pointer back without a release: a dragged thumb has to let go. */
   onLostPointerCapture?: (event: SpatialSurfacePointerEvent) => void;
   onClick?: (event: SpatialSurfacePointerEvent) => void;
+  /** A double click, where the ray landed. */
+  onDoubleClick?: (event: SpatialSurfacePointerEvent) => void;
+  /** A wheel over the face: what it asks along each axis, in px or in lines as `deltaMode` says (0 px, 1 lines). */
+  onWheel?: (event: SpatialSurfaceWheelEvent) => void;
 };
+
+/** What a wheel over a surface's hit volume tells its handler. */
+export type SpatialSurfaceWheelEvent = SpatialSurfacePointerEvent & { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean };
 
 export type SpatialBox = { x: number; y: number; width: number; height: number };
 
@@ -112,6 +136,34 @@ export function useSpatialFrame(): SpatialSurfaceFrame | null {
 }
 
 /**
+ * Where a control stands when it is given as a box of the frame around it (`useSpatialFrame`): as big as its
+ * box, at the centre of it, the way a control is sized and placed on a 2D board, in design px. Without a box it
+ * stands at `position`, in metres, and is as big as its own size says (`size` is then null). `unit` is metres
+ * per design px when there is no frame to say it.
+ */
+export function useSpatialPlacement(box: SpatialBox | undefined, lift: number, position: [number, number, number], unit: number) {
+  const frame = useSpatialFrame();
+  if (!box) return { at: position, size: null as [number, number] | null };
+  const k = frame?.px ?? unit;
+  return { at: frame?.place(box, lift) ?? [0, 0, unit * lift], size: [box.width * k, box.height * k] as [number, number] };
+}
+
+/**
+ * Where the ray of a pointer event meets the face of a surface. The hit volume of a surface stands in front of its
+ * face, so where the ray lands on that volume is not where it lands on the face; the ray itself is. `root` is the
+ * group of the surface (what its `ref` returns), whose face is its z = 0, and `out` is written in metres in the
+ * root's own space (y up). Null when the ray runs along the face, or meets it behind the pointer.
+ */
+export function facePointOf(root: THREE.Object3D, ray: THREE.Ray, out: THREE.Vector3): THREE.Vector3 | null {
+  root.updateWorldMatrix(true, false);
+  FACE_RAY.copy(ray).applyMatrix4(FACE_INVERSE.copy(root.matrixWorld).invert());
+  return FACE_RAY.intersectPlane(FACE_PLANE, out);
+}
+const FACE_RAY = new THREE.Ray();
+const FACE_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const FACE_INVERSE = new THREE.Matrix4();
+
+/**
  * The same face seen from `origin`, a point `frame.place` returned: boxes keep their coordinates and land
  * relative to that point. For content a group carries at kit sizes and scales about the origin to fit.
  */
@@ -131,6 +183,71 @@ export function offsetFrame(frame: SpatialSurfaceFrame, origin: [number, number,
 const GLINT = { top: 4, left: 10, width: 0.38, maxWidth: 38, height: 4 };
 /** Where --cz-surface sits in the .cz-card background gradient. */
 const CARD_FACE_MID = 0.38;
+/**
+ * .cz-card, inside its border: inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff), inset 0 8px 14px -8px
+ * rgb(255 255 255 / 0.24), inset 0 -6px 0 rgb(0 0 0 / 0.06). A card that is hovered keeps 28% of the soft light.
+ */
+const CARD_EDGE = { top: 3, topMix: 0.88, light: 8, lightBlur: 14, lightAlpha: 0.24, lightAlphaHover: 0.28, foot: 6, footAlpha: 0.06 } as const;
+/** .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18). */
+const TAG_LIGHT = 0.18;
+/** .cz-dialog: the light and the shade inside its top and bottom edges (inset 0 8px 0 4px, inset 0 -8px 0 4px). */
+const DIALOG_EDGE = { inset: 4, depth: 8, light: 0.3, shade: 0.14 } as const;
+/** .cz-dialog and .cz-sheet: inset 0 0 0 4px var(--cz-outline-soft). */
+const BOARD_FRAME = 4;
+/** .cz-toast: inset 0 -4px 0 rgb(0 0 0 / 0.07). */
+const TOAST_LIP = { depth: 4, alpha: 0.07 } as const;
+/** The border each finish wears when none is given, in design px: --cz-border-frame on the framed boards, --cz-border-thin on a tag, --cz-border-thick everywhere else. */
+const FINISH_BORDER: Record<SpatialSurfaceFinish, "thin" | "thick" | "frame"> = {
+  button: "thick",
+  card: "thick",
+  popover: "thick",
+  dialog: "frame",
+  sheet: "frame",
+  tag: "thin",
+  toast: "thick",
+  // .cz-input: --cz-border-thick, and under Liquid Glass a clear one as wide (glass.css: border-color transparent)
+  field: "thick",
+  // .cz-toggle and a checked .cz-checkbox take their piece's own border; a checkbox is --cz-border-thick, a toggle --cz-border-thin, which it gives
+  plastic: "thick",
+  plain: "thick",
+  well: "thick",
+  jewel: "thick",
+  none: "thick",
+};
+/** The corner radius each finish wears when none is given: the 2D rule's own. Under glass a control is a capsule (--cz-radius-full); a card takes the glass board's extra (.cz-card under glass), a tag is a capsule (.cz-tooltip under glass). */
+const FINISH_RADIUS: Record<SpatialSurfaceFinish, { plastic: "sm" | "md" | "lg" | "xl"; glass: "sm" | "md" | "lg" | "xl" | "full" }> = {
+  // .cz-button
+  button: { plastic: "md", glass: "full" },
+  // .cz-card, and calc(var(--cz-radius-lg) + var(--cz-glass-board-radius-extra)) under glass
+  card: { plastic: "lg", glass: "lg" },
+  // .cz-popover, .cz-menu
+  popover: { plastic: "lg", glass: "lg" },
+  // .cz-dialog
+  dialog: { plastic: "xl", glass: "xl" },
+  // .cz-sheet
+  sheet: { plastic: "xl", glass: "xl" },
+  // .cz-tooltip, and var(--cz-radius-full) under glass
+  tag: { plastic: "sm", glass: "full" },
+  // .cz-toast
+  toast: { plastic: "lg", glass: "lg" },
+  // .cz-input: --cz-radius-md, under Liquid Glass too
+  field: { plastic: "md", glass: "md" },
+  // .cz-toggle: --cz-radius-md, and a capsule under glass; a checkbox gives its own (--cz-radius-sm)
+  plastic: { plastic: "md", glass: "full" },
+  plain: { plastic: "md", glass: "full" },
+  well: { plastic: "md", glass: "full" },
+  jewel: { plastic: "md", glass: "full" },
+  none: { plastic: "md", glass: "full" },
+};
+
+/** How wide the border of a face is, in design px: none under Liquid Glass (glass.css: border-width 0), else the token its finish takes. A field keeps its border under glass, clear though it is: what it holds is laid out inside it. */
+export function spatialBorderPx(finish: SpatialSurfaceFinish, glass: boolean, tokens: SpatialTokens): number {
+  return glass && finish !== "field" ? 0 : tokens.border[FINISH_BORDER[finish]];
+}
+/** .cz-input under glass on focus: --cz-surface-top kept at 88% (glass.css, .cz-input:where(:focus-visible)). */
+export const SPATIAL_FIELD_FOCUS_KEEP = 0.88;
+/** The caret of a field is as wide as this border token. There is no token for a caret: the browser draws its own about a CSS px wide. */
+export const SPATIAL_CARET_PX = "thin";
 /** .cz-input background: the well lightens from --cz-surface-sunken to --cz-surface within this depth. */
 const INPUT_WELL_DEPTH = 14;
 /** Dash and gap of a disabled block's dashed border, as multiples of the border width. */
@@ -147,8 +264,6 @@ export const SPATIAL_PLANE_GAP = 0.0006;
 const GLASS_FOOT_GLOW = 0.5;
 /** Smallest wall height that still renders: a zero scale would collapse the normals. */
 const MIN_WALL = 1e-4;
-/** Longest frame the pulse clock counts, so a hitch does not jump the beat. */
-const MAX_PULSE_FRAME_S = 0.1;
 
 type Face = { ctx: CanvasRenderingContext2D; k: number; width: number; height: number; radius: number; shape: SpatialFaceShape };
 
@@ -156,11 +271,34 @@ function traceFacePath(face: Face, inset = 0) {
   traceFace(face.ctx, face.shape, inset, inset, face.width - 2 * inset, face.height - 2 * inset, Math.max(0, face.radius - inset));
 }
 
-function paintGlint(ctx: CanvasRenderingContext2D, k: number, faceWidth: number, specular: string | undefined) {
-  const w = Math.min(faceWidth * GLINT.width, GLINT.maxWidth * k);
+/** A box in canvas px. */
+type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * The padding box of a face: inside its border, which is `border` design px wide. A browser lays a background
+ * image out on it, and an inset shadow begins at its edge.
+ */
+function paddingBox(face: Face, border: number): Box {
+  const inset = border * face.k;
+  return { x: inset, y: inset, w: face.width - 2 * inset, h: face.height - 2 * inset };
+}
+
+/** Clips to the padding edge of a face and paints there; nothing when the border leaves no room. */
+function insideBorder(face: Face, padding: Box, paint: () => void) {
+  if (padding.w <= 0 || padding.h <= 0) return;
+  face.ctx.save();
+  traceFace(face.ctx, face.shape, padding.x, padding.y, padding.w, padding.h, Math.max(0, face.radius - padding.x));
+  face.ctx.clip();
+  paint();
+  face.ctx.restore();
+}
+
+/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in. */
+function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined) {
+  const w = Math.min(padding.w * GLINT.width, GLINT.maxWidth * k);
   const h = GLINT.height * k;
-  const x = GLINT.left * k;
-  const y = GLINT.top * k;
+  const x = padding.x + GLINT.left * k;
+  const y = padding.y + GLINT.top * k;
   traceRoundedRect(ctx, x, y, w, h, h / 2);
   fillGradientToken(ctx, specular, { x, y, w, h });
 }
@@ -177,12 +315,34 @@ type Anatomy = {
   /** The dark lower lip inside the face, in design px, and the share of black it is. */
   lip: number;
   lipAlpha: number;
+  /** Whether the piece has the keyboard focus (a field: any focus), and whether the pointer is over it. */
+  focus: boolean;
+  hover: boolean;
+  /** Whether the piece is disabled: a field is then its colour alone, without the well (.cz-input:disabled), and so is a button. */
+  disabled: boolean;
+  /** Whether the piece is pressed: a button then wears the well in place of its rim and bevel (.cz-button:active). */
+  pressed: boolean;
 };
 
 /**
- * Tactile plastic: face colour, then the shade the rule paints over it, then the kit's inset shadows (rim
- * light, lower lip, the satin dome) or the well of a sunken field, then the border, dashed when disabled.
- * Every shadow comes from a --cz-shadow-* token.
+ * The rim of a field that has the focus (.cz-input:focus, in either material): --cz-primary, a hairline of it
+ * along the inside of the border (inset 0 0 0 1px), and before it the well shadows, where they are not painted
+ * yet (`shadows`). An invalid field has the well shadows without the hairline: its rule comes after the focus
+ * rule and replaces what the focus gives. `border` is the field's border in design px.
+ */
+function paintFieldFocus(ctx: CanvasRenderingContext2D, face: Face, tokens: SpatialTokens, colours: { primary: string }, border: number, shadows: boolean, line: boolean) {
+  const padding = paddingBox(face, border);
+  if (shadows) insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), padding, face.k, Math.max(0, face.radius - padding.x)));
+  if (!line) return;
+  paintInsetFrame(ctx, padding, Math.max(0, face.radius - padding.x), { x: 0, y: 0, spread: 1, color: colours.primary, alpha: 1 }, face.k);
+}
+
+/**
+ * Tactile plastic, in the order a browser paints a box: the face colour; the shade its rule paints over it and
+ * the kit's satin dome (--cz-shadow-plastic) where the piece wears one, both laid out on the padding box; then
+ * its inset shadows from the padding edge (the rim light, the bevel, the well of a sunken piece, the lips and
+ * frames its own rule names); the glint of a button; and the border, dashed when disabled. Every shadow comes
+ * from a --cz-shadow-* token, or from the rule it is named after.
  */
 function paintPlasticFace(
   face: Face,
@@ -194,46 +354,30 @@ function paintPlasticFace(
   anatomy: Anatomy,
 ) {
   const { ctx, k, width, height } = face;
-  const box = { x: 0, y: 0, w: width, h: height };
   const ink = (color: string) => adjustColor(color, 1, look.feedback.saturate);
-
   if (finish === "none") return;
 
+  // .cz-input with the focus is --cz-surface-top alone, and hovered its well runs out at --cz-surface-top.
+  const field = finish === "field";
+  const faceColour = field && anatomy.focus ? colors.surfaceTop : look.face;
+  // What the piece wears over its colour: the satin dome, and the inset shadows its rule lists (plasticRecipe).
+  const recipe = plasticRecipe(finish === "popover" && !anatomy.shade ? "plain" : finish, relief, anatomy.pressed ? "pressed" : anatomy.disabled ? "disabled" : "rest");
+
   traceFacePath(face);
-  ctx.fillStyle = ink(look.face);
+  ctx.fillStyle = ink(faceColour);
   ctx.fill();
+
+  // A background image is laid out on the padding box, and so is everything the rule puts inside the border.
+  const padding = paddingBox(face, anatomy.border);
+  const room = padding.w > 0 && padding.h > 0;
 
   ctx.save();
   traceFacePath(face);
   ctx.clip();
-  if (anatomy.shade) paintShade(ctx, anatomy.shade, box);
-  if (relief === "sunken") {
-    // .cz-input: the well lightens from --cz-surface-sunken to --cz-surface, then takes the well shadows.
-    const well = finish === "plain" ? null : canvasGradient(
-      ctx,
-      [
-        { at: 0, color: ink(look.face) },
-        { at: Math.min(1, (INPUT_WELL_DEPTH * k) / height), color: ink(colors.surface) },
-      ],
-      180,
-      box,
-    );
-    if (well) {
-      ctx.fillStyle = well;
-      ctx.fillRect(0, 0, width, height);
-    }
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), box, k);
-  } else if (finish === "well") {
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.well), box, k);
-  } else if (finish === "jewel" && anatomy.jewel) {
-    // .cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot: a radial gradient from where the light is.
-    paintJewel(ctx, width / 2, height / 2, Math.min(width, height) / 2, anatomy.jewel, ink);
-  } else if (finish === "button") {
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.rim), box, k);
-    paintInsetShadows(ctx, parseInsetShadows(tokens.shadow.bevel), box, k);
-    fillGradientToken(ctx, tokens.shadow.plastic, box);
-    if (look.glint) paintGlint(ctx, k, width, tokens.shadow.specular);
-  } else {
+  if (anatomy.shade && room) paintShade(ctx, anatomy.shade, padding);
+  if (recipe.dome && room) fillGradientToken(ctx, tokens.shadow.plastic, padding);
+  if (finish === "card" && room) {
+    // .cz-card: its surface gradient, --cz-surface-top over --cz-surface (38%) over --cz-surface-bottom.
     const gradient = canvasGradient(
       ctx,
       [
@@ -242,20 +386,75 @@ function paintPlasticFace(
         { at: 1, color: ink(colors.surfaceBottom) },
       ],
       180,
-      box,
+      padding,
     );
     if (gradient) {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
     }
   }
-  // The dark lower lip inside a chosen checkbox and the kit's thumbs: inset 0 -3px 0 rgb(0 0 0 / 0.2), inset 0 -4px 0 rgb(0 0 0 / 0.12).
-  if (anatomy.lip > 0) {
-    const lip = anatomy.lip * k;
-    ctx.fillStyle = `rgb(0 0 0 / ${anatomy.lipAlpha})`;
-    ctx.fillRect(0, height - lip, width, lip);
+  if (field && relief === "sunken" && !anatomy.focus && !anatomy.disabled && room) {
+    // .cz-input: the well lightens from --cz-surface-sunken to --cz-surface over its first 14px.
+    // .cz-input:disabled is --cz-surface-sunken alone, and with the focus the face is --cz-surface-top: no well either way.
+    const well = canvasGradient(
+      ctx,
+      [
+        { at: 0, color: ink(faceColour) },
+        { at: Math.min(1, (INPUT_WELL_DEPTH * k) / padding.h), color: ink(anatomy.hover ? colors.surfaceTop : colors.surface) },
+      ],
+      180,
+      padding,
+    );
+    if (well) {
+      ctx.fillStyle = well;
+      ctx.fillRect(0, 0, width, height);
+    }
   }
+
+  // The inset shadows, from the padding edge, the first on top: the tokens the piece's rule lists.
+  const shadows = (rule: string) => insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(rule), padding, k, Math.max(0, face.radius - padding.x)));
+  for (const inset of recipe.insets) shadows(tokens.shadow[inset]);
+  if (finish === "jewel" && anatomy.jewel) {
+    // .cz-switch__thumb, .cz-slider__thumb, .cz-radio__dot: a radial gradient from where the light is, on the padding box.
+    if (room) paintJewel(ctx, width / 2, height / 2, Math.min(padding.w, padding.h) / 2, anatomy.jewel, ink);
+  } else if ((finish === "dialog" || finish === "sheet") && anatomy.shade) {
+    // .cz-dialog, .cz-sheet: the inset frame, 4px of --cz-outline-soft; a dialog also has the light inside its
+    // top edge and the shade inside its bottom one.
+    const corner = Math.max(0, face.radius - padding.x);
+    insideBorder(face, padding, () => {
+      paintInsetFrame(ctx, padding, corner, { x: 0, y: 0, spread: BOARD_FRAME, color: colors.outlineSoft, alpha: 1 }, k);
+      if (finish === "dialog") {
+        paintInsetFrame(ctx, padding, corner, { x: 0, y: DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#ffffff", alpha: DIALOG_EDGE.light }, k);
+        paintInsetFrame(ctx, padding, corner, { x: 0, y: -DIALOG_EDGE.depth, spread: DIALOG_EDGE.inset, color: "#000000", alpha: DIALOG_EDGE.shade }, k);
+      }
+    });
+  } else if (finish === "tag") {
+    // .cz-tooltip: inset 0 2px 0 rgb(255 255 255 / 0.18) over the tag's own gradient.
+    shadows(`inset 0 2px 0 rgb(255 255 255 / ${TAG_LIGHT})`);
+  } else if (finish === "card") {
+    // .cz-card: the light inside its top edge, --cz-surface-top 88% toward white, over 3px; the soft light under
+    // it, 24% (28% while the card is hovered); and the shade inside its bottom one.
+    shadows(
+      `inset 0 ${CARD_EDGE.top}px 0 ${ink(mixHexColors(colors.surfaceTop, "#ffffff", CARD_EDGE.topMix))}, inset 0 ${CARD_EDGE.light}px ${CARD_EDGE.lightBlur}px -8px rgb(255 255 255 / ${anatomy.hover ? CARD_EDGE.lightAlphaHover : CARD_EDGE.lightAlpha}), inset 0 -${CARD_EDGE.foot}px 0 rgb(0 0 0 / ${CARD_EDGE.footAlpha})`,
+    );
+  }
+
+  // The dark lower lip inside a chosen checkbox, the kit's thumbs and a toast (.cz-toast: inset 0 -4px 0 rgb(0 0 0 / 0.07)).
+  const lip = finish === "toast" ? TOAST_LIP.depth : anatomy.lip;
+  const lipAlpha = finish === "toast" ? TOAST_LIP.alpha : anatomy.lipAlpha;
+  if (lip > 0) {
+    const depth = lip * k;
+    insideBorder(face, padding, () => {
+      ctx.fillStyle = `rgb(0 0 0 / ${lipAlpha})`;
+      ctx.fillRect(padding.x, padding.y + padding.h - depth, padding.w, depth);
+    });
+  }
+  // .cz-button::before: the specular glint, over the shadows and under the label.
+  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular);
   ctx.restore();
+
+  // .cz-input:focus: a hairline of --cz-primary along the inside of its border (the well shadows are there already).
+  if (field && anatomy.focus) paintFieldFocus(ctx, face, tokens, colors, anatomy.border, false, !anatomy.invalid);
 
   // A block whose wall is the outline colour (.cz-toggle, .cz-switch__thumb, .cz-radio__dot) shows its rounded
   // edge in that colour too: from the front the edge is the outer part of the border, so the face paints what is left.
@@ -264,42 +463,127 @@ function paintPlasticFace(
   if (border <= 0) return;
   traceFace(face.ctx, face.shape, half, half, width - border * k, height - border * k, Math.max(0, face.radius - half));
   ctx.lineWidth = border * k;
-  // An invalid control wears --cz-danger as its border under the band (.cz-input[aria-invalid], .cz-switch[data-error]).
-  ctx.strokeStyle = anatomy.invalid ? colors.danger : ink(look.border ?? colors.outline);
+  // An invalid control wears --cz-danger as its border (.cz-input[aria-invalid], .cz-switch[data-error]), and a field with the focus --cz-primary (.cz-input:focus).
+  ctx.strokeStyle = anatomy.invalid ? colors.danger : field && anatomy.focus ? colors.primary : ink(look.border ?? colors.outline);
   ctx.setLineDash(look.dashed ? [DASH.dash * border * k, DASH.gap * border * k] : []);
   ctx.stroke();
   ctx.setLineDash([]);
 }
 
-/** Liquid Glass: the tinted translucent fill, then the kit's sheen, a specular inner rim and the outer hairline. */
-function paintGlassFace(face: Face, look: SpatialSurfaceLook, tokens: SpatialTokens, fill: SpatialGlassFill, finish: SpatialSurfaceFinish, anatomy: Anatomy, trim: boolean) {
+/** The shade glass.css puts inside a piece sunk into glass (inset 0 2px 6px rgb(0 0 0 / …)), from its padding edge. */
+function paintGlassInset(ctx: CanvasRenderingContext2D, face: Face, border: number, alpha: number) {
+  const padding = paddingBox(face, border);
+  insideBorder(face, padding, () => paintInsetShadows(ctx, parseInsetShadows(glassInset(alpha)), padding, face.k, Math.max(0, face.radius - padding.x)));
+}
+
+/**
+ * Liquid Glass: the tinted translucent fill, then the kit's sheen, a specular inner rim and the outer hairline. A
+ * field (a .cz-input) has no sheen, and its own face while hovered and with the focus. A piece sunk into the
+ * glass (`sunk`) carries the shade of glass.css inside it instead of the well's shadows; so does a field, its own.
+ */
+function paintGlassFace(
+  face: Face,
+  look: SpatialSurfaceLook,
+  colours: CozySpatialColors,
+  tokens: SpatialTokens,
+  fill: SpatialGlassFill,
+  finish: SpatialSurfaceFinish,
+  anatomy: Anatomy,
+  trim: boolean,
+  sunk: number,
+) {
   const { ctx, k, width, height } = face;
-  const tint = adjustColor(fill.tintHex, 1, look.feedback.saturate);
+  const field = finish === "field";
+  const focus = field && anatomy.focus;
+  const tint = adjustColor(focus ? colours.surfaceTop : fill.tintHex, 1, look.feedback.saturate);
 
   if (finish === "none") return;
 
   traceFacePath(face);
-  ctx.fillStyle = colorWithAlpha(tint, fill.alpha);
+  // .cz-input under glass: --cz-surface at --cz-glass-board, and --cz-surface-top at 88% with the focus (glass.css).
+  ctx.fillStyle = colorWithAlpha(tint, focus ? SPATIAL_FIELD_FOCUS_KEEP : fill.alpha);
   ctx.fill();
   // A jewel under glass keeps its radial gradient over the veil (.cz-radio__dot) or its catchlight (.cz-switch__thumb).
   if (finish === "jewel" && anatomy.jewel) {
     const radius = Math.min(width, height) / 2;
     paintJewel(ctx, width / 2, height / 2, radius, anatomy.jewel, (color) => color);
   }
-  // A plain hover veil is the fill alone (.cz-toggle:hover under glass: no sheen, no rim).
+  // A tooltip tag keeps the gradient of its own colour under glass (glass.css leaves .cz-tooltip's background as it is).
+  if (finish === "tag" && anatomy.shade) {
+    ctx.save();
+    traceFacePath(face);
+    ctx.clip();
+    paintShade(ctx, anatomy.shade, { x: 0, y: 0, w: width, h: height });
+    ctx.restore();
+  }
+
+  if (field) {
+    const box = { x: 0, y: 0, w: width, h: height };
+    if (anatomy.hover && !focus) {
+      // .cz-input:hover comes over the glass rule: the well of the plastic field, opaque.
+      const well = canvasGradient(
+        ctx,
+        [
+          { at: 0, color: colours.surfaceSunken },
+          { at: Math.min(1, (INPUT_WELL_DEPTH * k) / height), color: colours.surfaceTop },
+        ],
+        180,
+        box,
+      );
+      if (well) {
+        ctx.save();
+        traceFacePath(face);
+        ctx.clip();
+        ctx.fillStyle = well;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+    }
+    // glass.css: inset 0 2px 6px rgb(0 0 0 / 0.08) in place of the well's three shadows, in every state but disabled.
+    if (!anatomy.disabled) paintGlassInset(ctx, face, anatomy.border, GLASS_INSET.field);
+    // With the focus, or invalid, its border is coloured and a hairline of the primary runs inside it; the
+    // border it keeps otherwise is clear.
+    if (focus || anatomy.invalid) {
+      paintFieldFocus(ctx, face, tokens, colours, anatomy.border, false, focus && !anatomy.invalid);
+      const border = anatomy.border * k;
+      const half = border / 2;
+      traceFace(ctx, face.shape, half, half, width - border, height - border, Math.max(0, face.radius - half));
+      ctx.lineWidth = border;
+      ctx.strokeStyle = anatomy.invalid ? colours.danger : colours.primary;
+      ctx.stroke();
+      return;
+    }
+    // one design px each: the rim just inside the edge, the hairline on it
+    traceFacePath(face, 1.5 * k);
+    ctx.lineWidth = k;
+    ctx.strokeStyle = look.rimRgba ?? "rgba(255, 255, 255, 0.88)";
+    ctx.stroke();
+    traceFacePath(face, 0.5 * k);
+    ctx.lineWidth = k;
+    ctx.strokeStyle = look.hairlineRgba ?? "rgba(255, 255, 255, 0.22)";
+    ctx.stroke();
+    return;
+  }
+
+  // A plain hover veil is the fill alone (.cz-toggle:hover under glass: no sheen, no rim), and a tag gets the rim but no sheen.
   if (!trim) return;
 
-  ctx.save();
-  traceFacePath(face);
-  ctx.clip();
-  const g = tokens.glass;
-  const sheen = ctx.createLinearGradient(0, 0, 0, height);
-  sheen.addColorStop(0, `rgba(255, 255, 255, ${g.sheenAlpha})`);
-  sheen.addColorStop(g.sheenFade, "rgba(255, 255, 255, 0)");
-  sheen.addColorStop(1, `rgba(255, 255, 255, ${Number((g.sheenAlpha * GLASS_FOOT_GLOW).toFixed(3))})`);
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
+  if (finish !== "tag") {
+    ctx.save();
+    traceFacePath(face);
+    ctx.clip();
+    const g = tokens.glass;
+    const sheen = ctx.createLinearGradient(0, 0, 0, height);
+    sheen.addColorStop(0, `rgba(255, 255, 255, ${g.sheenAlpha})`);
+    sheen.addColorStop(g.sheenFade, "rgba(255, 255, 255, 0)");
+    sheen.addColorStop(1, `rgba(255, 255, 255, ${Number((g.sheenAlpha * GLASS_FOOT_GLOW).toFixed(3))})`);
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
+  // The shade inside a piece sunk into the glass (.cz-switch, .cz-slider__track, .cz-progress at 12%; the trays at 10%).
+  if (sunk > 0) paintGlassInset(ctx, face, anatomy.border, sunk);
 
   // one design px each: the rim just inside the edge, the hairline on it
   traceFacePath(face, 1.5 * k);
@@ -313,6 +597,8 @@ function paintGlassFace(face: Face, look: SpatialSurfaceLook, tokens: SpatialTok
 }
 
 export type SpatialSurfaceProps = {
+  /** The group everything of the surface is in: what a floating layer anchors to, and measures, when it is given a trigger's. */
+  ref?: React.Ref<THREE.Group>;
   /** Size in metres (world units). */
   size: [number, number];
   tone?: SpatialTone;
@@ -351,6 +637,12 @@ export type SpatialSurfaceProps = {
   sheen?: boolean;
   /** Share of the tint a glass face keeps, instead of its tone's own (--cz-glass-fill-alpha and the like). */
   fillAlpha?: number;
+  /**
+   * Share of black of the shade glass.css puts inside a piece sunk into Liquid Glass (inset 0 2px 6px), in place of
+   * the well's shadows: GLASS_INSET.track on a switch, a slider track and a progress, GLASS_INSET.tray on the tray
+   * of a toggle group or of a tab list. None by default. A field (finish "field") carries its own.
+   */
+  glassShade?: number;
   /** A flush 3px band of --cz-danger: the [aria-invalid] and [data-error] ring. */
   invalid?: boolean;
   /** Share of --cz-danger the invalid ring keeps: 0.26 on a switch, 0.25 on an input and a slider (.cz-slider[data-error]). Default 0.26. */
@@ -363,11 +655,11 @@ export type SpatialSurfaceProps = {
   feedback?: SpatialFeedback;
   /** Whether pressing is instant, as .cz-button is. Off for a piece that eases into its pressed shape (.cz-slider__thumb). Default on. */
   instantPress?: boolean;
-  /** Breathes cz-pulse-soft, scale 1 to 0.92 and back every 1.1s: the animation of a pending thumb. Default off. */
+  /** Breathes cz-pulse-soft, the animation of a pending thumb (.cz-switch[data-pending] .cz-switch__thumb). Default off. */
   pulse?: boolean;
   /** Carries the block through a one-shot animation of the kit (useSpatialPose): cz-jelly on a checkbox, cz-shake on a switch. */
   pose?: React.RefObject<SpatialPose>;
-  /** Keyboard focus ring, the 2D :focus-visible outline in --cz-ring. */
+  /** Keyboard focus ring, the 2D :focus-visible outline in --cz-ring. A field (finish "field") draws no ring: it is painted with its own face for the focus instead. */
   focus?: boolean;
   /** Selection ring, the 2D [data-selected] box-shadow in --cz-ring. */
   selected?: boolean;
@@ -392,6 +684,7 @@ export type SpatialSurfaceProps = {
  * swells instead. Children are mounted on the face and lay themselves out in design px through useSpatialFrame().
  */
 function SpatialSurface({
+  ref,
   size,
   tone = "surface",
   state = "rest",
@@ -411,6 +704,7 @@ function SpatialSurface({
   veil,
   sheen = true,
   fillAlpha,
+  glassShade = 0,
   invalid = false,
   invalidAlpha = INVALID_RING.alpha,
   opacity = 1,
@@ -435,11 +729,15 @@ function SpatialSurface({
   const { colors, tokens, px } = theme;
   // Everything of the surface, its own meshes and its children alike, keeps this share of its strength.
   const dim = React.useContext(SpatialDimContext) * opacity;
-  const base = React.useMemo(() => resolveSpatialSurface(colors, tone, state, tokens), [colors, tone, state, tokens]);
+  // A field under Liquid Glass is cut from the surface itself (glass.css: --cz-surface at --cz-glass-board), not from the well's tone.
+  const cutFrom = finish === "field" && colors.isGlass && state !== "disabled" ? "surface" : tone;
+  const base = React.useMemo(() => resolveSpatialSurface(colors, cutFrom, state, tokens), [colors, cutFrom, state, tokens]);
   const look = React.useMemo(() => (feedback && base.feedback !== feedback ? { ...base, feedback } : base), [base, feedback]);
   const glass = look.material === "glass";
-  // The glint belongs to .cz-button::before: a surface that is not a button, a checked checkbox, has none.
-  const painted = React.useMemo(() => (glint === undefined || look.glint === glint ? look : { ...look, glint }), [look, glint]);
+  const overlay = React.useContext(SpatialOverlayContext);
+  // The glint belongs to .cz-button::before: a face that is not a button's, a checked checkbox's, a toast's, has none.
+  const wantsGlint = finish === "button" && (glint ?? look.glint);
+  const painted = React.useMemo(() => (wantsGlint === look.glint ? look : { ...look, glint: wantsGlint }), [look, wantsGlint]);
   const [width, height] = size;
 
   // What a glass face is filled with: the tone's tint at its own share, a share of the tone's own, or a veil.
@@ -455,10 +753,10 @@ function SpatialSurface({
     () => (finish === "jewel" ? resolveSpatialJewel(colors, tone === "success" ? "success" : look.material === "glass" ? "highlight" : "surface") : null),
     [finish, colors, tone, look.material],
   );
-  const borderPx = border ?? tokens.border.thick;
+  const borderPx = border ?? tokens.border[FINISH_BORDER[finish]];
 
   // Anatomy, all in design px from the tokens, turned into metres from here on.
-  const radiusPx = radius ?? (finish === "card" ? tokens.radius.lg + (glass ? tokens.glass.boardRadiusExtra : 0) : tokens.radius[glass ? "full" : "md"]);
+  const radiusPx = radius ?? (finish === "card" ? tokens.radius.lg + (glass ? tokens.glass.boardRadiusExtra : 0) : tokens.radius[FINISH_RADIUS[finish][glass ? "glass" : "plastic"]]);
   const raised = relief === "raised";
   const depthPx = raised ? (depth ?? look.feedback.lift ?? 0) : 0;
   const thickM = px(tokens.border.thick);
@@ -476,7 +774,8 @@ function SpatialSurface({
   const geometry = React.useMemo(() => {
     const faceShape = createFaceShape(shape, width, height, px(radiusPx));
     const footShape = createFaceShape(shape, width + 2 * bandM, height + 2 * bandM, px(radiusPx) + bandM);
-    const ring = focus ? FOCUS_RING : selected || invalid ? SELECTED_RING : null;
+    // A field wears no ring when it has the focus: its rim changes instead (.cz-input:focus has outline: none).
+    const ring = focus && finish !== "field" ? FOCUS_RING : selected || invalid ? SELECTED_RING : null;
     const ringShape = ring && createRingShape(shape, width, height, px(radiusPx), ring.from * thickM, ring.to * thickM);
     const bevelSize = bevelM * SPATIAL_MATERIAL.bevelSize;
     const curveSegments = FACE_CURVE_SEGMENTS[shape];
@@ -499,7 +798,7 @@ function SpatialSurface({
       ring: ringShape && new THREE.ExtrudeGeometry(ringShape, { depth: 4 * SPATIAL_PLANE_GAP, bevelEnabled: false, curveSegments }),
       plane: new THREE.PlaneGeometry(width, height),
     };
-  }, [shape, width, height, px, radiusPx, bandM, bevelM, glassBevelM, bodyM, footM, thickM, focus, selected, invalid]);
+  }, [shape, width, height, px, radiusPx, bandM, bevelM, glassBevelM, bodyM, footM, thickM, focus, selected, invalid, finish]);
   React.useEffect(() => () => disposeGpu(...Object.values(geometry)), [geometry]);
 
   const faceWall = wall ?? look.wall ?? colors.surfaceWall;
@@ -517,14 +816,16 @@ function SpatialSurface({
       radius: (px(radiusPx) * canvasWidth) / width,
       shape,
     };
-    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha };    if (glass) paintGlassFace(face, painted, tokens, glassFill, finish, anatomy, sheen);
+    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed" };
+    if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen, glassShade);
     else paintPlasticFace(face, painted, finish, relief, colors, tokens, anatomy);
     paint?.(made.ctx, face.k);
     return makeCanvasTexture(made.canvas);
-  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha]);
+  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
-  // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop.
+  // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop, as the 2D filter
+  // would: in sRGB, which for a material means b to the power of the sRGB curve.
   const wallMaterial = React.useMemo(() => createSpatialLitMaterial("wall"), []);
   const glassMaterial = React.useMemo(() => createSpatialGlassMaterial(), []);
   React.useEffect(
@@ -540,10 +841,14 @@ function SpatialSurface({
   bodyColor.set(glassFill.tintHex);
   glassMaterial.opacity = (glassFill.meshOpacity ?? 1) * dim;
   wallMaterial.opacity = dim;
-  wallMaterial.transparent = dim < 1;
+  wallMaterial.transparent = overlay !== null || dim < 1;
+  // Inside a floating layer nothing is tested against depth or writes depth: the sort order draws it.
+  wallMaterial.depthTest = overlay === null;
+  wallMaterial.depthWrite = overlay === null;
+  glassMaterial.depthTest = overlay === null;
   // A frosted body is a wall: it writes depth. A clear veil is not: it is drawn after the face it sits on, writes
   // no depth, and lets that face show through it.
-  glassMaterial.depthWrite = !veil;
+  glassMaterial.depthWrite = overlay === null && !veil;
 
   // Motion, as the 2D transitions time it: instant to press, fast (plastic) or base (glass) back, on ease-bounce,
   // unless the piece eases both ways.
@@ -553,7 +858,8 @@ function SpatialSurface({
   const scaleX = useSpatialTween(look.feedback.scaleX, durationMs, tokens.motion.easeBounce);
   const scaleY = useSpatialTween(look.feedback.scaleY, durationMs, tokens.motion.easeBounce);
   const brightness = useSpatialTween(look.feedback.brightness, durationMs, tokens.motion.easeOut);
-  const pulseClock = React.useRef(0);
+  // cz-pulse-soft, read from its rule and timed on the frame loop; reduced motion holds the thumb still.
+  const beating = useSpatialLoop(kitAnimation("cz-pulse-soft 1.1s ease-in-out infinite", { tokens }), undefined, pulse);
 
   const movingRef = React.useRef<THREE.Group>(null);
   const wallRef = React.useRef<THREE.Mesh>(null);
@@ -561,19 +867,16 @@ function SpatialSurface({
   const contentRef = React.useRef<THREE.Group>(null);
   const faceMaterial = React.useRef<THREE.MeshBasicMaterial>(null);
   const order = React.useContext(SpatialOrderContext);
-  const bodyOrder = veil ? order + 1 : 0;
+  const bodyOrder = veil || overlay !== null ? order + 0.2 : 0;
 
   const depthM = px(depthPx);
   // Where the face is: plastic stands `depth` off the wall, glass is a slab of its own thickness, flat relief is a decal.
   const frontM = raised ? (glass ? bodyM : depthM) : 0;
   const faceZ = frontM + SPATIAL_PLANE_GAP;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const front = raised ? (glass ? bodyM : animate ? lift.current : depthM) : 0;
-    // cz-pulse-soft, timed on the frame loop; reduced motion holds the thumb still.
-    const beating = pulse && !prefersReducedMotion();
-    if (beating) pulseClock.current += Math.min(delta, MAX_PULSE_FRAME_S);
-    const swell = beating ? spatialPulseScale(pulseClock.current * 1000) : 1;
+    const swell = beating.current.scaleX;
     const carried = pose?.current ?? SPATIAL_REST;
     movingRef.current?.scale.set(scaleX.current * swell * carried.scaleX, scaleY.current * swell * carried.scaleY, 1);
     movingRef.current?.position.set(carried.x * px(1), -carried.y * px(1), 0);
@@ -581,7 +884,7 @@ function SpatialSurface({
     if (capRef.current) capRef.current.position.z = front - capM;
     if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM));
     if (contentRef.current) contentRef.current.position.z = front + SPATIAL_PLANE_GAP;
-    const b = brightness.current;
+    const b = brightnessInLinearLight(brightness.current);
     faceMaterial.current?.color.setScalar(b);
     wallMaterial.color.copy(wallColor).multiplyScalar(b);
     glassMaterial.color.copy(bodyColor).multiplyScalar(b);
@@ -603,7 +906,9 @@ function SpatialSurface({
 
   return (
     <SpatialDimContext.Provider value={dim}>
-      <group position={position} rotation={rotation} scale={scale} name={name} userData={userData}>
+      <group ref={ref} position={position} rotation={rotation} scale={scale} name={name} userData={userData}>
+        {/* Every solid part carries the order of the surface it belongs to (the face is two steps on, the content two more): */}
+        {/* inside a floating layer nothing is tested against depth, so this order alone decides what covers what. */}
         {/* The focus or selection ring in --cz-ring, a flat band on the ground the block stands on. */}
         {geometry.ring && (
           <mesh geometry={geometry.ring} position={[0, 0, SPATIAL_PLANE_GAP]} renderOrder={order}>
@@ -614,7 +919,7 @@ function SpatialSurface({
           {/* The outline band under the wall (.cz-button box-shadow), or the frosted collar a glass capsule floats on: */}
           {/* it is part of the block, and scales and slides with it as a CSS transform takes the whole element. */}
           {raised && (
-            <mesh geometry={geometry.foot} castShadow={!glass} receiveShadow>
+            <mesh geometry={geometry.foot} renderOrder={order + 0.1} castShadow={!glass} receiveShadow>
               {glass ? (
                 <SpatialGlassMaterial
                   opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.collar.opacity.dark : SPATIAL_MATERIAL.collar.opacity.light}
@@ -630,8 +935,8 @@ function SpatialSurface({
               <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow />
             ) : (
               <>
-                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} scale={[1, 1, Math.max(MIN_WALL, frontM - capM)]} castShadow receiveShadow />
-                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} castShadow receiveShadow />
+                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} scale={[1, 1, Math.max(MIN_WALL, frontM - capM)]} renderOrder={order + 0.2} castShadow receiveShadow />
+                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow />
               </>
             ))}
           <group ref={contentRef} position={[0, 0, faceZ]}>
@@ -649,9 +954,9 @@ function SpatialSurface({
             </SpatialInkContext.Provider>
           </group>
         </group>
-        {/* Generous invisible hit volume for mouse, touch and controller rays. */}
+        {/* Generous invisible hit volume for mouse, touch and controller rays. It is not part of what the surface shows: a layer measuring its anchor skips it (userData.spatialHit). */}
         {handlers && (
-          <mesh position={[0, 0, hitM / 2]} {...handlers}>
+          <mesh position={[0, 0, hitM / 2]} {...handlers} userData={{ spatialHit: true }}>
             <boxGeometry args={[width + 2 * hitPadM, height + 2 * hitPadM, hitM]} />
             <SpatialUnlitMaterial opacity={0} depthWrite={false} />
           </mesh>

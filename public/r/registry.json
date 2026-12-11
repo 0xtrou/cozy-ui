@@ -1410,6 +1410,176 @@
           "path": "src/spatial/use-motion.ts",
           "type": "registry:file",
           "target": "spatial/use-motion.ts"
+        },
+        {
+          "path": "src/spatial/layer-layout.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-layout.ts"
+        },
+        {
+          "path": "src/spatial/layer-rule.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-rule.ts"
+        },
+        {
+          "path": "src/spatial/layer.tsx",
+          "type": "registry:file",
+          "target": "spatial/layer.tsx"
+        },
+        {
+          "path": "src/spatial/open-state.ts",
+          "type": "registry:file",
+          "target": "spatial/open-state.ts"
+        },
+        {
+          "path": "src/spatial/layer-order.ts",
+          "type": "registry:file",
+          "target": "spatial/layer-order.ts"
+        },
+        {
+          "path": "src/spatial/list-context.ts",
+          "type": "registry:file",
+          "target": "spatial/list-context.ts"
+        },
+        {
+          "path": "src/spatial/list-state.ts",
+          "type": "registry:file",
+          "target": "spatial/list-state.ts"
+        },
+        {
+          "path": "src/spatial/list.tsx",
+          "type": "registry:file",
+          "target": "spatial/list.tsx"
+        },
+        {
+          "path": "src/spatial/scroll-state.ts",
+          "type": "registry:file",
+          "target": "spatial/scroll-state.ts"
+        },
+        {
+          "path": "src/spatial/scroller.tsx",
+          "type": "registry:file",
+          "target": "spatial/scroller.tsx"
+        },
+        {
+          "path": "src/spatial/field.tsx",
+          "type": "registry:file",
+          "target": "spatial/field.tsx"
+        },
+        {
+          "path": "src/spatial/text-entry.tsx",
+          "type": "registry:file",
+          "target": "spatial/text-entry.tsx"
+        },
+        {
+          "path": "src/spatial/text-state.ts",
+          "type": "registry:file",
+          "target": "spatial/text-state.ts"
+        },
+        {
+          "path": "src/spatial/wheel.ts",
+          "type": "registry:file",
+          "target": "spatial/wheel.ts"
+        },
+        {
+          "path": "src/spatial/shadows.ts",
+          "type": "registry:file",
+          "target": "spatial/shadows.ts"
+        },
+        {
+          "path": "src/spatial/cast.tsx",
+          "type": "registry:file",
+          "target": "spatial/cast.tsx"
+        },
+        {
+          "path": "src/spatial/group-effects.ts",
+          "type": "registry:file",
+          "target": "spatial/group-effects.ts"
+        },
+        {
+          "path": "src/spatial/keyframes.ts",
+          "type": "registry:file",
+          "target": "spatial/keyframes.ts"
+        },
+        {
+          "path": "src/spatial/kit-keyframes.ts",
+          "type": "registry:file",
+          "target": "spatial/kit-keyframes.ts"
+        },
+        {
+          "path": "src/spatial/pose-group.tsx",
+          "type": "registry:file",
+          "target": "spatial/pose-group.tsx"
+        },
+        {
+          "path": "src/spatial/flow.tsx",
+          "type": "registry:file",
+          "target": "spatial/flow.tsx"
+        },
+        {
+          "path": "src/spatial/window.tsx",
+          "type": "registry:file",
+          "target": "spatial/window.tsx"
+        },
+        {
+          "path": "src/spatial/image.tsx",
+          "type": "registry:file",
+          "target": "spatial/image.tsx"
+        },
+        {
+          "path": "src/spatial/knob-state.ts",
+          "type": "registry:file",
+          "target": "spatial/knob-state.ts"
+        },
+        {
+          "path": "src/spatial/paint-plane.tsx",
+          "type": "registry:file",
+          "target": "spatial/paint-plane.tsx"
+        },
+        {
+          "path": "src/spatial/progress-state.ts",
+          "type": "registry:file",
+          "target": "spatial/progress-state.ts"
+        },
+        {
+          "path": "src/spatial/css.ts",
+          "type": "registry:file",
+          "target": "spatial/css.ts"
+        },
+        {
+          "path": "src/spatial/gradient.ts",
+          "type": "registry:file",
+          "target": "spatial/gradient.ts"
+        },
+        {
+          "path": "src/spatial/fonts.ts",
+          "type": "registry:file",
+          "target": "spatial/fonts.ts"
+        },
+        {
+          "path": "src/spatial/icon-source.ts",
+          "type": "registry:file",
+          "target": "spatial/icon-source.ts"
+        },
+        {
+          "path": "src/spatial/icon.tsx",
+          "type": "registry:file",
+          "target": "spatial/icon.tsx"
+        },
+        {
+          "path": "src/spatial/shapes.ts",
+          "type": "registry:file",
+          "target": "spatial/shapes.ts"
+        },
+        {
+          "path": "src/spatial/texture.ts",
+          "type": "registry:file",
+          "target": "spatial/texture.ts"
+        },
+        {
+          "path": "src/spatial/tooltip-state.ts",
+          "type": "registry:file",
+          "target": "spatial/tooltip-state.ts"
         }
       ]
     },
@@ -1420,7 +1590,8 @@
       "description": "3D Cozy plastic button mesh with dedicated hit area, local-axis press travel, pending spinner, focus rim and CozySound feedback.",
       "dependencies": [
         "three",
-        "@react-three/fiber"
+        "@react-three/fiber",
+        "@react-three/xr"
       ],
       "registryDependencies": [
         "Cozy-UI-Framework/cozy-ui/spatial-core"
@@ -1460,7 +1631,8 @@
       "description": "3D Cozy rounded panel for machine-mounted or beside-object inspection with metrics, embedded SpatialButton CTAs, close callback and real depth occlusion.",
       "dependencies": [
         "three",
-        "@react-three/fiber"
+        "@react-three/fiber",
+        "@react-three/xr"
       ],
       "registryDependencies": [
         "Cozy-UI-Framework/cozy-ui/spatial-core",
@@ -1592,6 +1764,86 @@
           "path": "src/spatial/components/spatial-slider.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-input",
+      "type": "registry:ui",
+      "title": "Spatial Input",
+      "description": "3D Cozy input: a well you write in, with a blinking caret, a selection and a placeholder. Press in it and type; the keyboard is the browser's own, as it is for the 2D field.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-input.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-textarea",
+      "type": "registry:ui",
+      "title": "Spatial Textarea",
+      "description": "3D Cozy textarea: a field of several lines that wraps its text, moves the caret by its lines with Up and Down, and scrolls with a wheel when it is full.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-textarea.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tooltip",
+      "type": "registry:ui",
+      "title": "Spatial Tooltip",
+      "description": "3D Cozy tooltip: a little tag that swings in beside a control when the pointer rests on it, or at once when the keyboard reaches it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tooltip.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-progress",
+      "type": "registry:ui",
+      "title": "Spatial Progress",
+      "description": "3D Cozy progress: a sunken tube whose fill springs to its value while stripes roll across it, glints when full and sweeps while pending.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-progress.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-progress.tsx"
         }
       ]
     }

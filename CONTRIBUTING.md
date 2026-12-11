@@ -56,7 +56,8 @@ pnpm install
 pnpm dev        # docs at http://localhost:5173/cozy-ui/
 pnpm build      # tokens, registry, type check, static site with prerendered pages in dist/
 pnpm contrast   # WCAG AA check for every palette
-pnpm test       # PR template checks
+pnpm test       # unit tests (dependency-free: no node_modules needed) and the PR template checks
+pnpm spatial:collect  # after a change under src/spatial: the index, the registry and the READMEs
 pnpm build:package  # the npm package in packages/cozy-ui/dist
 ```
 
@@ -70,6 +71,29 @@ The docs deploy by hand, never on push. The workflow `.github/workflows/pages.ym
 2. Style it as a `cz-<name>` block in `src/styles/components.css`, using only `--cz-*` variables. Raised blocks use `background: var(--cz-shadow-plastic), <face>` and the `rim, bevel, wall, outline, contact` shadow stack; wells use `--cz-shadow-well`. Animate `translate`, `scale` and `rotate`, not `transform`.
 3. Add it to `registry.json`, and to `src/docs/content.ts` with examples in `src/docs/examples/`.
 4. `pnpm build && pnpm contrast`, then check it at 390 px.
+
+## Adding a Cozy Spatial component
+
+A Cozy Spatial component (`SpatialButton`, `SpatialProgress`, `SpatialTooltip`, …) is the 2D one drawn in depth, for
+3D, VR and AR scenes. The full recipe, with the parts to assemble from and the samples to copy, is
+[`src/spatial/PLAYBOOK.md`](src/spatial/PLAYBOOK.md). What it comes down to:
+
+1. The 2D rule is the source. Every number, colour, shadow and duration comes from `.cz-<name>` in `src/styles/components.css`
+   and `glass.css`, through `src/tokens/tokens.json`: read it in a test with `tests/kit-css.mjs`, and at run time
+   through `cssColor`, `cssShadows`, `cssGradient` and `paintGradient` with the `read` of `useCozySpatialTheme`. Nothing
+   is designed in 3D and nothing is retyped by hand.
+2. A component assembles `SpatialSurface`, `SpatialText`, the layout functions and the parts of the foundation, and
+   decides no look of its own: no colour literal, no gradient, no canvas, no three.js material of its own
+   (`tests/spatial-boundary.test.mjs`). Every list is a `SpatialList` in a `SpatialScroller`, from its first row.
+3. A component is four files: `src/spatial/components/spatial-<name>.tsx` (with a pure `<name>-state.ts` beside it when
+   there is arithmetic), its page in `src/docs/entries/`, its demo in `src/docs/examples/`, and
+   `tests/spatial-<name>.test.mjs`. Then `pnpm spatial:collect`, which writes the index, the registry and the READMEs:
+   those are never edited by hand.
+4. The tests run in CI without `node_modules`, so a test imports only dependency-free `.ts` modules
+   (`tests/dependency-free.test.mjs` names the chain when one reaches a package). A module that needs three or react
+   keeps it apart from its pure part, as `paint.ts` is apart from `texture.ts` and `fonts.ts`.
+5. Gates, in order: `pnpm spatial:collect`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before a pull request. No
+   dependency is added, and nothing in `src/spatial` imports drei.
 
 
 By contributing you agree that your work is released under the [MIT license](LICENSE).

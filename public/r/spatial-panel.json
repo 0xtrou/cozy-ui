@@ -5,7 +5,8 @@
   "description": "3D Cozy rounded panel for machine-mounted or beside-object inspection with metrics, embedded SpatialButton CTAs, close callback and real depth occlusion.",
   "dependencies": [
     "three",
-    "@react-three/fiber"
+    "@react-three/fiber",
+    "@react-three/xr"
   ],
   "registryDependencies": [
     "Cozy-UI-Framework/cozy-ui/spatial-core",

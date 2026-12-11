@@ -28,6 +28,7 @@ export type {
 export {
   readCozySpatialColors,
   useCozySpatialColors,
+  useCozySpatialTheme,
   resolveSpatialMaterial,
   computeSpatialGlassSwatch,
   prefersReducedMotion,
@@ -40,17 +41,22 @@ export type {
   CozySpatialScheme,
   SpatialGlassVariant,
   SpatialGlassSwatch,
+  SpatialTheme,
 } from "./theme";
 
 export {
   SpatialProvider,
   SpatialA11yMirror,
+  SpatialLayerMirrorContext,
+  SpatialLayerStackContext,
   useSpatialContext,
   useOptionalSpatialContext,
   useSpatialControl,
   useSpatialGroup,
   useSpatialToggle,
   useSpatialSlider,
+  SpatialTriggerContext,
+  useSpatialTrigger,
 } from "./input";
 export type {
   SpatialMirrorItem,
@@ -59,7 +65,189 @@ export type {
   UseSpatialControlOptions,
   UseSpatialToggleOptions,
   UseSpatialSliderOptions,
+  SpatialControlRole,
+  SpatialGroupRole,
+  SpatialLayerRole,
+  SpatialListEntry,
+  SpatialTriggerState,
 } from "./input";
+
+export {
+  createSpatialOpenState,
+  reduceSpatialOpen,
+  spatialLayerMounted,
+} from "./open-state";
+export type {
+  SpatialOpenPhase,
+  SpatialOpenState,
+  SpatialOpenEvent,
+  SpatialOpenTiming,
+} from "./open-state";
+
+export {
+  placeSpatialLayer,
+  placeSpatialLayerInView,
+  keepInside,
+  layerRoom,
+} from "./layer-layout";
+export type {
+  LayerRect,
+  LayerMargin,
+  SpatialLayerSide,
+  SpatialLayerAlign,
+  SpatialLayerView,
+  SpatialLayerPlacement,
+  SpatialLayerAnchorOptions,
+  SpatialLayerViewOptions,
+} from "./layer-layout";
+
+export { layerMarkOf, layersFirst } from "./layer-order";
+export type { LayerMark, LayeredNode } from "./layer-order";
+
+export {
+  beginScrollDrag,
+  clampScroll,
+  dragScroll,
+  scrollbarOf,
+  scrollAtThumb,
+  scrollRange,
+  scrollToShow,
+  thumbAt,
+  wheelScroll,
+  SCROLL_WHEEL_LINE_PX,
+  SPATIAL_SCROLLBAR_PX,
+  SPATIAL_SCROLL_SLOP,
+} from "./scroll-state";
+export type { SpatialScrollAxis, SpatialScrollDrag, SpatialScrollDragResult, SpatialScrollbar } from "./scroll-state";
+
+export { SpatialScroller, SpatialViewportContext } from "./scroller";
+export type { SpatialScrollerProps, SpatialViewport } from "./scroller";
+
+// The list that mounts only the rows its window shows: every list of the kit in 3D is one.
+export { SpatialList } from "./list";
+export type { SpatialListProps } from "./list";
+export { SpatialListRowContext } from "./list-context";
+export type { SpatialListRow } from "./list-context";
+export { layoutList, listLength, listRowAt, listRowPlace, listRows, listStep, uniformList, SPATIAL_LIST_OVERSCAN } from "./list-state";
+export type { SpatialListLayout, SpatialListRows, SpatialListStep } from "./list-state";
+
+// A field you write in (SpatialField, which SpatialInput and SpatialTextarea are): its value is laid out on its
+// lines by pure functions, painted by the scene, and held by a real <input> or <textarea> in the DOM mirror.
+export {
+  caretAnchor,
+  caretEdge,
+  caretIsCollapsed,
+  caretPlace,
+  caretScroll,
+  caretTo,
+  graphemeStarts,
+  layoutText,
+  lineCaretStep,
+  lineEnd,
+  moveCaret,
+  offsetAtPoint,
+  selectionRects,
+  wordAround,
+  SPATIAL_CARET_BLINK_MS,
+  SPATIAL_TAB_SIZE,
+} from "./text-state";
+export type { SpatialCaret, SpatialCaretPlace, SpatialCaretStep, SpatialTextLayout, SpatialTextLine, SpatialTextRect } from "./text-state";
+export { SpatialField, useSpatialField } from "./field";
+export type { SpatialFieldProps, SpatialFieldState, UseSpatialFieldOptions } from "./field";
+
+// The outer box shadow of a flat piece of the kit (.cz-input's light line), on a plane just behind the piece.
+export { SpatialCast } from "./cast";
+export type { SpatialCastProps } from "./cast";
+export { GLASS_INSET, glassInset, parseInsetShadows, parseOuterShadows, paintInsetShadows, paintOuterShadows } from "./shadows";
+export type { BoxShadow, InsetShadow } from "./shadows";
+
+// The wheel of a piece that scrolls by itself, taken before the page's, innermost first.
+export { useSpatialWheel } from "./wheel";
+export type { SpatialWheelTaker } from "./wheel";
+
+// The animations of the kit as its stylesheet writes them: kitAnimation reads the rule a component names
+// ("cz-bob 1.6s ease-in-out infinite"), and a piece plays it once with useSpatialPose or round after round with
+// useSpatialLoop, or simply stands inside a SpatialLoop that carries it.
+export {
+  resolveSpatialKeyframes,
+  resolveSpatialLayerMotion,
+  SPATIAL_EASE_IN,
+  SPATIAL_REST,
+  spatialPoseAt,
+  spatialRoundReversed,
+} from "./material";
+export type { SpatialAnimation, SpatialDirection, SpatialExtent, SpatialFill, SpatialKey, SpatialKeyframes, SpatialLayerMotion, SpatialLength, SpatialPose } from "./material";
+export { SPATIAL_EASINGS } from "./motion";
+export { readSpatialKeyframes } from "./keyframes";
+export { KIT_KEYFRAMES, kitAnimation } from "./kit-keyframes";
+export type { SpatialAnimationOptions } from "./kit-keyframes";
+export { useKitAnimation, useSpatialLoop, useSpatialPose, useSpatialTween } from "./use-motion";
+export { SpatialLoop, SpatialPoseGroup } from "./pose-group";
+export type { SpatialLoopProps, SpatialPoseGroupProps } from "./pose-group";
+// A background layer a pose's flow slides: the stripes of a progress, the sheen of a skeleton.
+export { SpatialFlow } from "./flow";
+export type { SpatialFlowProps } from "./flow";
+// A rounded box that clips what it holds, as overflow: hidden does: a track, a stage of slides, a scrolling strip.
+export { SpatialWindow } from "./window";
+export type { SpatialWindowProps } from "./window";
+// A flat piece a component paints itself once, at the density of a face: a gloss, a badge, a plot, a divider.
+export { SpatialPaint } from "./paint-plane";
+export type { SpatialPaintProps } from "./paint-plane";
+// The kit's own words, read: a colour (var(), color-mix()), a length (calc(), cqw), a box-shadow and a background, as
+// the rules write them; and the painters that fill a gradient or a whole background in, layer by layer.
+export {
+  cssAmount,
+  cssBackground,
+  cssColor,
+  cssColorString,
+  cssColorText,
+  cssGradient,
+  cssInsetShadows,
+  cssOuterShadows,
+  cssPx,
+  cssReadFrom,
+  cssShadows,
+  withContainer,
+  withVars,
+} from "./css";
+export { cssTextShadows, cssTextStroke } from "./css";
+export type { CssAmount, CssColor, CssGradient, CssLayer, CssPlace, CssRead, CssStop, CssTextStroke } from "./css";
+export { paintBackground, paintGradient } from "./gradient";
+export type { PaintBox } from "./gradient";
+// The arithmetic of the kit's progress bar: where its fill stands, how wide it is while pending, and its animations.
+export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progressState } from "./progress-state";
+export type { ProgressState, ProgressTone } from "./progress-state";
+export { TOOLTIP, TOOLTIP_CLOSED, reduceTooltip } from "./tooltip-state";
+export type { TooltipEvent, TooltipState } from "./tooltip-state";
+export { createFaceGeometry } from "./shapes";
+// An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
+export { SpatialImage, useSpatialImage } from "./image";
+export type { SpatialImageProps } from "./image";
+export { GLASS_RUN_LIGHT, paintArc, paintInsetLight, paintPolyline, paintProgressEdge, paintProgressStripes, paintRepeatingGradient, paintSegment } from "./paint";
+export type { StrokeStyle } from "./paint";
+// The kit's glyphs, every one components/ui/glyphs.tsx defines, stroked from its own paths; an icon an app gives a
+// component, rasterised by the browser from its own <svg>; and what a rule draws round and under its letters.
+export { GLYPH, GLYPHS, castTextShadows, paintGlyph, paintTextBlock, textDecorReach } from "./paint";
+export type { Glyph, GlyphShape, SpatialGlyphName, TextBlock, TextDecor } from "./paint";
+export { SpatialGlyph } from "./glyph";
+export type { SpatialGlyphProps } from "./glyph";
+export { SpatialIcon, iconMarkup } from "./icon";
+export { iconSvg, svgIn } from "./icon-source";
+export type { SpatialIconProps } from "./icon";
+// The arithmetic of the kit's rotary knob: where the value puts its arc and its ticks, and how a drag moves it.
+export { KNOB, knobAngle, knobArc, knobDragValue, knobFraction, knobKeyValue, knobPoint, knobSnapped, knobTickAngles, knobTickLit, knobWheelValue } from "./knob-state";
+export { autoFill, fitImage, layoutGrid } from "./layout";
+export type { GridItem, GridOptions, GridLayout, GridTrack, ImageFit } from "./layout";
+
+export {
+  SpatialLayer,
+  useSpatialLayerSpace,
+  SpatialLayerSpaceContext,
+  SpatialSessionContext,
+} from "./layer";
+export type { SpatialLayerProps, SpatialLayerAnchor } from "./layer";
+export { SPATIAL_LAYER_DISTANCE, LAYER_LOOK, LAYER_RULE } from "./layer-rule";
+export type { SpatialLayerKind, SpatialLayerRule } from "./layer-rule";
 
 export {
   XR,
@@ -75,28 +263,22 @@ export type {
   SpatialArPlacementRigProps,
 } from "./xr";
 
-export { SpatialButton } from "./components/spatial-button";
-export { SpatialCheckbox } from "./components/spatial-checkbox";
-export type { SpatialButtonProps, SpatialButtonVariant } from "./components/spatial-button";
-export type { SpatialCheckboxProps } from "./components/spatial-checkbox";
-
-export { SpatialRadioGroup, SpatialRadioGroupItem } from "./components/spatial-radio-group";
-export { SpatialSwitch } from "./components/spatial-switch";
-export { SpatialSlider } from "./components/spatial-slider";
-export { SpatialToggleGroup, SpatialToggleGroupItem } from "./components/spatial-toggle-group";
-export type { SpatialRadioGroupProps, SpatialRadioGroupItemProps } from "./components/spatial-radio-group";
-export type { SpatialSwitchProps } from "./components/spatial-switch";
-export type { SpatialSliderProps } from "./components/spatial-slider";
-export type { SpatialToggleGroupProps, SpatialToggleGroupItemProps } from "./components/spatial-toggle-group";
-
-export { SpatialLabel } from "./components/spatial-label";
-export type { SpatialLabelProps, SpatialLabelFacing, SpatialLabelOcclusion } from "./components/spatial-label";
-
-export { SpatialPanel } from "./components/spatial-panel";
-export type { SpatialPanelProps, SpatialPanelMetric } from "./components/spatial-panel";
+// The components, one line per entry file in src/docs/entries and in the order of the docs.
+// spatial:components:start
+export * from "./components/spatial-button";
+export * from "./components/spatial-label";
+export * from "./components/spatial-panel";
+export * from "./components/spatial-gauge";
+export * from "./components/spatial-checkbox";
+export * from "./components/spatial-switch";
+export * from "./components/spatial-radio-group";
+export * from "./components/spatial-toggle-group";
+export * from "./components/spatial-slider";
+export * from "./components/spatial-input";
+export * from "./components/spatial-textarea";
+export * from "./components/spatial-tooltip";
+export * from "./components/spatial-progress";
+// spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
 export type { SpatialTextProps, SpatialTextAnchor } from "./text";
-
-export { SpatialGauge } from "./components/spatial-gauge";
-export type { SpatialGaugeProps } from "./components/spatial-gauge";

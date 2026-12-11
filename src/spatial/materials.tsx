@@ -44,19 +44,30 @@ export function createSpatialGlassMaterial(): THREE.MeshPhysicalMaterial {
  */
 export const SpatialDimContext = React.createContext(1);
 
+/**
+ * Set inside a floating layer (SpatialLayer), to the place the layer starts in the sort order: everything under
+ * it is drawn after the scene, whatever stands before it, as a popover or a dialog covers the page in 2D. Nothing
+ * in it is tested against depth or writes depth, so the order the surfaces give their parts (SpatialOrderContext)
+ * alone decides what covers what.
+ */
+export const SpatialOverlayContext = React.createContext<number | null>(null);
+
 export type SpatialLitMaterialProps = { ref?: React.Ref<THREE.MeshStandardMaterial>; color: string; finish?: SpatialLitFinish };
 
 /** Kit plastic under the scene lights. */
 function SpatialLitMaterial({ ref, color, finish = "plastic" }: SpatialLitMaterialProps) {
   const dim = React.useContext(SpatialDimContext);
+  const overlay = React.useContext(SpatialOverlayContext) !== null;
   return (
     <meshStandardMaterial
       ref={ref}
       color={color}
       roughness={SPATIAL_MATERIAL[finish].roughness}
       metalness={SPATIAL_MATERIAL[finish].metalness}
-      transparent={dim < 1}
+      transparent={overlay || dim < 1}
       opacity={dim}
+      depthTest={!overlay}
+      depthWrite={!overlay}
     />
   );
 }
@@ -72,6 +83,7 @@ export type SpatialGlassMaterialProps = {
 function SpatialGlassMaterial({ ref, color = "#ffffff", opacity, depthWrite = true }: SpatialGlassMaterialProps) {
   const g = SPATIAL_MATERIAL.glass;
   const dim = React.useContext(SpatialDimContext);
+  const overlay = React.useContext(SpatialOverlayContext) !== null;
   return (
     <meshPhysicalMaterial
       ref={ref}
@@ -84,7 +96,8 @@ function SpatialGlassMaterial({ ref, color = "#ffffff", opacity, depthWrite = tr
       clearcoatRoughness={g.clearcoatRoughness}
       ior={g.ior}
       reflectivity={g.reflectivity}
-      depthWrite={dim < 1 ? false : depthWrite}
+      depthTest={!overlay}
+      depthWrite={overlay ? false : dim < 1 ? false : depthWrite}
     />
   );
 }
@@ -104,8 +117,9 @@ export type SpatialUnlitMaterialProps = {
  */
 function SpatialUnlitMaterial({ ref, color = "#ffffff", opacity = 1, map = null, depthWrite }: SpatialUnlitMaterialProps) {
   const dim = React.useContext(SpatialDimContext);
+  const overlay = React.useContext(SpatialOverlayContext) !== null;
   const strength = opacity * dim;
-  const translucent = strength < 1 || Boolean(map);
+  const translucent = overlay || strength < 1 || Boolean(map);
   return (
     <meshBasicMaterial
       ref={ref}
@@ -113,7 +127,8 @@ function SpatialUnlitMaterial({ ref, color = "#ffffff", opacity = 1, map = null,
       map={map ?? undefined}
       transparent={translucent}
       opacity={strength}
-      depthWrite={dim < 1 ? false : (depthWrite ?? !translucent)}
+      depthTest={!overlay}
+      depthWrite={overlay ? false : dim < 1 ? false : (depthWrite ?? !translucent)}
       toneMapped={false}
     />
   );

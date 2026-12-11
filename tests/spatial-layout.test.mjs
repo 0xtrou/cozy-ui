@@ -4,17 +4,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  autoFill,
   fitCard,
+  fitImage,
   fitDialMarks,
   fitDialRows,
   fitText,
   inset,
   layoutCard,
   layoutColumn,
+  layoutGrid,
   layoutRow,
   scaleRows,
   squashBox,
 } from "../src/spatial/layout.ts";
+import { plastic } from "./kit-css.mjs";
 
 test("layoutRow places fixed items from the left and splits what is left between fill items", () => {
   const boxes = layoutRow(
@@ -297,4 +301,117 @@ test("a control in the corner of the header fits above the divider, with or with
   assert.equal(described.divider.y, 86, "unchanged: the header is taller than the control");
   const fit = fitCard(described, 192, 20, 64);
   assert.ok((86 - 20) * fit.scale >= 44 * fit.scale, "the scaled control ends above the scaled divider");
+});
+
+/* ------------------------------------------------------------------ grids */
+
+const box = (x, y, width, height) => ({ x, y, width, height });
+
+test("a grid lays its cells out a row at a time: .cz-calendar__row is seven columns of 40px, 4px apart", () => {
+  const cells = Array.from({ length: 31 }, () => ({}));
+  const week = layoutGrid({ width: 304 }, Array.from({ length: 7 }, () => 40), cells.slice(0, 7), { gap: 4, rowHeight: 44 });
+  assert.deepEqual(week.tracks, [40, 40, 40, 40, 40, 40, 40]);
+  assert.deepEqual(week.cells.map((at) => at.x), [0, 44, 88, 132, 176, 220, 264], "a column starts one gap past the one before");
+  assert.ok(week.cells.every((at) => at.y === 0 && at.height === 44), "one row of 44px cells");
+  assert.deepEqual([week.rows, week.width, week.height], [1, 304, 44]);
+
+  // The month: what does not fit in a row starts the next one.
+  const month = layoutGrid({ width: 304 }, Array.from({ length: 7 }, () => 40), cells, { gap: 4, rowHeight: 44 });
+  assert.deepEqual([month.rows, month.height], [5, 5 * 44 + 4 * 4], "31 days in five rows, 4px apart");
+  assert.deepEqual(month.cells[7], box(0, 48, 40, 44), "the eighth day starts the second row");
+  assert.deepEqual(month.cells[30], box(88, 4 * 48, 40, 44), "the last day is the third cell of the fifth row");
+
+  // repeat(auto-fill, minmax(...)): as many columns as fit, and never none.
+  assert.equal(autoFill(304, 40, 4), 7);
+  assert.equal(autoFill(340, 40, 4), 7);
+  assert.equal(autoFill(348, 40, 4), 8);
+  assert.equal(autoFill(10, 40, 4), 1);
+});
+
+test("a column that shares what is left never goes under its minimum, and a column in px keeps it", () => {
+  // .cz-character__attrs: repeat(auto-fill, minmax(118px, 1fr)) with 6px between, over 400px.
+  const attrs = layoutGrid({ width: 400 }, Array.from({ length: autoFill(400, 118, 6) }, () => ({ min: 118, fr: 1 })), [{}, {}, {}, {}], { gap: 6 });
+  const each = (400 - 2 * 6) / 3;
+  assert.deepEqual(attrs.tracks, [each, each, each], "three columns of 400 less two gaps, shared alike");
+  assert.deepEqual(attrs.cells.slice(0, 3).map((at) => at.x), [0, each + 6, 2 * (each + 6)]);
+  assert.deepEqual(attrs.cells[3], box(0, 6, each, 0), "the fourth starts the second row, one gap below a row of nothing");
+  // Not enough room: one fr is never smaller than a track's own minimum needs, so the grid stands past its frame.
+  const tight = layoutGrid({ width: 300 }, [{ min: 118, fr: 1 }, { min: 118, fr: 2 }], [{}, {}], { gap: 6 });
+  assert.deepEqual([tight.tracks, tight.width], [[118, 236], 360], "one fr of 118px: 118 and twice that, and the gap");
+  const justUnder = layoutGrid({ width: 353 }, [{ min: 118, fr: 1 }, { min: 118, fr: 2 }], [{}, {}], { gap: 6 });
+  assert.deepEqual(justUnder.tracks.map((t) => Math.round(t)), [118, 236], "a px short of fitting keeps the minimums too");
+  // In proportion to the fr.
+  const parts = layoutGrid({ width: 306 }, [{ min: 0, fr: 1 }, { min: 0, fr: 2 }], [{}, {}], { gap: 6 });
+  assert.deepEqual(parts.tracks, [100, 200]);
+
+  // .cz-alert: an icon as wide as it is, then the text in what is left; the description goes to the second column.
+  const alert = layoutGrid({ width: 344 }, [36, { min: 0, fr: 1 }], [{}, {}, { column: 1 }], { gap: { x: 12, y: 2 } });
+  assert.deepEqual(alert.tracks, [36, 296]);
+  assert.deepEqual(alert.cells, [box(0, 0, 36, 0), box(48, 0, 296, 0), box(48, 2, 296, 0)], "the icon and the title share a row, the description the next");
+  assert.deepEqual([alert.rows, alert.height], [2, 2], "rows with nothing measured in them are 0px, one gap apart");
+
+  // A row is as tall as the tallest item it holds says it is.
+  const stack = layoutGrid({ width: 200 }, [200], [{ height: 20 }, { height: 34 }, { height: 12 }], { gap: 4 });
+  assert.deepEqual(stack.cells, [box(0, 0, 200, 20), box(0, 24, 200, 34), box(0, 62, 200, 12)]);
+  assert.equal(stack.height, 74);
+});
+
+test("an item that takes the whole row does, wherever the ones before it ended, and one that keeps its size sits where place says", () => {
+  // .cz-inventory__grid: slots in columns, and .cz-inventory__empty across all of them.
+  const inventory = layoutGrid({ width: 200 }, [60, 60, 60], [{}, {}, { span: 3 }, {}], { gap: 8 });
+  assert.deepEqual(inventory.cells.slice(0, 2), [box(0, 0, 60, 0), box(68, 0, 60, 0)]);
+  assert.deepEqual(inventory.cells[2], box(0, 8, 196, 0), "two columns taken, so the empty note starts the next row, three columns and both gaps wide");
+  assert.deepEqual(inventory.cells[3], box(0, 16, 60, 0), "and what comes after it goes on past it, as the 2D grid's cursor does");
+
+  // place-items: center over cells of 44px, for a day button of 36px.
+  const days = layoutGrid({ width: 132 }, [44, 44, 44], [{ width: 36, height: 36 }, {}], { rowHeight: 44, place: "center" });
+  assert.deepEqual(days.cells[0], box(4, 4, 36, 36), "centred in its cell");
+  assert.deepEqual(days.cells[1], box(44, 0, 44, 44), "an item with no size of its own is stretched to its cell");
+  assert.deepEqual(layoutGrid({ width: 132 }, [44], [{ width: 36, height: 36 }], { rowHeight: 44, place: "end" }).cells[0], box(8, 8, 36, 36));
+});
+
+/* ------------------------------------------------------------------ images */
+
+test("an image is fitted to its box the way object-fit fits it: cover crops, contain leaves room, fill stretches", () => {
+  const portrait = { width: 600, height: 900 };
+  const box = { width: 200, height: 200 };
+  // cover: the image is as large as it takes to fill the box, so a square crops a portrait to its middle.
+  const cover = fitImage(portrait, box, "cover");
+  assert.deepEqual([cover.width, cover.height], [200, 300], "as wide as the box, and taller");
+  assert.deepEqual([cover.x, cover.y], [0, -50], "centred: 50px stand out above and as many below");
+  // contain: as large as it takes to show all of it, so a square leaves room beside a portrait.
+  const shown = (600 / 900) * 200;
+  const contain = fitImage(portrait, box, "contain");
+  assert.deepEqual([contain.width, contain.height], [shown, 200]);
+  assert.deepEqual([contain.x, contain.y], [(200 - shown) / 2, 0]);
+  // A landscape image the other way round.
+  const wide = fitImage({ width: 1600, height: 900 }, { width: 300, height: 100 }, "cover");
+  assert.deepEqual([wide.x, wide.y, wide.width, wide.height], [0, -34.375, 300, 168.75]);
+  // contain of the same: as tall as the box, with room either side.
+  const across = (1600 / 900) * 100;
+  assert.deepEqual(fitImage({ width: 1600, height: 900 }, { width: 300, height: 100 }, "contain"), { x: (300 - across) / 2, y: 0, width: across, height: 100 });
+  // fill: the box itself, whatever the image.
+  assert.deepEqual(fitImage(portrait, box, "fill"), { x: 0, y: 0, ...box });
+  // An image whose size is not known yet is nothing to draw.
+  assert.deepEqual(fitImage({ width: 0, height: 0 }, box), { x: 0, y: 0, ...box });
+});
+
+test("an image is filtered as its rule filters it: the rule's own words go to the canvas, over all the element draws", () => {
+  const image = read("../src/spatial/image.tsx");
+  // What the kit writes of a filter over an image: the locked art of a gallery card and of its stage is blacked
+  // out, and the icon of a map chip that is off is grey. The words are the rule's; the component keeps none.
+  for (const [selector, written] of [
+    ['.cz-gallery__card[data-locked] .cz-gallery__art > *', "filter: brightness(0)"],
+    [".cz-gallery__stage[data-locked] > *", "filter: brightness(0)"],
+    ['.cz-map__chip[aria-pressed="false"] .cz-map__chip-icon', "filter: grayscale(1)"],
+  ]) {
+    plastic.declares(selector, written);
+  }
+  assert.ok(image.includes("if (filter) ctx.filter = filter;"), "SpatialImage hands a filter to the canvas as it is written");
+  // Over the element's background and its image alike, as a filter lies over the whole element.
+  const set = image.indexOf("if (filter) ctx.filter = filter;");
+  assert.ok(set < image.indexOf("ctx.fillRect(") && set < image.indexOf("ctx.drawImage(image, at.x"), "the filter is set before anything is drawn");
+  // And typed by nothing in the component: no filter of the kit is retyped there, outside the comment that shows one.
+  const code = image.replace(/\/\*[^]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.ok(!/grayscale\(|saturate\(|brightness\(/.test(code), "SpatialImage writes no filter of its own");
 });

@@ -8,6 +8,7 @@ import {
   type CozySpatialScheme,
 } from "./material";
 import { SPATIAL_DEFAULT_PALETTE, SPATIAL_DEFAULT_SCHEME, SPATIAL_PALETTE_ROLES, SPATIAL_TOKEN_DEFAULTS, type SpatialPalette } from "./tokens";
+import { cssReadFrom, type CssRead } from "./css";
 import { pxToMeters, readSpatialTokens } from "./units";
 import type { SpatialTokens } from "./tokens";
 
@@ -29,8 +30,9 @@ export type {
   SpatialGlassSwatch,
 } from "./material";
 // Shape and canvas helpers moved to ./geometry and ./paint; still exported from here.
-export { createRoundedRectShape } from "./geometry";
-export { drawRoundedRect, makeCanvasTexture } from "./paint";
+export { createRoundedRectShape } from "./shapes";
+export { drawRoundedRect } from "./paint";
+export { makeCanvasTexture } from "./texture";
 export type { SpatialPalette, SpatialTokens };
 
 /** Optional scoped material provided by SpatialProvider (from prop or nearest [data-material] DOM ancestor). */
@@ -196,7 +198,18 @@ export type SpatialTheme = {
   scale: number;
   /** Design px -> metres, at the scale in effect. */
   px: (px: number) => number;
+  /**
+   * Reads a custom property of the theme by its name, as its value is written: what cssColor, cssShadows,
+   * cssGradient and paintBackground read the words of a rule through. Stable for as long as the theme is.
+   */
+  read: CssRead;
 };
+
+/** What the stylesheet says of a custom property neither the palette nor the tokens hold (--cz-rarity-epic): asked of the document, where there is one. */
+function readFromDocument(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  return window.getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
+}
 
 /** One subscription for everything a surface paints with: the palette, the tokens and the scale. */
 export function useCozySpatialTheme(overrideMaterial?: CozySpatialMaterial): SpatialTheme {
@@ -204,5 +217,6 @@ export function useCozySpatialTheme(overrideMaterial?: CozySpatialMaterial): Spa
   const tokens = useCozySpatialTokens();
   const scale = useSpatialScale();
   const px = React.useCallback((value: number) => pxToMeters(value, scale), [scale]);
-  return React.useMemo(() => ({ colors, tokens, scale, px }), [colors, tokens, scale, px]);
+  const read = React.useMemo(() => cssReadFrom(colors, tokens, {}, readFromDocument), [colors, tokens]);
+  return React.useMemo(() => ({ colors, tokens, scale, px, read }), [colors, tokens, scale, px, read]);
 }

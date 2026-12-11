@@ -4,7 +4,13 @@ export const doc: ComponentDoc = {
   slug: "spatial-switch",
   title: "Spatial Switch",
   file: "spatial-switch",
-  extraFiles: ["spatial/control-state.ts", "spatial/geometry.ts", "spatial/glyph.tsx", "spatial/input.tsx", "spatial/layout.ts", "spatial/material.ts", "spatial/materials.tsx", "spatial/motion.ts", "spatial/paint.ts", "spatial/state.ts", "spatial/surface.tsx", "spatial/text-style.ts", "spatial/text.tsx", "spatial/theme.ts", "spatial/tokens.ts", "spatial/units.ts", "spatial/use-motion.ts", "spatial/xr.tsx"],
+  section: "Forms",
+  order: 20,
+  short: "3D Cozy switch with real depth: a jewel thumb sliding 28px across its well, with pending, error and disabled states; keyboard and screen-reader mirror.",
+  card: {
+    what: "The kit's switch with real depth: a jewel thumb sliding across its well, with pending, error and disabled states.",
+    props: "label, checked, onCheckedChange, pending, error, disabled, size",
+  },
   dependencies: ["three", "@react-three/fiber"],
   description:
     "3D Cozy switch, the .cz-switch of the kit with real depth: a well the jewel thumb slides across, turning it to success. With pending, error and disabled states. Press it with the pointer, a touch or a controller ray; Enter and Space work on its SpatialA11yMirror switch. Tactile plastic or Liquid Glass.",

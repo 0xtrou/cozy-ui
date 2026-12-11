@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import type { GaugeZone } from "@/components/ui/gauge";
 import { useOptionalSpatialContext } from "../input";
 import { colorWithAlpha, spatialAccent, type CozySpatialMaterial, type SpatialAccent } from "../material";
-import { createPointerShape, extrudeShape } from "../geometry";
+import { createPointerShape, extrudeShape } from "../shapes";
 import { fitDialMarks, fitDialRows, type LayoutBox } from "../layout";
 import {
   SPATIAL_PLANE_GAP,

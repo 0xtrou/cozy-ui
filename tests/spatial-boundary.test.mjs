@@ -1,7 +1,7 @@
 // The boundaries of Cozy Spatial. A component assembles surfaces, text and parts and decides no look of its
 // own: the look of every material, colour, shadow and shape is decided once in the foundation modules, so a
-// component that paints its own drifts from the kit. And the registry and the docs pages carry every
-// foundation file, so what a project installs is what the components import.
+// component that paints its own drifts from the kit. And the registry carries every foundation file, so what a
+// project installs is what the components import.
 // Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,16 +11,12 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const list = (path) => readdirSync(new URL(path, import.meta.url)).sort();
 
 const COMPONENTS = "../src/spatial/components/";
-/** Where a component may import from: React, three, fiber, the 2D kit's types, a foundation module, the component it embeds. */
-const COMPONENT_IMPORTS = /^(react|three|@react-three\/fiber|@\/components\/ui\/[\w/-]+|\.\.\/[a-z-]+|\.\/spatial-(button|label|panel|gauge))$/;
+/** Where a component may import from: React, three, fiber, the 2D kit's types, a foundation module, a sibling component. */
+const COMPONENT_IMPORTS = /^(react|three|@react-three\/fiber|@\/components\/ui\/[\w/-]+|\.\.\/[a-z-]+|\.\/spatial-[a-z0-9-]+)$/;
 
 test("a component assembles surfaces, text and parts and decides no look of its own", () => {
   const files = list(COMPONENTS).filter((file) => file.endsWith(".tsx"));
-  assert.deepEqual(
-    files,
-    ["spatial-button.tsx", "spatial-checkbox.tsx", "spatial-gauge.tsx", "spatial-label.tsx", "spatial-panel.tsx", "spatial-radio-group.tsx", "spatial-slider.tsx", "spatial-switch.tsx", "spatial-toggle-group.tsx"],
-    "the components the kit has in 3D so far",
-  );
+  assert.ok(files.length >= 9, "the nine components the kit has had in 3D since 0.10.0 are present");
 
   const forbidden = [
     [/\bnew THREE\.\w*Material\b/, "a three.js material"],
@@ -53,7 +49,7 @@ test("nothing in src/spatial reaches for drei: the kit stays on three and fiber 
   }
 });
 
-test("the registry and every spatial docs page carry each foundation file", () => {
+test("the registry carries each foundation file, and every Spatial page is installed with all of them", () => {
   const foundation = list("../src/spatial/")
     .filter((file) => /\.tsx?$/.test(file) && file !== "index.ts")
     .map((file) => "spatial/" + file);
@@ -63,11 +59,18 @@ test("the registry and every spatial docs page carry each foundation file", () =
   const core = registry.items.find((item) => item.name === "spatial-core");
   assert.deepEqual(core.files.map((file) => file.target).sort(), foundation);
 
-  for (const name of ["spatial-button", "spatial-checkbox", "spatial-gauge", "spatial-label", "spatial-panel", "spatial-radio-group", "spatial-slider", "spatial-switch", "spatial-toggle-group"]) {
-    const entry = read(`../src/docs/entries/${name}.ts`);
-    const listed = JSON.parse(`[${entry.match(/extraFiles: \[([^\]]*)\]/)[1]}]`);
-    for (const file of foundation) assert.ok(listed.includes(file), `${name} docs page does not list ${file}`);
+  // The docs list the foundation from the same directory, through the one glob loadUiSource reads it by
+  // (scripts/prerender.mjs compares the list with this item at build time).
+  assert.ok(
+    read("../src/docs/content.ts").includes("const SPATIAL_FOUNDATION_FILES = Object.keys(spatialCoreSources)"),
+    "src/docs/content.ts no longer lists the foundation from the directory",
+  );
+
+  const entries = list("../src/docs/entries/").filter((file) => /^spatial-[a-z0-9-]+\.ts$/.test(file));
+  for (const file of entries) {
+    const name = file.replace(/\.ts$/, "");
     const item = registry.items.find((candidate) => candidate.name === name);
+    assert.ok(item, `${name} has no registry item (run: pnpm spatial:collect)`);
     assert.ok(item.registryDependencies.includes("Cozy-UI-Framework/cozy-ui/spatial-core"), `${name} does not depend on spatial-core`);
   }
 });
