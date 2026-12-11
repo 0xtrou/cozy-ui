@@ -17,6 +17,7 @@ import {
 } from "./control-state";
 import { SpatialListRowContext, type SpatialListRow } from "./list-context";
 import type { SpatialListStep } from "./list-state";
+import { MENU_TYPEAHEAD_RESET_MS, menuNextMatch, menuTypeaheadSearch } from "./menu-state";
 import type { SpatialCaret } from "./text-state";
 
 /** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
@@ -931,6 +932,28 @@ const CHECKED_ROLES = new Set(["checkbox", "switch", "radio", "menuitem", "optio
 
 type LayerItem = Extract<SpatialMirrorItem, { kind: "layer" }>;
 
+/**
+ * The keys of the 2D menu's typeahead, as Radix plays it: a printable key, with no modifier, is appended to the
+ * search (menu-state.ts), which is forgotten MENU_TYPEAHEAD_RESET_MS after the last key, and the focus goes to
+ * the next row whose name starts with it, past the row it is on. A space keeps its own work while nothing has
+ * been typed yet: the key of a mirror button. The arrows, Home and End are handled before this runs.
+ */
+function typeaheadMenu(event: React.KeyboardEvent, search: { current: { word: string; timer: number | null } }, items: HTMLElement[], at: number): void {
+  const key = event.key;
+  if (key.length !== 1 || key === " " || event.ctrlKey || event.altKey || event.metaKey) return;
+  const words = items.map((node) => (node.textContent ?? "").trim());
+  const current = at >= 0 ? words[at] : null;
+  const word = menuTypeaheadSearch(search.current.word, key);
+  search.current.word = word;
+  if (search.current.timer !== null) window.clearTimeout(search.current.timer);
+  search.current.timer = window.setTimeout(() => {
+    search.current.word = "";
+  }, MENU_TYPEAHEAD_RESET_MS);
+  const found = menuNextMatch(words, word, current);
+  if (!found) return;
+  items[words.indexOf(found)]?.focus();
+}
+
 /** Whether the arrows of a role step down and up (a menu, a listbox) or along (a tab list). */
 const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => role !== "tablist" && role !== "grid" && role !== "group" && role !== "dialog";
 
@@ -984,6 +1007,14 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
   const close = React.useRef(item.onClose);
   close.current = item.onClose;
   const spatial = React.useContext(SpatialContext);
+  // The 2D menu's typeahead: what has been typed since the last key, and the timer that forgets it.
+  const typeahead = React.useRef<{ word: string; timer: number | null }>({ word: "", timer: null });
+  React.useEffect(
+    () => () => {
+      if (typeahead.current.timer !== null) window.clearTimeout(typeahead.current.timer);
+    },
+    [],
+  );
 
   React.useEffect(() => {
     const node = ref.current;
@@ -1051,6 +1082,8 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
             target.focus();
             return;
           }
+          // The 2D menu's typeahead: a printable key moves the focus to the next row that starts with what has been typed.
+          typeaheadMenu(e, typeahead, items, at);
           if (e.key === "Tab" && item.role === "menu") close.current?.();
           return;
         }
