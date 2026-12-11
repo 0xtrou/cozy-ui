@@ -1725,6 +1725,26 @@
           "path": "src/spatial/inventory-state.ts",
           "type": "registry:file",
           "target": "spatial/inventory-state.ts"
+        },
+        {
+          "path": "src/spatial/data-table-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/data-table-paint.ts"
+        },
+        {
+          "path": "src/spatial/data-table-state.ts",
+          "type": "registry:file",
+          "target": "spatial/data-table-state.ts"
+        },
+        {
+          "path": "src/spatial/table-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/table-paint.ts"
+        },
+        {
+          "path": "src/spatial/table-state.ts",
+          "type": "registry:file",
+          "target": "spatial/table-state.ts"
         }
       ]
     },
@@ -2273,6 +2293,54 @@
           "path": "src/spatial/components/spatial-toaster.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-toaster.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-table",
+      "type": "registry:ui",
+      "title": "Spatial Table",
+      "description": "3D Cozy table: the plain table on its board, the rows a list in a window that scrolls under the sticky header, the sort buttons of the rule on the columns that sort.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-table.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-data-table",
+      "type": "registry:ui",
+      "title": "Spatial Data Table",
+      "description": "3D Cozy data table: search and facets, the board with its sticky head and sortable columns, row selection with the bulk-action bar rising in on cz-rise, and the pager.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-checkbox",
+        "Cozy-UI-Framework/cozy-ui/spatial-dropdown-menu",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/spatial-popover",
+        "Cozy-UI-Framework/cozy-ui/spatial-select",
+        "Cozy-UI-Framework/cozy-ui/spatial-skeleton",
+        "Cozy-UI-Framework/cozy-ui/spatial-table",
+        "Cozy-UI-Framework/cozy-ui/spatial-tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-data-table.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-data-table.tsx"
         }
       ]
     },

@@ -1,0 +1,328 @@
+// The kit's data table (data-table-state.ts, data-table-paint.ts) held against the rules that draw it
+// (.cz-dt__* in components.css and glass.css) and the 2D component (src/components/ui/data-table.tsx): the
+// lengths its rules write, the animation its selection bar rises in on, what the search and the facets leave
+// on the rows, the pages, the faces its own pieces paint, and the parts the 3D one is assembled from.
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { cssPx } from "../src/spatial/css.ts";
+import {
+  DT,
+  DT_ANIMATION,
+  DT_GLASS_PAINT,
+  DT_PAINT,
+  clampPage,
+  facetChips,
+  facetCounts,
+  facetKeeps,
+  facetOptions,
+  filterRows,
+  allSelected,
+  chosenRows,
+  pageCountOf,
+  pageSlice,
+  pagerRange,
+  rowMatchesQuery,
+  togglePage,
+  toggleValue,
+} from "../src/spatial/data-table-state.ts";
+import { paintFacetFace, paintSelectBar, paintStateBox } from "../src/spatial/data-table-paint.ts";
+import { TABLE } from "../src/spatial/table-state.ts";
+import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
+import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const twoDee = source("../src/components/ui/data-table.tsx");
+const spatial = source("../src/spatial/components/spatial-data-table.tsx");
+
+/** A canvas context that pairs every fillRect with the fillStyle it was drawn in, and records strokes. */
+function recorder() {
+  const calls = [];
+  let style = null;
+  return {
+    calls,
+    ctx: {
+      set fillStyle(value) {
+        style = value;
+      },
+      get fillStyle() {
+        return style;
+      },
+      fillRect(x, y, w, h) {
+        calls.push({ kind: "fill", style, x, y, w, h });
+      },
+      set strokeStyle(value) {
+        style = value;
+      },
+      get strokeStyle() {
+        return style;
+      },
+      setLineDash(dash) {
+        calls.push({ kind: "dash", dash });
+      },
+      beginPath() {},
+      moveTo() {},
+      arcTo() {},
+      closePath() {},
+      fill() {
+        calls.push({ kind: "fillPath", style });
+      },
+      stroke() {
+        calls.push({ kind: "stroke", style });
+      },
+    },
+  };
+}
+
+test("the numbers are the ones .cz-dt and its rules are drawn with", () => {
+  // .cz-dt: the toolbar, the board and the pager on --cz-space-3 of gap.
+  plastic.declares(".cz-dt", "display: grid", "gap: var(--cz-space-3)");
+  assert.equal(cssPx(plastic.declaration(".cz-dt", "gap"), theme), tokens.space["3"]);
+  // The search: 320px wide at most, its 18px glyph at left 12px, the field 40px with the words 38px in.
+  plastic.declares(".cz-dt__search", "flex: 1 1 220px", "max-width: 320px");
+  plastic.declares(".cz-dt__search svg", "width: 18px", "left: 12px");
+  plastic.declares(".cz-dt__search .cz-input", "min-height: 40px", "padding-left: 38px");
+  assert.deepEqual([DT.searchWidth, DT.searchGlyph, DT.searchGlyphLeft, DT.searchFieldHeight, DT.searchPadLeft], [320, 18, 12, 40, 38]);
+  // The facet button: 40px tall on 12px of padding, its 16px glyph, hovered 1px up, chosen 3px out.
+  plastic.declares(".cz-dt__facet", "gap: 6px", "min-height: 40px", "padding: 0 12px");
+  plastic.declares(".cz-dt__facet svg", "width: 16px");
+  plastic.declares(".cz-dt__facet:hover", "translate: 0 -1px");
+  plastic.declares(".cz-dt__facet[data-active]", "border-style: solid", "box-shadow: 0 3px 0 var(--cz-outline)");
+  assert.deepEqual([DT.facetGap, DT.facetHeight, DT.facetPadX, DT.facetGlyph, DT.facetHoverLift, DT.facetActiveDrop], [6, 40, 12, 16, 1, 3]);
+  // The chips: 20px of line, 6px of padding, cut 6px; the values behind a 2px rule, 6px in.
+  plastic.declares(".cz-dt__chip", "padding: 0 6px", "border-radius: 6px", "line-height: 20px");
+  plastic.declares(".cz-dt__facet-values", "gap: 4px", "padding-left: 6px", "border-left: 2px solid var(--cz-surface-sunken)");
+  assert.deepEqual([DT.chipPadX, DT.chipRadius, DT.chipLine, DT.facetValuesGap, DT.facetValuesPad, DT.facetValuesBorder], [6, 6, 20, 4, 6, 2]);
+  // The facet board: 260px wide, its find field 38px, its list at most 260px of 40px options.
+  plastic.declares(".cz-dt__pop", "width: 260px");
+  plastic.declares(".cz-dt__pop-search", "min-height: 38px");
+  plastic.declares(".cz-dt__pop-list", "max-height: 260px");
+  plastic.declares(".cz-dt__pop-item", "min-height: 40px", "padding: 0 var(--cz-space-2)");
+  assert.deepEqual([DT.popWidth, DT.popSearchHeight, DT.popListHeight, DT.popItemHeight], [260, 38, 260, 40]);
+  // The selection bar: 48px tall, its 2px rule under it; the pager's select 78px wide, 38px tall.
+  plastic.declares(".cz-dt__select-bar", "min-height: 48px", "border-bottom: 2px solid var(--cz-outline)");
+  plastic.declares(".cz-dt__size-trigger.cz-select", "width: 78px", "min-height: 38px");
+  assert.deepEqual([DT.selectBarHeight, DT.sizeTriggerWidth, DT.sizeTriggerHeight], [48, 78, 38]);
+  // The state box: 160px of min-height, its error glyph 24px.
+  plastic.declares(".cz-dt__state", "min-height: 160px");
+  plastic.declares(".cz-dt__state--error > svg", "width: 24px");
+  assert.deepEqual([DT.stateMinHeight, DT.errorGlyph], [160, 24]);
+  // The selection column the 2D one adds, its checkbox 24px; the loading bars are 8 rows at most.
+  assert.ok(twoDee.includes("id: \"select\",\n      size: 52,"), "the 2D selection column is 52px wide");
+  plastic.declares(".cz-table--data .cz-checkbox", "width: 24px", "height: 24px");
+  assert.deepEqual([DT.selectColumn, TABLE.checkbox, DT.loadingSelect, DT.loadingRows, DT.iconButton], [52, 24, 22, 8, 44]);
+  assert.equal(plastic.declaration(".cz-button--icon.cz-button--sm", "width"), "var(--cz-size-touch)");
+  // The body of the 2D one is 560px tall by default, its pages [10, 20, 50].
+  assert.ok(twoDee.includes("maxHeight = 560"), "the 2D body is 560px tall by default");
+  assert.ok(twoDee.includes("pageSizes = [10, 20, 50]"), "the 2D pages are 10, 20 and 50");
+  assert.deepEqual([DT.bodyHeight, DT.pageSizes], [560, [10, 20, 50]]);
+});
+
+test("the words the pieces paint themselves with are the rule's own, in plastic and under Liquid Glass", () => {
+  assert.equal(DT_PAINT.selectBar, plastic.declaration(".cz-dt__select-bar", "background"));
+  assert.equal(DT_PAINT.selectBarRule, plastic.declaration(".cz-dt__select-bar", "border-bottom").replace("2px solid ", ""));
+  assert.equal(DT_PAINT.facetFace, plastic.declaration(".cz-dt__facet", "background"));
+  plastic.declares(".cz-dt__facet", "border: var(--cz-border-thin) dashed var(--cz-outline-soft)");
+  assert.equal(DT_PAINT.facetBorder, "var(--cz-outline-soft)");
+  assert.equal(DT_PAINT.facetBorderHover, plastic.declaration(".cz-dt__facet:hover", "border-color"));
+  assert.equal(DT_PAINT.facetBorderActive, plastic.declaration(".cz-dt__facet[data-active]", "border-color"));
+  assert.equal(DT_PAINT.facetDrop, plastic.declaration(".cz-dt__facet[data-active]", "box-shadow"));
+  assert.equal(DT_PAINT.facetValuesRule, plastic.declaration(".cz-dt__facet-values", "border-left").replace("2px solid ", ""));
+  assert.equal(DT_PAINT.chip, plastic.declaration(".cz-dt__chip", "background"));
+  assert.equal(DT_PAINT.popItemHover, plastic.declaration(".cz-dt__pop-item:hover", "background"));
+  assert.equal(DT_PAINT.popFootRule, plastic.declaration(".cz-dt__pop-foot", "border-top").replace("2px solid ", ""));
+  plastic.declares(".cz-dt__state", "border: var(--cz-border-thin) dashed var(--cz-outline-soft)");
+  assert.equal(DT_PAINT.stateBorder, "var(--cz-outline-soft)");
+  assert.equal(DT_PAINT.stateBorderError, plastic.declaration(".cz-dt__state--error", "border-color"));
+  // Under Liquid Glass the selection bar keeps the reward on nothing (glass.css: .cz-dt__select-bar).
+  glass.declares(".cz-dt__select-bar", "background: color-mix(in srgb, var(--cz-reward) 24%, transparent)");
+  assert.equal(DT_GLASS_PAINT.selectBar, glass.declaration(".cz-dt__select-bar", "background"));
+  // The ghost actions' tints are .cz-button--ghost's own, hovered and held.
+  assert.equal(cssPx("45%", theme), null, "the ghost tint is a colour-mix, held in the words the painter reads");
+  plastic.declares(".cz-button--ghost:hover:not(:disabled)", "background: color-mix(in srgb, var(--cz-secondary) 45%, transparent)");
+  plastic.declares(".cz-button--ghost:active:not(:disabled)", "background: color-mix(in srgb, var(--cz-secondary) 75%, transparent)");
+});
+
+test("the selection bar rises in on the rule's own cz-rise", () => {
+  assert.equal(DT_ANIMATION.selectBar, plastic.declaration(".cz-dt__select-bar", "animation"));
+  const pose = kitPlays(DT_ANIMATION.selectBar);
+  assert.equal(pose.unsupported, undefined, `cz-rise carried whole: ${pose.unsupported}`);
+});
+
+test("what the search and the facets leave on the rows", () => {
+  // The search keeps the rows whose words hold the query whole, case-insensitively (includesString).
+  assert.equal(rowMatchesQuery("", ["Plot 1"]), true);
+  assert.equal(rowMatchesQuery("plot", ["Plot 1", "Rice"]), true);
+  assert.equal(rowMatchesQuery("rice", ["Plot 1", "Rice"]), true);
+  assert.equal(rowMatchesQuery("corn", ["Plot 1", "Rice"]), false);
+  assert.equal(rowMatchesQuery("  ot 1 ", ["Plot 1"]), true, "the query is trimmed");
+  // A facet with nothing chosen keeps everything; with values, the rows that hold one.
+  assert.equal(facetKeeps([], "Ripe"), true);
+  assert.equal(facetKeeps(["Ripe"], "Ripe"), true);
+  assert.equal(facetKeeps(["Ripe"], "Growing"), false);
+  // The pipeline, over plain rows: the search, then every facet.
+  const rows = [
+    { name: "North plot 1", status: "Ripe", yield: 120 },
+    { name: "East plot 2", status: "Growing", yield: 260 },
+    { name: "Pond plot 3", status: "Ripe", yield: 640 },
+    { name: "Bamboo plot 4", status: "Wilted", yield: 90 },
+  ];
+  const read = (row, column) => (column === 0 ? row.name : column === 1 ? row.status : String(row.yield));
+  const cells = (row) => [row.name, row.status, String(row.yield)];
+  assert.deepEqual(filterRows(rows, "plot 3", [], read, cells), [rows[2]]);
+  assert.deepEqual(filterRows(rows, "", [{ column: 1, chosen: ["Ripe"] }], read, cells), [rows[0], rows[2]]);
+  assert.deepEqual(filterRows(rows, "", [{ column: 1, chosen: ["Ripe"] }, { column: 2, chosen: ["120"] }], read, cells), [rows[0]]);
+  assert.deepEqual(filterRows(rows, "north", [{ column: 1, chosen: ["Growing"] }], read, cells), [], "the search and the facets both keep");
+  // The options of a facet: the column's values with their counts, by the collator — counted over what the other facets leave.
+  assert.deepEqual(facetOptions([rows[0], rows[1], rows[2]], (row) => row.status), [
+    { value: "Growing", count: 1 },
+    { value: "Ripe", count: 2 },
+  ]);
+  assert.deepEqual(facetCounts(rows, "", [{ column: 1, chosen: ["Ripe"] }], 1, read, cells), [{ value: "Growing", count: 1 }, { value: "Ripe", count: 2 }, { value: "Wilted", count: 1 }], "the status facet's own counts do not see its own filter");
+  assert.deepEqual(facetCounts(rows, "north", [], 1, read, cells).map((option) => option.value), ["Ripe"], "they see the search");
+  // The chips of a facet button: up to two values, then "N selected".
+  assert.deepEqual(facetChips([]), []);
+  assert.deepEqual(facetChips(["Ripe"]), ["Ripe"]);
+  assert.deepEqual(facetChips(["Ripe", "Growing"]), ["Ripe", "Growing"]);
+  assert.deepEqual(facetChips(["Ripe", "Growing", "Wilted"]), ["3 selected"]);
+  // Choosing and clearing one value.
+  assert.deepEqual(toggleValue([], "Ripe", true), ["Ripe"]);
+  assert.deepEqual(toggleValue(["Ripe", "Growing"], "Ripe", false), ["Growing"]);
+  assert.deepEqual(toggleValue(["Ripe"], "Ripe", true), ["Ripe"], "the checkbox says the state it turns to: chosen stays chosen");
+  assert.deepEqual(toggleValue(["Ripe", "Growing"], "Wilted", true), ["Ripe", "Growing", "Wilted"]);
+});
+
+test("the pages count, cut and hold, and the pager says the range", () => {
+  assert.equal(pageCountOf(0, 10), 1);
+  assert.equal(pageCountOf(1, 10), 1);
+  assert.equal(pageCountOf(11, 10), 2);
+  assert.equal(pageCountOf(32, 10), 4);
+  assert.deepEqual(pageSlice([1, 2, 3, 4, 5], 1, 2), [3, 4]);
+  assert.deepEqual(pageSlice([1, 2], 5, 10), [], "a page past the end is empty");
+  assert.deepEqual([clampPage(-3, 4), clampPage(2, 4), clampPage(9, 4)], [0, 2, 3], "the page is held inside the count");
+  assert.deepEqual(pagerRange(0, 10, 32), { from: 1, to: 10 });
+  assert.deepEqual(pagerRange(3, 10, 32), { from: 31, to: 32 });
+  assert.deepEqual(pagerRange(0, 10, 0), { from: 0, to: 0 }, "an empty table says nothing");
+});
+
+test("the bulk selection: the page's rows all, one at a time, and the rows the bar acts on", () => {
+  // The select-all checkbox of the head: on where every row of the page is chosen, off on an empty page.
+  assert.equal(allSelected(["a", "b"], ["a", "b"]), true);
+  assert.equal(allSelected(["a"], ["a", "b"]), false);
+  assert.equal(allSelected([], ["a", "b"]), false);
+  assert.equal(allSelected(["a"], []), false, "an empty page is never all on");
+  // Choosing the page adds it to the selection without a row twice; clearing the page leaves the rest.
+  assert.deepEqual(togglePage([], ["a", "b"], true), ["a", "b"]);
+  assert.deepEqual(togglePage(["b", "z"], ["a", "b"], true), ["b", "z", "a"], "a row already chosen keeps its place, the page's new ones join at the end");
+  assert.deepEqual(togglePage(["a", "z"], ["a", "b"], false), ["z"]);
+  // The bar acts on the rows the selection names, in the order they were chosen.
+  const byId = new Map([
+    ["a", "Row A"],
+    ["b", "Row B"],
+  ]);
+  assert.deepEqual(chosenRows(byId, ["b", "a"]), ["Row B", "Row A"]);
+  assert.deepEqual(chosenRows(byId, ["a", "gone"]), ["Row A"], "an id the table no longer holds falls away");
+  assert.deepEqual(chosenRows(byId, []), []);
+});
+
+test("the faces the pieces paint themselves with", () => {
+  // The facet button: the surface face, then its border — dashed at rest, solid hovered and chosen.
+  const facet = recorder();
+  paintFacetFace(facet.ctx, 4, 120, 40, 12, { face: DT_PAINT.facetFace, border: DT_PAINT.facetBorder, dashed: true }, theme);
+  const faceFill = facet.calls.find((call) => call.kind === "fillPath");
+  assert.equal(faceFill.style, "#fbf4e2", "the surface face of the rule, over the whole button");
+  const stroke = facet.calls.find((call) => call.kind === "stroke");
+  assert.equal(stroke.style, "#8a5b3c", "the dashed rest border in --cz-outline-soft");
+  assert.deepEqual(facet.calls.find((call) => call.kind === "dash").dash, [2 * 4 * 1.8, 2 * 4 * 1.2], "the dashes follow the border's width");
+  const solid = recorder();
+  paintFacetFace(solid.ctx, 4, 120, 40, 12, { face: DT_PAINT.facetFace, border: DT_PAINT.facetBorderActive, dashed: false }, theme);
+  assert.deepEqual(solid.calls.find((call) => call.kind === "dash").dash, [], "a chosen facet's border is solid");
+  // The selection bar: the reward tint over the face, the outline rule along its foot.
+  const bar = recorder();
+  paintSelectBar(bar.ctx, 4, 300, 48, DT_PAINT.selectBar, DT_PAINT.selectBarRule, theme);
+  assert.deepEqual(
+    bar.calls.map((call) => [call.style, call.y, call.h]),
+    [
+      ["#f4ddb0", 0, 192],
+      ["#5a3a28", 184, 8],
+    ],
+    JSON.stringify(bar.calls),
+  );
+  // The state box: the dashed border of the rule, or --cz-danger for the error.
+  const state = recorder();
+  paintStateBox(state.ctx, 4, 300, 160, 12, DT_PAINT.stateBorder, theme);
+  assert.equal(state.calls.find((call) => call.kind === "stroke").style, "#8a5b3c");
+  const error = recorder();
+  paintStateBox(error.ctx, 4, 300, 160, 12, DT_PAINT.stateBorderError, theme);
+  assert.equal(error.calls.find((call) => call.kind === "stroke").style, "#9e3a2c");
+});
+
+test("the 3D data table is the kit's parts, on plain columns and rows", () => {
+  // The 2D component this mirrors.
+  assert.ok(twoDee.includes("@tanstack/react-table"), "the 2D one stands on TanStack Table");
+  assert.ok(twoDee.includes('data-dir={dir || "none"}'), "the 2D sort button holds its direction in data-dir");
+  // The Spatial one imports no package beyond react, three, fiber and the foundation.
+  assert.ok(!spatial.includes("tanstack"), "the Spatial data table imports no TanStack Table");
+  const imports = [...spatial.matchAll(/from "([^"]+)"/g)].map(([, specifier]) => specifier);
+  assert.deepEqual(
+    imports.filter((specifier) => specifier.startsWith("@") || specifier === "react" || specifier === "three"),
+    ["react", "three", "@react-three/fiber"],
+    "nothing beyond react, three, fiber and the foundation",
+  );
+  // The kit's own parts play the 2D roles.
+  assert.ok(spatial.includes("<SpatialInput"), "the search is the kit's field");
+  assert.ok(spatial.includes("<SpatialPopover"), "the facets open the kit's board");
+  assert.ok(spatial.includes("<SpatialCheckbox"), "the facets and the rows check with the kit's checkbox");
+  assert.ok(spatial.includes("<SpatialDropdownMenu"), "Columns is the kit's menu");
+  assert.ok(spatial.includes("<SpatialMenuCheckboxItem"), "a column hides by a checkbox row of the menu");
+  assert.ok(spatial.includes("<SpatialSelect"), "Rows per page is the kit's select");
+  assert.ok(spatial.includes("<SpatialSkeleton"), "loading draws the kit's bars");
+  assert.ok(spatial.includes("<SpatialTooltip"), "every icon action is named by its tooltip");
+  assert.ok(spatial.includes("<SpatialTableSortButton"), "the heads sort by the table package's sort button");
+  assert.ok(spatial.includes("paintTableRow("), "the rows wear the table package's face");
+  assert.ok(spatial.includes("SpatialTooltip content=\"First page\""), "the pager's steps are the 2D IconActions");
+  // The rows are a SpatialList in the board's own window, from the first row.
+  assert.ok(spatial.includes("<SpatialList"), "the rows are a SpatialList");
+  assert.ok(spatial.includes("<SpatialScroller"), "the body is a window");
+  assert.ok(spatial.includes("itemSize={TABLE.dataCellHeight}"), "every row stands the data variant's 52px");
+  // The selection bar rises on the rule's own animation, the counts come from the state module.
+  assert.ok(spatial.includes("useKitAnimation(DT_ANIMATION.selectBar)"), "the bar rises on cz-rise");
+  assert.ok(spatial.includes("facetCounts("), "the facet's counts are the state module's");
+  assert.ok(spatial.includes("filterRows("), "the search and the facets keep by the state module's arithmetic");
+  assert.ok(spatial.includes("pagerRange("), "the pager's range is the state module's");
+  assert.ok(spatial.includes("allSelected(selection, rowIds)") && spatial.includes("togglePage(prev, rowIds, on)"), "the bulk selection runs by the state module's arithmetic");
+  assert.ok(spatial.includes('useSpatialGroup(dtId, label, "grid")'), "the table reads as one set");
+  assert.ok(spatial.includes("spatial?.announce(errorText)"), "the error is a live message on the mirror, as role=alert is");
+  assert.ok(spatial.includes('role: "button"'), "a row that opens is a control");
+  assert.ok(spatial.includes("rowLabel(shownColumns.map"), "the row is named by its cells");
+});
+
+test("the facet board, the Columns menu, and the loading and error states are the 2D one's own", () => {
+  // The 2D facet board: PopoverContent align="start", the find field over six options, "No match.", the clear of a choice.
+  assert.ok(twoDee.includes('<PopoverContent align="start" className="cz-dt__pop">'), "the 2D board leans on its trigger's left edge");
+  assert.ok(spatial.includes('align="start"'), "the 3D board leans there too");
+  assert.ok(spatial.includes("options.length > 6"), "the find field stands only over six options, as data-table.tsx puts it");
+  assert.ok(spatial.includes("No match."), "an empty board says No match., as the 2D one does");
+  assert.ok(spatial.includes('words="Clear filter"'), "a choice brings the clear at its foot (.cz-dt__pop-foot)");
+  // The facet options default to the column's own values, counted (data-table.tsx: [...counts.keys()]).
+  assert.ok(twoDee.includes("[...counts.keys()].map"), "the 2D options come from the faceted counts");
+  assert.ok(spatial.includes("facet.options ?? countsOf(index).map"), "the 3D options fall back to the column's own");
+  // The Columns menu: a label, a separator, a checkbox row per hideable column.
+  assert.ok(twoDee.includes("<DropdownMenuLabel>Columns</DropdownMenuLabel>"), "the 2D menu names itself");
+  assert.ok(spatial.includes('<SpatialMenuLabel label="Columns" />') && spatial.includes("<SpatialMenuSeparator />"), "the 3D menu does too");
+  assert.ok(twoDee.includes(".getCanHide()"), "the 2D menu lists the columns that can hide");
+  assert.ok(spatial.includes("column.hideable !== false"), "the 3D one lists them by hideable");
+  assert.ok(spatial.includes("!hidden.includes(column.id)"), "a row is checked while its column is visible");
+  // Loading: bars at the real cell sizes, no row taking the keyboard (the 2D rows are aria-hidden).
+  assert.ok(twoDee.includes("Math.min(pagination.pageSize, 8)"), "the 2D loading draws 8 rows at most");
+  assert.ok(spatial.includes("Math.min(pageSize, DT.loadingRows)"), "the 3D one does too");
+  assert.ok(spatial.includes("column.skeleton ??"), "a bar takes its column's own width first");
+  const skeletonRow = spatial.slice(spatial.indexOf("function SkeletonRow"), spatial.indexOf("/** What an empty or error state stands in"));
+  assert.ok(!skeletonRow.includes("useSpatialControl"), "a loading row takes no place on the mirror, as aria-hidden does");
+  // The error state: the rule's dashed box in --cz-danger, the 24px close glyph, the Retry beside the words.
+  assert.ok(spatial.includes("DT_PAINT.stateBorderError"), "the error box wears --cz-danger");
+  assert.ok(spatial.includes('glyph="close"'), "the error carries the kit's close glyph");
+  assert.ok(spatial.includes('label: "Retry", glyph: "refresh"'), "the Retry is the 2D IconAction's own name and glyph");
+  assert.ok(spatial.includes('label: "Reset filters", glyph: "refresh"'), "an empty, filtered board offers Reset filters");
+});
