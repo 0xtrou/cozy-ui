@@ -226,6 +226,25 @@ kbd { padding: 1px 6px; border: 1.5px solid color-mix(in srgb, var(--cz-outline)
 .home-kit__text { margin: 4px 0 0; color: var(--cz-text-muted); line-height: 1.45; }
 @media (max-width: 980px) { .home-kit__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .home-kit__grid { grid-template-columns: minmax(0, 1fr); } .home-kit__tile--wide { grid-column: auto; } }
+/* Community quest: the docs' real traffic as a milestone track (src/docs/site/CommunityQuest.tsx). */
+.home-quest { display: grid; gap: 22px; margin: 8px 0 72px; padding: clamp(20px, 3vw, 36px); border: 3px solid var(--cz-outline); border-radius: calc(var(--cz-radius-lg) + 12px); background: linear-gradient(180deg, color-mix(in srgb, var(--cz-reward) 16%, var(--cz-surface)), var(--cz-surface)); box-shadow: 0 6px 0 var(--cz-outline); }
+.home-quest__head { max-width: 760px; }
+.home-quest__head .home-p { margin-bottom: 0; }
+.home-quest__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.home-quest__stat { display: grid; justify-items: start; align-content: start; gap: 2px; padding: 16px 18px; border: 3px solid var(--cz-outline); border-radius: var(--cz-radius-lg); background: var(--cz-surface); box-shadow: 0 5px 0 var(--cz-outline); }
+.home-quest__stat-icon { font-size: 26px; line-height: 1.2; }
+.home-quest__stat-value { font-size: clamp(32px, 5vw, 48px); font-weight: 200; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.home-quest__stat-label { color: var(--cz-text-muted); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.home-quest__flags { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; font-size: 18px; line-height: 1; }
+.home-quest__track { display: grid; gap: 10px; }
+.home-quest__track-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 18px; }
+.home-quest__remaining { color: var(--cz-text-muted); }
+.home-quest__milestones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-quest__milestones li { padding: 3px 10px; border: 2px solid color-mix(in srgb, var(--cz-outline) 40%, transparent); border-radius: 99px; color: var(--cz-text-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.home-quest__milestones li[data-reached] { border-color: var(--cz-outline); background: var(--cz-reward); color: var(--cz-reward-text); }
+.home-quest__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.home-quest__note { margin: 0; color: var(--cz-text-muted); font-size: 14px; }
+@media (max-width: 900px) { .home-quest__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
 .home-cell { min-width: 0; }
 .home-cell--wide { grid-column: span 2; }
