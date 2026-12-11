@@ -1675,6 +1675,11 @@
           "path": "src/spatial/pagination-state.ts",
           "type": "registry:file",
           "target": "spatial/pagination-state.ts"
+        },
+        {
+          "path": "src/spatial/tabs-state.ts",
+          "type": "registry:file",
+          "target": "spatial/tabs-state.ts"
         }
       ]
     },
@@ -2223,6 +2228,26 @@
           "path": "src/spatial/components/spatial-pagination.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-pagination.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tabs",
+      "type": "registry:ui",
+      "title": "Spatial Tabs",
+      "description": "3D Cozy tabs: a sunken tray of triggers with the one indicator of the rule sliding beneath the active one, the panel rising in on cz-rise; the row scrolls and hides its scrollbar.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tabs.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tabs.tsx"
         }
       ]
     },
