@@ -437,6 +437,16 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/spatial-tree",
+      "title": "Spatial Tree",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-camera-path",
+      "title": "Spatial Camera Path",
+      "group": "Components"
+    },
+    {
       "path": "/demos/pump-station",
       "title": "Pump Station (3D / VR / AR)",
       "group": "Demos"
