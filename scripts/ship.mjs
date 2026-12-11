@@ -65,7 +65,7 @@ async function mergePr(n) {
   if (pr.state !== "open") throw new Error(`#${n} is ${pr.state}`);
   if (!pr.mergeable) {
     log(`#${n} conflicts with main: merging main into ${pr.head.ref} and rebuilding generated files`);
-    run(`git fetch -q origin main ${pr.head.ref}`);
+    run(`git fetch -q origin +refs/heads/main:refs/remotes/origin/main +refs/heads/${pr.head.ref}:refs/remotes/origin/${pr.head.ref}`);
     run(`git checkout -q -B ${pr.head.ref} origin/${pr.head.ref}`);
     const m = spawnSync("git", ["merge", "--no-edit", "origin/main"], { stdio: "inherit" });
     if (m.status !== 0) {
@@ -87,7 +87,7 @@ async function mergePr(n) {
   await waitForChecks(pr.head.sha);
   gh("-X", "PUT", `repos/${REPO}/pulls/${n}/merge`, "-f", "merge_method=merge", "-f", `sha=${pr.head.sha}`);
   log(`merged #${n} ${pr.title}`);
-  run("git fetch -q origin main");
+  run("git fetch -q origin +refs/heads/main:refs/remotes/origin/main");
   run("git checkout -q main");
   run("git merge -q --ff-only origin/main");
 }
@@ -128,7 +128,7 @@ async function releasePr() {
 
 try {
   run("git checkout -q main");
-  run("git fetch -q origin main");
+  run("git fetch -q origin +refs/heads/main:refs/remotes/origin/main");
   run("git merge -q --ff-only origin/main");
   for (const n of prs) await mergePr(n);
   const v = flag("--no-release") ? null : await releasePr();
