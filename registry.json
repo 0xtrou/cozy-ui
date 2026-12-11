@@ -1745,6 +1745,11 @@
           "path": "src/spatial/table-state.ts",
           "type": "registry:file",
           "target": "spatial/table-state.ts"
+        },
+        {
+          "path": "src/spatial/item-card-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-card-state.ts"
         }
       ]
     },
@@ -2532,6 +2537,28 @@
           "path": "src/spatial/components/spatial-inventory.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-inventory.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-item-card",
+      "type": "registry:ui",
+      "title": "Spatial Item Card",
+      "description": "3D collectible card: a real mesh of two faces — the front's five rows (head, art, type, body, foot) and the back's slab — that flips by turning its group, leans toward the pointer with its foil, and scales every part with its width.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-core",
+        "Cozy-UI-Framework/cozy-ui/item-card"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-item-card.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-item-card.tsx"
         }
       ]
     }
