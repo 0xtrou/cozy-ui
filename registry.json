@@ -1580,6 +1580,21 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/game-map-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-paint.ts"
+        },
+        {
+          "path": "src/spatial/game-map-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-state.ts"
+        },
+        {
+          "path": "src/spatial/map-path.ts",
+          "type": "registry:file",
+          "target": "spatial/map-path.ts"
         }
       ]
     },
@@ -1844,6 +1859,27 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-map",
+      "type": "registry:ui",
+      "title": "Spatial Game Map",
+      "description": "3D Cozy game map: the board of the kit's map — water in a thick outline, dashed regions, routes, the clouds of the undiscovered and haloed names.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-map"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-map.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-map.tsx"
         }
       ]
     }
