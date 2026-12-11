@@ -45,6 +45,8 @@ export type SpatialMirrorItem = (
       id: string;
       kind: "button";
       label: string;
+      /** Whether the thing the button opens is open now (an accordion trigger, a disclosure): aria-expanded. */
+      expanded?: boolean;
       disabled?: boolean;
       pending?: boolean;
       onActivate: () => void;
@@ -190,6 +192,14 @@ export type SpatialMirrorItem = (
       label: string;
       /** The lamp alone (.cz-status--dot), which carries its name as an aria-label. */
       dot?: boolean;
+    }
+  | {
+      id: string;
+      /** An alert (SpatialAlert): the inline notice, read as the 2D role="alert" is, the moment it appears. */
+      kind: "alert";
+      label: string;
+      /** The line under the title (.cz-alert__description), read with it. */
+      description?: string;
     }
 ) & { layer?: string };
 
@@ -565,6 +575,8 @@ export type UseSpatialControlOptions = {
   checked?: boolean;
   /** The group the control is an option of (useSpatialGroup). */
   group?: string;
+  /** Whether the thing a button opens is open now (an accordion trigger, a disclosure). */
+  expanded?: boolean;
 };
 
 /** What a control is doing, as the component that wraps it needs to know it (a tooltip round its trigger). */
@@ -609,6 +621,7 @@ export function useSpatialControl({
   role = "button",
   checked = false,
   group,
+  expanded,
 }: UseSpatialControlOptions) {
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
@@ -666,6 +679,7 @@ export function useSpatialControl({
       label,
       checked,
       group,
+      expanded,
       disabled,
       pending,
       layer,
@@ -678,7 +692,7 @@ export function useSpatialControl({
     } as SpatialMirrorItem);
     // A list that mounts only some of its rows hears that this control is in one of them.
     if (row) rowControl?.(row.list, row.row, id);
-  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
+  }, [id, label, role, checked, group, expanded, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -1246,6 +1260,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       aria-checked={CHECKED_ROLES.has(m.kind) ? checked(m) : undefined}
       aria-selected={m.kind === "tab" ? checked(m) : undefined}
       aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
+      aria-expanded={"expanded" in m ? m.expanded || undefined : undefined}
       // The row of a list that shows only some of its rows says where it stands in the whole of it.
       aria-posinset={m.list ? m.list.row + 1 : undefined}
       aria-setsize={m.list ? m.list.count : undefined}
@@ -1404,6 +1419,14 @@ function SpatialA11yMirror({ className }: { className?: string }) {
         return (
           <div key={m.id} data-spatial-mirror={m.id} role="status" aria-label={m.dot ? m.label : undefined}>
             {m.label}
+          </div>
+        );
+      }
+      if (m.kind === "alert") {
+        return (
+          <div key={m.id} data-spatial-mirror={m.id} role="alert">
+            {m.label}
+            {m.description ? `. ${m.description}` : ""}
           </div>
         );
       }
