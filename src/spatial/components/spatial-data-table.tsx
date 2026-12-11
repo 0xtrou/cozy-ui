@@ -990,6 +990,8 @@ function SpatialDataTable<T>({
             trigger={<FacetTrigger box={box} title={facet.title} chips={chips} active={active} material={material} />}
             label={facet.title}
             width={DT.popWidth}
+            // PopoverContent align="start" (data-table.tsx): the board leans on its trigger's left edge.
+            align="start"
             material={material}
           >
             <FacetBoard title={facet.title} options={facet.options ?? countsOf(index).map((option) => option.value)} counts={new Map(countsOf(index).map((option) => [option.value, option.count]))} chosen={filters.get(facet.column) ?? []} onToggle={(value, on) => chooseFacet(facet.column, toggleValue(filters.get(facet.column) ?? [], value, on))} onClear={() => chooseFacet(facet.column, [])} material={material} />

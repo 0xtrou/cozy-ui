@@ -297,3 +297,32 @@ test("the 3D data table is the kit's parts, on plain columns and rows", () => {
   assert.ok(spatial.includes('role: "button"'), "a row that opens is a control");
   assert.ok(spatial.includes("rowLabel(shownColumns.map"), "the row is named by its cells");
 });
+
+test("the facet board, the Columns menu, and the loading and error states are the 2D one's own", () => {
+  // The 2D facet board: PopoverContent align="start", the find field over six options, "No match.", the clear of a choice.
+  assert.ok(twoDee.includes('<PopoverContent align="start" className="cz-dt__pop">'), "the 2D board leans on its trigger's left edge");
+  assert.ok(spatial.includes('align="start"'), "the 3D board leans there too");
+  assert.ok(spatial.includes("options.length > 6"), "the find field stands only over six options, as data-table.tsx puts it");
+  assert.ok(spatial.includes("No match."), "an empty board says No match., as the 2D one does");
+  assert.ok(spatial.includes('words="Clear filter"'), "a choice brings the clear at its foot (.cz-dt__pop-foot)");
+  // The facet options default to the column's own values, counted (data-table.tsx: [...counts.keys()]).
+  assert.ok(twoDee.includes("[...counts.keys()].map"), "the 2D options come from the faceted counts");
+  assert.ok(spatial.includes("facet.options ?? countsOf(index).map"), "the 3D options fall back to the column's own");
+  // The Columns menu: a label, a separator, a checkbox row per hideable column.
+  assert.ok(twoDee.includes("<DropdownMenuLabel>Columns</DropdownMenuLabel>"), "the 2D menu names itself");
+  assert.ok(spatial.includes('<SpatialMenuLabel label="Columns" />') && spatial.includes("<SpatialMenuSeparator />"), "the 3D menu does too");
+  assert.ok(twoDee.includes(".getCanHide()"), "the 2D menu lists the columns that can hide");
+  assert.ok(spatial.includes("column.hideable !== false"), "the 3D one lists them by hideable");
+  assert.ok(spatial.includes("!hidden.includes(column.id)"), "a row is checked while its column is visible");
+  // Loading: bars at the real cell sizes, no row taking the keyboard (the 2D rows are aria-hidden).
+  assert.ok(twoDee.includes("Math.min(pagination.pageSize, 8)"), "the 2D loading draws 8 rows at most");
+  assert.ok(spatial.includes("Math.min(pageSize, DT.loadingRows)"), "the 3D one does too");
+  assert.ok(spatial.includes("column.skeleton ??"), "a bar takes its column's own width first");
+  const skeletonRow = spatial.slice(spatial.indexOf("function SkeletonRow"), spatial.indexOf("/** What an empty or error state stands in"));
+  assert.ok(!skeletonRow.includes("useSpatialControl"), "a loading row takes no place on the mirror, as aria-hidden does");
+  // The error state: the rule's dashed box in --cz-danger, the 24px close glyph, the Retry beside the words.
+  assert.ok(spatial.includes("DT_PAINT.stateBorderError"), "the error box wears --cz-danger");
+  assert.ok(spatial.includes('glyph="close"'), "the error carries the kit's close glyph");
+  assert.ok(spatial.includes('label: "Retry", glyph: "refresh"'), "the Retry is the 2D IconAction's own name and glyph");
+  assert.ok(spatial.includes('label: "Reset filters", glyph: "refresh"'), "an empty, filtered board offers Reset filters");
+});
