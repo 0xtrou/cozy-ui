@@ -1605,6 +1605,16 @@
           "path": "src/spatial/menu-state.ts",
           "type": "registry:file",
           "target": "spatial/menu-state.ts"
+        },
+        {
+          "path": "src/spatial/calendar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-paint.ts"
+        },
+        {
+          "path": "src/spatial/calendar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-state.ts"
         }
       ]
     },
@@ -1829,6 +1839,26 @@
           "path": "src/spatial/components/spatial-textarea.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-calendar",
+      "type": "registry:ui",
+      "title": "Spatial Calendar",
+      "description": "3D Cozy calendar: a board of date tiles with real depth — pick a day or a range, marked days get a dot, and the weeks scroll as a list.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-calendar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-calendar.tsx"
         }
       ]
     },
