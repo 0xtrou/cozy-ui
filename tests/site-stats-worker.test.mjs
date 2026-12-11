@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handle, FRESH_SECONDS, STALE_SECONDS } from "../workers/site-stats/index.mjs";
 import { toSiteStats } from "../src/docs/site/quest.ts";
+import { PUBLIC_FIELDS, QUERY } from "../scripts/site-stats-core.mjs";
 
 const URL_ = "https://framework.solo.engineer/cozy-ui/api/stats";
 const posthogBody = {
@@ -33,7 +34,7 @@ function fakePostHog({ ok = true, status = 200, body = posthogBody, fail = false
   };
   return { calls, fetchImpl };
 }
-const env = { POSTHOG_PERSONAL_API_KEY: "phx_test", POSTHOG_HOST: "https://us.posthog.com", POSTHOG_PROJECT_ID: "233876" };
+const env = { POSTHOG_PERSONAL_API_KEY: "phx_test" };
 
 test("miss: asks PostHog once, answers live stats and fills both cache copies", async () => {
   const cache = fakeCache(); const ctx = fakeCtx(); const ph = fakePostHog();
@@ -110,4 +111,34 @@ test("toSiteStats accepts the Worker's payload and rejects anything malformed", 
   assert.equal(toSiteStats({ ...good, visitors: -1 }), null);
   assert.equal(toSiteStats({ ...good, countries: ["<script>"] }), null);
   assert.equal(toSiteStats({ ...good, since: "yesterday" }), null);
+});
+
+test("scope: the query counts only Cozy UI docs pageviews on the public host", () => {
+  assert.match(QUERY, /properties\.app = 'cozy-ui'/);
+  assert.match(QUERY, /properties\.\$host = 'framework\.solo\.engineer'/);
+  assert.match(QUERY, /startsWith\(properties\.\$pathname, '\/cozy-ui\/'\)/);
+  assert.match(QUERY, /event = '\$pageview'/);
+});
+
+test("scope: nothing in the request or the Worker's env changes the project, host or query", async () => {
+  const ph = fakePostHog();
+  const hostile = new Request(URL_ + "?project=1&query=SELECT%20*%20FROM%20events&host=evil.example", {
+    headers: { "X-PostHog-Project": "999", "X-Query": "SELECT * FROM persons" },
+  });
+  const res = await handle(hostile, { ...env, POSTHOG_HOST: "https://evil.example", POSTHOG_PROJECT_ID: "999" }, fakeCtx(), { cache: fakeCache(), fetchImpl: ph.fetchImpl });
+  assert.equal(res.status, 200);
+  assert.equal(ph.calls.length, 1);
+  assert.equal(ph.calls[0].url, "https://us.posthog.com/api/projects/233876/query/");
+  assert.equal(JSON.parse(ph.calls[0].init.body).query.query, QUERY);
+});
+
+test("scope: the response holds only the public fields, even if PostHog sends more", async () => {
+  const body = {
+    columns: [...posthogBody.columns, "emails", "paths"],
+    results: [[...posthogBody.results[0], ["someone@example.com"], ["/secret"]]],
+  };
+  const res = await handle(new Request(URL_), env, fakeCtx(), { cache: fakeCache(), fetchImpl: fakePostHog({ body }).fetchImpl });
+  const text = await res.text();
+  assert.deepEqual(Object.keys(JSON.parse(text)), [...PUBLIC_FIELDS, "live"]);
+  assert.doesNotMatch(text, /example\.com|secret/);
 });
