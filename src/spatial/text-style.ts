@@ -6,8 +6,10 @@ import type { SpatialTokens } from "./tokens";
 export type SpatialTextVariant =
   /** size-3xl, weight-thin: hero numbers. */
   | "display"
-  /** size-lg: card and dialog titles (.cz-card__title, .cz-dialog__title). */
+  /** size-lg: card titles (.cz-card__title). */
   | "title"
+  /** size-xl: dialog and sheet titles (.cz-dialog__title, which the sheet's content is given too). */
+  | "heading"
   /** size-xl, weight-strong: numeric readouts (.cz-gauge__readout). */
   | "value"
   /** size-md: single-line control text (.cz-button). */
@@ -39,6 +41,8 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.size3xl, weight: f.weightThin, lineHeight: f.lineHeightHeading };
     case "title":
       return { size: f.sizeLg, weight: f.weightRegular, lineHeight: f.lineHeightHeading };
+    case "heading":
+      return { size: f.sizeXl, weight: f.weightRegular, lineHeight: f.lineHeightHeading };
     case "value":
       return { size: f.sizeXl, weight: f.weightStrong, lineHeight: f.lineHeightTight };
     case "label":
