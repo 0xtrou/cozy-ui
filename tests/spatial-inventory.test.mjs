@@ -10,12 +10,16 @@ import { cssColorText, cssOuterShadows, cssPx, withVars } from "../src/spatial/c
 import { glass, plastic, theme } from "./kit-css.mjs";
 import {
   INVENTORY,
+  INVENTORY_ANNOUNCE,
   INVENTORY_BOARD,
+  INVENTORY_DRAG,
   INVENTORY_GLASS,
   INVENTORY_PADDING,
   INVENTORY_SLOT,
   INVENTORY_SLOT_GLASS,
   INVENTORY_SLOT_GLOW,
+  applyMove,
+  applySort,
   inventoryCell,
   inventoryColumnOf,
   inventoryColumns,
@@ -25,7 +29,11 @@ import {
   inventorySlotBox,
   inventorySlotFlags,
   layoutInventory,
+  moveAllowed,
+  slotAtContent,
   slotLabel,
+  slotLocked,
+  stackKeyOf,
 } from "../src/spatial/inventory-state.ts";
 import { CHARACTER, CHARACTER_BOARD, CHARACTER_GLASS, CHARACTER_SLOT, CHARACTER_SLOT_GLASS } from "../src/spatial/character-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
@@ -341,9 +349,9 @@ test("the board and its tiles are the rule composed: painted from the rule's wor
   assert.ok(spatial.includes('shadow={INVENTORY_GLASS.boxShadow}'), "the glass board's soft drops are the rule's own");
   // The tile: the wash (the stripes on a locked tile), the well, the rarity-tinted edge, the chosen ring, and
   // the ring and halo of an epic or a legendary item cast round the tile, as the rule's box-shadow lays them.
-  assert.ok(spatial.includes("paintGradient(ctx, flags.locked ? INVENTORY_SLOT.lockedBackground : look.background, reads"), "the tile is the rule's own wash");
-  assert.ok(spatial.includes("cssInsetShadows(INVENTORY_SLOT.boxShadow, read)"), "the well is the rule's own box-shadow");
-  assert.ok(spatial.includes("flags.selected ? look.selectedBorder : look.border"), "the edge is the rarity's, the reward's while chosen");
+  assert.ok(spatial.includes("paintGradient(ctx, locked ? INVENTORY_SLOT.lockedBackground : look.background, reads"), "the tile is the rule's own wash");
+  assert.ok(spatial.includes("cssInsetShadows(INVENTORY_SLOT.boxShadow, reads)"), "the well is the rule's own box-shadow");
+  assert.ok(spatial.includes("dropTarget ? INVENTORY_DRAG.dropEdge : selected ? look.selectedBorder : look.border"), "the edge is the rarity's, the reward's while chosen, the primary's under an item");
   assert.ok(spatial.includes("castOf(glass ? INVENTORY_SLOT_GLASS.selectedRing : INVENTORY_SLOT.selectedRing, reads)"), "the chosen ring is the rule's own shadow");
   assert.ok(spatial.includes("castOf(`${INVENTORY_SLOT_GLOW.ring}, ${INVENTORY_SLOT_GLOW.halo}`, reads)"), "the glow is the rule's own ring and halo");
   assert.ok(spatial.includes('flags.rarity === "epic" || flags.rarity === "legendary"'), "the glow is the two rarities the rule names");
@@ -367,6 +375,186 @@ test("the board and its tiles are the rule composed: painted from the rule's wor
   assert.ok(spatial.includes('role: "toggle"'), "a slot is a button that is pressed or not");
   assert.ok(spatial.includes("checked: flags.selected"), "the chosen slot says it is pressed");
   assert.ok(spatial.includes("slotLabel(index, item, flags.locked, rarityLabel(item?.rarity, rarities))"), "a slot says what the 2D aria-label says");
+  // Nothing is a colour literal: the painters read the rule.
+  const code = spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  assert.ok(!/["'][#][0-9a-fA-F]{3,8}["']/.test(code) && !/\brgba?\(/.test(code), "no colour literal in the component");
+});
+
+test("moving an item is the 2D applyMove, held line for line and move for move", () => {
+  // The 2D arithmetic, held line for line.
+  for (const line of [
+    "const keyOf = (i: GameItem) => i.stackKey ?? i.name;",
+    "function applyMove(items: InventorySlots, from: number, to: number, stacking: boolean): [InventorySlots, InventoryChange] {",
+    "  const next = items.slice();",
+    "  const a = next[from], b = next[to];",
+    "  if (stacking && a && b && keyOf(a) === keyOf(b) && (b.maxStack ?? 1) > 1) {",
+    "    const room = (b.maxStack ?? 1) - (b.quantity ?? 1);",
+    "    if (room > 0) {",
+    "      const moved = Math.min(room, a.quantity ?? 1);",
+    "      next[to] = { ...b, quantity: (b.quantity ?? 1) + moved };",
+    "      const left = (a.quantity ?? 1) - moved;",
+    "      next[from] = left > 0 ? { ...a, quantity: left } : null;",
+    "      return [next, { type: \"merge\", from, to, moved }];",
+    "  next[from] = b ?? null;",
+    "  next[to] = a ?? null;",
+    "  return [next, { type: \"move\", from, to }];",
+    "  if (from === to || isLocked(to) || isLocked(from) || !items[from]) return false;",
+    "  if (canMove && !canMove(from, to, items)) return false;",
+    "  const [next, change] = applyMove(items, from, to, stacking);",
+    "  sfx?.play(\"drop\");",
+    "  const unlocked = items.filter((_, i) => !isLocked(i));",
+    "  const filled = unlocked.filter(Boolean) as GameItem[];",
+    "  filled.sort(s.compare);",
+    "  const next: InventorySlots = items.map((it, i) => (isLocked(i) ? it : filled[i] ?? null));",
+    "  commit(next, { type: \"sort\", sortId: s.id });",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D component no longer says "${line}"`);
+  }
+
+  // Two stacks of one item merge up to the landing stack's room, the rest staying where it was.
+  const rice = { name: "Rice seeds", quantity: 24, maxStack: 99, stackKey: "rice" };
+  const more = { name: "Rice seeds", quantity: 9, maxStack: 99, stackKey: "rice" };
+  const [merged, change] = applyMove([rice, null, more], 0, 2, true);
+  assert.deepEqual(change, { type: "merge", from: 0, to: 2, moved: 24 });
+  assert.equal(merged[2]?.quantity, 33);
+  assert.equal(merged[0], null, "the source emptied: everything fitted");
+  // A landing stack with room to spare leaves the rest behind.
+  const [partial] = applyMove([{ name: "A", quantity: 5, maxStack: 5, stackKey: "a" }, null, { name: "A", quantity: 1, maxStack: 5, stackKey: "a" }], 0, 2, true);
+  assert.equal(partial[2]?.quantity, 5);
+  assert.equal(partial[0]?.quantity, 1);
+  // A landing stack with some room takes what fits and leaves the rest — a merge, as the 2D one is.
+  const [partialFull] = applyMove([{ name: "A", quantity: 5, maxStack: 5, stackKey: "a" }, null, { name: "A", quantity: 3, maxStack: 5, stackKey: "a" }], 0, 2, true);
+  assert.deepEqual([partialFull[0]?.quantity, partialFull[2]?.quantity], [3, 5]);
+  // A landing stack that is full, or single (no maxStack past 1), swaps; so does stacking off.
+  const [swapped, swap] = applyMove([{ name: "A", quantity: 5, maxStack: 5, stackKey: "a" }, { name: "A", quantity: 5, maxStack: 5, stackKey: "a" }], 0, 1, true);
+  assert.deepEqual(swap, { type: "move", from: 0, to: 1 });
+  assert.deepEqual([swapped[0]?.quantity, swapped[1]?.quantity], [5, 5]);
+  const [plain, plainChange] = applyMove([{ name: "A", quantity: 2 }, { name: "B" }], 0, 1, false);
+  assert.deepEqual(plainChange, { type: "move", from: 0, to: 1 });
+  assert.equal(plain[0]?.name, "B");
+  assert.equal(plain[1]?.name, "A");
+  // A count of none is one, as the 2D quantity ?? 1 reads it.
+  const [one] = applyMove([{ name: "A", maxStack: 9, stackKey: "a" }, { name: "A", quantity: 2, maxStack: 9, stackKey: "a" }], 0, 1, true);
+  assert.deepEqual([one[0], one[1]?.quantity], [null, 3]);
+  // The key is the stackKey, or the name without one.
+  assert.equal(stackKeyOf({ name: "Rice", stackKey: "rice" }), "rice");
+  assert.equal(stackKeyOf({ name: "Rice" }), "Rice");
+
+  // The gate: not onto itself, not out of or into a locked slot, not from an empty one.
+  assert.equal(moveAllowed([rice, null], 0, 1, null), true);
+  assert.equal(moveAllowed([rice, null], 0, 0, null), false);
+  assert.equal(moveAllowed([rice, null], 0, 1, 1), false);
+  assert.equal(moveAllowed([rice, null], 1, 0, 1), false);
+  assert.equal(moveAllowed([null, rice], 0, 1, null), false);
+  // The bag's own lock, held where the 2D isLocked(i) is.
+  assert.equal(slotLocked(17, 18), false);
+  assert.equal(slotLocked(18, 18), true);
+  assert.equal(slotLocked(3, null), false);
+
+  // The sort: the filled unlocked slots take the sorted items in order, empties last, locked keep theirs.
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const sorted = applySort([{ name: "b" }, null, { name: "a" }, { name: "locked" }], 3, byName);
+  assert.deepEqual(sorted.map((it) => it?.name ?? null), ["a", "b", null, "locked"]);
+  const all = applySort([{ name: "c" }, { name: "a" }, { name: "b" }], null, byName);
+  assert.deepEqual(all.map((it) => it?.name), ["a", "b", "c"]);
+
+  // Where a point of the content stands: the tile whose own box holds it, nothing in the gaps or off the grid.
+  assert.equal(slotAtContent(32, 32, 64, 8, 6, 24), 0);
+  assert.equal(slotAtContent(68, 32, 64, 8, 6, 24), null, "the 8px gap holds no tile");
+  assert.equal(slotAtContent(72, 104, 64, 8, 6, 24), 7, "row 1, column 1");
+  assert.equal(slotAtContent(32, 10 * 72, 64, 8, 6, 24), null, "past the last row");
+  assert.equal(slotAtContent(2000, 10, 64, 8, 6, 24), null);
+  assert.equal(slotAtContent(-5, 10, 64, 8, 6, 24), null);
+});
+
+test("the drag is the rule's own: the tile picked up, the tile hung over, and the ghost that follows", () => {
+  // The tile the keyboard has picked up: 45% of itself, shrunk to 0.94, dashed. Under glass the rule says
+  // nothing of it, and the base rule stands.
+  plastic.declares(".cz-slot[data-grabbed]", "opacity: 0.45", "scale: 0.94", "border-style: dashed");
+  assert.deepEqual([INVENTORY_DRAG.grabbedAlpha, INVENTORY_DRAG.grabbedScale], [0.45, 0.94]);
+  // The tile an item hangs over: the primary edge, its 4px ring at 35%, and a swell to 1.06.
+  plastic.declares(
+    ".cz-slot[data-drop-target]",
+    "border-color: var(--cz-primary)",
+    "scale: 1.06",
+    `box-shadow: var(--cz-shadow-well), ${INVENTORY_DRAG.dropRing}`,
+  );
+  assert.equal(INVENTORY_DRAG.dropEdge, plastic.declaration(".cz-slot[data-drop-target]", "border-color"));
+  // The ghost: the tile turned -6° and swollen to 1.12, at the pointer, casting the contact shadow.
+  plastic.declares(
+    ".cz-inventory__ghost",
+    "position: fixed",
+    "z-index: 60",
+    "pointer-events: none",
+    "translate: -50% -50%",
+    "rotate: -6deg",
+    "scale: 1.12",
+    `box-shadow: ${INVENTORY_DRAG.ghostShadow}`,
+  );
+  assert.deepEqual([INVENTORY_DRAG.rotate, INVENTORY_DRAG.scale], [-6, 1.12]);
+  // The grid a drag is running in holds the grabbing cursor.
+  plastic.declares(".cz-inventory__grid[data-dragging]", "cursor: grabbing");
+  // glass.css says nothing of any of the three: the base rules stand under Liquid Glass.
+  for (const word of ['data-grabbed', "data-drop-target", "__ghost"]) {
+    assert.ok(!glass.text.includes(word), `glass.css keeps no ${word} of its own`);
+  }
+  // The drag begins past the 2D drag's own 6px of movement.
+  assert.ok(twoDee.includes("if (!drag && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;"), "the 2D drag no longer begins past 6px");
+  assert.equal(INVENTORY_DRAG.slop, 6);
+  // What the tiles are told of the drag, held line for line.
+  for (const line of [
+    "grabbed={grabbed === index || drag?.from === index}",
+    "dropTarget={(drag != null && drag.over === index && drag.from !== index) || (grabbed != null && pos === focus && grabbed !== index)}",
+    '<div className="cz-slot cz-inventory__ghost" style={{ left: drag.x, top: drag.y, ...rarityStyle(dragItem.rarity, rarities) }} aria-hidden>',
+    'className="cz-slot cz-inventory__ghost"',
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D drag no longer says "${line}"`);
+  }
+  // What the bag says as its keyboard move runs, held word for word.
+  for (const line of [
+    "setAnnounce(`Picked up ${here.item.name}. Use the arrow keys, then Space to drop or Escape to cancel.`);",
+    'setAnnounce(ok ? `Dropped in slot ${here.index + 1}.` : "Cannot drop there.");',
+    'e.preventDefault(); setGrabbed(null); setAnnounce("Move cancelled.");',
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D move no longer says "${line}"`);
+  }
+  assert.equal(INVENTORY_ANNOUNCE.pickedUp("Rice seeds"), "Picked up Rice seeds. Use the arrow keys, then Space to drop or Escape to cancel.");
+  assert.equal(INVENTORY_ANNOUNCE.dropped(4), "Dropped in slot 5.");
+  assert.equal(INVENTORY_ANNOUNCE.cannotDrop, "Cannot drop there.");
+  assert.equal(INVENTORY_ANNOUNCE.moveCancelled, "Move cancelled.");
+});
+
+test("the bag moves its items: the pointer drags, the mirror picks up, and the change is the app's", () => {
+  // The bag hands the next slots and the change back, and keeps none of it beyond an uncontrolled start.
+  assert.ok(spatial.includes("onItemsChange?.(next, change)"), "the bag reports the change");
+  assert.ok(spatial.includes("if (items === undefined) setInner(next);"), "an uncontrolled bag keeps what its moves make of it");
+  assert.ok(spatial.includes("const [next, change] = applyMove(source, from, to, stacking);"), "a move is applyMove");
+  assert.ok(spatial.includes("if (!moveAllowed(source, from, to, lockedFrom ?? null)) return false;"), "the gate is the 2D doMove's own");
+  assert.ok(spatial.includes("if (canMove && !canMove(from, to, source)) return false;"), "the app's canMove can refuse a move");
+  // The pointer: the tile claims its press along the window's own axis, holds the pointer to itself, and the
+  // drop runs before the captured tile's release is heard.
+  assert.ok(spatial.includes('holdPress?.('), "the tile claims the press");
+  assert.ok(spatial.includes('"y",'), "the drag is said along the window's own axis");
+  assert.ok(spatial.includes("event.target?.setPointerCapture?.(pointerId)"), "the tile holds the pointer to itself");
+  assert.ok(spatial.includes("Math.hypot(at.x - held.x, at.y - held.y) >= INVENTORY_DRAG.slop"), "the drag begins past the 2D drag's own 6px");
+  assert.ok(spatial.includes("slotAtContent(at.x, at.y, now.cell, INVENTORY.gridGap, now.columns, now.total)"), "the tile under the pointer is found where the grid lays it");
+  assert.ok(spatial.includes("actions.current.doMove(held.from, held.over)"), "the release moves the item");
+  assert.ok(spatial.includes('actions.current.sfx?.play("drag")'), "picking an item up plays the drag cue");
+  assert.ok(spatial.includes('sfx?.play("drop")'), "a move plays the drop cue");
+  assert.ok(spatial.includes("castOf(INVENTORY_DRAG.dropRing, reads)"), "the ring round the tile an item hangs over is the rule's own");
+  assert.ok(spatial.includes("grabbed ? INVENTORY_DRAG.grabbedScale : dropTarget ? INVENTORY_DRAG.dropScale"), "the picked-up tile shrinks, the one hung over swells");
+  assert.ok(spatial.includes("opacity={grabbed ? INVENTORY_DRAG.grabbedAlpha : undefined}"), "the picked-up tile dims to the rule's 45%");
+  // The ghost is the tile's own face, turned and swollen, over the shadow its rule casts.
+  assert.ok(spatial.includes("(-INVENTORY_DRAG.rotate * Math.PI) / 180"), "the ghost turns as the 2D transform turns");
+  assert.ok(spatial.includes("scale={INVENTORY_DRAG.scale}"), "the ghost swells to the rule's 1.12");
+  assert.ok(spatial.includes("castOf(ghostCast, ghostReads)"), "the ghost casts the rule's own contact shadow");
+  assert.ok(spatial.includes("const ghostCast = glass ? INVENTORY_SLOT_GLASS.boxShadow : INVENTORY_DRAG.ghostShadow;"), "under glass the ghost wears the glass slot's own shadow");
+  assert.ok(spatial.includes("document.body.style.cursor = \"grabbing\""), "the grid a drag runs in holds the grabbing cursor");
+  // The keyboard: the 2D Space picks an item up, drops it on another tile, and gives up on its own.
+  assert.ok(spatial.includes("INVENTORY_ANNOUNCE.pickedUp(item.name)"), "a pick-up is said as the 2D one is");
+  assert.ok(spatial.includes("grabbedRef.current = null;\n      setGrabbed(null);"), "the pick-up ends when the item lands");
+  assert.ok(spatial.includes("movable = true"), "the bag moves by default, as the 2D movable is");
+  assert.ok(spatial.includes("stacking = true"), "stacks merge by default, as the 2D stacking is");
   // Nothing is a colour literal: the painters read the rule.
   const code = spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.ok(!/["'][#][0-9a-fA-F]{3,8}["']/.test(code) && !/\brgba?\(/.test(code), "no colour literal in the component");

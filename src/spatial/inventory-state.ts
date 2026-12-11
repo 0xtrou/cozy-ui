@@ -118,6 +118,39 @@ export const INVENTORY_SLOT_GLASS = {
   selectedRing: "var(--cz-glass-rim), 0 0 0 3px color-mix(in srgb, var(--cz-reward) 55%, transparent), var(--cz-glass-float)",
 } as const;
 
+/**
+ * What moving an item lays on the tiles, as the moving rules write it: the tile picked up by the keyboard dims
+ * to 45% and shrinks to 0.94 (.cz-slot[data-grabbed], its dashed border-style a DOM style the canvas keeps no
+ * half of), the tile an item hangs over takes the primary edge, its 4px ring at 35% and a swell to 1.06
+ * (.cz-slot[data-drop-target]), and the ghost that follows the pointer turns -6° and swells to 1.12 over the
+ * contact shadow it casts (.cz-inventory__ghost, whose translate -50% -50% and position: fixed are the 2D page's
+ * own way to put it under the pointer). Under Liquid Glass glass.css says nothing of any of them, and the base
+ * rules stand.
+ */
+export const INVENTORY_DRAG = {
+  /** The 2D component's own drag begins past 6px of movement (its Math.hypot check). */
+  slop: 6,
+  /** .cz-slot[data-grabbed]. */
+  grabbedAlpha: 0.45,
+  grabbedScale: 0.94,
+  /** .cz-slot[data-drop-target]. */
+  dropEdge: "var(--cz-primary)",
+  dropRing: "0 0 0 4px color-mix(in srgb, var(--cz-primary) 35%, transparent)",
+  dropScale: 1.06,
+  /** .cz-inventory__ghost: the turn and the swell, and the shadow it casts (the well inside it is the tile's own). */
+  rotate: -6,
+  scale: 1.12,
+  ghostShadow: "var(--cz-shadow-well), 0 12px 18px -6px var(--cz-contact)",
+} as const;
+
+/** What the bag says as its keyboard move runs, as the 2D component writes it. */
+export const INVENTORY_ANNOUNCE = {
+  pickedUp: (name: string) => `Picked up ${name}. Use the arrow keys, then Space to drop or Escape to cancel.`,
+  dropped: (index: number) => `Dropped in slot ${index + 1}.`,
+  cannotDrop: "Cannot drop there.",
+  moveCancelled: "Move cancelled.",
+} as const;
+
 /* ------------------------------------------------------------------ the grid */
 
 /** The lengths the layout lays the board out with, in design px. */
@@ -245,6 +278,10 @@ export type InventorySlotItem = {
   corner?: string;
   /** This item's slot is locked, as the 2D item.locked is. */
   locked?: boolean;
+  /** Items with the same stackKey (or name) merge when their stacks meet, as the 2D stackKey is. */
+  stackKey?: string;
+  /** Largest stack for this item; it enables merging when stacks meet, as the 2D maxStack is. */
+  maxStack?: number;
 };
 
 /** The states one tile stands in, as the 2D ItemSlot marks them on its button. */
@@ -302,4 +339,81 @@ export function inventoryFocusStep(index: number, key: InventoryFocusKey, column
   if (key === "End") return Math.max(0, total - 1);
   const map: Record<"ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown", number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
   return Math.min(Math.max(0, total - 1), Math.max(0, at + map[key]));
+}
+
+/* ------------------------------------------------------------------ moving items */
+
+/** What the 2D component's keyOf is: items with the same stackKey (or, without one, the same name) merge. */
+export function stackKeyOf(item: { stackKey?: string; name: string }): string {
+  return item.stackKey ?? item.name;
+}
+
+/** What a move, a merge or a sort of the bag is, as the 2D component reports it. */
+export type InventoryChange =
+  | { type: "move"; from: number; to: number }
+  | { type: "merge"; from: number; to: number; moved: number }
+  | { type: "sort"; sortId: string };
+
+/** Whether the slot `index` is locked by the bag's own lockedFrom, as the 2D isLocked(i) is. */
+export function slotLocked(index: number, lockedFrom: number | null): boolean {
+  return lockedFrom != null && index >= lockedFrom;
+}
+
+/**
+ * Whether a move may run at all, as the 2D doMove's own gate is: not onto itself, not out of or into a locked
+ * slot, not from an empty one. What the app's own canMove says of the pair is the caller's to ask.
+ */
+export function moveAllowed<T>(items: readonly (T | null)[], from: number, to: number, lockedFrom: number | null): boolean {
+  if (from === to || slotLocked(to, lockedFrom) || slotLocked(from, lockedFrom) || !items[from]) return false;
+  return true;
+}
+
+/**
+ * What moving one item onto another makes of the bag, as the 2D component's applyMove is: two stacks of the
+ * same item (the same stackKey, or name) merge up to the stack's maxStack — as much as the landing stack has
+ * room for, the rest staying where it was — and anything else swaps the two slots. `stacking` off, or a
+ * landing stack that is full or single, is a swap.
+ */
+export function applyMove<T extends InventorySlotItem & { name: string }>(items: readonly (T | null)[], from: number, to: number, stacking: boolean): [(T | null)[], InventoryChange] {
+  const next = items.slice();
+  const a = next[from], b = next[to];
+  if (stacking && a && b && stackKeyOf(a) === stackKeyOf(b) && (b.maxStack ?? 1) > 1) {
+    const room = (b.maxStack ?? 1) - (b.quantity ?? 1);
+    if (room > 0) {
+      const moved = Math.min(room, a.quantity ?? 1);
+      next[to] = { ...b, quantity: (b.quantity ?? 1) + moved };
+      const left = (a.quantity ?? 1) - moved;
+      next[from] = left > 0 ? { ...a, quantity: left } : null;
+      return [next, { type: "merge", from, to, moved }];
+    }
+  }
+  next[from] = b ?? null;
+  next[to] = a ?? null;
+  return [next, { type: "move", from, to }];
+}
+
+/**
+ * What sorting the bag makes of it, as the 2D component's sortBy is: the filled slots the bag is not locking
+ * are sorted by `compare` and laid back into the unlocked slots in order, empty ones last; every locked slot
+ * keeps whatever it holds.
+ */
+export function applySort<T extends InventorySlotItem & { name: string }>(items: readonly (T | null)[], lockedFrom: number | null, compare: (a: T, b: T) => number): (T | null)[] {
+  const unlocked = items.filter((_, i) => !slotLocked(i, lockedFrom));
+  const filled = unlocked.filter(Boolean) as T[];
+  filled.sort(compare);
+  return items.map((it, i) => (slotLocked(i, lockedFrom) ? it : filled[i] ?? null));
+}
+
+/**
+ * The slot a point of the grid's content stands in, as the 2D slotAt is: the tile whose own box holds the
+ * point — a point in the gap between two tiles, past the last row or off the grid holds nothing, and null
+ * says so. `cell` is the tile's side, `gap` the grid gap, `columns` the column count and `total` the slots.
+ */
+export function slotAtContent(x: number, y: number, cell: number, gap: number, columns: number, total: number): number | null {
+  if (x < 0 || y < 0 || !(cell > 0) || !(columns > 0)) return null;
+  const column = Math.floor(x / (cell + gap));
+  const row = Math.floor(y / (cell + gap));
+  if (x - column * (cell + gap) >= cell || y - row * (cell + gap) >= cell) return null;
+  const index = row * columns + column;
+  return index >= 0 && index < total ? index : null;
 }
