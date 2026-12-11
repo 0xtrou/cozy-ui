@@ -444,6 +444,27 @@
       ]
     },
     {
+      "name": "victory-banner",
+      "type": "registry:ui",
+      "title": "Victory Banner",
+      "description": "Staggered bouncing letters with a confetti burst and a slot for a result card.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/particles",
+        "Cozy-UI-Framework/cozy-ui/timeline",
+        "Cozy-UI-Framework/cozy-ui/display-text"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/victory-banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "screen-flash",
       "type": "registry:ui",
       "title": "Screen Flash",

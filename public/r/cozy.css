@@ -909,6 +909,22 @@
   .cz-charge__power .cz-progress { flex: 1; }
   .cz-charge__percent { min-width: 3.4em; justify-content: center; }
 
+  /* Confetti: paper bits drawn from the clock. The root is the container; --cz-moment-u is declared on the field (a
+     child) so that cqw resolves against the root. Each bit has an outline in the outline colour. */
+  .cz-confetti { --cz-confetti-u: calc(1cqw * max(var(--cz-moment-scale, 1), 1)); position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-confetti__field { position: absolute; inset: 0; }
+  .cz-confetti__bit { position: absolute; border: min(1px, calc(var(--cz-confetti-u) * 0.15)) solid var(--cz-outline); border-radius: calc(var(--cz-confetti-u) * 0.25); }
+
+  /* Victory banner: letters that rise, pop and bob, with a confetti burst behind and a slot for a card under them. The
+     letter's font-size is set on the letter too, so the rise in `em` is measured from the letter's own size. */
+  .cz-banner { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-banner__inner { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cz-moment-u) * 3); }
+  .cz-banner__letters { display: flex; justify-content: center; gap: calc(var(--cz-moment-u) * 0.5); }
+  .cz-banner__letter { display: inline-block; font-size: calc(var(--cz-moment-u) * 19); }
+  .cz-banner__space { display: inline-block; width: calc(var(--cz-moment-u) * 6); }
+  .cz-banner__text { font-size: calc(var(--cz-moment-u) * 19); }
+  .cz-banner__slot { pointer-events: auto; transform-origin: top center; }
+
   /* ---------- Progress ---------- */
   .cz-progress {
     position: relative;
