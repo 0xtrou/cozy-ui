@@ -10,6 +10,18 @@ import { drawRoundedRect } from "./paint";
 type Box = { x: number; y: number; w: number; h: number };
 
 /**
+ * Clips to a rounded box (a face's padding box, inside its border) and paints there, as a browser paints a
+ * background and its inset shadows inside the rounded corners of the piece. `box` and `radius` are canvas px.
+ */
+export function paintInRoundedBox(ctx: CanvasRenderingContext2D, box: Box, radius: number, paint: () => void) {
+  ctx.save();
+  drawRoundedRect(ctx, box.x, box.y, box.w, box.h, Math.max(0, radius));
+  ctx.clip();
+  paint();
+  ctx.restore();
+}
+
+/**
  * A rounded rectangle whose four corners are rounded each its own way, as `.cz-calendar__cell[data-range-start]`
  * (12px 0 0 12px) and `[data-range-end]` (0 12px 12px 0) are.
  */

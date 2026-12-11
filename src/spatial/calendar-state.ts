@@ -72,6 +72,8 @@ export const CALENDAR = {
   dayGlassSelectedAlpha: 0.62,
   /** .cz-calendar__day[data-selected] under Liquid Glass, the drop under the clear drop of reward. */
   dayGlassSelectedShadow: "0 4px 10px -3px color-mix(in srgb, var(--cz-reward) 60%, transparent)",
+  /** .cz-calendar__day[data-outside] color: --cz-text-muted at 70%; a disabled day keeps 55% (DISABLED.control). */
+  outsideAlpha: 0.7,
   /** .cz-calendar__cell[data-in-range]: --cz-reward at 28%; under Liquid Glass at 22% (glass.css). */
   cellInRange: "color-mix(in srgb, var(--cz-reward) 28%, transparent)",
   cellGlassInRange: "color-mix(in srgb, var(--cz-reward) 22%, transparent)",

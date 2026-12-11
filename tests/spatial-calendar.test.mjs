@@ -277,3 +277,95 @@ test("a chosen day is carried by the rule's own jelly, whichever material the ki
     assert.equal(jelly.durationMs, 420);
   }
 });
+
+test("the board is built from the parts of the playbook: a list of weeks in a window, surfaces, text and painters", () => {
+  const spatial = source("../src/spatial/components/spatial-calendar.tsx");
+  const painter = source("../src/spatial/calendar-paint.ts");
+  /** A component's source without its comments: what it says is what it does. */
+  const code = (text) => text.replace(/\/\/.*$/gm, "").replace(/\/\*[^]*?\*\//g, "");
+
+  // The days are a list (PLAYBOOK section 4): week rows of a SpatialList in a SpatialScroller, from the first
+  // row; the grid shows everything it holds, so the window does not move.
+  assert.ok(spatial.includes("<SpatialList"), "the weeks are a SpatialList");
+  assert.ok(spatial.includes("<SpatialScroller"), "in a SpatialScroller");
+  assert.ok(spatial.includes('scrollable={false}'), "a window that shows all it holds does not move");
+  assert.ok(spatial.includes("itemSize={cellHeight + gridGap}"), "a week row is a cell and the grid gap after it");
+  assert.ok(spatial.includes('keyOf={(week) => calendarKey(week[0])}'), "a week is known by its first day");
+
+  // The board is assembled, not built: no mesh of its own, no shape, no canvas, no gradient, and no colour.
+  assert.ok(!/<mesh\b|<planeGeometry|new THREE\.|createFace|extrudeShape|getContext\(/.test(code(spatial)), "SpatialCalendar builds nothing of its own");
+  assert.ok(spatial.includes("<SpatialSurface"), "the board and its days are SpatialSurfaces");
+  assert.ok(spatial.includes("<SpatialText"), "its words are SpatialTexts");
+  assert.ok(spatial.includes("<SpatialGlyph"), "its chevrons are the kit's glyphs");
+  assert.ok(spatial.includes("<SpatialPaint"), "the band of a range is a painted piece");
+  assert.ok(spatial.includes("<SpatialCast"), "the glass drops are cast, read whole");
+  // The painters are a foundation module of their own, and the component hands them the colours it read.
+  assert.ok(spatial.includes('from "../calendar-paint"'), "the painters are calendar-paint.ts");
+  assert.ok(!/drawRoundedRect|roundRect|arc\(/.test(code(spatial)), "the component draws no canvas path itself");
+  assert.ok(painter.includes('from "./paint"'), "the painters build on the kit's own paths");
+});
+
+test("the board and its days stand where the 2D rules lay them out", () => {
+  const spatial = source("../src/spatial/components/spatial-calendar.tsx");
+  // The rule's words are read through the theme, never retyped: the lengths of the layout come from
+  // calendar-state.ts by cssPx, and a length that cannot be read is an error that names it.
+  for (const line of [
+    'const padding = length(CALENDAR_PADDING);',
+    'const gridGap = length(CALENDAR.gridGap);',
+    'const column = length(CALENDAR.column);',
+    'const weekdayHeight = length(CALENDAR.weekdayHeight);',
+    'const cellHeight = length(CALENDAR.cellHeight);',
+    'const navSize = length(CALENDAR.navSize);',
+    'const daySize = length(CALENDAR.daySize);',
+    'cannot be read as a length of the calendar`',
+  ]) {
+    assert.ok(spatial.includes(line), `SpatialCalendar no longer says "${line}"`);
+  }
+  // The nav keeps 3px below it in plastic for the drop it stands on, and glass.css stands it flush.
+  assert.ok(spatial.includes("const navMargin = glass ? 0 : length(CALENDAR.navMargin);"), "the head is 3px taller in plastic than under glass");
+  // The states of a day stand in the order the rules cascade: chosen over held over hovered over today over
+  // rest, and a disabled day keeps rest.
+  const look = spatial.slice(spatial.indexOf("const look = disabled"), spatial.indexOf("const paint = React.useMemo"));
+  assert.ok(look.includes("? { state: \"rest\""), "a disabled day keeps rest");
+  assert.ok(look.includes("flags.selected") && look.includes('{ state: "rest" as const, finish: glass ? ("plain" as const) : ("button" as const)'), "a chosen day reads as rest and wears its own look");
+  assert.ok(look.includes('finish: glass ? ("plain" as const) : ("button" as const)'), "chosen, the tile is the dome-and-rim-and-bevel button finish in plastic, the clear drop under glass");
+  assert.ok(look.includes("paintPressedFace"), "held, the tile wears the well");
+  // The dot of a marked day rides on the face of the tile, whatever state it stands in.
+  assert.ok(spatial.includes("look.paint?.(ctx, k);") && spatial.includes("if (marked) paintMark(ctx, k);"), "the mark paints with the face");
+  // The ink of a chosen tile is the one its rule writes: --cz-reward-text, from the surface's own ink.
+  assert.ok(spatial.includes('tone={disabled || flags.outside ? "muted" : "auto"}'), "the day's number is the ink of its face, muted where the rule mutes it");
+  // The band of a range rounds its cells where the rule does, and a chosen tile is carried by the jelly.
+  assert.ok(spatial.includes("flags.rangeEnd ? [0, 1, 1, 0] : flags.rangeStart ? [1, 0, 0, 1]"), "the cells round where an end stands, the end after the start");
+  assert.ok(spatial.includes("pose={jelly}"), "the chosen tile is carried by the jelly");
+  // data-outside is the muted ink at the rule's 70% share, data-disabled at its 55% — the share the kit's
+  // disabled controls keep (state.ts), read here from its own words.
+  assert.equal(CALENDAR.outsideAlpha, 0.7);
+  assert.ok(source("../src/spatial/state.ts").includes("control: 0.55"), "the disabled share is the kit's own");
+  plastic.declares(".cz-calendar__day[data-outside]", "color: color-mix(in srgb, var(--cz-text-muted) 70%, transparent)");
+  plastic.declares(".cz-calendar__day:disabled", "color: color-mix(in srgb, var(--cz-text-muted) 55%, transparent)");
+});
+
+test("the days speak to the mirror as the 2D grid does, as far as the mirror carries them", () => {
+  const spatial = source("../src/spatial/components/spatial-calendar.tsx");
+  const input = source("../src/spatial/input.tsx");
+  const entry = source("../src/docs/entries/spatial-calendar.ts");
+
+  // The board is a grid on the mirror, named by the prop or by its title; the days are its buttons, in the
+  // rows of the list.
+  assert.ok(spatial.includes('useSpatialGroup(groupId, gridLabel, "grid")'), "the board is a grid group");
+  assert.ok(spatial.includes('const gridLabel = props["aria-label"] ?? title;'), "named by the prop, or by the month");
+  assert.ok(spatial.includes('label="Previous month"') && spatial.includes('label="Next month"'), "the nav buttons say what they do");
+  assert.ok(spatial.includes('fmtDay.format(d) + (markedKeys.has(calendarKey(d)) ? ", marked" : "")'), "a day is read with its date, and `, marked` where it is one");
+  assert.ok(spatial.includes(`id={\`\${groupId}-day-\${calendarKey(d)}\`}`), "a day is known by its date, as the 2D one is by data-day");
+
+  // The mirror steps a grid's rows by the list: a grid steps no options of its own.
+  const group = input.slice(input.indexOf('if (m.kind === "group")'), input.indexOf('if (m.kind === "layer")'));
+  assert.ok(group.includes('stepList(spatial, e.key, m.role !== "grid", true)'), "a grid steps its rows through the list");
+  assert.ok(group.includes("const vertical = stepsVertically(m.role);") && group.includes("if (!vertical) return;"), "and moves no option itself");
+  // What is still missing is said on the page, and nowhere else is it promised.
+  assert.ok(entry.includes("the mirror carries only the row stepping, and every day is a tab stop of its own"), "the keyboard gap is written down");
+  assert.ok(entry.includes("`aria-selected` has no place on the mirror's buttons yet"), "the state attribute gap is written down");
+  assert.ok(entry.includes('`aria-live=\\"polite\\"` is not carried either'), "the live month is written down");
+  assert.match(entry, /section: "Forms"/);
+  assert.match(entry, /dependencies: \["three", "@react-three\/fiber"\]/);
+});
