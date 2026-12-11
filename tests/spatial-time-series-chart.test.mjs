@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cssColor, cssColorString } from "../src/spatial/css.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
-import { CHART_LOOK, CHART_PAINT, CHART_PILL, CHART_STATE, CHART_TOOLTIP, chartLineColor, chartPillSize, chartSeriesPaint, chartTooltipSize, paintChartCursor, paintChartDot, paintChartGrid, paintChartLabel, paintChartPill, paintChartSeries, paintChartStateBorder, paintChartThresholds, paintChartTooltip } from "../src/spatial/chart-paint.ts";
+import { CHART_LOOK, CHART_PAINT, CHART_PILL, CHART_STATE, CHART_TOOLTIP, chartLineColor, chartPillSize, chartSeriesPaint, chartTooltipSize, paintChartCursor, paintChartDot, paintChartGrid, paintChartLabel, paintChartPill, paintChartPillBorder, paintChartSeries, paintChartStateBorder, paintChartThresholds, paintChartTooltip } from "../src/spatial/chart-paint.ts";
 import { CHART, CHART_PLOT_H, CHART_PLOT_W, chartAreaPath, chartBounds, chartLegendLayout, chartLinePath, chartScrubIndex, chartScrubRatio, chartSvgFit, chartTimes, chartToneOf, chartXOf, chartYOf, chartYTicks, reduceChartScrub } from "../src/spatial/chart-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette } from "../src/spatial/tokens.ts";
 
@@ -380,6 +380,35 @@ test("the pill and the tooltip are painted at the rule's sizes, and the state bo
   const inError = recorder();
   assert.ok(paintChartStateBorder(inError.ctx, 1, 300, 150, theme, true));
   assert.deepEqual(inError.calls.filter(([call]) => call === "=strokeStyle").at(-1), ["=strokeStyle", palette.danger.toLowerCase()]);
+});
+
+test("the legend pill is the key its rule draws: a 1px hover rise in the soft border, the outline border when used, and no filter", () => {
+  // The rule's border, its hover, its selected state, and the transition the rise runs on.
+  plastic.declares(".cz-chart__pill", "border: var(--cz-border-thin) solid var(--cz-outline-soft)", "transition: translate var(--cz-motion-fast) var(--cz-motion-ease-bounce), border-color var(--cz-motion-fast)");
+  plastic.declares(".cz-chart__pill:hover", "translate: 0 -1px", "border-color: var(--cz-outline)");
+  assert.equal(CHART_PILL.hoverRise, 1);
+  // The rule gives the pill no :active look and no filter in any state: the 3D key takes none either.
+  assert.equal(plastic.declaration(".cz-chart__pill", "filter"), null);
+  assert.equal(plastic.declaration(".cz-chart__pill:hover", "filter"), null);
+  assert.ok(!twoDee.includes("cz-chart__pill:active"), "the 2D pill grew an :active look");
+  // The component carries them: the rise and the selected drop as depths on the rule's own fast bounce, no
+  // feedback, the border painted per state, and the focus ring of the page's :focus-visible.
+  assert.ok(spatial.includes('depth={selected ? PILL_SELECTED_DROP : state.phase === "hovered" ? CHART_PILL.hoverRise : 0}'), "the rise is the hovered pill's depth");
+  assert.ok(spatial.includes("feedback={scaledSpatialFeedback(1)}"), "no filter of its own in any state");
+  assert.ok(spatial.includes("focus={state.focused}"), "the pill takes the page's :focus-visible ring");
+  assert.ok(spatial.includes("paintChartPillBorder(ctx, k, ctx.canvas.width, ctx.canvas.height, read, strong)"), "the border is painted in the rule's colours");
+  // The painter strokes the band in the soft outline at rest and in the outline while hovered or selected.
+  const rest = recorder();
+  assert.ok(paintChartPillBorder(rest.ctx, 1, 100, 32, theme, false));
+  assert.deepEqual(rest.calls.filter(([call]) => call === "=strokeStyle").at(-1), ["=strokeStyle", palette.outlineSoft.toLowerCase()]);
+  assert.deepEqual(rest.calls.filter(([call]) => call === "=lineWidth").at(-1), ["=lineWidth", 2], "the band is --cz-border-thin wide");
+  const used = recorder();
+  assert.ok(paintChartPillBorder(used.ctx, 1, 100, 32, theme, true));
+  assert.deepEqual(used.calls.filter(([call]) => call === "=strokeStyle").at(-1), ["=strokeStyle", palette.outline.toLowerCase()]);
+  // A capsule: the corners clamp to half the face, whatever --cz-radius-full says, and the band runs just inside the border.
+  const [capsule] = used.calls.filter(([call]) => call === "stroke").map(([, path]) => path.ops);
+  assert.equal(capsule[0][0], "moveTo");
+  assert.deepEqual(capsule[0][1], 1 + (32 - 2) / 2, "half a border in, then the corner arc of a capsule 30px inside the face");
 });
 
 test("the legend wraps as the 2D head lays it out", () => {
