@@ -1580,6 +1580,11 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/toast-state.ts",
+          "type": "registry:file",
+          "target": "spatial/toast-state.ts"
         }
       ]
     },
@@ -1844,6 +1849,26 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-toaster",
+      "type": "registry:ui",
+      "title": "Spatial Toaster",
+      "description": "3D Cozy toaster: a stack of pale boards hung at the top of the view, the newest in front, each with its glyph, its own timer and the rule's cz-pop.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-toaster.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-toaster.tsx"
         }
       ]
     }
