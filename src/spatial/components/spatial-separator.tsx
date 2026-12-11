@@ -79,13 +79,6 @@ function SpatialSeparator({
       <SpatialSurface size={size} material={material} finish="none" relief="flat" border={0} radius={0} animate={false} paint={paint} />
     </group>
   );
-
-  return (
-    <group position={placed.at} rotation={rotation} scale={scale}>
-      <SpatialCast size={size} shadow={shadow} />
-      <SpatialSurface size={size} material={material} finish="none" relief="flat" border={0} radius={0} animate={false} paint={paint} />
-    </group>
-  );
 }
 
 export { SpatialSeparator };

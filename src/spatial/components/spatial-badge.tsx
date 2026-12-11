@@ -111,8 +111,11 @@ function SpatialBadge({
           border={border}
           radius={radius}
           animate={false}
+          paint={paint}
         >
-          <SpatialText variant="tooltip" box={{ x: (width - text.width) / 2, y: 0, width: text.width, height }} />
+          <SpatialText variant="tooltip" box={{ x: (width - text.width) / 2, y: 0, width: text.width, height }}>
+            {label}
+          </SpatialText>
         </SpatialSurface>
       </group>
     </SpatialPoseGroup>

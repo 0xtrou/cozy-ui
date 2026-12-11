@@ -8,6 +8,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { cssColorText } from "../css";
+import { SpatialCast } from "../cast";
 import { SpatialImage } from "../image";
 import { AVATAR, AVATAR_FALLBACK, AVATAR_GLASS, AVATAR_HOVER, AVATAR_SIZE_RULE, type AvatarSize } from "../avatar-state";
 import { paintGradient } from "../gradient";
@@ -90,7 +91,9 @@ function SpatialAvatar({
 
   const initials = (
     <SpatialInkContext.Provider value={cssColorText(AVATAR_FALLBACK.ink, read)}>
-      <SpatialText variant={AVATAR_SIZE_RULE[size].initials} box={{ x: border, y: border, width: inner, height: height - 2 * border }} />
+      <SpatialText variant={AVATAR_SIZE_RULE[size].initials} box={{ x: border, y: border, width: inner, height: height - 2 * border }}>
+        {fallback}
+      </SpatialText>
     </SpatialInkContext.Provider>
   );
 
