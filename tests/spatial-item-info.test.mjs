@@ -351,8 +351,8 @@ test("a long name wraps in the room the titles have, and a board with nothing on
 test("the board is the rule composed: painted from the rule's words, and its actions are the kit's own buttons", () => {
   // The board paints the rule's own background and box-shadow; under glass the compact keeps its band of rarity.
   assert.ok(spatial.includes("paintBackground(ctx, ITEMINFO_LOOK.background, reads, face, k)"), "the board is the rule's own background");
-  assert.ok(spatial.includes("cssInsetShadows(ITEMINFO_LOOK.boxShadow, reads)"), "the band of rarity is the rule's own box-shadow");
-  assert.ok(spatial.includes("cssInsetShadows(ITEMINFO_GLASS.compactBoxShadow, reads)"), "the compact keeps the band the glass rule gives it");
+  assert.ok(spatial.includes("insetsOf(ITEMINFO_LOOK.boxShadow,"), "the band of rarity is the rule's own box-shadow");
+  assert.ok(spatial.includes("insetsOf(ITEMINFO_GLASS.compactBoxShadow,"), "the compact keeps the band the glass rule gives it");
   assert.ok(
     spatial.includes('variant === "compact" ? ITEMINFO_GLASS.compactBoxShadow : ITEMINFO_GLASS.boardBoxShadow'),
     "the soft drops are the glass rule's own",

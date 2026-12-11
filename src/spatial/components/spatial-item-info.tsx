@@ -151,7 +151,9 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
               ctx.save();
               drawRoundedRect(ctx, 0, 0, wide, wide, tokens.radius.md * k);
               ctx.clip();
-              paintInsetShadows(ctx, cssInsetShadows(ITEMINFO_ICON.boxShadow, read) ?? [], { x: 0, y: 0, w: wide, h: wide }, k, tokens.radius.md);
+              const well = cssInsetShadows(ITEMINFO_ICON.boxShadow, read);
+              if (!well) throw new Error(`Cozy Spatial: "${ITEMINFO_ICON.boxShadow}" cannot be read as the well of the icon tile`);
+              paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, tokens.radius.md);
               ctx.restore();
               const line = tokens.border.thin * k;
               ctx.lineWidth = line;
@@ -368,15 +370,21 @@ function SpatialItemInfo({
   // band of rarity the shared glass board's shadow does not give.
   const paintBoard = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
+      // What cannot be read is named, never dropped: a band the reader cannot read throws, as a background does.
+      const insetsOf = (words: string, what: string) => {
+        const insets = cssInsetShadows(words, reads);
+        if (!insets) throw new Error(`Cozy Spatial: "${words}" cannot be read as ${what}`);
+        return insets;
+      };
       if (glass) {
         if (variant !== "compact") return;
-        paintInsetShadows(ctx, cssInsetShadows(ITEMINFO_GLASS.compactBoxShadow, reads) ?? [], { x: 0, y: 0, w: boardWidth * k, h: layout.height * k }, k, tokens.radius.lg);
+        paintInsetShadows(ctx, insetsOf(ITEMINFO_GLASS.compactBoxShadow, "the band of rarity the glass rule gives"), { x: 0, y: 0, w: boardWidth * k, h: layout.height * k }, k, tokens.radius.lg);
         return;
       }
       const line = tokens.border.thick * k;
       const face = { x: line, y: line, w: boardWidth * k - 2 * line, h: layout.height * k - 2 * line };
       paintBackground(ctx, ITEMINFO_LOOK.background, reads, face, k);
-      paintInsetShadows(ctx, cssInsetShadows(ITEMINFO_LOOK.boxShadow, reads) ?? [], face, k, tokens.radius.lg - tokens.border.thick);
+      paintInsetShadows(ctx, insetsOf(ITEMINFO_LOOK.boxShadow, "the board's band of rarity and drop"), face, k, tokens.radius.lg - tokens.border.thick);
     },
     [glass, variant, reads, boardWidth, layout.height, tokens.radius.lg, tokens.border.thick],
   );
