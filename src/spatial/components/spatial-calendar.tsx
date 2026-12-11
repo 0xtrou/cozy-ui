@@ -90,8 +90,8 @@ const NO_FILTER: SpatialFeedback = { brightness: 1, saturate: 1, scaleX: 1, scal
 /**
  * One nav button of the head (.cz-calendar__nav): a --cz-size-control-sm square with a 16px chevron, standing
  * 3px on its outline in plastic — 4px and a rise of one while hovered, flush in its well while held. Under
- * Liquid Glass a clear pill of the hover fill on the rule's own soft shadow, swelling like the kit's other
- * glass controls while it is held.
+ * Liquid Glass a clear pill of the hover fill on the rule's own soft shadow; neither state writes a filter,
+ * so the button neither brightens nor swells.
  */
 function CalendarNav({ id, label, back, box, material, onPress }: { id: string; label: string; back?: boolean; box: SpatialBox; material: CozySpatialMaterial | undefined; onPress: () => void }) {
   const { tokens, px, colors, read } = useCozySpatialTheme(material);

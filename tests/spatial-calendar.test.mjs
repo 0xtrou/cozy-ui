@@ -366,6 +366,84 @@ test("the days speak to the mirror as the 2D grid does, as far as the mirror car
   assert.ok(entry.includes("the mirror carries only the row stepping, and every day is a tab stop of its own"), "the keyboard gap is written down");
   assert.ok(entry.includes("`aria-selected` has no place on the mirror's buttons yet"), "the state attribute gap is written down");
   assert.ok(entry.includes('`aria-live=\\"polite\\"` is not carried either'), "the live month is written down");
+  assert.ok(entry.includes('role=\\"columnheader\\"'), "the weekday headers' roles are written down as a gap");
   assert.match(entry, /section: "Forms"/);
   assert.match(entry, /dependencies: \["three", "@react-three\/fiber"\]/);
+});
+
+test("the head is the 2D one's: the month and the year, the two navs, and the row of weekdays", () => {
+  const spatial = source("../src/spatial/components/spatial-calendar.tsx");
+  const style = source("../src/spatial/text-style.ts");
+
+  // The title: --cz-font-size-md, every word capitalised, the month and year the locale names. The kit's
+  // label variant is exactly that size, and the board capitalises the words itself.
+  plastic.declares(".cz-calendar__title", "font-size: var(--cz-font-size-md)", "text-transform: capitalize");
+  assert.ok(spatial.includes("const title = capitalized(fmtMonth.format(shown));"), "the title is the month and year, capitalised");
+  assert.ok(spatial.includes('<SpatialText variant="label" align="center"'), "the title is set at the kit's size-md variant");
+  assert.ok(style.includes("case \"label\":\n      return { size: f.sizeMd,"), "the label variant is --cz-font-size-md");
+  assert.ok(twoD.includes('<div id={titleId} className="cz-calendar__title" aria-live="polite">{fmtMonth.format(month)}</div>'), "the 2D title is the same words, announced live");
+  // The title sits between the two navs, centred on the line the head keeps for them: --cz-space-2 between,
+  // a --cz-size-control-sm square either end, and the 3px the drop stands on below it.
+  plastic.declares(".cz-calendar__head", "align-items: center", "justify-content: space-between");
+  assert.ok(spatial.includes("const headHeight = navSize + navMargin;"), "the head is as tall as a nav and its drop room");
+  assert.ok(spatial.includes('box={{ x: navSize + headItemGap, y: padding, width: gridWidth - 2 * (navSize + headItemGap), height: headHeight }}'), "the title is centred between the navs");
+  assert.ok(spatial.includes('box={{ x: 0, y: padding, width: navSize, height: navSize }}') && spatial.includes('box={{ x: gridWidth - navSize, y: padding, width: navSize, height: navSize }}'), "a nav at each end of the head");
+
+  // The navs: a thin outline on the small radius, the rim and a 3px drop in plastic — 4px and a rise of one
+  // while hovered, the well and 3px down while held; under Liquid Glass a clear pill of the hover fill on the
+  // rule's own soft shadow, no border. Neither state writes a filter, so the button neither brightens nor swells.
+  plastic.declares(
+    ".cz-calendar__nav",
+    "border: var(--cz-border-thin) solid var(--cz-outline)",
+    "border-radius: var(--cz-radius-sm)",
+    "box-shadow: var(--cz-shadow-rim), 0 3px 0 var(--cz-outline)",
+  );
+  plastic.declares(".cz-calendar__nav:hover", "translate: 0 -1px", "box-shadow: var(--cz-shadow-rim), 0 4px 0 var(--cz-outline)");
+  plastic.declares(".cz-calendar__nav:active", "translate: 0 3px", "box-shadow: var(--cz-shadow-well), 0 0 0 var(--cz-outline)");
+  glass.declares(
+    ".cz-calendar__nav",
+    "border-width: 0",
+    "border-radius: var(--cz-radius-full)",
+    "background: var(--cz-glass-sheen), var(--cz-glass-fill-hover)",
+    "box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25)",
+    "margin-bottom: 0",
+  );
+  assert.equal(CALENDAR.navHoverRise, 1);
+  assert.equal(CALENDAR.navPressSink, 3);
+  assert.equal(CALENDAR.navGlassShadow, glass.declaration(".cz-calendar__nav", "box-shadow").split(", ")[1]);
+  assert.ok(spatial.includes("finish={glass ? \"plain\" : pressed ? \"well\" : \"plastic\"}"), "the dome over the face, in its well while held");
+  assert.ok(spatial.includes("relief={glass ? \"raised\" : pressed ? \"flat\" : \"raised\"}"), "held, the button stands flush, as translate 0 3px is");
+  assert.ok(spatial.includes("depth={glass || pressed ? undefined : hovered ? hoverDrop.y + CALENDAR.navHoverRise : restDrop.y}"), "it stands 3px on its outline, 4px and a rise while hovered");
+  assert.ok(spatial.includes("veil={glass ? \"hover\" : undefined}"), "under glass it always wears the clear hover fill");
+  assert.ok(spatial.includes("radius={glass ? tokens.radius.full : tokens.radius.sm}"), "a pill under glass, the small radius in plastic");
+  assert.ok(spatial.includes("feedback={pressed || hovered ? NO_FILTER : undefined}"), "no filter, in either state, in either material");
+  // The chevron of the kit, 16px, turned round for the month before, as the 2D one turns its glyph.
+  assert.ok(spatial.includes('rotation={back ? 180 : 0}'), "the previous month's chevron is turned round");
+  assert.ok(twoD.includes('<ChevronGlyph style={{ rotate: "180deg" }} />'), "as the 2D one turns its own");
+
+  // The month before and the month after, as the 2D one steps them.
+  assert.ok(spatial.includes("onPress={() => setMonth(addCalendarMonths(shown, -1))}"), "the month before");
+  assert.ok(spatial.includes("onPress={() => setMonth(addCalendarMonths(shown, 1))}"), "the month after");
+  assert.ok(twoD.includes("onClick={() => setMonth(addMonths(month, -1))}") && twoD.includes("onClick={() => setMonth(addMonths(month, 1))}"), "as the 2D navs step them");
+  // The labels the 2D buttons give assistive technology.
+  assert.ok(twoD.includes('aria-label="Previous month"') && twoD.includes('aria-label="Next month"'), "the 2D navs are named");
+  assert.ok(spatial.includes('label="Previous month"') && spatial.includes('label="Next month"'), "and so are the Spatial ones");
+
+  // The row of weekdays: the first two letters of the short name, capitalised, muted at size-sm, over the
+  // month's first week — the long name said to assistive technology by the 2D one.
+  plastic.declares(".cz-calendar__weekday", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-sm)", "text-transform: capitalize");
+  assert.ok(spatial.includes("{capitalized(fmtWeekday.format(d).slice(0, 2))}"), "the first two letters of the short name, capitalised");
+  assert.ok(twoD.includes("{fmtWeekday.format(d).slice(0, 2)}"), "as the 2D header shows it");
+  assert.ok(spatial.includes('variant="small" tone="muted"'), "muted at size-sm");
+  assert.ok(spatial.includes("weeks[0].map"), "the header row is the month's first week");
+  assert.ok(twoD.includes('aria-label={fmtWeekdayLong.format(d)}'), "the 2D header names its weekday in full");
+
+  // The week begins on Monday or on Sunday, as the 2D component defaults and the prop turns; the names come
+  // from the locale, as the 2D formatters take it.
+  assert.ok(twoD.includes("weekStartsOn = 1"), "the 2D week begins on Monday");
+  assert.ok(spatial.includes("weekStartsOn = 1"), "and so does the Spatial one");
+  for (const words of ['new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" })', 'new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })', 'new Intl.DateTimeFormat(locale, { weekday: "short" })', 'new Intl.DateTimeFormat(locale, { weekday: "long" })']) {
+    assert.ok(twoD.includes(words), `the 2D calendar formats with ${words}`);
+    assert.ok(spatial.includes(words), `and so does the Spatial one`);
+  }
 });
