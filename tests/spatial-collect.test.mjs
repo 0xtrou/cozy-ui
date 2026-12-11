@@ -150,11 +150,15 @@ test("a component without its entry, or an entry that is wrong, is named and not
 test("--check fails, and says which file, when a shared file was edited away from what the entries say", (t) => {
   const dir = copyOfTheRepo(t);
   const readmePath = join(dir, "README.md");
-  writeFileSync(readmePath, read(dir, "README.md").replace(/<!-- spatial:count:start -->\d+<!--/, "<!-- spatial:count:start -->99<!--"));
+  // The fake count is the copy's own, plus one: a literal here would land on the kit's true count one day,
+  // and the edit would be a no-op for exactly the tree that is in step.
+  const readme = read(dir, "README.md");
+  const count = Number(readme.match(/<!-- spatial:count:start -->(\d+)<!--/)[1]);
+  writeFileSync(readmePath, readme.replace(/<!-- spatial:count:start -->\d+<!--/, `<!-- spatial:count:start -->${count + 1}<!--`));
 
   const run = collect(dir, ["--check"]);
   assert.equal(run.status, 1);
   assert.match(run.stdout, /README\.md is out of date \(run: pnpm spatial:collect\)/);
   assert.doesNotMatch(run.stdout, /packages\/cozy-ui\/README\.md is out of date/);
-  assert.match(read(dir, "README.md"), /spatial:count:start -->99<!--/, "--check writes nothing");
+  assert.match(read(dir, "README.md"), new RegExp(`spatial:count:start -->${count + 1}<!--`), "--check writes nothing");
 });
