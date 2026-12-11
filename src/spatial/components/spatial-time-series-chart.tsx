@@ -247,7 +247,7 @@ function BoardFace({
           {title}
         </SpatialText>
       )}
-      // The 2D head draws the spinner while it is drawn at all (a title or any series), whether a title stands in it or not.
+      {/* The 2D head draws the spinner while it is drawn at all (a title or any series), whether a title stands in it or not. */}
       {pending && hasHead && <ChartSpinner box={spinnerBox} material={material} />}
       {pillBoxes.map(({ pill, box }) => (
         <ChartPill key={pill.id} id={`${chartId}-pill-${pill.id}`} pill={pill} box={box} material={material} selected={selectedId === pill.id} onSelect={() => onSelect(pill.id)} />

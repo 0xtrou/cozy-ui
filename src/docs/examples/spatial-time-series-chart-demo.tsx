@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { TimeSeries } from "@/components/ui/time-series-chart";
 import { SpatialTimeSeriesChart } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 
 /** The three valves of the 2D chart demo, area-filled where the 2D one fills them. */
 const INITIAL: TimeSeries[] = [
@@ -41,11 +42,13 @@ const INITIAL: TimeSeries[] = [
 ];
 
 /** Where the board stands: standing on the console top, which is 0.71 m up and 2.15 m wide. The board is as deep as its own heights are: the head of wrapped pills, the 220px plot, the padding and borders, all 2D px at 3.75 mm. */
+/** The board is 2.1 m wide: 560 design px, and 368 tall as the component lays its plot and its axes out. */
 const BOARD_WIDTH = 2.1;
-const BOARD_TOP = 0.71;
-const BOARD_HALF_HEIGHT = 0.69;
+const BOARD = { width: 560, height: 368 };
 
 export default function SpatialTimeSeriesChartDemo() {
+  // The board fills the stage, standing on the console's wall.
+  const stage = fitStage(BOARD.width, BOARD.height);
   const [series, setSeries] = React.useState<TimeSeries[]>(INITIAL);
   const [selectedId, setSelectedId] = React.useState<string | null>("V-102");
   const [pending, setPending] = React.useState(false);
@@ -83,9 +86,9 @@ export default function SpatialTimeSeriesChartDemo() {
         </Button>
       }
       status={`${active.id}: ${latest.toFixed(1)} bar · hover or press the plot to scrub, arrow keys step the samples`}
-      camera={{ position: [0.3, 1.15, 2.9], fov: 38 }}
-      target={[0, 1.3, 0]}
-      orbit={{ minDistance: 1.4, maxDistance: 5 }}
+      camera={stage.camera}
+      target={stage.target}
+      orbit={stage.orbit}
     >
       <CozyConsole />
       {/* The telemetry board, standing on the console top. */}
@@ -96,7 +99,7 @@ export default function SpatialTimeSeriesChartDemo() {
         min={0}
         max={10}
         width={BOARD_WIDTH}
-        position={[0, BOARD_TOP + BOARD_HALF_HEIGHT, 0.02]}
+        position={stage.position}
         series={empty ? [] : series}
         selectedId={selectedId}
         onSelectSeries={setSelectedId}

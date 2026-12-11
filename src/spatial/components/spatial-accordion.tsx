@@ -135,7 +135,10 @@ function AccordionBoard({
   // The content, below the strip, clipped to the height the unfold has reached.
   const shown = Math.max(0, boardHeight - 2 * border - laid.trigger);
   const windowBox: SpatialBox = { x: border, y: border + laid.trigger, width: innerWidth, height: shown };
-  const at = frame.place(windowBox);
+  // Where the centre of a box of the board stands on the board's own face (y up): the frame of the list's window
+  // placed the board; what the board holds is placed by the board.
+  const onBoard = (piece: SpatialBox): [number, number, number] => [(piece.x + piece.width / 2 - width / 2) * each, (boardHeight / 2 - piece.y - piece.height / 2) * each, 0];
+  const at = onBoard(windowBox);
   // The clear fill the glass rule hovers the strip with, the way a veil of the foundation reads it.
   const veil: TriggerVeil | null = glass
     ? (() => {
@@ -207,7 +210,7 @@ function AccordionBoard({
         )}
         {/* The trigger: the control itself, no face of its own — the strip is painted on the board's face, inside
             its rounding. The focus ring and the presses are the control's. */}
-        <group position={frame.place(strip)}>
+        <group position={onBoard(strip)}>
           <SpatialSurface
             size={[innerWidth * each, laid.trigger * each]}
             finish="none"

@@ -51,7 +51,8 @@ function SpatialSkeleton({
   const order = React.useContext(SpatialOrderContext);
   // On a board the placeholder is as big as its box says, in design px of the board.
   const placed = useSpatialPlacement(box, lift, position, each);
-  const sizeM: [number, number] = placed.size ?? [px(width), px(height)];
+  // Without a box the placeholder is `width` x `height` metres, as the docs say: not design px to turn again.
+  const sizeM: [number, number] = placed.size ?? [width, height];
   const wide = sizeM[0] / each;
   const tall = sizeM[1] / each;
   // .cz-skeleton: border-radius var(--cz-radius-md).

@@ -1,14 +1,14 @@
 import * as React from "react";
 import { SpatialCalendar } from "@/spatial";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 /** The console's desk top, and the board the calendar stands on: the rule lays the board out at 399px tall
    (--cz-space-4 of padding, the 39px head, --cz-space-3, the 28px header row, 4px and six 44px weeks with 4px
    between), at 0.00375 m to the design px. */
-const DESK_TOP = 0.71;
-const BOARD_HEIGHT = 399 * 0.00375;
-const BOARD_TOP = DESK_TOP + BOARD_HEIGHT / 2;
+/** The month's board in design px: 312 wide and 399 tall, its nav row, its week and its six weeks of days. */
+const BOARD = { width: 312, height: 399 };
 
 /** A day in the local time the calendar works in. */
 const day = (offset: number) => {
@@ -33,11 +33,14 @@ export default function SpatialCalendarDemo() {
           ? `From ${short(range.from)} — pick the end`
           : "Pick the start";
 
+  // The board fills the stage, standing on the console's wall.
+  const stage = fitStage(BOARD.width, BOARD.height);
   const shared = {
     id: "demo-calendar",
     marked: marked ? [day(2), day(9), day(16)] : undefined,
     disabled: (d: Date) => d.getDay() === 0,
-    position: [0, BOARD_TOP, 0.03] as [number, number, number],
+    position: stage.position,
+    scale: stage.scale,
   };
 
   return (
@@ -52,9 +55,9 @@ export default function SpatialCalendarDemo() {
         </DemoField>
       }
       status={status}
-      camera={{ position: [0.12, 1.45, 2.75], fov: 38 }}
-      target={[0, 1.45, 0]}
-      orbit={{ minDistance: 1.4, maxDistance: 5.5 }}
+      camera={stage.camera}
+      target={stage.target}
+      orbit={stage.orbit}
     >
       <CozyConsole />
       {/* The board of the month, standing on the console: today, a chosen day, marked days, and Sundays out of

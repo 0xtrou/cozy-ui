@@ -266,6 +266,12 @@ test("a name shows while the box it would take is free, and an undiscovered one 
     busy.map((name) => name.id),
     ["d"],
   );
+  // At two design px to a unit the boxes are in board px, as the pins' boxes are (mapMarkerLayout): "Village"
+  // at (100, 100) takes 164 x 26 about (200, 200), and a pin's box over that place keeps its name out.
+  const busyBoard = mapRegionNames([{ id: "a", name: "Village", points: [[0, 0]], labelAt: [100, 100] }], 2, measure, "???", [{ x0: 190, y0: 190, x1: 210, y1: 210 }]);
+  assert.deepEqual(busyBoard, [], "a name gives way to a pin whose box, in board px, touches the one it would take");
+  const clearBoard = mapRegionNames([{ id: "a", name: "Village", points: [[0, 0]], labelAt: [100, 100] }], 2, measure, "???", [{ x0: 90, y0: 90, x1: 110, y1: 110 }]);
+  assert.deepEqual(clearBoard.map((name) => name.id), ["a"], "and a box the place would only touch in map units keeps nothing out");
   // The touch test is the 2D component's own: a box that ends where the next begins is no hit.
   const edge = mapRegionNames([{ id: "far", name: "Far", points: [[0, 0]], labelAt: [100, 100] }], 1, measure, "???", [{ x0: 59, y0: 113, x1: 141, y1: 139 }]);
   assert.deepEqual(edge.map((name) => name.id), ["far"], "edges touching are no hit");

@@ -46,6 +46,7 @@ export type SpatialPaginationProps = {
 function PagerStep({
   id,
   label,
+  text,
   back,
   disabled,
   box,
@@ -53,7 +54,10 @@ function PagerStep({
   onPress,
 }: {
   id: string;
+  /** The step's name for the mirror: the 2D anchor's aria-label. */
   label: string;
+  /** What its face shows: the 2D anchor's own word. */
+  text: string;
   back: boolean;
   disabled: boolean;
   box?: SpatialBox;
@@ -90,7 +94,7 @@ function PagerStep({
       >
         {/* .cz-button svg: 1.15em, the label at font-size-sm beside it on the --cz-space-1 gap, both centred;
             the chevron of the step back is turned about its centre, as the 2D one is rotated 180deg. */}
-        <StepFace label={label} back={back} material={material} />
+        <StepFace label={text} back={back} material={material} />
       </SpatialSurface>
     </group>
   );
@@ -106,10 +110,14 @@ function StepFace({ label, back, material }: { label: string; back: boolean; mat
   const gap = tokens.space["1"];
   const text = measure(label, "small");
   const width = glyph + gap + text.width;
+  // The step back: its chevron, then its word. The step forward, as the 2D anchor lays it: its word, then its chevron.
+  const left = frame.width / 2 - width / 2;
+  const glyphAt = back ? left + glyph / 2 : left + width - glyph / 2;
+  const textX = back ? left + glyph + gap : left;
   return (
     <>
-      <SpatialGlyph glyph="chevron" size={glyph} rotation={back ? 180 : 0} at={{ x: frame.width / 2 - width / 2 + glyph / 2, y: frame.height / 2 }} material={material} />
-      <SpatialText variant="small" box={{ x: frame.width / 2 + width / 2 - text.width, y: frame.height / 2, width: text.width, height: text.height }} material={material}>
+      <SpatialGlyph glyph="chevron" size={glyph} rotation={back ? 180 : 0} at={{ x: glyphAt, y: frame.height / 2 }} material={material} />
+      <SpatialText variant="small" box={{ x: textX, y: frame.height / 2, width: text.width, height: text.height }} material={material}>
         {label}
       </SpatialText>
     </>
@@ -150,8 +158,8 @@ function SpatialPagination({
   // The row, laid out on the --cz-space-2 gap of .cz-pagination__list: the step back, the ellipses and the
   // pages the window shows, the step forward.
   const link = pageLinkSize(tokens);
-  const previousText = measure("Previous", "small");
-  const nextText = measure("Next", "small");
+  const previousText = measure(PAGINATION.previousText, "small");
+  const nextText = measure(PAGINATION.nextText, "small");
   const step = stepSize(Math.max(previousText.width, nextText.width), tokens);
   type Piece = { kind: "previous" | "page" | "ellipsis" | "next"; page?: number; width: number; height: number };
   const pieces: Piece[] = [{ kind: "previous", width: step.width, height: step.height }];
@@ -194,6 +202,7 @@ function SpatialPagination({
                 key="previous"
                 id={`${pagerId}-previous`}
                 label={PAGINATION.previousLabel}
+                text={PAGINATION.previousText}
                 back
                 disabled={!windowOf.previous}
                 box={boxOf}
@@ -208,6 +217,7 @@ function SpatialPagination({
                 key="next"
                 id={`${pagerId}-next`}
                 label={PAGINATION.nextLabel}
+                text={PAGINATION.nextText}
                 back={false}
                 disabled={!windowOf.next}
                 box={boxOf}

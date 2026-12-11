@@ -11,6 +11,9 @@ export const PAGINATION = {
   /** aria-label of the two steps, as the 2D PaginationPrevious and PaginationNext name themselves. */
   previousLabel: "Previous page",
   nextLabel: "Next page",
+  /** The words the two steps show from sm up (PaginationPrevious and PaginationNext: `<span class="hidden sm:inline">`): the step back with its chevron before them, the step forward with its chevron after. */
+  previousText: "Previous",
+  nextText: "Next",
 } as const;
 
 export type PagerWindow = {

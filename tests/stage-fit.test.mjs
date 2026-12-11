@@ -73,24 +73,36 @@ test("the camera stands straight in front of the board, or turned aside as asked
   assert.ok(straight.orbit.minDistance >= 0.5);
 });
 
-test("a board taller than the console's wall stands on the desk's top edge, never behind the desk", () => {
-  // The wall is 0.92 m tall: a sheet taller than that, centred on the wall, would put its foot behind the desk.
+test("no board stands behind the desk, as the camera sees it", () => {
+  // The desk's top is -0.21 m up and reaches 0.35 m behind a board on the wall. The camera, at the board's
+  // centre `distance` in front of it, sees the desk's far edge on the wall at a line of its own: a board's foot
+  // is above that line, or the desk hides its last rows.
   for (const [width, height] of [
     [456, 490],
+    [720, 486],
     [460, 519],
     [300, 900],
     [640, 250],
+    [640, 389],
+    [312, 399],
+    [300, 200],
+    [1200, 400],
   ]) {
     const fit = fitStage(width, height);
     const tall = height * SPATIAL_METERS_PER_PX * fit.scale;
     const foot = fit.position[1] - tall / 2;
-    assert.ok(foot >= STAGE_DESK_TOP - 1e-12, `${width}x${height}: its foot is in sight (${foot.toFixed(3)} m)`);
-    if (tall > 0.92) assert.ok(Math.abs(foot - STAGE_DESK_TOP) < 1e-12, `${width}x${height}: taller than the wall, it stands on the desk's top edge`);
-    else assert.equal(fit.position[1], STAGE_WALL[1], `${width}x${height}: inside the wall's height, it stands on the wall's centre`);
-    // The camera and the target rise with it: the board is still the middle of the view.
-    assert.equal(fit.target[1], fit.position[1]);
-    assert.equal(fit.camera.position[1], fit.position[1]);
+    const centre = fit.position[1];
+    const hiddenFrom = centre - ((centre - STAGE_DESK_TOP) * fit.distance) / (fit.distance + 0.35);
+    assert.ok(foot >= hiddenFrom - 1e-9, `${width}x${height}: its foot (${foot.toFixed(3)} m) is above what the desk hides (from ${hiddenFrom.toFixed(3)} m)`);
+    // The top of the board is where its centre says, and the camera and the target stand at that centre.
+    assert.equal(fit.target[1], centre);
+    assert.equal(fit.camera.position[1], centre);
   }
+  // A small board keeps the wall's centre (at most a finger's width above it, where the desk's line asks that
+  // much); the inventory's board, taller than the wall, is lifted well above the desk.
+  const small = fitStage(300, 200).position[1];
+  assert.ok(small >= STAGE_WALL[1] && small < STAGE_WALL[1] + 0.05, `${small}`);
+  assert.ok(fitStage(456, 490).position[1] > STAGE_WALL[1] + 0.2);
 });
 
 test("the rule frames the stage StageLens keeps, and the demos frame with it", () => {

@@ -8,6 +8,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { cssColorText } from "../css";
+import { drawRoundedRect } from "../paint";
 import { SpatialCast } from "../cast";
 import { SpatialImage } from "../image";
 import { AVATAR, AVATAR_FALLBACK, AVATAR_GLASS, AVATAR_HOVER, AVATAR_SIZE_RULE, type AvatarSize } from "../avatar-state";
@@ -84,7 +85,14 @@ function SpatialAvatar({
   // is there, and shows again when the image cannot be loaded.
   const paint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
-      paintBackground(ctx, AVATAR_FALLBACK.background, read, { x: border * k, y: border * k, w: (width - 2 * border) * k, h: (height - 2 * border) * k }, k);
+      // .cz-avatar { overflow: hidden }: the gem is cut to the round padding box, as the 2D one is.
+      const wide = (width - 2 * border) * k;
+      const tall = (height - 2 * border) * k;
+      ctx.save();
+      drawRoundedRect(ctx, border * k, border * k, wide, tall, (Math.min(width, height) - 2 * border) / 2 * k);
+      ctx.clip();
+      paintBackground(ctx, AVATAR_FALLBACK.background, read, { x: border * k, y: border * k, w: wide, h: tall }, k);
+      ctx.restore();
     },
     [border, width, height, read],
   );

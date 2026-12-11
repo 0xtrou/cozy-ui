@@ -183,10 +183,14 @@ test("the component decides no look of its own", () => {
   // No mesh, no canvas, no colour of its own: surfaces, text, glyphs, paint and the parts.
   assert.ok(!/<mesh\b|<planeGeometry|getContext\(|createLinearGradient\(|rgba?\(|"#[0-9a-fA-F]{3,8}"/.test(code(spatial)), "no mesh, no canvas, no colour literal");
   // The face it paints is the rule's own words, read through the theme and passed to the painter.
-  assert.ok(spatial.includes("face: colors.surface"), "the face is --cz-surface, read");
+  // Under Liquid Glass the trigger is the surface's own clear capsule: glass.css takes its border away and gives
+  // it its own background, so the plastic face and the outline are not painted over it.
+  glass.declares(".cz-select", "border-width: 0", "background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)");
+  assert.ok(spatial.includes("face: glass ? null : colors.surface"), "the face is --cz-surface, read, and none under Liquid Glass");
   assert.ok(spatial.includes("dome: glass ? null : tokens.shadow.plastic"), "the dome is --cz-shadow-plastic, read");
   assert.ok(spatial.includes("light: glass ? null : tokens.shadow.rim"), "the light is --cz-shadow-rim, read");
-  assert.ok(spatial.includes("wall: colors.outline"), "the border is --cz-outline, read");
+  assert.ok(spatial.includes("wall: glass ? null : colors.outline"), "the border is --cz-outline, read, and none is stroked under Liquid Glass");
+  assert.ok(painter.includes("if (!spec.wall || !(spec.border > 0)) return;"), "nothing is stroked where the rule gives no border");
   // The look of the board is the menu's and the layer's; the component names no look of either.
   assert.ok(!code(spatial).includes("SpatialScroller"), "the board's window is the layer's own");
   assert.ok(!/cz-pop |cz-fade-out /.test(code(spatial)), "the board's motion is the layer's");

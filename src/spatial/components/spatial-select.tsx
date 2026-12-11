@@ -270,11 +270,12 @@ function SpatialSelect({
         height: faceHeight,
         radius: glass ? tokens.radius.full : tokens.radius.md,
         border: tokens.border.thick,
-        face: colors.surface,
+        // glass.css .cz-select: border-width 0 and its own clear face: the plastic face and the outline are not painted over it.
+        face: glass ? null : colors.surface,
         dome: glass ? null : tokens.shadow.plastic,
         light: glass ? null : tokens.shadow.rim,
         well: tokens.shadow.well,
-        wall: colors.outline,
+        wall: glass ? null : colors.outline,
         open,
         dashed: disabled,
       });

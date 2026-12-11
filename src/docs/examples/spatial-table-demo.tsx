@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SpatialTable, type SpatialTableRow } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 
 /** The fields of the 2D table demo, and a few more of the village's, so the body scrolls under the header. */
 const FIELDS: SpatialTableRow[] = [
@@ -23,20 +24,20 @@ const FIELDS: SpatialTableRow[] = [
 const words = (cell: SpatialTableRow["cells"][number]) => (typeof cell === "string" ? cell : cell.text);
 const total = `${FIELDS.reduce((sum, row) => sum + Number(words(row.cells[3]).replace(" coins", "")), 0).toLocaleString("en")} coins`;
 
-/** The whole board stands so its foot rests on the console top (0.71 m up), at the scale the demo shows it. */
-const BOARD_DESIGN_PX = 344;
-const SCALE = 0.42;
-const BOARD_TOP = 0.71 + ((BOARD_DESIGN_PX * 0.00375) / 2) * SCALE;
+/** The board in design px: 640 wide, and as tall as its head, its 250px body, its footer row and its caption make it. */
+const BOARD = { width: 640, height: 389 };
 
 export default function SpatialTableDemo() {
   const [opened, setOpened] = React.useState("Plot 3");
   const [sorted, setSorted] = React.useState<{ column: number; dir: "asc" | "desc" } | null>({ column: 3, dir: "desc" });
+  // The board fills the stage, standing on the console's wall.
+  const stage = fitStage(BOARD.width, BOARD.height);
   return (
     <SpatialDemoFrame
       status={`Last opened: ${opened} · press a head to sort its column, a row to open it; the body scrolls under the header`}
-      camera={{ position: [0.1, 1.32, 2.35], fov: 38 }}
-      target={[0, 0.98, 0]}
-      orbit={{ minDistance: 0.9, maxDistance: 5 }}
+      camera={stage.camera}
+      target={stage.target}
+      orbit={stage.orbit}
     >
       <CozyConsole />
       <SpatialTable
@@ -44,8 +45,8 @@ export default function SpatialTableDemo() {
         caption="Today's fields."
         width={640}
         height={250}
-        scale={SCALE}
-        position={[0, BOARD_TOP, 0.02]}
+        scale={stage.scale}
+        position={stage.position}
         columns={[
           { title: "Plot", sortable: true },
           { title: "Crop" },

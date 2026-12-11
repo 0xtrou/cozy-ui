@@ -179,7 +179,9 @@ function PinIcon({ frame, icon, size }: { frame: SpatialSurfaceFrame; icon: Reac
   const about = localFrame(frame, { x: 0, y: 0 });
   return (
     <SpatialSurfaceFrameContext.Provider value={about}>
-      <SpatialIcon icon={icon} size={size} rotation={45} at={{ x: 0, y: 0 }} lift={2} />
+      {/* Upright: the rule's 45deg on .cz-map__pin-icon only cancels its pin's own -45deg, and the pin's turn is
+          already inside the paint of the pin here. */}
+      <SpatialIcon icon={icon} size={size} at={{ x: 0, y: 0 }} lift={2} />
     </SpatialSurfaceFrameContext.Provider>
   );
 }
@@ -321,6 +323,9 @@ function MapCluster({
 }
 
 /** The player, as .cz-map__player draws it: the arrow of the 2D component, or the icon an app gives in its disc of --cz-reward, turned to its heading about the place it stands at, with the ring of cz-map-ping swelling out around it. To the mirror it is role="img". */
+/** The room the player's paint keeps round its mark, in design px: the canvas is the mark and this, all round. */
+const PLAYER_MARGIN = 3;
+
 function MapPlayerMark({
   boardId,
   x,
@@ -354,11 +359,18 @@ function MapPlayerMark({
   const frame = useSpatialFrame();
   const mark = MAP_MARK.player;
   const discPaint = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => paintPlayerDisc(ctx, { reward: colors.reward, outline: colors.outline, shadow: look.playerShadow, scale: k, side: mark.side, border: mark.iconBorder }),
+    // The canvas is the mark and 3px round it: the mark is drawn from there.
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      ctx.translate(PLAYER_MARGIN * k, PLAYER_MARGIN * k);
+      paintPlayerDisc(ctx, { reward: colors.reward, outline: colors.outline, shadow: look.playerShadow, scale: k, side: mark.side, border: mark.iconBorder });
+    },
     [colors.reward, colors.outline, look.playerShadow, mark.side, mark.iconBorder],
   );
   const arrowPaint = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => paintPlayerArrow(ctx, { fill: look.playerFill, stroke: look.playerStroke, shadow: look.playerShadow, scale: k, side: mark.side }),
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      ctx.translate(PLAYER_MARGIN * k, PLAYER_MARGIN * k);
+      paintPlayerArrow(ctx, { fill: look.playerFill, stroke: look.playerStroke, shadow: look.playerShadow, scale: k, side: mark.side });
+    },
     [look.playerFill, look.playerStroke, look.playerShadow, mark.side],
   );
   const ringPaint = React.useCallback(
@@ -375,7 +387,7 @@ function MapPlayerMark({
       {/* translate(-50%, -50%) after the turn: the mark's centre sits half its side back and up in the turned frame. */}
       <group position={[-half * px(1), half * px(1), 0]}>
         <SpatialPaint
-          size={{ width: mark.side + 6, height: mark.side + 6 }}
+          size={{ width: mark.side + 2 * PLAYER_MARGIN, height: mark.side + 2 * PLAYER_MARGIN }}
           paint={icon ? discPaint : arrowPaint}
           z={SPATIAL_PLANE_GAP}
           renderOrder={order + 4}
@@ -409,7 +421,12 @@ function MapWaypointMark({ boardId, point, unit, look }: { boardId: string; poin
   const frame = useSpatialFrame();
   const mark = MAP_MARK.waypoint;
   const paint = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => paintFlag(ctx, { fill: look.flagFill, stroke: look.flagStroke, shadow: look.flagShadow, scale: k, side: mark.width, poleWidth: MAP_SHAPES.flag.pole.width }),
+    // The canvas is the flag and 3px round it: the flag is drawn from there, so its anchor point is where the
+    // rule's translate(-25%, -96%) puts it.
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      ctx.translate(3 * k, 3 * k);
+      paintFlag(ctx, { fill: look.flagFill, stroke: look.flagStroke, shadow: look.flagShadow, scale: k, side: mark.width, poleWidth: MAP_SHAPES.flag.pole.width });
+    },
     [look.flagFill, look.flagStroke, look.flagShadow, mark.width],
   );
   if (!frame) return null;
@@ -688,7 +705,9 @@ function PlaceSheet({
   const descBox = rows[hasImage ? 3 : 2];
   const closeBox = { x: roomW - pad.right - panel.closeRight - panel.closeSide, y: -pad.top + panel.closeTop, width: panel.closeSide, height: panel.closeSide };
   const discPaint = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) =>
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      // The canvas is the disc and 2px round it: the disc is drawn from there, over its own hit volume and cast.
+      ctx.translate(2 * k, 2 * k);
       paintCloseDisc(ctx, {
         side: panel.closeSide,
         border: panel.closeBorder,
@@ -700,7 +719,8 @@ function PlaceSheet({
         focusOffset: 2,
         shadow: panel.closeShadow,
         scale: k,
-      }),
+      });
+    },
     [panel.closeSide, panel.closeBorder, panel.closeShadow, read, colors.outline, colors.ring],
   );
   const ink = React.useContext(SpatialInkContext) ?? colors.text;

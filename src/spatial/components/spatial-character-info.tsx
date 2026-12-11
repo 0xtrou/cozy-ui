@@ -546,8 +546,9 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
               <SpatialText variant="small" box={{ x: attr.value.x - attr.tile.x, y: 0, width: attr.value.width, height: attr.tile.height }}>
                 {data.value}
               </SpatialText>
+              {/* From the centre of the tile, as the tile's face is the frame of what it holds. */}
               {attr.bonus && (
-                <group position={[(attr.bonus.x - attr.tile.x + attr.bonus.width / 2) * px(1), -(attr.bonus.y - attr.tile.y + attr.bonus.height / 2) * px(1), 0]}>
+                <group position={[(attr.bonus.x - attr.tile.x + attr.bonus.width / 2 - attr.tile.width / 2) * px(1), -(attr.bonus.y - attr.tile.y + attr.bonus.height / 2 - attr.tile.height / 2) * px(1), 0]}>
                   <SpatialPaint
                     size={{ width: attr.bonus.width + 2, height: attr.bonus.height + 2 }}
                     paint={(ctx, k) => {

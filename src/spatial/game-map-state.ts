@@ -341,7 +341,8 @@ export type MapRegionName = { id: string; at: MapPoint; text: string; fog: boole
  * Which of the region names the board shows, as useLayout lays them out: an undiscovered region's locked pill
  * always shows; the others show while the box they would take — their measured width + 12, 26 tall, at the
  * board's `unit` design px to a map unit — touches nothing shown before them. `taken` is what the board has
- * already promised room to (the pins of the places, in the 2D component), in map units.
+ * already promised room to (the pins and the bubbles of the places, as `mapMarkerLayout` lays them out), and
+ * every box here is in the board's own design px, as the 2D useLayout keeps them: the place turned by `unit`.
  */
 export function mapRegionNames(
   regions: readonly MapRegionShape[],
@@ -358,7 +359,7 @@ export function mapRegionNames(
     const text = fog ? lockedName : region.name;
     const width = measure(text) + MAP_BOARD.nameBoxPadX;
     const height = MAP_BOARD.nameBoxHeight;
-    const box: Box = { x0: at[0] - width / (2 * unit), y0: at[1] - height / (2 * unit), x1: at[0] + width / (2 * unit), y1: at[1] + height / (2 * unit) };
+    const box: Box = { x0: at[0] * unit - width / 2, y0: at[1] * unit - height / 2, x1: at[0] * unit + width / 2, y1: at[1] * unit + height / 2 };
     if (fog || !boxes.some((other) => hits(box, other))) {
       shown.push({ id: region.id, at, text, fog });
       boxes.push(box);

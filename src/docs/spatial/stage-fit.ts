@@ -22,6 +22,8 @@ const FAR = 2.2;
 export const STAGE_WALL = [0, 0.25, 0.03] as const;
 /** The desk stands in front of the wall from here down (its top, -0.21 m up): what a board puts behind it is not seen. */
 export const STAGE_DESK_TOP = -0.21;
+/** How far the desk reaches behind a board's plane (its far edge is 0.35 m behind a board on the wall): the camera, above the desk, sees its top surface cover the wall up to a line of its own. */
+const DESK_REACH = 0.35;
 
 export type StageFit = {
   /** Design px to metres for the board: what a component's `scale` prop takes. Never more than 1. */
@@ -60,8 +62,11 @@ export function fitStage(
   const scale = Math.min(1, (FILL * room.height) / metres.height, (FILL * room.width) / metres.width);
   const turn = (yaw * Math.PI) / 180;
   const rise = (pitch * Math.PI) / 180;
-  // A board taller than the wall stands on the desk's top edge instead of the wall's centre: its foot stays in sight.
-  const y = Math.max(centre[1], STAGE_DESK_TOP + (metres.height * scale) / 2);
+  // The desk hides the wall below the line the camera sees its far edge at, a little above the desk's own top: the
+  // camera stands at the board's centre, so the board stands where its foot is above that line. A board taller than
+  // the wall so stands on the desk, as seen; a small one keeps the wall's centre, which is already clear of it.
+  const tall = metres.height * scale;
+  const y = Math.max(centre[1], (tall / 2) * (1 + DESK_REACH / distance) + STAGE_DESK_TOP);
   return {
     scale,
     position: [centre[0], y, centre[2]],

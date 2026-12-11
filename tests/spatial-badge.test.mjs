@@ -39,6 +39,11 @@ test("the numbers are the ones .cz-badge is drawn with, in plastic and under Liq
   // Under Liquid Glass the chip loses its border, rounds off, and keeps one soft drop of its own.
   glass.declares(".cz-badge:where(:not(.cz-badge--outline))", "border-width: 0", "border-radius: var(--cz-radius-full)");
   glass.declares(".cz-badge--outline", "border-width: 0", "border-radius: var(--cz-radius-full)", "background: var(--cz-glass-fill)", "box-shadow: var(--cz-glass-rim)");
+
+  // So the outline chip is the fill veil under Liquid Glass, not the tinted board, and casts no drop.
+  const chip = source("../src/spatial/components/spatial-badge.tsx");
+  assert.ok(chip.includes('veil={glass && variant === "outline" ? "fill" : undefined}'), "the outline chip is cut from --cz-glass-fill");
+  assert.ok(chip.includes('{glass && variant !== "outline" && ('), "and the rule gives it no drop to cast");
   assert.equal(glass.declaration(".cz-badge:where(:not(.cz-badge--outline))", "box-shadow"), `var(--cz-glass-rim), ${BADGE_GLASS.drop}`);
   assert.deepEqual([tokens.radius.sm, tokens.radius.full], [8, 999]);
   assert.deepEqual([tokens.border.thin, tokens.space["3"]], [2, 12]);

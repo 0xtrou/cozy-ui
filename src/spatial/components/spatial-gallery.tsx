@@ -541,7 +541,8 @@ function GalleryCard({
         {/* The art at --art of the card: an image, or the app's own icon — a locked one the rule's
            brightness(0) and its 28% of itself, in the one filter the canvas takes (an icon has no filter of
            its own, and shows undimmed; nothing is invented). */}
-        <group position={frame.place(layout.art)}>
+        {/* Placed in the card's own face (the frame of what it holds), not by the frame that placed the card. */}
+        <group position={[(layout.art.x + layout.art.width / 2 - box.width / 2) * px(1), (box.height / 2 - layout.art.y - layout.art.height / 2) * px(1), 0]}>
           {entry.image != null ? (
             <SpatialImage src={entry.image} fit="contain" size={{ width: layout.art.width, height: layout.art.height }} filter={isLocked ? `${GALLERY.lockedArtFilter} opacity(${GALLERY.lockedArtAlpha})` : undefined} />
           ) : (

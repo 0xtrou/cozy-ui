@@ -30,16 +30,16 @@ export function paintSelectTriggerFace(
     radius: number;
     /** --cz-border-thick, in design px: the padding box and the border's width. */
     border: number;
-    /** --cz-surface, read from the theme. */
-    face: string;
+    /** --cz-surface, read from the theme; null under Liquid Glass, where the rule paints the clear face itself (glass.css: border-width 0). */
+    face: string | null;
     /** --cz-shadow-plastic, read from the theme; null where the rule cannot be read. */
     dome: string | null;
     /** --cz-shadow-rim, the inset light of the resting box-shadow; null where the rule cannot be read. */
     light: string | null;
     /** --cz-shadow-well, the inset of the open box-shadow; null where the rule cannot be read. */
     well: string | null;
-    /** --cz-outline, the border's colour. */
-    wall: string;
+    /** --cz-outline, the border's colour; null under Liquid Glass, where the trigger wears no border. */
+    wall: string | null;
     /** Whether the board is open ([data-state="open"]): the well in place of the light. */
     open: boolean;
     /** Whether the trigger is disabled (.cz-select:disabled: border-style dashed). */
@@ -54,9 +54,11 @@ export function paintSelectTriggerFace(
   const padding = { x: inset, y: inset, w: width - 2 * inset, h: height - 2 * inset };
   const corner = Math.max(0, radius - inset);
 
-  drawRoundedRect(ctx, 0, 0, width, height, radius);
-  ctx.fillStyle = spec.face;
-  ctx.fill();
+  if (spec.face) {
+    drawRoundedRect(ctx, 0, 0, width, height, radius);
+    ctx.fillStyle = spec.face;
+    ctx.fill();
+  }
   if (spec.dome) fillGradientToken(ctx, spec.dome, padding);
   const insets = spec.open ? spec.well : spec.light;
   if (insets && padding.w > 0 && padding.h > 0) {
@@ -67,6 +69,8 @@ export function paintSelectTriggerFace(
     ctx.restore();
   }
 
+  // Under Liquid Glass the trigger wears no border (glass.css: border-width 0): nothing is stroked over its clear face.
+  if (!spec.wall || !(spec.border > 0)) return;
   const half = (spec.border * k) / 2;
   drawRoundedRect(ctx, half, half, width - spec.border * k, height - spec.border * k, Math.max(0, radius - half));
   ctx.lineWidth = spec.border * k;

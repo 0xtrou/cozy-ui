@@ -8,6 +8,7 @@
 import * as React from "react";
 import { withVars } from "../css";
 import { paintBackground } from "../gradient";
+import { drawRoundedRect } from "../paint";
 import { parseInsetShadows, paintInsetShadows } from "../shadows";
 import { BADGE, BADGE_ANIMATION, BADGE_FACE, BADGE_FG, BADGE_GLASS, BADGE_OUTLINE, BADGE_PLASTIC, BADGE_TONE, badgeSize, type BadgeVariant } from "../badge-state";
 import { SpatialCast } from "../cast";
@@ -85,8 +86,13 @@ function SpatialBadge({
     (ctx: CanvasRenderingContext2D, k: number) => {
       if (glass) return;
       const pad = { x: border * k, y: border * k, w: (width - 2 * border) * k, h: (height - 2 * border) * k };
+      // Laid out on the padding box and cut to the chip's own corners, as a background image is.
+      ctx.save();
+      drawRoundedRect(ctx, 0, 0, width * k, height * k, radius * k);
+      ctx.clip();
       paintBackground(ctx, variant === "outline" ? BADGE_OUTLINE.background : BADGE_PLASTIC.background, reads, pad, k);
       paintInsetShadows(ctx, parseInsetShadows(variant === "outline" ? BADGE_OUTLINE.boxShadow : BADGE_PLASTIC.boxShadow), pad, k, Math.max(0, radius - border));
+      ctx.restore();
     },
     [glass, border, width, height, variant, reads, radius],
   );
@@ -94,9 +100,9 @@ function SpatialBadge({
   return (
     <SpatialPoseGroup pose={bob} unit={each}>
       <group position={placed.at} rotation={rotation} scale={scale}>
-        {glass && (
+        {glass && variant !== "outline" && (
           // glass.css: box-shadow var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25) — the rim is the
-          // surface's own; the soft drop falls behind the flat capsule.
+          // surface's own; the soft drop falls behind the flat capsule. The outline chip's rule gives no drop.
           <SpatialCast size={size} radius={radius} shadow={BADGE_GLASS.drop} />
         )}
         <SpatialSurface
@@ -111,6 +117,9 @@ function SpatialBadge({
           band={0}
           border={border}
           radius={radius}
+          // glass.css .cz-badge--outline: background var(--cz-glass-fill), box-shadow var(--cz-glass-rim): the
+          // white veil, not the tinted board the other chips are cut from.
+          veil={glass && variant === "outline" ? "fill" : undefined}
           animate={false}
           paint={paint}
         >

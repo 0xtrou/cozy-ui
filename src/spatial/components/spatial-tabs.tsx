@@ -17,7 +17,7 @@ import { GLASS_INSET } from "../paint";
 import { colorWithAlpha } from "../material";
 import { DISABLED, useSpatialValue } from "../state";
 import { SpatialScroller } from "../scroller";
-import { SpatialSurface, SpatialSurfaceFrameContext, offsetFrame, useSpatialFrame, type SpatialSurfaceFrame } from "../surface";
+import { SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, type SpatialSurfaceFrame } from "../surface";
 import { SpatialPoseGroup } from "../pose-group";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { TABS, TABS_ANIMATION, TABS_PAINT, indicatorBoxOf, traySize, triggerSize, type TabsBox } from "../tabs-state";
@@ -139,18 +139,21 @@ function SpatialTabsTrigger({ value, label, glyph, disabled = false, box, materi
 function TabsIndicator({ box, material }: { box: TabsBox; material?: CozySpatialMaterial }) {
   const { tokens, px, colors, read } = useCozySpatialTheme(material);
   const glass = colors.isGlass;
+  // The frame of the list's window, whose content the indicator stands in: its box is placed by it, once.
+  const frame = useSpatialFrame();
   const ref = React.useRef<THREE.Group>(null);
   const centre = box.x + box.width / 2;
   // The slide, on the tokens the rule's transition names: the centre glides, and the width with it — the
   // group scales about its centre while the surface under it is rebuilt at the new trigger's width.
   const xSlide = useSpatialTween(centre, tokens.motion.slow, tokens.motion.easeBounce);
   const wSlide = useSpatialTween(box.width, tokens.motion.slow, tokens.motion.easeBounce);
-  const live = React.useRef({ centre, width: box.width });
-  live.current = { centre, width: box.width };
+  const live = React.useRef({ centre, width: box.width, at: frame?.place(box) ?? [0, 0, 0] });
+  live.current = { centre, width: box.width, at: frame?.place(box) ?? [0, 0, 0] };
   useFrame(() => {
     const group = ref.current;
     if (!group) return;
-    group.position.x = (xSlide.current - live.current.centre) * px(1);
+    // Where its trigger's box stands, slid from the trigger it leaves to the one it takes.
+    group.position.set(live.current.at[0] + (xSlide.current - live.current.centre) * px(1), live.current.at[1], live.current.at[2]);
     group.scale.x = live.current.width > 0 ? wSlide.current / live.current.width : 1;
   });
 
@@ -253,9 +256,16 @@ function SpatialTabs({ id, label, value, defaultValue, onValueChange, material, 
     }),
     [tray.width, tray.height, px],
   );
-  const panelOrigin = React.useMemo(
-    () => offsetFrame(frame, frame.place({ x: 0, y: tray.height + tokens.space["4"], width: 0, height: 0 })),
-    [frame, tray.height, tokens.space["4"]],
+  // The frame of the panel, inside the group put at the panel's top-left corner: its pieces are given from that
+  // corner and land relative to it, as the content of a layer is placed.
+  const panelFrame = React.useMemo<SpatialSurfaceFrame>(
+    () => ({
+      width: 0,
+      height: 0,
+      px: px(1),
+      place: (piece, liftPx = 0) => [(piece.x + piece.width / 2) * px(1), -(piece.y + piece.height / 2) * px(1), px(1) * liftPx],
+    }),
+    [px],
   );
 
   const activePanel = contents.find((panel) => panel.props.value === active);
@@ -292,7 +302,7 @@ function SpatialTabs({ id, label, value, defaultValue, onValueChange, material, 
             // takes its turn. The other panels are not mounted, as Radix mounts none.
             <group position={frame.place({ x: 0, y: tray.height + tokens.space["4"], width: 0, height: 0 })}>
               <PanelRise take={active}>
-                <SpatialSurfaceFrameContext.Provider value={panelOrigin}>{activePanel.props.children}</SpatialSurfaceFrameContext.Provider>
+                <SpatialSurfaceFrameContext.Provider value={panelFrame}>{activePanel.props.children}</SpatialSurfaceFrameContext.Provider>
               </PanelRise>
             </group>
           )}

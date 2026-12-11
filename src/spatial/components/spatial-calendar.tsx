@@ -109,6 +109,12 @@ function CalendarNav({ id, label, back, box, material, onPress }: { id: string; 
   if (!restDrop || !hoverDrop) throw new Error(`Cozy Spatial: "${CALENDAR.navDrop}" cannot be read as the drop of a calendar nav button`);
 
   return (
+    <>
+    {glass && (
+      // glass.css, .cz-calendar__nav: box-shadow var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25) — the rim
+      // is the surface's own; the soft drop falls behind the clear capsule, as the chosen day's does.
+      <SpatialCast size={[px(size), px(size)]} radius={tokens.radius.full} shadow={CALENDAR.navGlassShadow} position={[placed.at[0], placed.at[1], placed.at[2] - SPATIAL_PLANE_GAP / 2]} />
+    )}
     <SpatialSurface
       size={[px(size), px(size)]}
       tone="surface"
@@ -133,6 +139,7 @@ function CalendarNav({ id, label, back, box, material, onPress }: { id: string; 
     >
       <SpatialGlyph glyph="chevron" size={cssPx(CALENDAR.navGlyph, read) ?? 16} rotation={back ? 180 : 0} />
     </SpatialSurface>
+    </>
   );
 }
 

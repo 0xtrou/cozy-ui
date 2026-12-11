@@ -20,7 +20,7 @@ export type SpatialTextVariant =
   | "strong"
   /** size-sm: descriptions and secondary text (.cz-card__description). */
   | "small"
-  /** size-sm, weight-strong: the label of a status pill (.cz-status__label, whose 600 the kit has no token for). */
+  /** size-sm at the rule's own 600 on its 1.25 line: the label of a status pill (.cz-status__label; the kit has no token for either number). */
   | "status"
   /** size-xs, weight-strong: the smallest permitted text (.cz-gauge__tick-text). */
   | "caption"
@@ -60,7 +60,8 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
     case "small":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "status":
-      return { size: f.sizeSm, weight: f.weightStrong, lineHeight: f.lineHeightTight };
+      // .cz-status__label { font-weight: 600; line-height: 1.25 }: the rule's own numbers, not a token's.
+      return { size: f.sizeSm, weight: 600, lineHeight: 1.25 };
     case "tooltip":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: 1.4 };
     case "tiny":
