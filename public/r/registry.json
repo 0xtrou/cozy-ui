@@ -1625,6 +1625,16 @@
           "path": "src/spatial/chart-state.ts",
           "type": "registry:file",
           "target": "spatial/chart-state.ts"
+        },
+        {
+          "path": "src/spatial/status-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/status-paint.ts"
+        },
+        {
+          "path": "src/spatial/status-state.ts",
+          "type": "registry:file",
+          "target": "spatial/status-state.ts"
         }
       ]
     },
@@ -1873,6 +1883,26 @@
       ]
     },
     {
+      "name": "spatial-knob",
+      "type": "registry:ui",
+      "title": "Spatial Knob",
+      "description": "3D Cozy knob: a jewel cap that turns over its painted ring as you drag it up, wheel it or step it by key, its ticks lighting as the value passes them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-knob.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-knob.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-time-series-chart",
       "type": "registry:ui",
       "title": "Spatial Time Series Chart",
@@ -1891,6 +1921,26 @@
           "path": "src/spatial/components/spatial-time-series-chart.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-time-series-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-status-indicator",
+      "type": "registry:ui",
+      "title": "Spatial Status Indicator",
+      "description": "3D Cozy status: the jewel lamp of the kit — circle, diamond, square, spinner — beside its label, in the framed pill or bare, its ring pulsing on the active states.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-status-indicator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-status-indicator.tsx"
         }
       ]
     },

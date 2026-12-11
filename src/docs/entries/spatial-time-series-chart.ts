@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   title: "Spatial Time Series Chart",
   file: "spatial-time-series-chart",
   section: "Simulation & controls",
-  order: 10,
+  order: 11,
   short: "3D Cozy telemetry board: the 2D plot's own 560x200 viewBox painted in depth, with legend pills that select, dashed thresholds and a pointer- and keyboard-driven scrubber.",
   card: {
     what: "A card telemetry board with the 2D chart's plot painted in it: grid, thresholds, series lines and areas, scrubber and tooltip.",

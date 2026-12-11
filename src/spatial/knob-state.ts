@@ -28,6 +28,33 @@ export const KNOB = {
   fineDragPx: 360,
   /** The arc is not drawn at all below this share of the range, as the 2D knob leaves it out. */
   arcFrom: 0.002,
+  /** .cz-knob__cap stands 5px on its wall (.cz-surface-wall), on a 3px band of outline (its box-shadow's 0 5px 0 var(--cz-border-thick) var(--cz-outline)); its dark lip is the bevel's flat 4px at 18%. */
+  capWall: 5,
+  capLip: 4,
+  capLipAlpha: 0.18,
+  /** .cz-knob__pointer: 1.5px of --cz-outline round the bar. */
+  pointerStroke: 1.5,
+  /** .cz-knob[data-error="true"] .cz-knob__dial: a ring 3px wide of --cz-danger at 42%. */
+  errorRing: 3,
+  errorAlpha: 0.42,
+  /** .cz-knob__spinner: 20px, the colour of --cz-text. */
+  spin: 20,
+  /** .cz-knob__meta keeps 1px between the value and the label. */
+  metaGap: 1,
+} as const;
+
+/** The animations its rules play, as they write them. */
+export const KNOB_ANIMATION = {
+  /** cz-shake: the dial shakes once while the knob is in error (.cz-knob[data-error="true"] .cz-knob__dial). */
+  shake: "cz-shake 360ms var(--cz-motion-ease-out) 1",
+  /** cz-spin: the spinner of a pending knob turns (.cz-knob__spinner is a .cz-spinner). */
+  spin: "cz-spin 0.8s linear infinite",
+} as const;
+
+/** What its rules paint the knob with, as they write it; read by the kit's own reader (cssGradient), never retyped. */
+export const KNOB_PAINT = {
+  /** .cz-knob__cap background, its top layer: the catchlight over the satin dome and the surface. */
+  catchlight: "radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.72) 0 18%, transparent 48%)",
 } as const;
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
