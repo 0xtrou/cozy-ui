@@ -23,7 +23,9 @@ export type SpatialTextVariant =
   /** size-xs, weight-strong: the smallest permitted text (.cz-gauge__tick-text). */
   | "caption"
   /** size-sm on a line 1.4 times its size, as .cz-tooltip writes it (the kit has no token for 1.4): the tag of a tooltip. */
-  | "tooltip";
+  | "tooltip"
+  /** size-xl, weight-regular: the initials of a large avatar (.cz-avatar__fallback--lg, whose face the kit has no variant for). */
+  | "avatar";
 
 export type SpatialTextStyle = {
   /** Font size in design px. */
@@ -53,6 +55,9 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.sizeSm, weight: f.weightStrong, lineHeight: f.lineHeightTight };
     case "tooltip":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: 1.4 };
+    case "avatar":
+      // .cz-avatar__fallback sets only font-size; the weight and the line are the ones it inherits.
+      return { size: f.sizeXl, weight: f.weightRegular, lineHeight: f.lineHeight };
     default:
       return { size: f.sizeXs, weight: f.weightStrong, lineHeight: f.lineHeight };
   }
