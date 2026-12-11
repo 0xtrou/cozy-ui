@@ -53,6 +53,19 @@ export type SpatialMirrorItem = (
     }
   | {
       id: string;
+      /** A control that opens a listbox of its own (SpatialSelect): the 2D trigger reads role="combobox". */
+      kind: "combobox";
+      label: string;
+      /** Whether the listbox is open (aria-expanded). */
+      expanded?: boolean;
+      disabled?: boolean;
+      pending?: boolean;
+      onActivate: () => void;
+      onFocusChange?: (focused: boolean) => void;
+      list?: SpatialListRow;
+    }
+  | {
+      id: string;
       kind: "gauge";
       label: string;
       value: number;
@@ -563,6 +576,8 @@ export type UseSpatialControlOptions = {
   role?: SpatialControlRole;
   /** Whether a checkbox, a switch, a radio or a toggle is on, or whether a tab is the chosen one. */
   checked?: boolean;
+  /** Whether the listbox of a combobox is open (aria-expanded). */
+  expanded?: boolean;
   /** The group the control is an option of (useSpatialGroup). */
   group?: string;
 };
@@ -608,6 +623,7 @@ export function useSpatialControl({
   onPress,
   role = "button",
   checked = false,
+  expanded,
   group,
 }: UseSpatialControlOptions) {
   const spatial = useOptionalSpatialContext();
@@ -665,6 +681,7 @@ export function useSpatialControl({
       kind: role,
       label,
       checked,
+      expanded,
       group,
       disabled,
       pending,
@@ -678,7 +695,7 @@ export function useSpatialControl({
     } as SpatialMirrorItem);
     // A list that mounts only some of its rows hears that this control is in one of them.
     if (row) rowControl?.(row.list, row.row, id);
-  }, [id, label, role, checked, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
+  }, [id, label, role, checked, expanded, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -1246,6 +1263,9 @@ function SpatialA11yMirror({ className }: { className?: string }) {
       aria-checked={CHECKED_ROLES.has(m.kind) ? checked(m) : undefined}
       aria-selected={m.kind === "tab" ? checked(m) : undefined}
       aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
+      // The 2D select trigger: role="combobox", whether its listbox is open, and the listbox it opens.
+      aria-expanded={m.kind === "combobox" ? m.expanded : undefined}
+      aria-haspopup={m.kind === "combobox" ? "listbox" : undefined}
       // The row of a list that shows only some of its rows says where it stands in the whole of it.
       aria-posinset={m.list ? m.list.row + 1 : undefined}
       aria-setsize={m.list ? m.list.count : undefined}

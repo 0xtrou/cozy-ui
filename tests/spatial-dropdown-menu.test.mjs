@@ -86,6 +86,8 @@ test("the rows are parts the board lays out where each stands, and the select re
   const exported = spatial.match(/^export \{ ([\w, ]+) \};$/m)[1].split(", ");
   assert.equal(exported[0], "SpatialDropdownMenu");
   assert.deepEqual(exported.slice(1), ["SpatialMenuItem", "SpatialMenuCheckboxItem", "SpatialMenuRadioGroup", "SpatialMenuRadioItem", "SpatialMenuLabel", "SpatialMenuSeparator", "SpatialMenuSub", "SpatialMenuSearch"]);
+  // The board that lays the rows out is exported too, for the select, which is the same board on the same rows.
+  assert.ok(spatial.includes("export { MenuBoard };"), "MenuBoard is exported for the select");
   // The board lays each row out in the box the list gives it, as a toggle group lays out its segments.
   assert.ok(spatial.includes("React.cloneElement(row, { box, material })"), "each row stands where its box says");
   // The 2D select is the same board on the same rows (.cz-menu--select is .cz-menu): it will import these parts.

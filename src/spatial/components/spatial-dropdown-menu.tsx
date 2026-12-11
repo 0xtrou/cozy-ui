@@ -788,3 +788,5 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
 }
 
 export { SpatialDropdownMenu, SpatialMenuItem, SpatialMenuCheckboxItem, SpatialMenuRadioGroup, SpatialMenuRadioItem, SpatialMenuLabel, SpatialMenuSeparator, SpatialMenuSub, SpatialMenuSearch };
+/** The board that lays a menu's rows out in its own window, exported for the select, which is the same board on the same rows (.cz-menu--select is .cz-menu) and writes no row of its own. */
+export { MenuBoard };
