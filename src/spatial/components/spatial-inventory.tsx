@@ -75,7 +75,7 @@ import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, us
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { paintInsetShadows } from "../shadows";
-import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "../surface";
+import { innerFrame, SPATIAL_PLANE_GAP, SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, useSpatialPlacement, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialList } from "../list";
@@ -556,7 +556,8 @@ function SpatialInventory({
   const [category, setCategory] = React.useState("__all");
   const [query, setQuery] = React.useState("");
   const tabTable = React.useMemo(() => [{ id: "__all" }, ...(categories ?? [])], [categories]);
-  const visible = React.useMemo(() => inventoryVisible(source, category, query, tabTable), [source, category, query, tabTable]);
+  // The slots the bag was given, its empties among them, as the 2D grid lays them out.
+  const visible = React.useMemo(() => inventoryVisible(padded, category, query, tabTable), [padded, category, query, tabTable]);
   const filtering = category !== "__all" || query !== "";
   const canDrag = movable && !filtering;
   const [innerSelected, setInnerSelected] = React.useState<number | null>(defaultSelected);
@@ -592,10 +593,10 @@ function SpatialInventory({
   const gap = cssPx(INVENTORY_GAP, read);
   if (padding === null || gap === null) throw new Error(`Cozy Spatial: the padding or the gap of the inventory cannot be read as a length`);
 
-  // The board's width: what the columns the tiles fill need, when none is given — six --slot tiles and their
-  // gaps, the bag the 2D demos are given. A fixed column count never overflows a given width: the tiles shrink
-  // alike (minmax(0, var(--slot))), as the 2D grid does.
-  const boardWidth = width ?? (columns != null ? columns * slotSize + (columns - 1) * INVENTORY.gridGap : 6 * slotSize + 5 * INVENTORY.gridGap);
+  // The board's width: what the columns the tiles fill need inside the rule's own padding, when none is given
+  // — six --slot tiles and their gaps in the room the 2D board grows round its grid. A fixed column count never
+  // overflows a given width: the tiles shrink alike (minmax(0, var(--slot))), as the 2D grid does.
+  const boardWidth = width ?? (columns != null ? columns * slotSize + (columns - 1) * INVENTORY.gridGap : 6 * slotSize + 5 * INVENTORY.gridGap) + 2 * padding;
   // The head and the tools, laid out in the board's own measure: the title at its own size, everything else the
   // kit's small. The capacity's count is of the whole bag, as the 2D used and capacity are.
   const measureRow = React.useCallback(
@@ -1060,7 +1061,7 @@ function InventoryTabButton({
   return (
     <>
       {selected && glass && (
-        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.selectedBoxShadow} position={[0, 0, -SPATIAL_PLANE_GAP / 2]} />
+        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.selectedBoxShadow} position={[placed.at[0], placed.at[1], placed.at[2] - SPATIAL_PLANE_GAP / 2]} />
       )}
       <SpatialSurface
         size={[box.width * px(1), box.height * px(1)]}
@@ -1081,7 +1082,7 @@ function InventoryTabButton({
         name={id}
       >
         {icon != null && <SpatialIcon icon={icon} size={INVENTORY_TOOLS.iconSide} at={{ x: INVENTORY_TOOLS.tabPadX + INVENTORY_TOOLS.iconSide / 2, y: INVENTORY_TOOLS.tabHeight / 2 }} />}
-        <SpatialText variant="small" tone={lit ? "auto" : "muted"} box={{ x: icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0, y: 0, width: box.width - 2 * INVENTORY_TOOLS.tabPadX - (icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0), height: INVENTORY_TOOLS.tabHeight }} align="center">
+        <SpatialText variant="small" tone={lit ? "auto" : "muted"} box={{ x: INVENTORY_TOOLS.tabPadX + (icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0), y: 0, width: box.width - 2 * INVENTORY_TOOLS.tabPadX - (icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0), height: INVENTORY_TOOLS.tabHeight }} align="center">
           {label}
         </SpatialText>
       </SpatialSurface>
@@ -1113,7 +1114,7 @@ function InventorySortButton({
   return (
     <>
       {glass && (
-        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.sortBoxShadow} position={[0, 0, -SPATIAL_PLANE_GAP / 2]} />
+        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.sortBoxShadow} position={[placed.at[0], placed.at[1], placed.at[2] - SPATIAL_PLANE_GAP / 2]} />
       )}
       <SpatialSurface
         size={[box.width * px(1), box.height * px(1)]}
@@ -1248,7 +1249,9 @@ function InventoryToolsRow({
       ))}
     </>
   );
-  return box && frame ? <group position={frame.place(box)}>{row}</group> : row;
+  // With a box, the row stands inside it: its pieces are laid out from the box's own top-left corner, so they are
+  // placed by the frame of the box and not moved again by the group they stand in.
+  return box && frame ? <SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>{row}</SpatialSurfaceFrameContext.Provider> : row;
 }
 
 /** The tray round the tabs (.cz-inventory__tabs): the sunken tray and its well — the track mix over the glass,
@@ -1393,13 +1396,14 @@ function SpatialInventoryTools({
 function InventoryHeadRow({ box, head, title, glass, label }: { box: SpatialBox; head: InventoryHeadLayout; title: string; glass: boolean; label: string }) {
   const frame = useSpatialFrame();
   if (!frame) return null;
+  // The title and the chip are laid out from the head's own top-left corner: the frame of the head places them.
   return (
-    <group position={frame.place(box)}>
+    <SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>
       <SpatialText variant="title" box={head.title}>
         {title}
       </SpatialText>
       {head.cap && head.capText && <InventoryCapChip box={head.cap} text={head.capText} label={label} glass={glass} />}
-    </group>
+    </SpatialSurfaceFrameContext.Provider>
   );
 }
 
@@ -1479,7 +1483,7 @@ function InventoryTileTip({
         label={item.name}
         material={material}
       >
-        <SpatialItemInfo item={card} variant="compact" rarities={rarities} material={material} />
+        <SpatialItemInfo item={card} variant="compact" rarities={rarities} material={material} box={{ x: 0, y: 0 }} />
       </SpatialLayer>
     </>
   );

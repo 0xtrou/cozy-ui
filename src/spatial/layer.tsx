@@ -27,7 +27,7 @@ import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
 import { createPointerShape, extrudeShape } from "./shapes";
 import { fadeGroup } from "./group-effects";
-import { SpatialScroller } from "./scroller";
+import { SpatialScroller, SpatialWindowContext } from "./scroller";
 
 /** Space between the back of a layer anchored to a trigger and the surface the trigger stands on, in metres. */
 const ANCHOR_GAP = 0.002;
@@ -627,7 +627,10 @@ function SpatialLayer({
                     handlers={HOLD}
                     name={`${id}-board`}
                   >
-                    {/* What the board holds: cut to the board, inside its border, and scrolling when the rule of the board scrolls. */}
+                    {/* What the board holds: cut to the board, inside its border, and scrolling when the rule of the board scrolls.
+                        The board is placed in the world wherever the layer was declared, so it is a world of its own for windows
+                        too: what it holds is cut by the windows the board declares, never by the one the layer was opened in. */}
+                    <SpatialWindowContext.Provider value={null}>
                     <SpatialScroller
                       width={room.width}
                       height={Math.max(0, room.height - unscrolledHeight)}
@@ -640,6 +643,7 @@ function SpatialLayer({
                     >
                       {children}
                     </SpatialScroller>
+                    </SpatialWindowContext.Provider>
                     {/* What stands outside the window, over what it shows (the sticky head of a menu's search). */}
                     {unscrolled}
                   </SpatialSurface>

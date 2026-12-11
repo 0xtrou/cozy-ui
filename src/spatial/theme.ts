@@ -205,10 +205,28 @@ export type SpatialTheme = {
   read: CssRead;
 };
 
-/** What the stylesheet says of a custom property neither the palette nor the tokens hold (--cz-rarity-epic): asked of the document, where there is one. */
+/**
+ * An unseen element that carries data-material="glass", for reading the words of the Liquid Glass rules
+ * (--cz-glass-rim, --cz-glass-fill): they are defined under that attribute, and <html> wears it only when the
+ * whole site is glass. Scoped to a SpatialProvider or to a section, the material is still the material.
+ */
+let glassProbe: HTMLElement | null = null;
+function glassWords(): Element | null {
+  if (typeof document === "undefined") return null;
+  glassProbe ??= document.createElement("div");
+  if (!glassProbe.isConnected) {
+    glassProbe.setAttribute("data-material", "glass");
+    glassProbe.hidden = true;
+    (document.body ?? document.documentElement).append(glassProbe);
+  }
+  return glassProbe;
+}
+
+/** What the stylesheet says of a custom property neither the palette nor the tokens hold (--cz-rarity-epic): asked of the document, where there is one — of its glass words too, whatever <html> itself is. */
 function readFromDocument(name: string): string | undefined {
   if (typeof document === "undefined") return undefined;
-  return window.getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
+  const ofGlass = window.getComputedStyle(glassWords() ?? document.documentElement).getPropertyValue(name).trim();
+  return ofGlass || window.getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
 }
 
 /** One subscription for everything a surface paints with: the palette, the tokens and the scale. */

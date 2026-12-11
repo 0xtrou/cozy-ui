@@ -35,7 +35,7 @@ import type { CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { SpatialPaint } from "../paint-plane";
 import { paintInsetShadows } from "../shadows";
-import { SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
+import { offsetFrame, SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, type SpatialBox } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialButton } from "./spatial-button";
@@ -92,6 +92,11 @@ export type SpatialItemInfoProps = {
   rotation?: [number, number, number];
   scale?: number;
   /**
+   * Where the card's top-left corner stands on the face it is mounted on, in design px from that face's top-left
+   * corner (useSpatialFrame): how the content of a floating layer is placed. Without it the card stands at `position`.
+   */
+  box?: { x: number; y: number };
+  /**
    * Width in design px. card and compact take their variant's own (340, 260); panel fills the face it is
    * mounted on, and takes 340 where it is mounted on nothing.
    */
@@ -129,6 +134,8 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
   const qtyText = layout.qty ? `${ITEMINFO.quantityPrefix}${item.quantity}` : null;
   const qtyBlock = qtyText ? measureTextBlock(qtyText, nameStyle, family) : null;
   const side = layout.icon?.width ?? 0;
+  // The frame the rows of the stats block are placed by: the board's own coordinates, from where the block was put.
+  const inStats = React.useMemo(() => (frame && layout.stats ? offsetFrame(frame, frame.place(layout.stats)) : null), [frame, layout.stats]);
 
   return (
     <>
@@ -199,10 +206,14 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
               ctx.stroke();
             }}
           />
-          <SpatialText variant="tiny" box={{ x: layout.rarity.x, y: layout.rarity.y, width: layout.rarity.width, height: layout.rarity.height }} align="center">
-            {rarityLabelText}
-          </SpatialText>
         </group>
+      )}
+      {/* The chip's label, in the board's own coordinates: a box is placed by the frame of the board, so it does not
+          go inside the group the pill was put in, or it is moved twice. It is lifted over the pill's own plane. */}
+      {layout.rarity && rarityLabelText && (
+        <SpatialText variant="tiny" box={layout.rarity} align="center" lift={1}>
+          {rarityLabelText}
+        </SpatialText>
       )}
       {/* .cz-iteminfo__meta: the type and the level after the chip, in --cz-text-muted at the xs size. */}
       {layout.meta.map((box, i) => (
@@ -242,6 +253,8 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
                 : undefined
             }
           >
+            {/* The rows keep the board's coordinates: the frame they are placed by starts where the block was put. */}
+            <SpatialSurfaceFrameContext.Provider value={inStats}>
             {layout.rows.map((row, i) => {
               const stat = item.stats?.[i];
               if (!stat) return null;
@@ -256,7 +269,7 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
                   </SpatialText>
                   {/* .cz-iteminfo__delta: the +/- in --cz-danger-ink, or in the success the kit's surfaces read. */}
                   {row.delta && (
-                    <group position={frame.place(row.delta)}>
+                    <group position={inStats!.place(row.delta)}>
                       <SpatialPaint
                         size={{ width: row.delta.width + 2, height: row.delta.height + 2 }}
                         paint={(ctx, k) => {
@@ -270,6 +283,7 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
                 </React.Fragment>
               );
             })}
+            </SpatialSurfaceFrameContext.Provider>
           </SpatialSurface>
         </group>
       )}
@@ -312,6 +326,7 @@ function SpatialItemInfo({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
+  box,
   width,
 }: SpatialItemInfoProps) {
   const controlId = id ?? `spatial-item-info-${React.useId()}`;
@@ -364,6 +379,9 @@ function SpatialItemInfo({
   const meta = [ ...(item.type ? [item.type] : []), ...(item.level != null ? [`Lv ${item.level}`] : []) ];
   const actions = (item.actions ?? []).map((action, i) => ({ ...action, box: layout.actions[i], id: `${controlId}-${action.id}` }));
   const size: [number, number] = [px(boardWidth), px(layout.height)];
+  // Given a corner on the face it is mounted on, the card stands there, as tall as its content made it.
+  const mount = useSpatialFrame();
+  const at: [number, number, number] = box && mount ? mount.place({ x: box.x, y: box.y, width: boardWidth, height: layout.height }) : position;
 
   // The rule's own rarity wash and its 4px band, laid from the padding edge as the 2D background is. Under
   // Liquid Glass the surface paints the glass board the rule makes of it, and the compact card keeps the 4px
@@ -391,7 +409,7 @@ function SpatialItemInfo({
 
   return (
     <SpatialMaterialContext.Provider value={inherited}>
-      <group position={position} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: item.name }}>
+      <group position={at} rotation={rotation} scale={scale} name={controlId} userData={{ spatialLabel: item.name }}>
         {glass && (
           // The soft drops of the glass rule fall behind the flat board (the rim is the surface's own).
           <SpatialCast size={size} radius={tokens.radius.lg} shadow={variant === "compact" ? ITEMINFO_GLASS.compactBoxShadow : ITEMINFO_GLASS.boardBoxShadow} />

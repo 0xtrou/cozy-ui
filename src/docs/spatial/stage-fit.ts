@@ -1,0 +1,79 @@
+// Docs only. One rule frames every board the demos show (a bag, a table, a sheet): the board fills the stage,
+// across or from top to bottom as its shape binds, and stands on the console's wall. A board is shrunk only as
+// far as the camera can stand back: a camera far away makes a board small on purpose, and its 12px text with it.
+// StageLens (stage-lens.tsx) keeps the field of view a 1.7:1 stage has across on a narrower canvas, so a board
+// inside this frame is inside it on a phone too.
+import { SPATIAL_METERS_PER_PX } from "../../spatial/units";
+
+/** The narrowest stage StageLens frames for: the aspect a board is held inside, so it fits every canvas. */
+const FRAMED_ASPECT = 1.7;
+/** The demo camera's field of view, from top to bottom, in degrees. */
+export const STAGE_FOV = 38;
+/** Half the view's height a metre in front of the camera. */
+const HALF_VIEW = Math.tan((STAGE_FOV * Math.PI) / 360);
+/** How much of the stage a board fills, at its longest: the rest is the room a tooltip or a pressed lift needs. */
+const FILL = 0.94;
+/** How far back the camera stands, in metres: close enough that the board keeps its depth, and never so close that a
+ * dialog the camera carries (1.2 m in front of it, SPATIAL_LAYER_DISTANCE) stands behind the board. */
+const NEAR = 1.3;
+const FAR = 2.2;
+
+/** Where the centre of the console's wall is (demo-stage.tsx CozyConsole): 2.15 m wide, from -0.21 m to 0.71 m up, its face at z = 0.01. */
+export const STAGE_WALL = [0, 0.25, 0.03] as const;
+/** The desk stands in front of the wall from here down (its top, -0.21 m up): what a board puts behind it is not seen. */
+export const STAGE_DESK_TOP = -0.21;
+
+export type StageFit = {
+  /** Design px to metres for the board: what a component's `scale` prop takes. Never more than 1. */
+  scale: number;
+  /** Where the centre of the board stands, in metres. */
+  position: [number, number, number];
+  camera: { position: [number, number, number]; fov: number };
+  target: [number, number, number];
+  orbit: { minDistance: number; maxDistance: number };
+  /** How far the camera stands from the board, in metres. */
+  distance: number;
+  /** What one design px of the board is on the 910 x 514 stage, in its own px: how legible the board's smallest text is. */
+  screenPx: number;
+  /** Where a point of the board stands, in metres: `x` and `y` in design px from the board's centre (y up), at the board's scale. */
+  at: (x: number, y?: number) => [number, number, number];
+};
+
+/** The width and height of the stage, in metres, at `distance`. */
+const frame = (distance: number) => ({ height: 2 * HALF_VIEW * distance, width: 2 * HALF_VIEW * FRAMED_ASPECT * distance });
+
+/**
+ * Frames a board `width` x `height` design px: the scale it is shown at, where its centre stands (`centre`, the
+ * console's wall by default), and the camera, its target and how far it may orbit. `yaw` and `pitch` turn the
+ * camera aside from straight on, in degrees.
+ */
+export function fitStage(
+  width: number,
+  height: number,
+  { centre = STAGE_WALL, yaw = 0, pitch = 0 }: { centre?: readonly [number, number, number]; yaw?: number; pitch?: number } = {},
+): StageFit {
+  const metres = { width: Math.max(1, width) * SPATIAL_METERS_PER_PX, height: Math.max(1, height) * SPATIAL_METERS_PER_PX };
+  // How far back the camera stands for the board to fill the stage at its own size, then as far as it may.
+  const own = Math.max(metres.height / (FILL * 2 * HALF_VIEW), metres.width / (FILL * 2 * HALF_VIEW * FRAMED_ASPECT));
+  const distance = Math.min(FAR, Math.max(NEAR, own));
+  const room = frame(distance);
+  const scale = Math.min(1, (FILL * room.height) / metres.height, (FILL * room.width) / metres.width);
+  const turn = (yaw * Math.PI) / 180;
+  const rise = (pitch * Math.PI) / 180;
+  // A board taller than the wall stands on the desk's top edge instead of the wall's centre: its foot stays in sight.
+  const y = Math.max(centre[1], STAGE_DESK_TOP + (metres.height * scale) / 2);
+  return {
+    scale,
+    position: [centre[0], y, centre[2]],
+    camera: {
+      position: [centre[0] + distance * Math.sin(turn) * Math.cos(rise), y + distance * Math.sin(rise), centre[2] + distance * Math.cos(turn) * Math.cos(rise)],
+      fov: STAGE_FOV,
+    },
+    target: [centre[0], y, centre[2]],
+    orbit: { minDistance: Math.max(0.5, distance * 0.5), maxDistance: distance * 3 },
+    distance,
+    // The stage is 910 px across 1.7:1, so 514 px stand for the view's height.
+    screenPx: (514 / room.height) * SPATIAL_METERS_PER_PX * scale,
+    at: (x, dy = 0) => [centre[0] + x * SPATIAL_METERS_PER_PX * scale, y + dy * SPATIAL_METERS_PER_PX * scale, centre[2]],
+  };
+}

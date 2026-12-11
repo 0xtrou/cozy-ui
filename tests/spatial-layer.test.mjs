@@ -367,7 +367,11 @@ test("each layer is placed, sized and dismissed as its 2D component is", () => {
   const { tooltip: tip, popover: pop, menu, dialog: dlg, sheet, toast } = LAYER_RULE;
   assert.deepEqual([tip.side, tip.offset, tip.width, tip.arrow], ["top", 6, 260, [14, 7]]);
   assert.deepEqual([pop.side, pop.align, pop.offset, pop.width, pop.arrow], ["bottom", "center", 8, 300, [16, 8]]);
-  assert.deepEqual([menu.side, menu.align, menu.width, menu.arrow], ["bottom", "start", 200, null]);
+  assert.deepEqual([menu.side, menu.align, menu.offset, menu.width, menu.arrow], ["bottom", "start", 6, 200, null]);
+  // DropdownMenuContent's own default stands the 2D board 6px off its trigger; the select's content stands the same.
+  const dropdownSource = source("../src/components/ui/dropdown-menu.tsx");
+  const selectSource = source("../src/components/ui/select.tsx");
+  assert.ok(dropdownSource.includes("function DropdownMenuContent({ className, sideOffset = 6,") && selectSource.includes('position = "popper", sideOffset = 6,'), "6px, as the 2D contents stand");
   assert.deepEqual([dlg.view, dlg.side, dlg.width, dlg.modal, dlg.margin], [true, "center", 440, true, { top: 24, right: 16, bottom: 24, left: 16 }], "32px in from the sides and 48px from the top and bottom");
   assert.deepEqual([sheet.view, sheet.side, sheet.width, sheet.stretch, sheet.modal, sheet.margin.right], [true, "right", 400, true, true, 8]);
   assert.deepEqual([toast.view, toast.side, toast.align, toast.width, toast.dismissible, toast.margin.left], [true, "bottom", "end", 360, false, 16]);

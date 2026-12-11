@@ -1,8 +1,20 @@
 import * as React from "react";
 import { SpatialItemInfo } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 import { Grain } from "@/docs/art";
 import { Gem, StrawHat } from "@/docs/art/game";
+
+/** The three variants in a row on the console's wall: the card (340px), the panel in a 300px container, the compact card (260px). */
+const CARD = 340;
+const PANEL = 300;
+const COMPACT = 260;
+const GAP = 20;
+const ROW = { width: CARD + PANEL + COMPACT + 2 * GAP, height: 250 };
+/** Where the centre of each stands, in design px from the centre of the row. */
+const CARD_AT = -ROW.width / 2 + CARD / 2;
+const PANEL_AT = -ROW.width / 2 + CARD + GAP + PANEL / 2;
+const COMPACT_AT = ROW.width / 2 - COMPACT / 2;
 
 /** The straw hat the 2D demo compares the lotus hat with, its stats as the deltas look them up. */
 const EQUIPPED = { stats: [{ label: "Heat resist", amount: 4 }, { label: "Charm", amount: 1 }] };
@@ -12,13 +24,10 @@ const LAST_SEASON = { stats: [{ label: "Grow time", amount: 5 }] };
 export default function SpatialItemInfoDemo() {
   const [log, setLog] = React.useState("Press an action on a card.");
   const pick = (what: string) => () => setLog(`${what} picked.`);
+  // The row fills the stage across; the camera stands as far back as the rule lets it, so the cards keep their depth.
+  const stage = fitStage(ROW.width, ROW.height);
   return (
-    <SpatialDemoFrame
-      status={log}
-      camera={{ position: [0.1, 0.9, 2.9], fov: 38 }}
-      target={[0, 0.6, 0]}
-      orbit={{ minDistance: 1.6, maxDistance: 6 }}
-    >
+    <SpatialDemoFrame status={log} camera={stage.camera} target={stage.target} orbit={stage.orbit}>
       <CozyConsole />
       {/* The card of the 2D demo: the lotus hat against the straw hat, its deltas and its actions. */}
       <SpatialItemInfo
@@ -42,7 +51,8 @@ export default function SpatialItemInfoDemo() {
           ],
         }}
         compareTo={EQUIPPED}
-        position={[-0.75, 0.62, 0.28]}
+        scale={stage.scale}
+        position={stage.at(CARD_AT)}
       />
       {/* The compact card, the one a tooltip shows: the moon gem, its value and no actions. */}
       <SpatialItemInfo
@@ -56,14 +66,15 @@ export default function SpatialItemInfoDemo() {
           description: "Glows softly on festival nights.",
           value: 1200,
         }}
-        position={[0.82, 0.7, 0.28]}
+        scale={stage.scale}
+        position={stage.at(COMPACT_AT)}
       />
       {/* The panel, which fills its container: this season's seeds, a minute sooner than last season's,
           and a Plant the granary has locked for the night. */}
       <SpatialItemInfo
         id="demo-rice-seeds"
         variant="panel"
-        width={384}
+        width={PANEL}
         item={{
           name: "Rice seeds",
           icon: <Grain />,
@@ -79,7 +90,8 @@ export default function SpatialItemInfoDemo() {
           actions: [{ id: "plant", label: "Plant", disabled: true }],
         }}
         compareTo={LAST_SEASON}
-        position={[0.05, 0.6, -0.62]}
+        scale={stage.scale}
+        position={stage.at(PANEL_AT)}
       />
     </SpatialDemoFrame>
   );

@@ -2037,6 +2037,11 @@
           "path": "src/spatial/toast-state.ts",
           "type": "registry:file",
           "target": "spatial/toast-state.ts"
+        },
+        {
+          "path": "src/spatial/frame.ts",
+          "type": "registry:file",
+          "target": "spatial/frame.ts"
         }
       ]
     },

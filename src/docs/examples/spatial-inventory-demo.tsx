@@ -1,13 +1,14 @@
 import * as React from "react";
-import * as THREE from "three";
 import { SpatialInventory, type SpatialInventoryChange, type SpatialInventoryItem } from "@/spatial";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Coin, Fish, Grain, Pumpkin, Sprout, Tools, Tree } from "@/docs/art";
 import { Gem, Hoe, Lantern, StrawHat, Teapot, WateringCan } from "@/docs/art/game";
 
-/** The console's desk top, the ground the board stands on. */
-const DESK_TOP = 0.71;
+/** The backpack's board, in design px: six 64px tiles 8px apart in the rule's 16px padding, over the head, the
+ * tray of tabs (two rows of them at this width), the search with its sort, and four rows of tiles. */
+const BOARD = { width: 456, height: 490 };
 
 /** The bag of the 2D demo — the same slots in the same order, with the tail of the bag locked. The two piles
    of rice seeds carry the same stackKey and a maxStack, so a drop of one on the other merges them; the items
@@ -51,43 +52,15 @@ const SORTS = [
   { id: "name", label: "Sort A–Z", compare: (a: SpatialInventoryItem, b: SpatialInventoryItem) => a.name.localeCompare(b.name) },
 ];
 
+/** The one sort the 2D demo offers, as it passes the first of its two. */
+const SORT = SORTS[0];
+
 /** What the change the bag hands back says, in the status line. */
 const changeOf = (change: SpatialInventoryChange): string => {
   if (change.type === "merge") return `Merged into slot ${change.to + 1}: ${change.moved} moved.`;
   if (change.type === "move") return `Slot ${change.from + 1} swapped with slot ${change.to + 1}.`;
   return `Sorted by ${change.sortId}.`;
 };
-
-/** The board stands on the console, its centre as high as the board itself stands: the head and the tools
-   change what the bag's own layout makes of it, so the board is measured where it stands — after the content
-   it shows changes, and never while a drag carries the ghost round it. */
-function OnDesk({ content, children }: { content: unknown; children: React.ReactNode }) {
-  const stand = React.useRef<THREE.Group>(null);
-  const board = React.useRef<THREE.Group>(null);
-  const bounds = React.useMemo(() => new THREE.Box3(), []);
-  const size = React.useMemo(() => new THREE.Vector3(), []);
-  React.useEffect(() => {
-    let raf = 0;
-    const measure = () => {
-      const group = stand.current;
-      if (!board.current || !group) return;
-      bounds.setFromObject(board.current);
-      bounds.getSize(size);
-      if (size.y > 0) group.position.set(0, DESK_TOP + size.y / 2 + 0.0005, 0.03);
-    };
-    // The frame after the one the scene drew the new content in.
-    raf = requestAnimationFrame(() => {
-      measure();
-      raf = requestAnimationFrame(measure);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [content, bounds, size]);
-  return (
-    <group ref={stand} position={[0, DESK_TOP + 1, 0.03]}>
-      <group ref={board}>{children}</group>
-    </group>
-  );
-}
 
 export default function SpatialInventoryDemo() {
   const [view, setView] = React.useState<"bag" | "cellar" | "empty">("bag");
@@ -104,6 +77,8 @@ export default function SpatialInventoryDemo() {
   const bag = bags[view];
   const item = picked != null ? bag[picked] : null;
   const status = item ? `Picked slot ${(picked ?? 0) + 1}: ${item.name}` : view === "empty" ? "The bag holds no slot at all." : "Pick a slot of the bag.";
+  // The board fills the stage from top to bottom, standing on the console's wall: its text reads at its own size.
+  const stage = fitStage(BOARD.width, BOARD.height);
   return (
     <SpatialDemoFrame
       toggles={[
@@ -131,19 +106,18 @@ export default function SpatialInventoryDemo() {
         </DemoField>
       }
       status={log || status}
-      camera={{ position: [0.12, 1.4, 4.6], fov: 38 }}
-      target={[0, 1.4, 0]}
-      orbit={{ minDistance: 2.2, maxDistance: 9 }}
+      camera={stage.camera}
+      target={stage.target}
+      orbit={stage.orbit}
     >
       <CozyConsole />
-      {/* The board of the 2D demo, standing on the console: its head and its tools — the title and the capacity
+      {/* The board of the 2D demo, on the console's wall: its head and its tools — the title and the capacity
          chip, the tabs of Seeds through Treasure in their tray, the search field, and the two sorts — over the
          grid of tiles. Drag a tile past a hair's width and its ghost follows the pointer; drop it on another
          tile to swap the two — on the rice seeds, to merge the stacks. Rest on a filled tile for its own card.
          The cellar is given a shorter window, and its rows scroll under the scrollbar at the window's edge; the
          empty bag shows the rule's own line where its grid would stand. */}
-      <OnDesk content={bag}>
-        <SpatialInventory
+      <SpatialInventory
           id="demo-bag"
           items={bag}
           onItemsChange={(next, change) => {
@@ -152,17 +126,19 @@ export default function SpatialInventoryDemo() {
           }}
           title="Backpack"
           columns={6}
+          slots={24}
           categories={view === "bag" ? CATEGORIES : undefined}
           search={view === "bag" ? true : undefined}
-          sorts={view === "bag" ? SORTS : undefined}
+          sorts={view === "bag" ? [SORT] : undefined}
           movable={movable}
           tooltip={tips}
           lockedFrom={view === "bag" && lockedTail ? 18 : undefined}
           selected={picked}
           onSelect={(_, index) => setPicked(index)}
           height={view === "cellar" ? 208 : undefined}
+          scale={stage.scale}
+          position={stage.position}
         />
-      </OnDesk>
     </SpatialDemoFrame>
   );
 }

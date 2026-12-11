@@ -89,8 +89,8 @@ type SpatialWindow = {
   halfHeight: number;
 };
 
-/** The window what is being drawn stands in, when it stands in one: what is cut to its own window is cut to this one too. */
-const SpatialWindowContext = React.createContext<SpatialWindow | null>(null);
+/** The window what is being drawn stands in, when it stands in one: what is cut to its own window is cut to this one too. A floating layer gives its board null (layer.tsx): the board is placed in the world wherever the layer was declared, so no window of the scene reaches it. */
+export const SpatialWindowContext = React.createContext<SpatialWindow | null>(null);
 
 /** What a window tells what it holds, for a list that mounts only the rows the window shows (SpatialList). */
 export type SpatialViewport = {
@@ -224,6 +224,9 @@ const reach = (bounds: THREE.Box3, to: THREE.Matrix4, into: Reach) => {
 function cutToWindow(window: SpatialWindow, content: THREE.Object3D): Reach {
   const into = noReach();
   walkLocal(content, (node, to) => {
+    // A floating layer is placed in the world wherever it was declared (layer.tsx): the window does not cut it, nor
+    // keep its board out of the pointer's reach.
+    if (node !== content && node.userData.spatialLayer) return false;
     const inner = WINDOWS.get(node);
     if (node !== content && inner) {
       FRAME.min.set(-inner.halfWidth, -inner.halfHeight, 0);

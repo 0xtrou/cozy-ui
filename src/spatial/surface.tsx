@@ -26,6 +26,7 @@ import {
 } from "./material";
 import { canvasSizeFor, SPATIAL_METERS_PER_PX } from "./units";
 import type { SpatialTokens } from "./tokens";
+import type { SpatialBox, SpatialSurfaceFrame } from "./frame";
 import { disposeGpu, traceFace, traceRoundedRect } from "./geometry";
 import { createFaceShape, createRingShape, FACE_CURVE_SEGMENTS } from "./shapes";
 import { makeCanvasTexture } from "./texture";
@@ -108,18 +109,8 @@ export type SpatialSurfaceHandlers = {
 /** What a wheel over a surface's hit volume tells its handler. */
 export type SpatialSurfaceWheelEvent = SpatialSurfacePointerEvent & { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean };
 
-export type SpatialBox = { x: number; y: number; width: number; height: number };
-
-/** What a surface tells its children: how to turn design px into a place on its face. */
-export type SpatialSurfaceFrame = {
-  /** Face size in design px, at the scale in effect. */
-  width: number;
-  height: number;
-  /** Metres per design px. */
-  px: number;
-  /** Local position of the centre of a design-px box measured from the top-left corner of the face (y down). */
-  place: (box: SpatialBox, lift?: number) => [number, number, number];
-};
+// The frames of a face (what a box of design px is on it) are ./frame: dependency-free, and so tested without node_modules.
+export { innerFrame, offsetFrame, type SpatialBox, type SpatialSurfaceFrame } from "./frame";
 
 /** Label colour of the nearest surface, for text that sits on it. */
 export const SpatialInkContext = React.createContext<string | null>(null);
@@ -162,22 +153,6 @@ export function facePointOf(root: THREE.Object3D, ray: THREE.Ray, out: THREE.Vec
 const FACE_RAY = new THREE.Ray();
 const FACE_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const FACE_INVERSE = new THREE.Matrix4();
-
-/**
- * The same face seen from `origin`, a point `frame.place` returned: boxes keep their coordinates and land
- * relative to that point. For content a group carries at kit sizes and scales about the origin to fit.
- */
-export function offsetFrame(frame: SpatialSurfaceFrame, origin: [number, number, number]): SpatialSurfaceFrame {
-  return {
-    width: frame.width,
-    height: frame.height,
-    px: frame.px,
-    place: (box, lift = 0) => {
-      const [x, y, z] = frame.place(box, lift);
-      return [x - origin[0], y - origin[1], z];
-    },
-  };
-}
 
 /** .cz-button::before, the specular glint bar: top 4px; left 10px; width min(38%, 38px); height 4px. */
 const GLINT = { top: 4, left: 10, width: 0.38, maxWidth: 38, height: 4 };
