@@ -1932,6 +1932,26 @@
           "target": "spatial/components/spatial-progress.tsx"
         }
       ]
+    },
+    {
+      "name": "spatial-tree",
+      "type": "registry:ui",
+      "title": "Spatial Tree",
+      "description": "3D Cozy tree: a round green crown on a short trunk in three greens from the palette, with an optional breeze.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tree.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tree.tsx"
+        }
+      ]
     }
   ]
 }

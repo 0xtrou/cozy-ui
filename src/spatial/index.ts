@@ -290,6 +290,7 @@ export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
+export * from "./components/spatial-tree";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
