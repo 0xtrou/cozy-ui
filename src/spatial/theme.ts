@@ -8,7 +8,7 @@ import {
   type CozySpatialScheme,
 } from "./material";
 import { SPATIAL_DEFAULT_PALETTE, SPATIAL_DEFAULT_SCHEME, SPATIAL_PALETTE_ROLES, SPATIAL_TOKEN_DEFAULTS, type SpatialPalette } from "./tokens";
-import { cssReadFrom, type CssRead } from "./css";
+import { cssReadFrom, withScheme, type CssRead } from "./css";
 import { pxToMeters, readSpatialTokens } from "./units";
 import type { SpatialTokens } from "./tokens";
 
@@ -217,6 +217,7 @@ export function useCozySpatialTheme(overrideMaterial?: CozySpatialMaterial): Spa
   const tokens = useCozySpatialTokens();
   const scale = useSpatialScale();
   const px = React.useCallback((value: number) => pxToMeters(value, scale), [scale]);
-  const read = React.useMemo(() => cssReadFrom(colors, tokens, {}, readFromDocument), [colors, tokens]);
+  // Read in the scheme in effect: a light-dark() of the sheet (glass.css's --cz-glass-fill) is one colour in light and another in dark.
+  const read = React.useMemo(() => withScheme(cssReadFrom(colors, tokens, {}, readFromDocument), colors.scheme), [colors, tokens]);
   return React.useMemo(() => ({ colors, tokens, scale, px, read }), [colors, tokens, scale, px, read]);
 }
