@@ -30,13 +30,22 @@ export const DT = {
   chipLine: 20,
   /** .cz-dt__pop: width 260px, padding var(--cz-space-2); .cz-dt__pop-search min-height 38px; .cz-dt__pop-list max-height 260px; .cz-dt__pop-item min-height 40px. */
   popWidth: 260,
+  popPad: 8,
   popSearchHeight: 38,
   popListHeight: 260,
   popItemHeight: 40,
+  /** .cz-dt__pop-foot: margin-top var(--cz-space-2); padding-top var(--cz-space-2); border-top 2px. */
+  popFootBorder: 2,
   /** .cz-dt__select-bar: min-height 48px; padding 2px var(--cz-space-2) 0 var(--cz-space-4); border-bottom 2px. */
   selectBarHeight: 48,
+  selectBarPadTop: 2,
+  selectBarBorder: 2,
   /** .cz-dt__action.cz-button: margin-bottom 4px. */
   actionMargin: 4,
+  /** .cz-button--sm, the toolbar's Reset and the facet board's Clear filter: min-height var(--cz-size-control-sm), margin-bottom calc(var(--cz-depth-lift-sm) + 3px). */
+  smallButtonMargin: 3,
+  /** .cz-dt__board: margin-bottom calc(var(--cz-depth-lift-sm) + 4px), room for the wall under its shadow; it stands between the board and the pager, on top of the grid's gap. */
+  boardMargin: 4,
   /** .cz-dt__size-trigger.cz-select: width 78px; min-height 38px. */
   sizeTriggerWidth: 78,
   sizeTriggerHeight: 38,
@@ -58,6 +67,61 @@ export const DT = {
 
 /** The animation the selection bar comes in with, as .cz-dt__select-bar plays it. */
 export const DT_ANIMATION = { selectBar: "cz-rise var(--cz-motion-base) var(--cz-motion-ease-out)" } as const;
+
+/** The tokens .cz-dt is laid out with: its gaps, the small lift under its boards, and the sizes its buttons stand. */
+export type DataTableLineTokens = {
+  border: { thick: number };
+  depth: { liftSm: number };
+  space: { "2": number; "3": number };
+  size: { controlSm: number; touch: number };
+};
+
+/** One flex line of .cz-dt: how tall it stands, and where what it holds stands in it. */
+export type DataTableLine = {
+  /** How tall the line stands: as tall as the tallest margin box in it. */
+  height: number;
+  /** Where a thing `box` tall, with `margin` under it, stands from the top of the line (align-items: center). */
+  top: (box: number, margin?: number) => number;
+};
+
+/**
+ * Where the toolbar, the board and the pager of .cz-dt stand, in design px from the top of the table, as the
+ * grid and its flex lines lay them out. A flex line stands as tall as the tallest margin box in it, and what a
+ * line holds is centred in it by its margin box: an icon action (.cz-button--icon.cz-button--sm, 44px, with the
+ * 4px .cz-dt__action puts under it) fills the 48px line from its top, and the 40px search is centred beside it.
+ * The grid's gap stands between the margin boxes of two rows, so the board's own margin-bottom (lift-sm + 4px)
+ * comes on top of the gap before the pager.
+ */
+export function dataTableLines(
+  tokens: DataTableLineTokens,
+  { border, selectBar = 0, headHeight, bodyHeight }: { border: number; selectBar?: number; headHeight: number; bodyHeight: number },
+) {
+  const line = (tallest: number, margin: number): DataTableLine => {
+    const height = tallest + margin;
+    return { height, top: (box, under = 0) => (height - box - under) / 2 };
+  };
+  // .cz-dt__toolbar and .cz-dt__pager: the tallest thing in each is an icon action, 44px and 4px under it. The search
+  // and a facet (40px) and .cz-button--sm (36px and lift-sm + 3px under it: 44px) fit under that.
+  const toolbar = line(tokens.size.touch, DT.actionMargin);
+  const pager = line(tokens.size.touch, DT.actionMargin);
+  const gap = tokens.space["3"];
+  const boardMargin = tokens.depth.liftSm + DT.boardMargin;
+  // .cz-dt__board: its border, the selection bar while rows are chosen, the head and the scrolling body.
+  const board = 2 * border + selectBar + headHeight + bodyHeight;
+  const boardTop = toolbar.height + gap;
+  const pagerTop = boardTop + board + boardMargin + gap;
+  return {
+    toolbar,
+    pager,
+    board,
+    boardTop,
+    boardMargin,
+    pagerTop,
+    height: pagerTop + pager.height,
+    /** What stands under .cz-button--sm: the toolbar's Reset and the facet board's Clear filter. */
+    smallButtonMargin: tokens.depth.liftSm + DT.smallButtonMargin,
+  };
+}
 
 /** What the data table's own pieces paint themselves with in plastic, as their rules write them. */
 export const DT_PAINT = {

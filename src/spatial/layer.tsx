@@ -63,6 +63,12 @@ export type SpatialLayerProps = {
   collisionPadding?: number;
   /** Space kept free at every edge of the frame, in design px, when the layer is anchored to the view. */
   margin?: Partial<LayerMargin>;
+  /**
+   * The room the board keeps around its content at every edge, in design px, where its rule pads it otherwise:
+   * for a board of the kit's own that keeps another room than its kind does (.cz-dt__pop keeps --cz-space-2
+   * where .cz-popover keeps --cz-space-4).
+   */
+  padding?: Partial<LayerMargin>;
   /** Whether the rest of the scene is out of reach while the layer is open. The default is what the 2D component does. */
   modal?: boolean;
   /** Whether a press outside closes the layer. The default is what the 2D component does: a tooltip and a toast are not dismissed by one. */
@@ -236,6 +242,7 @@ function SpatialLayer({
   sideOffset,
   collisionPadding = 8,
   margin,
+  padding: paddingGiven,
   modal,
   dismissible,
   tone,
@@ -274,10 +281,12 @@ function SpatialLayer({
   const shade = look.shade ? resolveSpatialShade(colors, look.shade) : undefined;
   const scrim = rgbaColour(colors.overlay);
 
-  // The content is kept inside the border of the board, in the room its rule pads around it.
+  // The content is kept inside the border of the board, in the room its rule pads around it — or in the room the
+  // board is given instead.
   const border = spatialBorderPx(look.finish, glass, tokens);
+  const pad: LayerMargin = { ...rule.padding, ...paddingGiven };
   /** How tall the board is with no content in it: its border, the room the rule keeps around the content, and what stands outside the window. */
-  const empty = 2 * border + rule.padding.top + rule.padding.bottom + unscrolledHeight;
+  const empty = 2 * border + pad.top + pad.bottom + unscrolledHeight;
   /** How tall the board is once it has grown with its content (size.height "auto"); null until the content has been measured. */
   const [grown, setGrown] = React.useState<number | null>(null);
   const grownRef = React.useRef(grown);
@@ -634,10 +643,10 @@ function SpatialLayer({
                     <SpatialScroller
                       width={room.width}
                       height={Math.max(0, room.height - unscrolledHeight)}
-                      padding={rule.padding}
+                      padding={pad}
                       scrollable={rule.scrolls}
                       onMeasure={(content) => {
-                        const total = content.height + rule.padding.top + rule.padding.bottom + 2 * border + unscrolledHeight;
+                        const total = content.height + pad.top + pad.bottom + 2 * border + unscrolledHeight;
                         if (grown !== total) setGrown(total);
                       }}
                     >

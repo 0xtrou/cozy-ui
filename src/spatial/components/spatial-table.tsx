@@ -283,7 +283,9 @@ function SpatialTable({
         <TableHeads columns={columns} widths={widths} starts={starts} sort={sort} toggleOf={toggleOf} border={border} contentWidth={contentWidth} material={material} />
         {/* The rows: a window that scrolls, the header standing at its top where the 2D sticky header stands,
             and the rows a list that mounts only the ones the window shows. */}
-        <SpatialScroller box={{ x: border, y: border + TABLE.headHeight, width: contentWidth, height: bodyHeight }}>
+        {/* The window is as wide as the board inside its border; the scrollbar stands in the room the rows leave
+            at its right edge, over no column of theirs. */}
+        <SpatialScroller box={{ x: border, y: border + TABLE.headHeight, width: width - 2 * border, height: bodyHeight }}>
           <SpatialList items={ordered} itemSize={rowLine} itemAcross={contentWidth} keyOf={(row) => row.id}>
             {(row, index, box) =>
               onRowPress ? (

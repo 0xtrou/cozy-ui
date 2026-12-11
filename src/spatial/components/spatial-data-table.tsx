@@ -19,6 +19,7 @@ import {
   allSelected,
   chosenRows,
   clampPage,
+  dataTableLines,
   facetChips,
   facetCounts,
   filterRows,
@@ -30,7 +31,7 @@ import {
 } from "../data-table-state";
 import { SpatialGlyph } from "../glyph";
 import { paintTableRow } from "../table-paint";
-import { TABLE, TABLE_DATA_PAINT, TABLE_GLASS_PAINT, TABLE_PAINT, columnStarts, columnWidths, cycleSort, rowLabel, sortRows, type SortDirection } from "../table-state";
+import { TABLE, TABLE_DATA_PAINT, TABLE_GLASS_PAINT, TABLE_PAINT, columnStarts, columnWidths, cycleSort, rowLabel, sortRows, tableColumnBox, type SortDirection } from "../table-state";
 import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
 import { SpatialList } from "../list";
 import { colorWithAlpha, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
@@ -40,7 +41,7 @@ import { SpatialPaint } from "../paint-plane";
 import { SpatialPoseGroup } from "../pose-group";
 import { SPATIAL_SCROLLBAR_PX } from "../scroll-state";
 import { SpatialScroller } from "../scroller";
-import { SpatialSurface, SpatialSurfaceFrameContext, spatialBorderPx, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
+import { SpatialSurface, SpatialSurfaceFrameContext, innerFrame, spatialBorderPx, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { useCozySpatialTheme } from "../theme";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
@@ -336,6 +337,7 @@ export type HeadCell<T> = {
 /** The strip of heads of the board (.cz-table--data .cz-table__head): the select-all box of the selection column, the sort buttons of the columns that sort, and the 2px outline rule under it all. */
 function HeadStrip<T>({
   at,
+  inset,
   contentWidth,
   cells,
   selectCol,
@@ -345,6 +347,8 @@ function HeadStrip<T>({
 }: {
   /** Where the strip's top stands in the face of the board, in design px. */
   at: number;
+  /** Where the body's content starts in from the board's edge, in design px: the head lines up with the columns below it. */
+  inset: number;
   contentWidth: number;
   cells: HeadCell<T>[];
   /** How wide the selection column stands, or 0 when there is none. */
@@ -370,11 +374,12 @@ function HeadStrip<T>({
   const pad = tokens.space["3"];
   return (
     <group>
-      <group position={frame.place({ x: 0, y: at + TABLE.headHeight - TABLE.headBorder, width: contentWidth, height: TABLE.headBorder })}>
+      <group position={frame.place({ x: inset, y: at + TABLE.headHeight - TABLE.headBorder, width: contentWidth, height: TABLE.headBorder })}>
         <SpatialPaint size={{ width: contentWidth, height: TABLE.headBorder }} paint={rule} />
       </group>
       {selectCol > 0 && (
-        <group position={frame.place({ x: (selectCol - TABLE.checkbox) / 2, y: at + (TABLE.headHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox })}>
+        // .cz-table__head: padding 0 var(--cz-space-3): the checkbox stands a padding in from where the column starts.
+        <group position={frame.place({ x: inset + pad, y: at + (TABLE.headHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox })}>
           <SpatialCheckbox size={px(1) * TABLE.checkbox} label="Select all rows on this page" checked={allOn} onCheckedChange={onAll} material={material} />
         </group>
       )}
@@ -386,12 +391,12 @@ function HeadStrip<T>({
             variant="tiny"
             tone="muted"
             align={cell.column.align === "end" ? "right" : "left"}
-            box={cell.column.align === "end" ? { x: cell.box.x + cell.box.width - pad, y: cell.box.y + TABLE.headHeight / 2 } : { x: cell.box.x + pad, y: cell.box.y + TABLE.headHeight / 2 }}
+            box={cell.column.align === "end" ? { x: inset + cell.box.x + cell.box.width - pad, y: cell.box.y + TABLE.headHeight / 2 } : { x: inset + cell.box.x + pad, y: cell.box.y + TABLE.headHeight / 2 }}
           >
             {cell.column.title}
           </SpatialText>
         ) : (
-          <SpatialTableSortButton key={cell.column.id} box={cell.box} title={cell.column.title} direction={cell.direction} align={cell.column.align} onToggle={cell.onToggle} material={material} />
+          <SpatialTableSortButton key={cell.column.id} box={{ ...cell.box, x: cell.box.x + inset }} title={cell.column.title} direction={cell.direction} align={cell.column.align} onToggle={cell.onToggle} material={material} />
         ),
       )}
     </group>
@@ -465,7 +470,11 @@ function RowFace({
   const { px } = useCozySpatialTheme(material);
   const paint = React.useCallback((ctx: CanvasRenderingContext2D, k: number) => paintTableRow(ctx, k, box.width, box.height, face, read), [box.width, box.height, face, read]);
   if (!frame) return null;
-  const checkboxAt = checkbox ? frame.place(checkbox) : null;
+  // The list's window placed the row; the row's own face places what it holds, so the checkbox stands at its
+  // box from the centre of the row and not from the centre of the window.
+  const checkboxAt: [number, number, number] | null = checkbox
+    ? [(checkbox.x - box.x + checkbox.width / 2 - box.width / 2) * px(1), (box.height / 2 - (checkbox.y - box.y) - checkbox.height / 2) * px(1), 0]
+    : null;
   return (
     <group position={frame.place(box)}>
       <SpatialSurface
@@ -501,17 +510,22 @@ function RowFace({
 /** .cz-table--data .cz-table__row.is-clickable:focus-visible: outline 3px solid var(--cz-ring), offset -3px in. */
 const RING_WORDS = "var(--cz-ring)";
 
-/** One row of loading bars (data-table.tsx draws them aria-hidden at the real cell sizes): a bar per column, at its own width, the selection column's 22px. */
+/**
+ * One row of loading bars (data-table.tsx draws them aria-hidden at the real cell sizes): a bar per column, at
+ * its own width, the selection column's 22px. The bars' boxes are the row's own, from its top-left corner: they
+ * are placed by the window's frame as it stands inside the row (innerFrame), so the row is no group of its own —
+ * a group moved to the row first would move every bar a second time.
+ */
 function SkeletonRow({ box, bars, material }: { box: SpatialBox; bars: { box: SpatialBox }[]; material?: CozySpatialMaterial }) {
   const frame = useSpatialFrame();
   if (!frame) return null;
   return (
-    <group position={frame.place(box)}>
+    <SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>
       {/* .cz-table--data loading rows: Skeleton h-4, the bars at the cell sizes the columns give. */}
       {bars.map((bar, index) => (
         <SpatialSkeleton key={index} width={bar.box.width} height={bar.box.height} box={bar.box} material={material} />
       ))}
-    </group>
+    </SpatialSurfaceFrameContext.Provider>
   );
 }
 
@@ -582,6 +596,7 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
   const frame = useSpatialFrame();
   const { tokens, read } = useCozySpatialTheme(material);
   const [finding, setFinding] = React.useState("");
+  const measure = useSpatialMeasure();
   if (!frame || !frame.width) return null;
   const shown = options.filter((option) => option.toLowerCase().includes(finding.trim().toLowerCase()));
   // .cz-dt__pop: the search stands only where the 2D one puts it, over six options (data-table.tsx).
@@ -591,6 +606,8 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
     cursor = DT.popSearchHeight + tokens.space["2"];
   }
   const listHeight = Math.min(shown.length * DT.popItemHeight, DT.popListHeight);
+  // .cz-dt__pop-foot: the 2px rule of --cz-surface-sunken, then the clear on --cz-space-2 of air.
+  const footAt = cursor + listHeight + tokens.space["2"];
   return (
     <group>
       {field && (
@@ -610,30 +627,35 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
           </SpatialList>
         </SpatialScroller>
       ) : (
-        <SpatialText variant="small" tone="muted" align="center" box={{ x: frame.width / 2, y: cursor + DT.popItemHeight / 2 }}>
+        // "No match.": <p class="m-0 px-2 py-3"> in the list's place, its words 12px under where the list began.
+        <SpatialText variant="small" tone="muted" box={{ x: tokens.space["2"], y: cursor + tokens.space["3"] + measure("No match.", "small").height / 2 }}>
           No match.
         </SpatialText>
       )}
       {chosen.length > 0 && (
         <group>
-          {/* .cz-dt__pop-foot: the 2px rule of --cz-surface-sunken, then the clear on --cz-space-2 of air. */}
-          <group position={frame.place({ x: 0, y: cursor + listHeight + tokens.space["2"], width: frame.width, height: 2 })}>
-            <SpatialPaint size={{ width: frame.width, height: 2 }} paint={footRule(frame.width, read)} />
+          <group position={frame.place({ x: 0, y: footAt, width: frame.width, height: DT.popFootBorder })}>
+            <SpatialPaint size={{ width: frame.width, height: DT.popFootBorder }} paint={footRule(frame.width, read)} />
           </group>
-          <TextAction box={{ x: 0, y: cursor + listHeight + tokens.space["2"] + tokens.space["2"], width: frame.width, height: 36 }} words="Clear filter" onPress={onClear} material={material} />
+          <TextAction box={{ x: 0, y: footAt + DT.popFootBorder + tokens.space["2"], width: frame.width, height: tokens.size.controlSm }} words="Clear filter" onPress={onClear} material={material} />
         </group>
       )}
     </group>
   );
 }
 
-/** One option of a facet board (.cz-dt__pop-item): the option's checkbox on --cz-space-2 of padding, its words beside it, and the count at the right in --cz-text-muted. The checkbox is the row's one control, named by the option. */
+/**
+ * One option of a facet board (.cz-dt__pop-item): the option's checkbox on --cz-space-2 of padding, its words
+ * beside it, and the count at the right in --cz-text-muted. The checkbox is the row's one control, named by the
+ * option. The row is no board of its own: each piece places itself, by the frame of the window the list stands
+ * in, at its box of the row's content coordinates.
+ */
 function FacetOptionRow({ option, count, on, onToggle, material }: { option: string; count: number; on: boolean; onToggle: (value: string, on: boolean) => void; material?: CozySpatialMaterial }) {
   const frame = useSpatialFrame();
   const { px, tokens } = useCozySpatialTheme(material);
   if (!frame) return null;
   return (
-    <group position={frame.place({ x: 0, y: 0, width: frame.width, height: DT.popItemHeight })}>
+    <>
       <group position={frame.place({ x: tokens.space["2"], y: (DT.popItemHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox })}>
         <SpatialCheckbox size={px(1) * TABLE.checkbox} label={option} checked={on} onCheckedChange={(next) => onToggle(option, next)} material={material} />
       </group>
@@ -644,7 +666,7 @@ function FacetOptionRow({ option, count, on, onToggle, material }: { option: str
       <SpatialText variant="small" tone="muted" align="right" box={{ x: frame.width - tokens.space["2"], y: DT.popItemHeight / 2 }}>
         {String(count)}
       </SpatialText>
-    </group>
+    </>
   );
 }
 
@@ -654,7 +676,7 @@ function footRule(width: number, read: (name: string) => string | undefined) {
     const colour = cssColor(DT_PAINT.popFootRule, read);
     if (!colour) return;
     ctx.fillStyle = cssColorString(colour);
-    ctx.fillRect(0, 0, width * k, 2 * k);
+    ctx.fillRect(0, 0, width * k, DT.popFootBorder * k);
   };
 }
 
@@ -679,19 +701,25 @@ function SelectBar({ box, count, actions, onClear, material }: {
   const pose = useSpatialPose(useKitAnimation(DT_ANIMATION.selectBar), count, true);
   const words = measure(`${count} selected`, "small");
   const actionsAt = tokens.space["4"] + words.width + tokens.space["3"];
+  // The bar's own line: inside its 2px of padding above and its 2px rule below, its pieces centred (.cz-dt__select-bar: align-items center).
+  const line = box.height - DT.selectBarPadTop - DT.selectBarBorder;
+  const inLine = (piece: number) => DT.selectBarPadTop + (line - piece) / 2;
+  // .cz-dt__row-actions .cz-button: margin-bottom 0, so the bulk actions are centred as they stand. The clear is an
+  // IconAction (.cz-dt__action: 4px under it): its 48px margin box is centred in the 44px line, and it stands from the bar's top.
+  const clearTop = DT.selectBarPadTop + (line - DT.iconButton - DT.actionMargin) / 2;
   return (
     <SpatialPoseGroup pose={pose}>
       <group position={frame.place(box)}>
         <SpatialSurface size={[box.width * px(1), box.height * px(1)]} material={material} relief="flat" finish="none" border={0} band={0} depth={0} radius={0} animate={false} paint={paint} hitPadding={0}>
-          <SpatialText variant="small" box={{ x: tokens.space["4"], y: box.height / 2 }}>{`${count} selected`}</SpatialText>
+          <SpatialText variant="small" box={{ x: tokens.space["4"], y: DT.selectBarPadTop + line / 2 }}>{`${count} selected`}</SpatialText>
           {actions.map((action, index) => (
             <SpatialTooltip key={action.label} content={action.label}>
               {/* .cz-dt__row-actions: the icon actions on 4px of gap between them (.cz-button gap-1). */}
-              <GlyphAction box={{ x: actionsAt + index * (DT.iconButton + 4), y: (box.height - DT.iconButton) / 2, width: DT.iconButton, height: DT.iconButton }} label={action.label} glyph={action.glyph} onPress={action.onPress} material={material} />
+              <GlyphAction box={{ x: actionsAt + index * (DT.iconButton + 4), y: inLine(DT.iconButton), width: DT.iconButton, height: DT.iconButton }} label={action.label} glyph={action.glyph} onPress={action.onPress} material={material} />
             </SpatialTooltip>
           ))}
           <SpatialTooltip content="Clear selection">
-            <GlyphAction box={{ x: box.width - tokens.space["2"] - DT.iconButton, y: (box.height - DT.iconButton) / 2, width: DT.iconButton, height: DT.iconButton }} label="Clear selection" glyph="close" onPress={onClear} material={material} />
+            <GlyphAction box={{ x: box.width - tokens.space["2"] - DT.iconButton, y: clearTop, width: DT.iconButton, height: DT.iconButton }} label="Clear selection" glyph="close" onPress={onClear} material={material} />
           </SpatialTooltip>
         </SpatialSurface>
       </group>
@@ -865,14 +893,17 @@ function SpatialDataTable<T>({
   const showBar = selecting && chosen.length > 0;
   const boundActions = (bulkActions ?? []).map((action) => ({ label: action.label, glyph: action.glyph, onPress: () => action.onPress(chosen) }));
 
-  // ---- the layout: toolbar, board, pager, on the rule's --cz-space-3 gaps
+  // ---- the layout: the toolbar, the board and the pager, where the grid and its flex lines lay them
 
-  const toolbarHeight = DT.iconButton;
   const selectBarHeight = showBar ? DT.selectBarHeight : 0;
+  const lines = dataTableLines(tokens, { border, selectBar: selectBarHeight, headHeight: TABLE.headHeight, bodyHeight });
+  const toolbarHeight = lines.toolbar.height;
+  /** Where a thing of the toolbar stands from the toolbar's top, by its own margin box. */
+  const toolbarTop = lines.toolbar.top;
   const gap = tokens.space["3"];
-  const boardHeight = 2 * border + selectBarHeight + TABLE.headHeight + bodyHeight;
-  const pagerHeight = DT.iconButton;
-  const totalHeight = toolbarHeight + gap + boardHeight + gap + pagerHeight;
+  const boardHeight = lines.board;
+  const pagerHeight = lines.pager.height;
+  const totalHeight = lines.height;
   const frame = React.useMemo<SpatialSurfaceFrame>(
     () => ({
       width,
@@ -885,71 +916,92 @@ function SpatialDataTable<T>({
 
   // The toolbar: the search, the facets, the Reset of a filtered table, then the count and "Columns" at the right (.cz-dt__total margin-left auto).
   const toolbarY = 0;
-  const searchBox: SpatialBox = { x: 0, y: toolbarY + (toolbarHeight - DT.searchFieldHeight) / 2, width: DT.searchWidth, height: DT.searchFieldHeight };
+  const searchBox: SpatialBox = { x: 0, y: toolbarY + toolbarTop(DT.searchFieldHeight), width: DT.searchWidth, height: DT.searchFieldHeight };
   let cursor = DT.searchWidth + TOOLBAR_GAP;
   const facetPieces = facets.map((facet, index) => {
     const chips = facetChips(filters.get(facet.column) ?? []);
     const facetWidth =
       DT.facetPadX * 2 + DT.facetGlyph + DT.facetGap + measure(facet.title, "small").width + (chips.length ? DT.facetValuesBorder + DT.facetValuesPad + chipRowWidth(chips, measure) : 0);
-    const box: SpatialBox = { x: cursor, y: toolbarY + (toolbarHeight - DT.facetHeight) / 2, width: facetWidth, height: DT.facetHeight };
+    const box: SpatialBox = { x: cursor, y: toolbarY + toolbarTop(DT.facetHeight), width: facetWidth, height: DT.facetHeight };
     cursor += facetWidth + TOOLBAR_GAP;
     return { facet, index, chips, active: chips.length > 0, box };
   });
   const resetWords = "Reset";
+  // .cz-button--sm: 36px, and lift-sm + 3px under it; its padding 0 var(--cz-space-3).
   const resetBox: SpatialBox | null = isFiltered
-    ? { x: cursor, y: toolbarY + (toolbarHeight - 36) / 2, width: 2 * tokens.space["3"] + measure(resetWords, "small").width, height: 36 }
+    ? { x: cursor, y: toolbarY + toolbarTop(tokens.size.controlSm, lines.smallButtonMargin), width: 2 * tokens.space["3"] + measure(resetWords, "small").width, height: tokens.size.controlSm }
     : null;
   const totalWords = `${sorted.length} ${sorted.length === 1 ? "row" : "rows"}`;
-  const columnsBox: SpatialBox = { x: width - DT.iconButton, y: toolbarY, width: DT.iconButton, height: DT.iconButton };
+  // .cz-button--icon.cz-button--sm: 44px square, .cz-dt__action's 4px under it; the toolbar's line is its margin box.
+  const columnsBox: SpatialBox = { x: width - DT.iconButton, y: toolbarY + toolbarTop(DT.iconButton, DT.actionMargin), width: DT.iconButton, height: DT.iconButton };
   const totalAt = { x: columnsBox.x - TOOLBAR_GAP - measure(totalWords, "small").width, y: toolbarY + toolbarHeight / 2 };
 
   // The board: the columns share what the scrollbar leaves, the selection column first (the 2D one's, 52px).
   const selectCol = selecting ? DT.selectColumn : 0;
   const loadingRows = status === "loading" ? Math.min(pageSize, DT.loadingRows) : 0;
-  const rowCount = status === "ready" ? sorted.length : loadingRows;
-  const scrolls = rowCount * TABLE.dataCellHeight > bodyHeight;
+  // The window scrolls when the rows it shows — the page's, or the loading ones — stand taller than it.
+  const scrolls = (status === "loading" ? loadingRows : rows.length) * TABLE.dataCellHeight > bodyHeight;
   const contentWidth = Math.max(0, width - 2 * border - (scrolls ? SPATIAL_SCROLLBAR_PX : 0));
   const innerWidth = Math.max(0, width - 2 * border);
   const widths = selectCol > 0 ? [selectCol, ...columnWidths(shownColumns, contentWidth - selectCol)] : columnWidths(shownColumns, contentWidth);
   const starts = columnStarts(widths);
-  const boardBox: SpatialBox = { x: 0, y: toolbarHeight + gap, width, height: boardHeight };
-  const bodyY = border + selectBarHeight + TABLE.headHeight;
-  const windowBox: SpatialBox = { x: border, y: boardBox.y + bodyY, width: contentWidth, height: bodyHeight };
+  // A column stands one place on from the selection column while there is one; first while there is not.
+  const columnAt = selectCol > 0 ? 1 : 0;
+  const columnBox = (index: number) => tableColumnBox(starts, widths, index + columnAt, cellPad);
+  const boardBox: SpatialBox = { x: 0, y: lines.boardTop, width, height: boardHeight };
+  // Where the head and the body stand in the board: inside its border, under the selection bar while it is shown.
+  const contentY = border + selectBarHeight;
+  const bodyY = contentY + TABLE.headHeight;
+  // The window is as wide as the board inside its border: the scrollbar stands in the room the rows leave at
+  // its right edge (contentWidth), over no column of theirs. It stands on the board's face, so its place is the
+  // board's own: from the board's top edge inside its border, where the head and the bar end.
+  const windowBox: SpatialBox = { x: border, y: bodyY, width: innerWidth, height: bodyHeight };
+  // .cz-table__cell and .cz-table__head: padding var(--cz-space-3), so the checkbox stands a padding in from where
+  // its column starts (data-table.tsx: the checkbox is the cell's one inline thing).
   const checkboxBox: SpatialBox | null = selecting
-    ? { x: (selectCol - TABLE.checkbox) / 2, y: (TABLE.dataCellHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox }
+    ? { x: cellPad, y: (TABLE.dataCellHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox }
     : null;
-  const headCells = shownColumns.map((column, index) => ({
-    box: { x: starts[index + 1], y: boardBox.y + border + selectBarHeight, width: widths[index + 1], height: TABLE.headHeight },
-    column,
-    direction: (sort?.id === column.id ? (sort.desc ? "desc" : "asc") : "none") as SortDirection,
-    onToggle: toggleSortOf(column.id),
-  }));
+  // The heads stand on the board's face too: their boxes are the board's own, not the table's.
+  const headCells = shownColumns.map((column, index) => {
+    const { x, width } = columnBox(index);
+    return {
+      box: { x, y: contentY, width, height: TABLE.headHeight },
+      column,
+      direction: (sort?.id === column.id ? (sort.desc ? "desc" : "asc") : "none") as SortDirection,
+      onToggle: toggleSortOf(column.id),
+    };
+  });
+  // .cz-table--data .cz-table__cell: padding var(--cz-space-3), and a column that ends its words ends them a padding in from where it ends.
   const cellBoxes = shownColumns.map((column, index) => ({
-    box: { x: column.align === "end" ? starts[index + 1] + widths[index + 1] - cellPad : starts[index + 1] + cellPad, y: TABLE.dataCellHeight / 2 },
+    box: { x: column.align === "end" ? columnBox(index).end : columnBox(index).start, y: TABLE.dataCellHeight / 2 },
     align: (column.align ?? "start") as "start" | "end",
     ink: "auto" as const,
   }));
   // The loading bars of a loading table (data-table.tsx draws them at the real cell sizes; the selection column's is 22px).
   const skeletonBars = shownColumns.map((column, index) => {
-    const barWidth = column.skeleton ?? (widths[index + 1] - 2 * cellPad) * 0.7;
+    const { start, end, width } = columnBox(index);
+    const barWidth = column.skeleton ?? (width - 2 * cellPad) * 0.7;
     return {
       box: {
-        x: column.align === "end" ? starts[index + 1] + widths[index + 1] - cellPad - barWidth : starts[index + 1] + cellPad,
+        x: column.align === "end" ? end - barWidth : start,
         y: (TABLE.dataCellHeight - 16) / 2,
         width: Math.max(0, barWidth),
         height: 16,
       },
     };
   });
+  // In the coordinates of the window it stands in (the scroller's frame), not of the board.
   const stateBox: SpatialBox = {
     x: cellPad + tokens.space["2"],
-    y: boardBox.y + bodyY + cellPad + tokens.space["2"],
+    y: cellPad + tokens.space["2"],
     width: Math.max(0, contentWidth - 2 * (cellPad + tokens.space["2"])),
     height: Math.min(DT.stateMinHeight, Math.max(0, bodyHeight - 2 * (cellPad + tokens.space["2"]))),
   };
 
-  // The pager: the range at the left, the size, the page and the four steps at the right.
-  const pagerY = toolbarHeight + gap + boardHeight + gap;
+  // The pager: the range at the left, the size, the page and the four steps at the right. Its line is the 48px margin
+  // box of an icon action: the steps stand from the top of it, the words are centred in it, and the select's own
+  // margin box (38px and 4px under it) is centred too.
+  const pagerY = lines.pagerTop;
   const range = pagerRange(pageAt, pageSize, sorted.length);
   const rangeWords = `${range.from}–${range.to} of ${sorted.length}`;
   const canPrevious = pageAt > 0;
@@ -957,14 +1009,14 @@ function SpatialDataTable<T>({
   const pageWords = `Page ${pageAt + 1} of ${pages}`;
   const stepsGap = 4;
   let right = width;
-  const lastBox: SpatialBox = { x: right - DT.iconButton, y: pagerY, width: DT.iconButton, height: pagerHeight };
-  const nextBox: SpatialBox = { x: lastBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: pagerHeight };
-  const prevBox: SpatialBox = { x: nextBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: pagerHeight };
-  const firstBox: SpatialBox = { x: prevBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: pagerHeight };
+  const lastBox: SpatialBox = { x: right - DT.iconButton, y: pagerY, width: DT.iconButton, height: DT.iconButton };
+  const nextBox: SpatialBox = { x: lastBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: DT.iconButton };
+  const prevBox: SpatialBox = { x: nextBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: DT.iconButton };
+  const firstBox: SpatialBox = { x: prevBox.x - DT.iconButton - stepsGap, y: pagerY, width: DT.iconButton, height: DT.iconButton };
   right = firstBox.x - gap;
   const pageAt2 = { x: right - measure(pageWords, "small").width, y: pagerY + pagerHeight / 2 };
   right -= measure(pageWords, "small").width + gap;
-  const sizeBox: SpatialBox = { x: right - DT.sizeTriggerWidth, y: pagerY + (pagerHeight - DT.sizeTriggerHeight) / 2, width: DT.sizeTriggerWidth, height: DT.sizeTriggerHeight };
+  const sizeBox: SpatialBox = { x: right - DT.sizeTriggerWidth, y: pagerY + lines.pager.top(DT.sizeTriggerHeight, DT.actionMargin), width: DT.sizeTriggerWidth, height: DT.sizeTriggerHeight };
   right -= DT.sizeTriggerWidth + tokens.space["2"];
   const rowsWordsAt = { x: right - measure("Rows per page", "small").width, y: pagerY + pagerHeight / 2 };
 
@@ -990,6 +1042,8 @@ function SpatialDataTable<T>({
             trigger={<FacetTrigger box={box} title={facet.title} chips={chips} active={active} material={material} />}
             label={facet.title}
             width={DT.popWidth}
+            // .cz-dt__pop: padding var(--cz-space-2), where .cz-popover keeps --cz-space-4.
+            padding={{ top: DT.popPad, right: DT.popPad, bottom: DT.popPad, left: DT.popPad }}
             // PopoverContent align="start" (data-table.tsx): the board leans on its trigger's left edge.
             align="start"
             material={material}
@@ -1030,7 +1084,7 @@ function SpatialDataTable<T>({
             animate={false}
           >
             {showBar && <SelectBar box={{ x: border, y: border, width: innerWidth, height: DT.selectBarHeight }} count={chosen.length} actions={boundActions} onClear={() => setSelection([])} material={material} />}
-            <HeadStrip at={border + selectBarHeight} contentWidth={contentWidth} cells={headCells} selectCol={selectCol} allOn={allOn} onAll={toggleAll} material={material} />
+            <HeadStrip at={contentY} inset={border} contentWidth={contentWidth} cells={headCells} selectCol={selectCol} allOn={allOn} onAll={toggleAll} material={material} />
             {status === "error" || (status === "ready" && sorted.length === 0) ? (
               // .cz-dt__state: the empty and error states keep the frame, inside the window.
               <SpatialScroller box={windowBox} scrollable={false}>

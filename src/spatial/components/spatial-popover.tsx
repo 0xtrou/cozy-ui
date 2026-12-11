@@ -13,7 +13,7 @@ import type { CozySpatialMaterial } from "../material";
 import { SpatialTriggerContext, useSpatialTrigger } from "../input";
 import { SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
-import type { SpatialLayerAlign, SpatialLayerSide } from "../layer-layout";
+import type { SpatialLayerAlign, SpatialLayerSide, LayerMargin } from "../layer-layout";
 import { POPOVER_CLOSED, reducePopoverOpen, type PopoverState } from "../popover-state";
 
 /** Runs `effect` when `value` is no longer what it was on the render before, and not on the first one: a board that starts open is not closed for a press that was never there. */
@@ -44,6 +44,11 @@ export type SpatialPopoverProps = {
   onOpenChange?: (open: boolean) => void;
   /** The board's width, in design px. Default: the 300px of .cz-popover. */
   width?: number;
+  /**
+   * The room the board keeps around what it holds at every edge, in design px. Default: the 16px of .cz-popover
+   * (var(--cz-space-4)). A board of the kit's own may keep another: .cz-dt__pop keeps --cz-space-2.
+   */
+  padding?: Partial<LayerMargin>;
   /** The side of the trigger the board stands on. The 2D default: "bottom". */
   side?: SpatialLayerSide;
   /** How the board lines up with the trigger. The 2D default: "center", as PopoverContent writes it. */
@@ -66,6 +71,7 @@ function SpatialPopover({
   defaultOpen = false,
   onOpenChange,
   width = LAYER_RULE.popover.width,
+  padding,
   side,
   align,
   material,
@@ -104,6 +110,7 @@ function SpatialPopover({
         kind="popover"
         size={{ width, height: "auto" }}
         anchor={anchor}
+        padding={padding}
         side={side}
         align={align}
         open={open}

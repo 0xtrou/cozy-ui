@@ -1,7 +1,11 @@
 import * as React from "react";
 import { SpatialDataTable, type SpatialDataTableColumn } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 import { plots, type Plot } from "./data-table-plots";
+import { DT, dataTableLines } from "@/spatial/data-table-state";
+import { TABLE } from "@/spatial/table-state";
+import { SPATIAL_TOKEN_DEFAULTS } from "@/spatial/tokens";
 
 const fmt = new Intl.NumberFormat("en");
 
@@ -14,27 +18,29 @@ export const columns: SpatialDataTableColumn<Plot>[] = [
   { id: "yield", title: "Yield", accessor: (plot) => fmt.format(plot.yield), align: "end" },
 ];
 
-/** The whole table stands so its foot rests on the console top (0.71 m up), at the scale the demo shows it. */
-const DESIGN_PX = 422;
-export const SCALE = 0.42;
-export const TABLE_TOP = 0.71 + ((DESIGN_PX * 0.00375) / 2) * SCALE;
+/** The table in design px: 720 wide, and as tall as the rule makes it once rows are chosen — its toolbar, its board
+ * with the 260px body and the 48px bar of the bulk actions, and its pager (dataTableLines: the numbers of .cz-dt). */
+const LINES = dataTableLines(SPATIAL_TOKEN_DEFAULTS, { border: SPATIAL_TOKEN_DEFAULTS.border.thick, selectBar: DT.selectBarHeight, headHeight: TABLE.headHeight, bodyHeight: 260 });
+export const BOARD = { width: 720, height: LINES.height };
 
 export default function SpatialDataTableDemo() {
   const [line, setLine] = React.useState("nothing yet");
+  // The table fills the stage, standing on the console's wall.
+  const stage = fitStage(BOARD.width, BOARD.height);
   return (
     <SpatialDemoFrame
       status={`Last done: ${line} · sort a head, search, filter by Status, select rows for the bulk actions, page under the board`}
-      camera={{ position: [0.16, 1.42, 2.6], fov: 38 }}
-      target={[0, 1.06, 0]}
-      orbit={{ minDistance: 1.0, maxDistance: 5.4 }}
+      camera={stage.camera}
+      target={stage.target}
+      orbit={stage.orbit}
     >
       <CozyConsole />
       <SpatialDataTable<Plot>
         label="Plots"
         width={720}
         bodyHeight={260}
-        scale={SCALE}
-        position={[0, TABLE_TOP, 0.02]}
+        scale={stage.scale}
+        position={stage.position}
         columns={columns}
         data={plots}
         getRowId={(plot) => plot.id}

@@ -101,6 +101,28 @@ export function columnStarts(widths: readonly number[]): number[] {
   return starts;
 }
 
+/** Where a column of a board stands, in design px from the row's left edge. */
+export type TableColumnBox = {
+  /** Where the column starts, and how wide it stands. */
+  x: number;
+  width: number;
+  /** Where the words of its cells begin, and where they end: a padding in from its edges. */
+  start: number;
+  end: number;
+};
+
+/**
+ * The column at `at` among a board's columns (`columnStarts`, `columnWidths`), with the room the words of its cells
+ * have: .cz-table__cell and .cz-table__head are padded `pad` (--cz-space-3), and a cell that ends its words
+ * (.is-num) ends them a padding in from where the column ends. A column that is not there stands nowhere and has
+ * nothing — never NaN, which would carry into every place worked out from it.
+ */
+export function tableColumnBox(starts: readonly number[], widths: readonly number[], at: number, pad: number): TableColumnBox {
+  const x = starts[at] ?? 0;
+  const width = widths[at] ?? 0;
+  return { x, width, start: x + pad, end: x + width - pad };
+}
+
 /** How tall a row of the plain table stands: the cell's --cz-space-3 above and below one line of the table's small text (.cz-table__cell, .cz-table). */
 export function tableRowHeight(tokens: { space: { "3": number }; font: { sizeSm: number; lineHeight: number } }): number {
   return 2 * tokens.space["3"] + tokens.font.sizeSm * tokens.font.lineHeight;

@@ -13,6 +13,7 @@ import {
   DT_GLASS_PAINT,
   DT_PAINT,
   clampPage,
+  dataTableLines,
   facetChips,
   facetCounts,
   facetKeeps,
@@ -28,13 +29,16 @@ import {
   toggleValue,
 } from "../src/spatial/data-table-state.ts";
 import { paintFacetFace, paintSelectBar, paintStateBox } from "../src/spatial/data-table-paint.ts";
-import { TABLE } from "../src/spatial/table-state.ts";
+import { TABLE, columnStarts, tableColumnBox } from "../src/spatial/table-state.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const twoDee = source("../src/components/ui/data-table.tsx");
 const spatial = source("../src/spatial/components/spatial-data-table.tsx");
+const demo = source("../src/docs/examples/spatial-data-table-demo.tsx");
+/** A component's source without its comments: what it says is what it does. */
+const code = (text) => text.replace(/\/\/.*$/gm, "").replace(/\/\*[^]*?\*\//g, "");
 
 /** A canvas context that pairs every fillRect with the fillStyle it was drawn in, and records strokes. */
 function recorder() {
@@ -325,4 +329,81 @@ test("the facet board, the Columns menu, and the loading and error states are th
   assert.ok(spatial.includes('glyph="close"'), "the error carries the kit's close glyph");
   assert.ok(spatial.includes('label: "Retry", glyph: "refresh"'), "the Retry is the 2D IconAction's own name and glyph");
   assert.ok(spatial.includes('label: "Reset filters", glyph: "refresh"'), "an empty, filtered board offers Reset filters");
+});
+
+test("the toolbar, the board and the pager stand on the lines .cz-dt lays them out on", () => {
+  // .cz-dt: three rows of a grid, --cz-space-3 apart.
+  assert.equal(cssPx(plastic.declaration(".cz-dt", "gap"), theme), tokens.space["3"]);
+  // What a rule adds to a token: the px it writes after it, as calc(var(--cz-depth-lift-sm) + 4px) does.
+  const extra = (selector, property) => Number(plastic.declaration(selector, property).match(/\+ (\d+)px\)/)[1]);
+  const px = (selector, property) => cssPx(plastic.declaration(selector, property), theme);
+  // The toolbar is one flex line with its pieces centred (.cz-dt__toolbar: align-items: center). The icon action
+  // is the kit's touch square with the rule's 4px under it; the search field and the facet are 40px.
+  plastic.declares(".cz-dt__toolbar", "display: flex", "align-items: center");
+  plastic.declares(".cz-dt__search .cz-input", "min-height: 40px");
+  plastic.declares(".cz-dt__facet", "min-height: 40px");
+  assert.equal(DT.actionMargin, px(".cz-dt__action.cz-button", "margin-bottom"));
+  assert.equal(DT.iconButton, px(".cz-button--icon.cz-button--sm", "width"));
+  // The pager is the same line (.cz-dt__pager: align-items: center): its steps the touch squares, its size trigger
+  // 38px with the same 4px under it.
+  plastic.declares(".cz-dt__pager", "display: flex", "align-items: center");
+  plastic.declares(".cz-dt__size-trigger.cz-select", "min-height: 38px");
+  const underSize = px(".cz-dt__size-trigger.cz-select", "margin-bottom");
+  assert.equal(underSize, DT.actionMargin);
+  const border = tokens.border.thick;
+  const lines = dataTableLines(tokens, { border, headHeight: TABLE.headHeight, bodyHeight: 260 });
+  // Lines of 48px: the touch square with its 4px; the 40px pieces 4px under the top, the 38px trigger 3px.
+  assert.deepEqual([lines.toolbar.height, lines.pager.height], [tokens.size.touch + DT.actionMargin, tokens.size.touch + DT.actionMargin]);
+  assert.deepEqual([lines.toolbar.height, lines.pager.height], [48, 48]);
+  assert.equal(lines.toolbar.top(DT.searchFieldHeight), 4);
+  assert.equal(lines.toolbar.top(DT.facetHeight), 4);
+  assert.equal(lines.pager.top(DT.sizeTriggerHeight, underSize), 3);
+  // A small button keeps its drop and 3px more under it (.cz-button--sm: margin-bottom calc(var(--cz-depth-lift-sm) + 3px)).
+  assert.equal(DT.smallButtonMargin, extra(".cz-button--sm", "margin-bottom"));
+  assert.equal(lines.smallButtonMargin, tokens.depth.liftSm + DT.smallButtonMargin);
+  // The board keeps its drop and 4px more under it, on top of the gap (.cz-dt__board: margin-bottom calc(var(--cz-depth-lift-sm) + 4px)).
+  assert.equal(DT.boardMargin, extra(".cz-dt__board", "margin-bottom"));
+  assert.equal(lines.boardMargin, tokens.depth.liftSm + DT.boardMargin);
+  assert.equal(lines.boardMargin, 9);
+  assert.equal(glass.declaration(".cz-dt__board", "margin-bottom"), null, "Liquid Glass leaves the board where it stands");
+  // Where everything stands: the board a gap under the toolbar; the pager a gap and the board's own margin under
+  // the board, never under the board; the table as tall as the pager's line.
+  const board = 2 * border + TABLE.headHeight + 260;
+  assert.deepEqual([lines.boardTop, lines.board, lines.pagerTop, lines.height], [48 + tokens.space["3"], board, 48 + tokens.space["3"] + board + 9 + tokens.space["3"], 48 + tokens.space["3"] + board + 9 + tokens.space["3"] + 48]);
+  assert.deepEqual([lines.boardTop, lines.board, lines.pagerTop, lines.height], [60, 310, 391, 439]);
+  // The selection bar stands in the board, over the heads (.cz-table--data .cz-table__head is sticky under it): 48px more.
+  assert.equal(DT.selectBarHeight, px(".cz-dt__select-bar", "min-height"));
+  const withBar = dataTableLines(tokens, { border, selectBar: DT.selectBarHeight, headHeight: TABLE.headHeight, bodyHeight: 260 });
+  assert.deepEqual([withBar.board, withBar.pagerTop, withBar.height], [358, 439, 487]);
+  // The lines are the demo's: its board is as tall as the rule makes the whole table, pager and all.
+  assert.ok(
+    demo.includes(
+      "const LINES = dataTableLines(SPATIAL_TOKEN_DEFAULTS, { border: SPATIAL_TOKEN_DEFAULTS.border.thick, selectBar: DT.selectBarHeight, headHeight: TABLE.headHeight, bodyHeight: 260 });",
+    ),
+    "the demo measures its table with the rule's lines",
+  );
+  assert.ok(demo.includes("export const BOARD = { width: 720, height: LINES.height };"), "and its stage is fitted to all of it");
+});
+
+test("the pieces of the table stand on the board's own face, and each in its own column", () => {
+  // The bug this holds: the body's window and the heads were placed by the board's face but counted from the
+  // table's top, 56px below where they stood, and the pager's controls were hidden under the board.
+  assert.ok(spatial.includes("const lines = dataTableLines(tokens, { border, selectBar: selectBarHeight, headHeight: TABLE.headHeight, bodyHeight });"), "the table is laid out by the rule's lines");
+  assert.ok(spatial.includes("const boardBox: SpatialBox = { x: 0, y: lines.boardTop, width, height: boardHeight };"), "the board is placed once, on the table");
+  assert.ok(spatial.includes("const windowBox: SpatialBox = { x: border, y: bodyY, width: innerWidth, height: bodyHeight };"), "the body's window is counted from the board's top edge, inside its border");
+  assert.ok(spatial.includes("box: { x, y: contentY, width, height: TABLE.headHeight }"), "and so is every head");
+  assert.ok(spatial.includes("const pagerY = lines.pagerTop;"), "the pager stands under the board's own margin");
+  // The other bug this holds: the last column of a table without a selection column was asked for one place past
+  // the columns there are, and stood at NaN. The window, measuring it, scrolled NaN, and remounted every row
+  // each frame. A cell's column is its own with the selection column first and without it, and a column that is
+  // not there is a number still.
+  assert.ok(spatial.includes("const columnAt = selectCol > 0 ? 1 : 0;"), "the columns stand one place on while the selection column is first");
+  assert.ok(spatial.includes("const columnBox = (index: number) => tableColumnBox(starts, widths, index + columnAt, cellPad);"), "every cell takes its own column's box");
+  const starts = columnStarts([120, 180, 220]);
+  const widths = [120, 180, 220];
+  assert.deepEqual(starts, [0, 120, 300], "every column has a start, and no more than the columns there are");
+  assert.deepEqual(tableColumnBox(starts, widths, 2, tokens.space["3"]), { x: 300, width: 220, start: 312, end: 508 }, "a column's box is its start and its width, a padding in");
+  const missing = tableColumnBox(starts, widths, 3, tokens.space["3"]);
+  assert.ok(Object.values(missing).every(Number.isFinite), "a column that is not there stands at 0, never at NaN");
+  assert.deepEqual([missing.x, missing.width], [0, 0]);
 });
