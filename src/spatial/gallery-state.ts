@@ -429,9 +429,9 @@ export const GALLERY_VIEWER: GalleryViewerMetrics = {
   metaGap: 8,
 } as const;
 
-/** What the viewer shows of an entry, as the 2D DialogContent reads it. */
+/** What the viewer shows of an entry, as the 2D DialogContent reads it. The name is the dialog board's own
+   title (.cz-gallery__vname at the kit's own heading size), which SpatialDialog says before the rows. */
 export type GalleryViewerSpec = {
-  name: string;
   locked: boolean;
   rarityLabel: string | null;
   caption: string | null;
@@ -441,11 +441,10 @@ export type GalleryViewerSpec = {
 };
 
 export type GalleryViewerLayout = {
-  /** How tall the viewer's content stands. */
+  /** How tall the viewer's rows stand, under the board's own title. */
   height: number;
   stage: LayoutBox;
   stageArt: LayoutBox;
-  name: LayoutBox;
   rarity: LayoutBox | null;
   meta: LayoutBox | null;
   description: LayoutBox | null;
@@ -456,10 +455,10 @@ export type GalleryViewerLayout = {
 };
 
 /**
- * Lays the viewer out across `width` design px (the room the dialog's rule keeps for its content): the stage —
- * the rarity's halo with the art at 78% of it — then the name, the rarity chip with the caption, the
- * description, and the nav of prev, count and next, all a dialog gap apart, everything centred as
- * .cz-gallery__viewer is.
+ * Lays the viewer's rows out across `width` design px (the room the dialog's rule keeps for its content, under
+ * the board's own title): the stage — the rarity's halo with the art at 78% of it — then the rarity chip with
+ * the caption, the description, and the nav of prev, count and next, all a dialog gap apart, everything
+ * centred as .cz-gallery__viewer is.
  */
 export function layoutGalleryViewer(width: number, spec: GalleryViewerSpec, m: GalleryViewerMetrics, measure: GalleryMeasure): GalleryViewerLayout {
   let y = 0;
@@ -471,8 +470,6 @@ export function layoutGalleryViewer(width: number, spec: GalleryViewerSpec, m: G
   const stageSide = Math.min(m.stage, width);
   const stage: LayoutBox = { x: (width - stageSide) / 2, y: place(stageSide), width: stageSide, height: stageSide };
   const stageArt = { x: stage.x + stage.width * (1 - m.stageArtFill) / 2, y: stage.y + stage.height * (1 - m.stageArtFill) / 2, width: stage.width * m.stageArtFill, height: stage.height * m.stageArtFill };
-  const nameBlock = measure(spec.name, "display");
-  const name: LayoutBox = { x: 0, y: place(nameBlock.height), width, height: nameBlock.height };
   const rarityBlock = spec.rarityLabel ? measure(spec.rarityLabel, "meta") : null;
   const captionBlock = spec.caption ? measure(spec.caption, "meta") : null;
   const metaHeight = Math.max(rarityBlock ? ITEMINFO.rarityHeight : 0, captionBlock?.height ?? 0);
@@ -508,7 +505,6 @@ export function layoutGalleryViewer(width: number, spec: GalleryViewerSpec, m: G
     height: y - m.gap,
     stage,
     stageArt,
-    name,
     rarity,
     meta,
     description,

@@ -54,7 +54,6 @@ import {
 } from "../gallery-state";
 import { ITEMINFO_RARITY_CHIP, rarityColour, rarityLabel } from "../item-info-state";
 import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
-import { SpatialLayer } from "../layer";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock, type TextBlock } from "../paint";
 import { paintBackground, paintGradient } from "../gradient";
@@ -71,7 +70,7 @@ import { SpatialText } from "../text";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
 import { SpatialPoseGroup } from "../pose-group";
 import { SpatialButton } from "./spatial-button";
-import { SpatialBoardClose } from "./spatial-dialog";
+import { SpatialDialog, useSpatialDialogFlow } from "./spatial-dialog";
 import { SpatialInventoryTools } from "./spatial-inventory";
 
 /**
@@ -760,8 +759,11 @@ function ToolsRow({
 const VIEWER_WIDTH = GALLERY.viewerWidth;
 
 /**
- * The viewer: the dialog's own board, with the stage's halo round the art, the name, the rarity chip with the
- * caption, the description, and the nav of prev, count and next.
+ * The viewer: the dialog package's own SpatialDialog — the board that says the name (the kit's own heading,
+ * the vname size), that Escape, a press outside and the close control close, and that the scene dims behind —
+ * with the stage's halo round the art, the rarity chip with the caption, the description, and the nav of prev,
+ * count and next on it. The board is opened from the grid's cards, not from a trigger of its own: the dialog's
+ * trigger stands empty, and the app drives `open`.
  */
 function GalleryViewer({
   id,
@@ -792,33 +794,31 @@ function GalleryViewer({
   const name = entry ? (locked ? lockedName : galleryPlain(entry)) : "";
   const description = entry ? (locked ? "Not found yet. Keep exploring!" : entry.description ?? "") : "";
   return (
-    <SpatialLayer
-      kind="dialog"
-      size={{ width: VIEWER_WIDTH, height: "auto" }}
+    <SpatialDialog
+      trigger={<group name={`${id}-viewer-trigger`} />}
+      title={name}
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      label={name || "Gallery"}
+      width={VIEWER_WIDTH}
       material={material}
     >
       {entry && (
         <ViewerBody
           id={id}
           entry={entry}
-          name={name}
           locked={locked}
           rarities={rarities}
           count={count}
           canStep={canStep}
           onStep={onStep}
-          onClose={onClose}
           description={description}
           open={open}
           material={material}
         />
       )}
-    </SpatialLayer>
+    </SpatialDialog>
   );
 }
 
@@ -865,68 +865,70 @@ function RarityChip({
   );
 }
 
-/** What stands on the viewer's board, in the room the dialog's rule keeps for its content. */
+/** What stands on the viewer's board, under the board's own title: the rows begin where the board tells them
+   to (useSpatialDialogFlow), a dialog gap under the name. */
 function ViewerBody({
   id,
   entry,
-  name,
   locked,
   rarities,
   count,
   canStep,
   onStep,
-  onClose,
   description,
   open,
   material,
 }: {
   id: string;
   entry: SpatialGalleryEntry;
-  name: string;
   locked: boolean;
   rarities?: Record<string, RarityConfig>;
   count: string | null;
   canStep: boolean;
   onStep: (direction: number) => void;
-  onClose: () => void;
   description: string;
   open: boolean;
   material?: CozySpatialMaterial;
 }) {
   const frame = useSpatialFrame();
+  // Where the board's own rows begin, and how wide the room is: the dialog board's answer.
+  const flow = useSpatialDialogFlow();
   const { tokens, read } = useCozySpatialTheme(material);
   const fontsReady = useSpatialFontsReady(tokens.font.family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
   const measure = React.useMemo(() => measureOf(tokens, tokens.font.family), [tokens, fontsReady]);
   const layout = React.useMemo(
     () =>
-      layoutGalleryViewer(
-        frame ? frame.width : VIEWER_WIDTH,
-        {
-          name,
-          locked,
-          rarityLabel: !locked && entry.rarity ? rarityLabel(entry.rarity, rarities) ?? null : null,
-          caption: !locked && (entry.rarity || entry.caption != null) ? entry.caption ?? null : null,
-          description: description || null,
-          count,
-        },
-        GALLERY_VIEWER,
-        measure,
-      ),
-    [frame, name, locked, entry, rarities, description, count, measure],
+      flow
+        ? layoutGalleryViewer(
+            flow.width,
+            {
+              locked,
+              rarityLabel: !locked && entry.rarity ? rarityLabel(entry.rarity, rarities) ?? null : null,
+              caption: !locked && (entry.rarity || entry.caption != null) ? entry.caption ?? null : null,
+              description: description || null,
+              count,
+            },
+            GALLERY_VIEWER,
+            measure,
+          )
+        : null,
+    [flow, locked, entry, rarities, description, count, measure],
   );
   // The stage's art pops on the rule's own animation, when the viewer shows it and again when another entry
   // takes its place, as the 2D animation on .cz-gallery__stage > * runs each time the viewer opens.
   const pop = useKitAnimation(GALLERY_STAGE.animation);
-  const pose = useSpatialPose(pop, entry.id, open, { width: layout.stageArt.width, height: layout.stageArt.height });
+  const pose = useSpatialPose(pop, entry.id, open, layout ? { width: layout.stageArt.width, height: layout.stageArt.height } : undefined);
   const stageReads = withVars(read, rarityVar(entry.rarity, rarities));
   const ink = inkOf("var(--cz-text)", stageReads, "the ink of the viewer");
   const muted = inkOf("var(--cz-text-muted)", stageReads, "the muted ink of the viewer");
   const rarityLabelText = !locked && entry.rarity ? rarityLabel(entry.rarity, rarities) ?? null : null;
-  if (!frame) return null;
+  if (!frame || !flow || !layout) return null;
+  // Where a row stands: under the board's own title, at the place its layout says.
+  const place = (box: SpatialBox): SpatialBox => ({ x: box.x, y: flow.at + box.y, width: box.width, height: box.height });
   return (
     <group name={`${id}-viewer`}>
       {/* .cz-gallery__stage: the rarity's halo, and the art at 78% of it, popping in. */}
-      <group position={frame.place(layout.stage)}>
+      <group position={frame.place(place(layout.stage))}>
         <SpatialPaint
           size={{ width: layout.stage.width, height: layout.stage.height }}
           radius={tokens.radius.xl}
@@ -942,20 +944,13 @@ function ViewerBody({
           </group>
         </SpatialPoseGroup>
       </group>
-      <LinePaint
-        box={layout.name}
-        block={measure(name, "display")}
-        style={{ size: tokens.font.sizeXl, lineHeight: tokens.font.lineHeightHeading }}
-        family={tokens.font.family}
-        ink={locked ? muted : ink}
-      />
       {/* .cz-gallery__vmeta: the rarity chip of the kit, the caption after it. */}
       {layout.rarity && rarityLabelText && (
-        <RarityChip box={layout.rarity} label={rarityLabelText} reads={stageReads} tokens={tokens} measure={measure} ink={ink} />
+        <RarityChip box={place(layout.rarity)} label={rarityLabelText} reads={stageReads} tokens={tokens} measure={measure} ink={ink} />
       )}
       {layout.meta && entry.caption != null && !locked && (
         <LinePaint
-          box={layout.meta}
+          box={place(layout.meta)}
           block={measure(entry.caption, "meta")}
           style={{ size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight }}
           family={tokens.font.family}
@@ -964,26 +959,26 @@ function ViewerBody({
       )}
       {layout.description && description && (
         <LinePaint
-          box={layout.description}
+          box={place(layout.description)}
           block={measure(description, "small", layout.description.width)}
           style={{ size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }}
           family={tokens.font.family}
           ink={muted}
         />
       )}
-      {/* .cz-gallery__vnav: prev, the count, next — the kit's own small outline buttons. */}
-      <SpatialButton id={`${id}-prev`} label="‹ Prev" variant="outline" disabled={!canStep} onPress={() => onStep(-1)} box={layout.prev} material={material} />
+      {/* .cz-gallery__vnav: prev, the count, next — the kit's own small outline buttons. The board wears the
+         kit's close control of its own (SpatialDialog's showCloseButton). */}
+      <SpatialButton id={`${id}-prev`} label="‹ Prev" variant="outline" disabled={!canStep} onPress={() => onStep(-1)} box={place(layout.prev)} material={material} />
       {layout.count && count && (
         <LinePaint
-          box={layout.count}
+          box={place(layout.count)}
           block={measure(count, "meta")}
           style={{ size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight }}
           family={tokens.font.family}
           ink={muted}
         />
       )}
-      <SpatialButton id={`${id}-next`} label="Next ›" variant="outline" disabled={!canStep} onPress={() => onStep(1)} box={layout.next} material={material} />
-      <SpatialBoardClose finish="dialog" onPress={onClose} material={material} />
+      <SpatialButton id={`${id}-next`} label="Next ›" variant="outline" disabled={!canStep} onPress={() => onStep(1)} box={place(layout.next)} material={material} />
     </group>
   );
 }

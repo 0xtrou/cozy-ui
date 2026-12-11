@@ -431,18 +431,18 @@ test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the
   assert.equal(GALLERY_VIEWER.stage, 220);
   assert.equal(GALLERY_VIEWER.buttonHeight, ITEMINFO.buttonHeight);
   assert.equal(GALLERY_VIEWER.buttonPadX, ITEMINFO.actionPadX);
-  // The viewer's layout: the stage, the name, the chip with the caption, the description, the nav of prev,
-  // count and next — everything centred, a dialog gap apart.
+  // The viewer's layout: the rows under the board's own title — the stage, the chip with the caption, the
+  // description, the nav of prev, count and next — everything centred, a dialog gap apart.
   const v = layoutGalleryViewer(
     380,
-    { name: "River carp", locked: false, rarityLabel: "Uncommon", caption: "River · Dawn", description: "Common in slow water.", count: "1 / 8" },
+    { locked: false, rarityLabel: "Uncommon", caption: "River · Dawn", description: "Common in slow water.", count: "1 / 8" },
     GALLERY_VIEWER,
     measure,
   );
   assert.equal(v.stage.width, 220);
   assert.equal(v.stage.x, (380 - 220) / 2);
   assert.equal(v.stageArt.width, 220 * GALLERY.stageArtFill);
-  assert.equal(v.name.x + v.name.width / 2, 190);
+  assert.equal(v.stage.y, 0, "the rows begin under the board's own title, which SpatialDialog says");
   assert.equal(v.rarity.height, ITEMINFO.rarityHeight);
   assert.equal(v.rarity.x + v.rarity.width + GALLERY_VIEWER.metaGap, v.meta.x);
   assert.ok(Math.abs((v.rarity.x + v.meta.x + v.meta.width) / 2 - 190) < 1e-9, "the chip and the caption share the centred row");
@@ -452,6 +452,8 @@ test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the
   assert.equal(v.next.x, v.count.x + v.count.width + GALLERY_VIEWER.metaGap);
   assert.ok(v.description.y > v.meta.y);
   assert.equal(v.nav.y + v.nav.height, v.height);
+  // The vname is the board's own title: the kit's heading variant is the rule's own xl on its heading line.
+  assert.deepEqual([tokens.font.sizeXl, tokens.font.lineHeightHeading], [24, 1.3]);
 });
 
 test("the gallery is the rule composed: the bag's board, the bag's tools, a list in a window, the viewer in a dialog", () => {
@@ -470,9 +472,13 @@ test("the gallery is the rule composed: the bag's board, the bag's tools, a list
   // A card takes the rarity through --rarity, as the 2D style does; the viewer's stage paints the halo.
   assert.ok(spatial.includes('"--rarity"'), "the card reads its rules through --rarity");
   assert.ok(spatial.includes("paintBackground(ctx, GALLERY_STAGE.background"), "the stage is the rule's own halo");
-  // The viewer stands in the dialog's own layer, with the kit's close control and the kit's own buttons.
-  assert.ok(spatial.includes('kind="dialog"'), "the viewer is the dialog kind");
-  assert.ok(spatial.includes("SpatialBoardClose"), "the viewer wears the kit's close control");
+  // The viewer is the dialog package's own SpatialDialog: the board says the name, wears the kit's close
+  // control of its own, and stands as wide as the viewer's rule keeps it; its rows begin where the board says.
+  assert.ok(spatial.includes("<SpatialDialog"), "the viewer is the dialog package's own SpatialDialog");
+  assert.ok(spatial.includes("title={name}"), "the board is read by the entry's name, as the 2D DialogTitle is");
+  assert.ok(spatial.includes("width={VIEWER_WIDTH}"), "the board stands at .cz-gallery__viewer's own 420px");
+  assert.ok(spatial.includes("useSpatialDialogFlow()"), "the rows begin where the board tells them to");
+  assert.ok(!spatial.includes("SpatialBoardClose") && !spatial.includes("SpatialLayer"), "the board and its close control are the dialog package's, not the gallery's");
   assert.ok(spatial.includes("SpatialButton"), "the nav's buttons are the kit's own");
   assert.ok(spatial.includes('useKitAnimation(GALLERY_STAGE.animation)'), "the stage's art plays the rule's own pop");
   // To assistive technology: the board a named set, each card a button that says what it shows.
