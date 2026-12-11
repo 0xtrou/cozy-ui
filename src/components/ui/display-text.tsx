@@ -23,7 +23,7 @@ type DisplayTextProps = React.ComponentProps<"span"> &
   };
 
 /**
- * Big, chunky outlined lettering for titles, callouts and game moments ("GOAL!", "LEVEL UP", a move's name): the
+ * Big, chunky outlined lettering for titles, callouts and game moments ("LEVEL UP!", "PERFECT!", a move's name): the
  * kit's font at its heaviest, an outline in the palette's outline colour and a solid wall under it, like a toy
  * block. Set any size with `style={{ fontSize }}`; the outline and wall scale with it.
  */
