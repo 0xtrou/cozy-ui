@@ -1720,6 +1720,11 @@
           "path": "src/spatial/popover-state.ts",
           "type": "registry:file",
           "target": "spatial/popover-state.ts"
+        },
+        {
+          "path": "src/spatial/inventory-state.ts",
+          "type": "registry:file",
+          "target": "spatial/inventory-state.ts"
         }
       ]
     },
@@ -2435,6 +2440,27 @@
           "path": "src/spatial/components/spatial-character-info.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-character-info.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-inventory",
+      "type": "registry:ui",
+      "title": "Spatial Inventory",
+      "description": "3D Cozy inventory: the shared game board over a grid of .cz-slot tiles — items with icon, rarity tint, count, corner and meter; empty, locked and chosen slots; rows that scroll.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-inventory.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-inventory.tsx"
         }
       ]
     }

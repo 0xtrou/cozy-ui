@@ -304,6 +304,7 @@ export * from "./components/spatial-tabs";
 export * from "./components/spatial-game-map";
 export * from "./components/spatial-item-info";
 export * from "./components/spatial-character-info";
+export * from "./components/spatial-inventory";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
