@@ -82,7 +82,7 @@ export function SkillCharge({
         )}
         <div className="cz-charge__name" style={{ scale: s.nameScale, rotate: "-4deg" }}>
           {lines.map((line, i) => (
-            <DisplayText key={i} tone={i === 0 ? "surface" : "reward"} className="cz-charge__line">
+            <DisplayText key={i} tone={i === 0 ? "primary" : "reward"} className="cz-charge__line">
               {line}
             </DisplayText>
           ))}
