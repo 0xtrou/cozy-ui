@@ -740,7 +740,11 @@ function SpatialSurface({
   const bevelM = px(glass ? tokens.border.thick : tokens.border.thin);
   const capM = glass ? 0 : 2 * bevelM;
   const bodyM = glass ? px(depth ?? tokens.depth.lift) : 0;
-  const hitM = px(tokens.space["6"]);
+  // How far the hit volume stands off the face. A raised block keeps the generous one, --cz-space-6, so that a ray
+  // meets it from the side. A flat or sunken piece keeps a thin one, a border's width: it lies on one face with its
+  // neighbours (a row beside a scrollbar, a thumb over its track, a day under a day), and seen from the side a deep
+  // volume stands in front of the neighbour and takes the presses meant for it.
+  const hitM = px(raised ? tokens.space["6"] : tokens.border.thick);
   const hitPadM = px(hitPadding ?? tokens.space["2"]);
   // A glass slab is exactly `depth` thick, so its front is always the face: a thin one gets a thinner rounded
   // edge, where a full one would be two bevels deep and close over the face and everything on it.
@@ -857,7 +861,8 @@ function SpatialSurface({
     movingRef.current?.position.set(carried.x * px(1), -carried.y * px(1), 0);
     movingRef.current?.rotation.set(0, 0, (-carried.turn * Math.PI) / 180);
     if (capRef.current) capRef.current.position.z = front - capM;
-    if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM));
+    // The wall stands on the band, not on the ground with it: two back faces on one plane fight over depth.
+    if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM - footM));
     if (contentRef.current) contentRef.current.position.z = front + SPATIAL_PLANE_GAP;
     const b = brightnessInLinearLight(brightness.current);
     faceMaterial.current?.color.setScalar(b);
@@ -905,12 +910,15 @@ function SpatialSurface({
               )}
             </mesh>
           )}
+          {/* The wall stands on the band: the band covers the whole footprint under it (.cz-button box-shadow's 0 3px var(--cz-outline)), and
+              two back faces on one plane — the band's in --cz-outline, the wall's in the wall colour — fight over depth when the block is
+              seen from behind. */}
           {raised &&
             (glass ? (
               <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow />
             ) : (
               <>
-                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} scale={[1, 1, Math.max(MIN_WALL, frontM - capM)]} renderOrder={order + 0.2} castShadow receiveShadow />
+                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, footM]} scale={[1, 1, Math.max(MIN_WALL, frontM - capM - footM)]} renderOrder={order + 0.2} castShadow receiveShadow />
                 <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow />
               </>
             ))}
@@ -929,7 +937,9 @@ function SpatialSurface({
             </SpatialInkContext.Provider>
           </group>
         </group>
-        {/* Generous invisible hit volume for mouse, touch and controller rays. It is not part of what the surface shows: a layer measuring its anchor skips it (userData.spatialHit). */}
+        {/* The invisible hit volume for mouse, touch and controller rays: the face and its padding, standing hitM off the face
+            (the anatomy above says how far). It is not part of what the surface shows: a layer measuring its anchor skips it
+            (userData.spatialHit). */}
         {handlers && (
           <mesh position={[0, 0, hitM / 2]} {...handlers} userData={{ spatialHit: true }}>
             <boxGeometry args={[width + 2 * hitPadM, height + 2 * hitPadM, hitM]} />

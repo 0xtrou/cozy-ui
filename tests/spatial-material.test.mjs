@@ -114,6 +114,22 @@ test("brightnessInLinearLight: what a material multiplies its colour by to read 
   );
 });
 
+test("a raised block's wall stands on its outline band, and a flat piece's hit volume is a border's width deep", () => {
+  const surface = read("../src/spatial/surface.tsx");
+  // The bug this holds: the wall's back face and the band's back face lay on one plane, in two colours — the
+  // wall's and --cz-outline — and seen from behind the board they fought over depth, in a dark and tan checker.
+  // The band covers the whole footprint under the wall (.cz-button: 0 3px var(--cz-outline)), so the wall stands
+  // on it, and only the band's back is seen from behind.
+  assert.ok(surface.includes("position={[0, 0, footM]} scale={[1, 1, Math.max(MIN_WALL, frontM - capM - footM)]}"), "the wall begins where the band ends");
+  assert.ok(surface.includes("wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM - footM));"), "and goes on doing so as the block lifts and sinks");
+  // The other bug this holds: every piece's hit volume stood --cz-space-6 off its face. A row of a table lies on
+  // one face with the scrollbar beside it, and seen a little from the side — as every board is, short of its
+  // middle — the row's deep volume stood in front of the scrollbar's and took the presses meant for its thumb.
+  // A raised block keeps the generous volume; a flat or sunken piece keeps one a border's width deep.
+  assert.ok(surface.includes('const hitM = px(raised ? tokens.space["6"] : tokens.border.thick);'), "the hit volume stands --cz-space-6 off a raised face and --cz-border-thick off a flat or sunken one");
+  assert.deepEqual([t.space["6"], t.border.thick], [24, 3]);
+});
+
 test("resolveSpatialFeedback: plastic sinks and squashes, glass swells and has no wall", () => {
   const base = { saturate: 1, scaleX: 1, scaleY: 1 };
   assert.deepEqual(resolveSpatialFeedback("plastic", "rest"), { ...base, brightness: 1, lift: 7 });
