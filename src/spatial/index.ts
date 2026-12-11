@@ -276,6 +276,7 @@ export * from "./components/spatial-toggle-group";
 export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
+export * from "./components/spatial-separator";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
 export * from "./components/spatial-badge";

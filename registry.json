@@ -1590,6 +1590,11 @@
           "path": "src/spatial/avatar-state.ts",
           "type": "registry:file",
           "target": "spatial/avatar-state.ts"
+        },
+        {
+          "path": "src/spatial/separator-state.ts",
+          "type": "registry:file",
+          "target": "spatial/separator-state.ts"
         }
       ]
     },
@@ -1814,6 +1819,26 @@
           "path": "src/spatial/components/spatial-textarea.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-separator",
+      "type": "registry:ui",
+      "title": "Spatial Separator",
+      "description": "3D Cozy separator: a carved groove 2px thick with the light line of its rule beside it, running across or down, or a strip of tinted glass under Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-separator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-separator.tsx"
         }
       ]
     },
