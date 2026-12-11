@@ -117,6 +117,16 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/display-text",
+      "title": "Display Text",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/cozy-frame",
+      "title": "Cozy Frame",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/progress",
       "title": "Progress",
       "group": "Components"
