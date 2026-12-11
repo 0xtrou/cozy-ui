@@ -1720,6 +1720,11 @@
           "path": "src/spatial/popover-state.ts",
           "type": "registry:file",
           "target": "spatial/popover-state.ts"
+        },
+        {
+          "path": "src/spatial/inventory-state.ts",
+          "type": "registry:file",
+          "target": "spatial/inventory-state.ts"
         }
       ]
     },
@@ -2435,6 +2440,30 @@
           "path": "src/spatial/components/spatial-character-info.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-character-info.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-inventory",
+      "type": "registry:ui",
+      "title": "Spatial Inventory",
+      "description": "3D Cozy inventory: the shared game board with its head and tools — title and capacity, category tabs, search, sorts — over a grid of .cz-slot tiles with items that drag, swap and merge, and each item's own card beside it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-item-info",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/game-core",
+        "Cozy-UI-Framework/cozy-ui/sound"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-inventory.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-inventory.tsx"
         }
       ]
     }
