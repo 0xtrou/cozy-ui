@@ -19,6 +19,15 @@ import { doc as game_shellDoc } from "./entries/game-shell";
 import { doc as plot_gridDoc } from "./entries/plot-grid";
 import { doc as growth_timerDoc } from "./entries/growth-timer";
 import { doc as day_clockDoc } from "./entries/day-clock";
+import { doc as speed_linesDoc } from "./entries/speed-lines";
+import { doc as screen_flashDoc } from "./entries/screen-flash";
+import { doc as character_portraitDoc } from "./entries/character-portrait";
+import { doc as cut_inDoc } from "./entries/cut-in";
+import { doc as combo_counterDoc } from "./entries/combo-counter";
+import { doc as scoreboardDoc } from "./entries/scoreboard";
+import { doc as skill_chargeDoc } from "./entries/skill-charge";
+import { doc as victory_bannerDoc } from "./entries/victory-banner";
+import { doc as game_momentsDoc } from "./entries/game-moments";
 import { doc as quest_logDoc } from "./entries/quest-log";
 import { doc as achievementsDoc } from "./entries/achievements";
 import { doc as daily_rewardDoc } from "./entries/daily-reward";
@@ -185,7 +194,7 @@ export const components: ComponentDoc[] = [
       { id: "display-text-demo" },
       { id: "display-text-tones", title: "Tones and sizes", description: "`tone` picks the face colour and `size` the step. Any `fontSize` works too: the outline and the wall are in em, so they scale with it." },
     ],
-    usage: `import { DisplayText } from "@/components/ui/display-text"\n\n<DisplayText size="xl" tone="reward">GOAL!</DisplayText>`,
+    usage: `import { DisplayText } from "@/components/ui/display-text"\n\n<DisplayText size="xl" tone="reward">LEVEL UP!</DisplayText>`,
     props: [
       { name: "size", type: '"md" | "lg" | "xl" | "hero"', default: '"lg"', description: "36, 56 or 80 px, or a fluid hero size (64 to 160 px)." },
       { name: "tone", type: '"surface" | "reward" | "primary" | "success" | "info"', default: '"surface"', description: "Face colour. The outline is the palette outline, or the matching wall for primary and success." },
@@ -199,7 +208,7 @@ export const components: ComponentDoc[] = [
     examples: [
       { id: "cozy-frame-demo", description: "A slider scrubs `time`; the scene is a pure function of it. Outside a CozyFrame, `useCozyTime()` is a live clock from mount." },
     ],
-    usage: `import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame"\nimport { pop, progress, ease } from "@/lib/timeline"\n\n// In a Remotion composition\nconst time = useCurrentFrame() / fps\n\n<CozyFrame time={time} palette="village">\n  <Scene />\n</CozyFrame>\n\nfunction Scene() {\n  const t = useCozyTime()\n  return <DisplayText style={{ scale: pop(t, 1.2) }}>GOAL!</DisplayText>\n}`,
+    usage: `import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame"\nimport { pop, progress, ease } from "@/lib/timeline"\n\n// In a Remotion composition\nconst time = useCurrentFrame() / fps\n\n<CozyFrame time={time} palette="village">\n  <Scene />\n</CozyFrame>\n\nfunction Scene() {\n  const t = useCozyTime()\n  return <DisplayText style={{ scale: pop(t, 1.2) }}>LEVEL UP!</DisplayText>\n}`,
     props: [
       { name: "time", type: "number", default: "", description: "The moment to draw, in seconds." },
       { name: "palette", type: '"village" | "meadow" | "lotus" | "river" | "lantern"', default: "", description: "Sets data-palette on the frame." },
@@ -544,6 +553,7 @@ const columns: ColumnDef<Plot>[] = [
   craftingDoc, order_boardDoc, leaderboardDoc,
   dialogue_boxDoc, reward_revealDoc, game_menuDoc, game_shellDoc,
   plot_gridDoc, growth_timerDoc, day_clockDoc,
+  game_momentsDoc, speed_linesDoc, screen_flashDoc, character_portraitDoc, cut_inDoc, combo_counterDoc, scoreboardDoc, skill_chargeDoc, victory_bannerDoc,
   quest_logDoc, achievementsDoc, daily_rewardDoc,
   knobDoc, gaugeDoc, status_indicatorDoc, time_series_chartDoc,
   ...SPATIAL_DOCS.map((doc) => ({ ...doc, extraFiles: SPATIAL_FOUNDATION_FILES })),
@@ -612,6 +622,7 @@ export const GAME_SECTIONS: [string, string[]][] = [
   ["World", ["game-map"]],
   ["Farm and time", ["plot-grid", "growth-timer", "day-clock"]],
   ["Story and screens", ["game-shell", "dialogue-box", "reward-reveal", "game-menu"]],
+  ["Moments", ["game-moments", "cut-in", "skill-charge", "victory-banner", "combo-counter", "scoreboard", "character-portrait", "speed-lines", "screen-flash"]],
   ["Economy", ["currency-bar", "shop", "purchase-dialog", "crafting", "order-board"]],
   ["Social", ["leaderboard"]],
 ];
@@ -654,7 +665,7 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
-export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "display-text", "cozy-frame", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard"];
+export const NEW_COMPONENTS = [...SPATIAL_COMPONENTS, "display-text", "cozy-frame", "game-shell", "knob", "gauge", "status-indicator", "time-series-chart", "quest-log", "achievements", "daily-reward", "plot-grid", "growth-timer", "day-clock", "dialogue-box", "reward-reveal", "game-menu", "crafting", "order-board", "leaderboard", "speed-lines", "screen-flash", "character-portrait", "cut-in", "combo-counter", "scoreboard", "skill-charge", "victory-banner", "game-moments"];
 
 export const pageByPath = (path: string) => pages.find((p) => p.path === path);
 

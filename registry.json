@@ -287,6 +287,202 @@
       ]
     },
     {
+      "name": "moments",
+      "type": "registry:lib",
+      "title": "Moments",
+      "description": "Pure arithmetic for game moments: cut-in slide, letter stagger, charge, shake, bump and flash.",
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/timeline"
+      ],
+      "files": [
+        {
+          "path": "src/lib/moments.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "particles",
+      "type": "registry:lib",
+      "title": "Particles",
+      "description": "Pure speed-line and confetti particle arithmetic.",
+      "files": [
+        {
+          "path": "src/lib/particles.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "moment-core",
+      "type": "registry:ui",
+      "title": "Moment Core",
+      "description": "The clock hook behind every game moment: start time, frame or live, reduced motion.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/cozy-frame"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/moment-core.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "speed-lines",
+      "type": "registry:ui",
+      "title": "Speed Lines",
+      "description": "Radial and streak speed lines for action moments.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/particles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/speed-lines.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "character-portrait",
+      "type": "registry:ui",
+      "title": "Character Portrait",
+      "description": "A toy-style SVG face with moods and toppers, for cut-ins and result cards.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/character-portrait.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cut-in",
+      "type": "registry:ui",
+      "title": "Cut-in",
+      "description": "A diagonal manga-style banner with portrait, badges and a big title that slides in and out.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/speed-lines",
+        "Cozy-UI-Framework/cozy-ui/display-text"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/cut-in.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combo-counter",
+      "type": "registry:ui",
+      "title": "Combo Counter",
+      "description": "A combo badge that pops each time the count rises.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/badge"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/combo-counter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scoreboard",
+      "type": "registry:ui",
+      "title": "Scoreboard",
+      "description": "A HUD score card whose numbers bump when a score changes.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/scoreboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skill-charge",
+      "type": "registry:ui",
+      "title": "Skill Charge",
+      "description": "A full-panel special-move moment: iris, speed lines, portrait, move name and a power bar that charges and shakes.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/speed-lines",
+        "Cozy-UI-Framework/cozy-ui/display-text",
+        "Cozy-UI-Framework/cozy-ui/badge",
+        "Cozy-UI-Framework/cozy-ui/progress"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skill-charge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "victory-banner",
+      "type": "registry:ui",
+      "title": "Victory Banner",
+      "description": "Staggered bouncing letters with a confetti burst and a slot for a result card.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments",
+        "Cozy-UI-Framework/cozy-ui/particles",
+        "Cozy-UI-Framework/cozy-ui/timeline",
+        "Cozy-UI-Framework/cozy-ui/display-text"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/victory-banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "screen-flash",
+      "type": "registry:ui",
+      "title": "Screen Flash",
+      "description": "A full-frame impact flash at one or more times.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme",
+        "Cozy-UI-Framework/cozy-ui/moment-core",
+        "Cozy-UI-Framework/cozy-ui/moments"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/screen-flash.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
