@@ -37,8 +37,8 @@ export default function SpatialInputDemo() {
         { id: "disabled", label: "Disabled", checked: disabled, onChange: setDisabled },
       ]}
       status={`Village name: "${name}" · Invite code: ${code.length} characters`}
-      camera={{ position: [0.16, 0.36, 1.22], fov: 38 }}
-      target={[0, 0.2, 0]}
+      camera={{ position: [0.16, 0.36, 1.38], fov: 38 }}
+      target={[0, 0.24, 0]}
       orbit={{ minDistance: 0.7, maxDistance: 4.8 }}
     >
       <CozyConsole />
