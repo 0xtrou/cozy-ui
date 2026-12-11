@@ -279,6 +279,7 @@ export * from "./components/spatial-textarea";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
 export * from "./components/spatial-badge";
+export * from "./components/spatial-avatar";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";

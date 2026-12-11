@@ -1585,6 +1585,11 @@
           "path": "src/spatial/badge-state.ts",
           "type": "registry:file",
           "target": "spatial/badge-state.ts"
+        },
+        {
+          "path": "src/spatial/avatar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/avatar-state.ts"
         }
       ]
     },
@@ -1869,6 +1874,26 @@
           "path": "src/spatial/components/spatial-badge.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-avatar",
+      "type": "registry:ui",
+      "title": "Spatial Avatar",
+      "description": "3D Cozy avatar: a round disc of accent in an outline that leans back on hover, with a fitted picture or the gem of a fallback and its initials.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-avatar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-avatar.tsx"
         }
       ]
     }
