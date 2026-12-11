@@ -1750,6 +1750,11 @@
           "path": "src/spatial/item-card-state.ts",
           "type": "registry:file",
           "target": "spatial/item-card-state.ts"
+        },
+        {
+          "path": "src/spatial/gallery-state.ts",
+          "type": "registry:file",
+          "target": "spatial/gallery-state.ts"
         }
       ]
     },
@@ -2559,6 +2564,30 @@
           "path": "src/spatial/components/spatial-item-card.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-item-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-gallery",
+      "type": "registry:ui",
+      "title": "Spatial Gallery",
+      "description": "3D collection book: the shared game board with the head's found/total bar and the bag's own tools row over a grid of cards that scrolls, filters and opens into a dialog viewer that steps prev and next.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-inventory",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-gallery.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-gallery.tsx"
         }
       ]
     }

@@ -308,6 +308,7 @@ export * from "./components/spatial-item-info";
 export * from "./components/spatial-character-info";
 export * from "./components/spatial-inventory";
 export * from "./components/spatial-item-card";
+export * from "./components/spatial-gallery";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";

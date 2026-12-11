@@ -1,0 +1,64 @@
+import type { ComponentDoc } from "../content";
+
+export const doc: ComponentDoc = {
+  slug: "spatial-gallery",
+  title: "Spatial Gallery",
+  file: "spatial-gallery",
+  section: "Game kit",
+  order: 42,
+  short: "3D collection book: the shared game board with the head's found/total bar and the bag's own tools row over a grid of cards that scrolls, filters and opens into a dialog viewer that steps prev and next.",
+  card: {
+    what: "The kit's collection book in depth: the shared board, the found/total bar, the bag's tools over the grid of cards, and the dialog viewer that steps through what opens.",
+    props: "entries, groups, search, showProgress, cardSize, cardHeight, artScale, lockedName, openLocked, openId, onOpenChange",
+  },
+  dependencies: ["three", "@react-three/fiber"],
+  description:
+    "3D Cozy gallery, the `.cz-gallery` of the kit with real depth: the shared game board — the one rule names with the bag and the character sheet, whose words inventory-state keeps once and the tests hold against `.cz-gallery` too — with the head of `.cz-gallery__head` (the title at its own size and the found/total progress of `.cz-gallery__progress` at the row's right, its label in the muted ink over `.cz-statbar`'s 14px track, the reward filling it on the rule's own slow bounce) and the tools row the gallery shows with the bag's — `SpatialInventoryTools`, the group tabs of `.cz-inventory__tab` in their sunken tray and the search field of the kit's own SpatialInput — laid out by the same function the bag lays its row out with. The grid is a list (PLAYBOOK section 4): rows of cards in a `SpatialList` in a `SpatialScroller` on the board, from the first row, whatever the length — the columns as many cards of at least `--card` (132) as the width fills, each at its 1fr share of the row, the rows as tall as the tallest card of the row (or `cardHeight`, where the app gives one) — and the scrollbar at the window's inner edge, outside the rule's padding. A card is the 2D `.cz-gallery__card`: the rarity wash fading into the surface inside its rarity-tinted edge (the sunken face on a locked one), the light along its top edge, the 4px drop of outline it stands on, rising 3px under the pointer on the rule's own fast bounce and sinking 2px while held, the art at `--art` (74%) of the card, the name on its 1.25 line, the caption under it in the muted ink, and the reward badge in its corner — locked ones the rule's silhouettes, \"???\" at brightness(0), and (with `openLocked`) opening as silhouettes too. Opening an entry shows the viewer in the dialog's own board: `.cz-gallery__viewer`, centred as its rule is — the stage's halo round the art (the rarity's radial wash on the 220px stage, the art at 78% of it popping in on the rule's own cz-pop, dark at brightness(0) on a locked one), the name at the kit's own xl, the rarity chip of the kit with the caption after it, the description, and `.cz-gallery__vnav` — prev, the \"n / m\" count, and next — stepping over what opens, skipping the locked, as the 2D step does. The filter of the tabs and the search is the 2D visible, held line for line: every entry of the chosen group, and where a query stands only the found ones whose plain name carries its words. To assistive technology the board is the named set the mirror steps through (the 2D grid's role=\"list\"), each card a button that says what the 2D aria-label says, the tools the bag's own tab list and field, the found/total bar the meter it is, and the viewer the dialog's own board with the kit's close control.",
+  examples: [
+    {
+      id: "spatial-gallery-demo",
+      description:
+        "The collection of the 2D demo, head and tools and all: the title and the found/total bar, the tabs of Crops through Treasure and the search, the ten entries with their captions and badges and the two locked silhouettes. Filter by a tab or the search and watch the grid re-lay itself; open an entry for the viewer and step prev and next over what opens — turn Open locked on to let the silhouettes open too. Switch to the Cellar for a collection longer than its window — the rows scroll under the scrollbar at the window's edge — and to Empty for the rule's own line.",
+    },
+  ],
+  usage: `import { Canvas } from "@react-three/fiber"
+import { SpatialProvider, SpatialA11yMirror, SpatialGallery } from "@0xtrou/cozy-ui/spatial"
+
+<SpatialProvider>
+  <Canvas camera={{ position: [0.12, 1.4, 4.6], fov: 38 }}>
+    <SpatialGallery
+      entries={collection}
+      groups={groups}
+      search
+      title="Collection"
+      openId={openId}
+      onOpenChange={(id) => setOpenId(id)}
+    />
+  </Canvas>
+  <SpatialA11yMirror />
+</SpatialProvider>`,
+  props: [
+    { name: "entries", type: "SpatialGalleryEntry[]", default: "", description: "The collection, in the order the grid and the viewer step through it. An entry carries name (and label for the search and the labels), icon (one <svg>) or image (a URL, contained in the art box), rarity, group (a tab's id), unlocked (false shows the silhouette and hides the caption and the badge), caption, description, badge, and data, handed back in onOpenChange." },
+    { name: "groups, allLabel", type: "{ id, label }[], string", default: "", description: "Tabs to filter the grid by, an \"All\" one before them — the 2D GalleryGroup and allLabel. The tabs are the bag's own row: .cz-inventory__tab in its tray, the chosen one the dome of the kit." },
+    { name: "search", type: "boolean | string", default: "", description: "The search field of the kit's own SpatialInput (true gives the 2D placeholder, \"Search…\"). It looks in the found entries' plain names, trimmed and caseless, as the 2D query does — a locked entry is never found by it." },
+    { name: "showProgress, progressLabel", type: "boolean, string", default: "true, \"Found\"", description: "The found/total bar of the head (.cz-gallery__progress): its label in the muted ink and the track of .cz-statbar filling in --cz-reward to found over total, on the rule's own slow bounce. On the mirror it is the meter it is, under the 2D aria-label's words (\"3 of 8 found\")." },
+    { name: "cardSize", type: "number", default: "132", description: "The least width a column gives a card, in design px — --card. The columns are as many cards of at least this as the board's width fills, each standing at its 1fr share." },
+    { name: "cardHeight", type: "number", default: "the tallest of the row", description: "A fixed card height in design px (--card-h); by default every row stands as tall as its tallest card, as grid-auto-rows: 1fr evens them." },
+    { name: "artScale", type: "number", default: "0.74", description: "The art as a share of the card's inner width (--art), a square." },
+    { name: "lockedName, openLocked", type: "string, boolean", default: "\"???\", false", description: "The name shown for locked entries, and whether the silhouettes open at all (their label then says \"Not found yet\" without \", locked\"). A locked card's art stands dark in brightness(0) — for an image, with its 28% of itself in the one filter the canvas takes." },
+    { name: "openId, defaultOpenId, onOpenChange", type: "string | null, string | null, (id, entry) => void", default: "uncontrolled", description: "The entry the viewer shows (controlled; null closes it), and what opening a card or stepping prev and next lands on — the id and the entry, as the 2D onOpenChange is." },
+    { name: "emptyText", type: "string", default: '"Nothing here yet"', description: "The muted line where the grid would stand, when a filter or an empty collection leaves nothing — the rule .cz-inventory__empty says." },
+    { name: "title, label", type: "string, string", default: "", description: "The board's title in the head at its own size, and the accessible name of the board (the title, or \"Gallery\")." },
+    { name: "height", type: "number", default: "all the rows", description: "Height of the grid's window in design px, when the board is given one shorter than its rows: the rows scroll and the scrollbar stands at the window's inner edge, outside the rule's padding." },
+    { name: "width", type: "number", default: "four columns of --card", description: "Width of the board in design px; the columns fill what it gives them." },
+    { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Tactile plastic: the raised board and cards on their outline walls. Liquid Glass: the board is the glass board the rule makes of it, the unlocked cards the glass face on the rim and the float, the tools and the track frosted as glass.css says." },
+    { name: "position, rotation, scale", type: "[x, y, z], [x, y, z], number", default: "[0, 0, 0]", description: "Where the board stands, turned and sized." },
+  ],
+  notes: [
+    "The grid is a list (PLAYBOOK section 4): a SpatialList of rows of cards in a SpatialScroller on the board, from the first row, whatever the length — the cellar's twenty-eight jars cost what their window shows. The window is the grid's own, inside the rule's --cz-space-4 of padding, and the scrollbar stands at the window's inner edge. By default the window is as tall as the rows and never scrolls, as the 2D board grows with its content; the `height` prop is the board given a shorter window. A filter or a search re-lays the rows, as the 2D visible does.",
+    "The tools are the bag's own row: SpatialInventoryTools, the piece the inventory exports, laid out by the same layoutInventoryTools the bag lays its row out with, fed the gallery's groups and search — the tabs a tab list on the mirror, the search the kit's own text field. The 2D gallery renders the same classes (.cz-inventory__tools, .cz-inventory__tabs, .cz-inventory__tab, .cz-inventory__search), and nothing of the row is drawn twice.",
+    "To assistive technology: the board is the named set the mirror steps through (the mirror's own kind for a stepped grid of items is a grid, where the 2D grid is role=\"list\"), each card a button under the 2D aria-label's words — \"River carp\", \"Not found yet, locked\" — and told disabled where it cannot open; the found/total bar is a meter under the 2D aria-label's words; the viewer is the dialog's own board under the entry's name, with the kit's close control, Escape and a press outside closing it, and the nav's buttons the kit's own. The 2D grid's roving keyboard (an arrow a card, --columns up, +columns down, Home and End) is held in gallery-state's galleryFocusStep — the bag's own map, shared — while the mirror steps the rows as a list's rows.",
+    "Not carried yet, said plainly: `renderCard`, `renderDetail` and `detailActions` — the 2D renderers and buttons are React nodes, which a canvas face has no half of (the viewer's own rows are the rule's: stage, name, chip, description, nav); the 2D viewer's detailActions slot between the count and Next has no counterpart; the nav buttons' visible words (\"‹ Prev\", \"Next ›\") are also their mirror names, where the 2D ones say \"Previous\" and \"Next\" on the aria-label; the locked card's and stage's dashed border-style (a DOM border, which a canvas stroke has no rule-given pattern of — the sunken face and the dark art carry the state, as the inventory's locked tiles do); a locked entry's <svg> art stands undimmed, where the 2D rule's brightness(0) needs a filter the kit's glyph pieces do not take (an image is filtered whole); font-variant-numeric: tabular-nums on the count; the 2D board's `max-width` shrinking with a narrow container; and the viewer's `max-width: 70vw` on the stage, which a scene of the app's own sizing has no viewport half of — the stage stands at its 220px.",
+    "A filter in this component's rules is carried only by SpatialImage's filter prop: `.cz-gallery__card[data-locked] .cz-gallery__art > *` and `.cz-gallery__stage[data-locked] > *` say brightness(0) (with their 0.28 and 0.30 of opacity) and land on an image as the one filter the canvas takes — \"brightness(0) opacity(0.28)\"; over an <svg> icon, which has no filter of its own, neither is carried and the icon stands undimmed. No other rule of the gallery draws with a filter.",
+  ],
+};
