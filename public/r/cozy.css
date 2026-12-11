@@ -798,6 +798,103 @@
   [data-cz-motion="frame"] *::before,
   [data-cz-motion="frame"] *::after { transition: none !important; animation: none !important; }
 
+  /* ---------- Game moments ---------- */
+  /* Moments are drawn from a clock (see useMoment); they fill the nearest positioned parent. Sizes inside them use
+     --cz-moment-u, one hundredth of the moment's own width times the scale prop. */
+  .cz-speed-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: color-mix(in srgb, var(--cz-surface-top) 55%, transparent); }
+  .cz-speed-lines polygon, .cz-speed-lines rect { fill: currentColor; }
+  .cz-flash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: color-mix(in srgb, var(--cz-surface-top) 55%, white); }
+  .cz-flash[data-tone="reward"] { background: color-mix(in srgb, var(--cz-reward) 45%, white); }
+
+  /* Character portrait: a static SVG face. Skin, hair and topper colours are overridable per portrait. */
+  .cz-portrait {
+    --portrait-skin: color-mix(in oklab, var(--cz-reward) 40%, white);
+    --portrait-hair: color-mix(in oklab, var(--cz-outline) 80%, var(--cz-primary-wall));
+    --portrait-topper: var(--cz-primary);
+    --portrait-band: var(--cz-primary-wall);
+    --portrait-leaf: var(--cz-success-bright);
+    --portrait-cheek: color-mix(in oklab, var(--cz-danger) 40%, var(--portrait-skin));
+    display: inline-block; flex: none; aspect-ratio: 1; line-height: 0;
+  }
+  .cz-portrait svg { display: block; overflow: visible; }
+  .cz-portrait svg * { stroke-linejoin: round; stroke-linecap: round; }
+  .cz-portrait__skin { fill: var(--portrait-skin); stroke: var(--cz-outline); }
+  .cz-portrait__hair { fill: var(--portrait-hair); stroke: var(--cz-outline); }
+  .cz-portrait__topper { fill: var(--portrait-topper); stroke: var(--cz-outline); }
+  .cz-portrait__band { fill: var(--portrait-band); stroke: var(--cz-outline); }
+  .cz-portrait__leaf { fill: var(--portrait-leaf); stroke: var(--cz-outline); }
+  .cz-portrait__stem { stroke: var(--cz-success-wall); fill: none; }
+  .cz-portrait__ink { fill: var(--cz-outline); stroke: none; }
+  .cz-portrait__line { fill: none; stroke: var(--cz-outline); }
+  .cz-portrait__glint { fill: white; stroke: none; }
+  .cz-portrait__mouth { fill: var(--cz-primary-wall); stroke: var(--cz-outline); }
+  .cz-portrait__cheek { fill: var(--portrait-cheek); stroke: none; }
+  .cz-portrait__drop { fill: color-mix(in oklab, var(--cz-info) 35%, white); stroke: var(--cz-outline); }
+  .cz-portrait--framed {
+    padding: 6%; border-radius: 50%; box-sizing: border-box;
+    background: var(--cz-surface);
+    border: calc(var(--cz-border-thick) * 1.5) solid var(--cz-outline);
+    box-shadow: 0 calc(var(--cz-depth-lift) * 1.5) 0 var(--cz-primary-wall);
+  }
+
+  /* Cut-in: a diagonal band with a wall, a portrait ring and a big title. Sizes come from --cz-moment-u, which is
+     declared on the band (a child) so that cqw resolves against this container. The slide uses `translate`. */
+  .cz-cutin { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-cutin[data-tone="secondary"] .cz-cutin__bg { background: var(--cz-secondary); }
+  .cz-cutin[data-tone="secondary"] .cz-cutin__band::after { background: var(--cz-secondary-wall); }
+  .cz-cutin[data-tone="success"] .cz-cutin__bg { background: var(--cz-success); }
+  .cz-cutin[data-tone="success"] .cz-cutin__band::after { background: var(--cz-success-wall); }
+  .cz-cutin[data-tone="info"] .cz-cutin__bg { background: var(--cz-info); }
+  .cz-cutin[data-tone="info"] .cz-cutin__band::after { background: var(--cz-outline); }
+  .cz-cutin[data-tone="reward"] .cz-cutin__bg { background: var(--cz-reward); }
+  .cz-cutin[data-tone="reward"] .cz-cutin__band::after { background: var(--cz-reward-wall); }
+  .cz-cutin[data-tone="danger"] .cz-cutin__bg { background: var(--cz-danger); }
+  .cz-cutin[data-tone="danger"] .cz-cutin__band::after { background: var(--cz-danger-wall); }
+  .cz-cutin__band { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; left: -10cqw; width: 120cqw; height: calc(var(--cz-moment-u) * 26); margin-top: calc(var(--cz-moment-u) * -13); transform: skewY(-6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__band { transform: skewY(6deg); }
+  .cz-cutin__bg { position: absolute; inset: 0; overflow: hidden; background: var(--cz-primary); border-block: calc(var(--cz-moment-u) * 1.1) solid var(--cz-outline); }
+  .cz-cutin__band::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--cz-moment-u) * 1.4); background: var(--cz-primary-wall); }
+  .cz-cutin .cz-speed-lines { color: color-mix(in srgb, var(--cz-surface-top) 35%, transparent); }
+  .cz-cutin__content { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(var(--cz-moment-u) * 3); padding-inline: calc(10cqw + var(--cz-moment-u) * 4); transform: skewY(6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__content { flex-direction: row-reverse; text-align: right; transform: skewY(-6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__badges { justify-content: flex-end; }
+  .cz-cutin__portrait { flex: none; width: calc(var(--cz-moment-u) * 19); aspect-ratio: 1; }
+  .cz-cutin__text { display: flex; flex-direction: column; gap: calc(var(--cz-moment-u) * 1.2); min-width: 0; }
+  .cz-cutin__badges { display: flex; flex-wrap: nowrap; gap: calc(var(--cz-moment-u) * 1); font-size: calc(var(--cz-moment-u) * 2.6); }
+  .cz-cutin__badges .cz-badge { font-size: inherit; }
+  .cz-cutin__title { font-size: calc(var(--cz-moment-u) * 9); }
+
+  /* Combo counter: a raised badge; the pop scales the inner span, and the badge grows with the parent's font size. */
+  .cz-combo { display: inline-flex; }
+  .cz-combo__pop { display: inline-block; transform-origin: center; }
+  .cz-combo__badge { font-size: 1.1em; padding: 0.15em 0.8em; font-weight: 900; }
+
+  /* Scoreboard: a compact card face (the box-shadow stack of .cz-card) with two scores that bump on change. */
+  .cz-scoreboard {
+    display: inline-flex;
+    padding: var(--cz-space-2) var(--cz-space-4);
+    border: var(--cz-border-thick) solid var(--cz-outline);
+    border-radius: var(--cz-radius-lg);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 38%, var(--cz-surface-bottom) 100%);
+    color: var(--cz-text);
+    font-weight: 900;
+    box-shadow:
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff),
+      inset 0 8px 14px -8px rgb(255 255 255 / 0.24),
+      inset 0 -6px 0 rgb(0 0 0 / 0.06),
+      0 var(--cz-depth-lift) 0 var(--cz-surface-wall),
+      0 var(--cz-depth-lift) 0 var(--cz-border-thick) var(--cz-outline),
+      0 calc(var(--cz-depth-lift) + 12px) 24px -8px var(--cz-contact),
+      0 4px 10px -4px color-mix(in srgb, var(--cz-contact) 55%, transparent);
+  }
+  .cz-scoreboard__row { display: flex; align-items: center; gap: var(--cz-space-3); white-space: nowrap; }
+  .cz-scoreboard__name { font-size: 1.1em; text-transform: uppercase; color: var(--cz-primary); }
+  .cz-scoreboard__name[data-tone="info"] { color: var(--cz-info); }
+  .cz-scoreboard__name[data-tone="success"] { color: var(--cz-success); }
+  .cz-scoreboard__name[data-tone="reward"] { color: var(--cz-reward-text); }
+  .cz-scoreboard__score { display: inline-flex; align-items: baseline; gap: 0.15em; font-size: 1.5em; min-width: 3.2em; justify-content: center; font-variant-numeric: tabular-nums; }
+  .cz-scoreboard__score > span { display: inline-block; }
+
   /* ---------- Progress ---------- */
   .cz-progress {
     position: relative;
