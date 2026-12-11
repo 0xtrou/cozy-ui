@@ -297,6 +297,7 @@ export * from "./components/spatial-progress";
 export * from "./components/spatial-skeleton";
 export * from "./components/spatial-toaster";
 export * from "./components/spatial-table";
+export * from "./components/spatial-data-table";
 export * from "./components/spatial-badge";
 export * from "./components/spatial-avatar";
 export * from "./components/spatial-breadcrumb";
