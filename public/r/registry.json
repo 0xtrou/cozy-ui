@@ -1579,7 +1579,8 @@
         "@react-three/xr"
       ],
       "registryDependencies": [
-        "Cozy-UI-Framework/cozy-ui/sound"
+        "Cozy-UI-Framework/cozy-ui/sound",
+        "Cozy-UI-Framework/cozy-ui/cozy-frame"
       ],
       "files": [
         {
@@ -1841,6 +1842,26 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/clock.tsx",
+          "type": "registry:file",
+          "target": "spatial/clock.tsx"
+        },
+        {
+          "path": "src/spatial/timing.ts",
+          "type": "registry:file",
+          "target": "spatial/timing.ts"
+        },
+        {
+          "path": "src/spatial/prop-look.ts",
+          "type": "registry:file",
+          "target": "spatial/prop-look.ts"
+        },
+        {
+          "path": "src/spatial/camera-state.ts",
+          "type": "registry:file",
+          "target": "spatial/camera-state.ts"
         }
       ]
     },
@@ -2105,6 +2126,46 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tree",
+      "type": "registry:ui",
+      "title": "Spatial Tree",
+      "description": "3D Cozy tree: a round green crown on a short trunk in three greens from the palette, with an optional breeze.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tree.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tree.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-camera-path",
+      "type": "registry:ui",
+      "title": "Spatial Camera Path",
+      "description": "3D Cozy camera path: keyed shots eased in time, a portrait widening and shake impulses, driven by a clock you control.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-camera-path.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-camera-path.tsx"
         }
       ]
     }

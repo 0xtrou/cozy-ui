@@ -127,7 +127,7 @@ export type SpatialDemoCanvasProps = {
   /** What the camera orbits around. */
   target: [number, number, number];
   /** How near and how far the camera may orbit. */
-  orbit?: { minDistance: number; maxDistance: number };
+  orbit?: { minDistance: number; maxDistance: number; enabled?: boolean };
   /** Receives the WebXR handle once the canvas is up, for SpatialModeBar. */
   onXrApi?: (api: SpatialXrApi) => void;
   /** The scene: its lights, what it stands on, and the controls. It is placed by the AR rig. */
@@ -249,7 +249,7 @@ export function SpatialDemoCanvas({ camera, target, orbit, onXrApi, children }: 
             <VrRayHint target={aim} inSession={xrState.sessionMode !== "none"} />
           </SpatialArPlacementRig>
         </SpatialSessionContext.Provider>
-        <SpatialOrbitControls target={table ? look : target} cameraPosition={table ? tabletop : camera.position} minDistance={orbit?.minDistance} maxDistance={maxDistance} />
+        <SpatialOrbitControls target={table ? look : target} cameraPosition={table ? tabletop : camera.position} minDistance={orbit?.minDistance} maxDistance={maxDistance} enabled={orbit?.enabled ?? true} />
       </XR>
     </Canvas>
   );

@@ -263,6 +263,18 @@ export type {
   SpatialArPlacementRigProps,
 } from "./xr";
 
+// The clock the props and the camera are drawn by: a `t` prop, a SpatialClock, or the kit's own clock.
+export { SpatialClock, useSpatialTime } from "./clock";
+export type { SpatialClockProps, SpatialTimeOptions } from "./clock";
+
+// What the props of Cozy Spatial are painted with, decided once from the palette's roles.
+export { treePaint } from "./prop-look";
+export type { TreePaint } from "./prop-look";
+
+// The arithmetic of a keyframed camera: keys eased between, a portrait pull-back and shake impulses.
+export { CAMERA, cameraAt, cameraFrame, cameraPortrait, cameraShake } from "./camera-state";
+export type { CameraKey, CameraPortrait, CameraShake, CameraShot } from "./camera-state";
+
 // The components, one line per entry file in src/docs/entries and in the order of the docs.
 // spatial:components:start
 export * from "./components/spatial-button";
@@ -278,6 +290,8 @@ export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-progress";
+export * from "./components/spatial-tree";
+export * from "./components/spatial-camera-path";
 // spatial:components:end
 
 export { SpatialText, useSpatialMeasure } from "./text";
