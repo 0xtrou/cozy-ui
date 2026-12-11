@@ -224,6 +224,10 @@ const reach = (bounds: THREE.Box3, to: THREE.Matrix4, into: Reach) => {
 function cutToWindow(window: SpatialWindow, content: THREE.Object3D): Reach {
   const into = noReach();
   walkLocal(content, (node, to) => {
+    // A piece that stands nowhere — a number of its place is not a number — reaches nothing, nor does what stands
+    // in it. However it came to stand there, it must not make how far the content goes unreadable: a window that
+    // measured NaN scrolled its rows out of the list and back in, every frame.
+    if (to.elements.some(Number.isNaN)) return false;
     // A floating layer is placed in the world wherever it was declared (layer.tsx): the window does not cut it, nor
     // keep its board out of the pointer's reach.
     if (node !== content && node.userData.spatialLayer) return false;
@@ -346,6 +350,9 @@ function SpatialScroller({
   const reportPress = spatial?.reportPress;
   const cancelPress = spatial?.cancelPress;
   const pressDraggedAlong = spatial?.pressDraggedAlong;
+  // A pointer that drags the content or the thumb of this window is not the camera's to orbit meanwhile.
+  const holdNavigation = spatial?.holdNavigation;
+  const releaseNavigation = spatial?.releaseNavigation;
   const stack = React.useContext(SpatialLayerStackContext);
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
@@ -492,11 +499,12 @@ function SpatialScroller({
   const owns = (object: object | null) =>
     object === backRef.current || standsIn(object, contentRef.current) || standsIn(object, barRef.current);
 
-  /** A press in the window: until the pointer has moved, it is the press of what it went down on. */
+  /** A press in the window: until the pointer has moved, it is the press of what it went down on. Where the content can move, the press is not the camera's: the pointer may drag the content. */
   const begin = (pointerId: number, point: { x: number; y: number } | null) => {
     if (drag.current || !point || !inside(point) || onBar(point)) return;
     const now = live.current;
     drag.current = beginScrollDrag(pointerId, now.at, now.alongX ? point.x : point.y, now.alongX ? point.y : point.x);
+    if (now.moves) holdNavigation?.(pointerId);
   };
 
   /**
@@ -528,6 +536,7 @@ function SpatialScroller({
     if (result.began) {
       // It was not a press on what it went down on.
       cancelPress?.(pointerId);
+      holdNavigation?.(pointerId);
       hold(pointerId, canvasDown.current.has(pointerId));
       setCursor("grabbing");
     }
@@ -541,6 +550,7 @@ function SpatialScroller({
     backRef.current?.releasePointerCapture?.(pointerId);
     if (drag.current?.pointerId !== pointerId) return;
     drag.current = null;
+    releaseNavigation?.(pointerId);
     setCursor(over.current ? "grab" : "");
   };
 
@@ -751,6 +761,11 @@ function SpatialScroller({
     const along = (now.alongX ? point.x - now.room.left : point.y - now.room.top) - bar.length / 2;
     setScroll(scrollAtThumb(along, now.view, now.content, bar));
   };
+  /** The thumb is let go: the pointer that dragged it is the camera's again. */
+  const letThumb = () => {
+    if (thumbDrag.current !== null) releaseNavigation?.(thumbDrag.current);
+    thumbDrag.current = null;
+  };
   const barHandlers: SpatialSurfaceHandlers = {
     onPointerOver: (event) => {
       event.stopPropagation();
@@ -767,6 +782,8 @@ function SpatialScroller({
       if (event.pointerId === undefined) return;
       event.target?.setPointerCapture?.(event.pointerId);
       thumbDrag.current = event.pointerId;
+      // A pointer on the thumb drags the content, never the camera.
+      holdNavigation?.(event.pointerId);
       setCursor("grabbing");
       dragThumbTo(event);
     },
@@ -777,15 +794,15 @@ function SpatialScroller({
     onPointerUp: (event) => {
       event.stopPropagation();
       if (event.pointerId !== undefined) event.target?.releasePointerCapture?.(event.pointerId);
-      thumbDrag.current = null;
+      letThumb();
       setCursor("grab");
     },
     onPointerCancel: () => {
-      thumbDrag.current = null;
+      letThumb();
       setCursor("");
     },
     onLostPointerCapture: () => {
-      thumbDrag.current = null;
+      letThumb();
       setCursor("");
     },
   };

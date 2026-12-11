@@ -308,3 +308,52 @@ test("the keyboard focus that comes to a control in a window moves the window to
   assert.ok(input.includes('className={className ?? "cz-sr-only"}'));
   assert.ok(input.includes("style={className ? undefined : MIRROR_OFF_PAGE}"), "a className of its own dresses the mirror instead");
 });
+
+test("a window never scrolls by a number that is not one, however its content came to stand nowhere", () => {
+  // The bug this holds: a table put its last column at a start that was not there, and a row's place became
+  // NaN. The window measured its content as NaN, clamped its scroll to NaN, and the list showed no rows and
+  // then all of them, remounting every row each frame, at 16 frames a second.
+  const layout = uniformList(24, 44);
+  assert.equal(clampScroll(NaN, 200, 800), 0, "a scroll that is not a number is no scroll");
+  assert.equal(scrollRange(200, NaN), 0, "a content that stands nowhere has no range");
+  assert.equal(scrollRange(NaN, 800), 0, "nor has a window that shows nothing");
+  assert.equal(clampScroll(120, 200, NaN), 0);
+  assert.deepEqual(listRows(layout, clampScroll(NaN, 200, NaN), 200, 2), listRows(layout, 0, 200, 2), "so the list goes on showing its first rows, mounted once");
+  assert.equal(clampScroll(300, 200, 800), 300, "and a scroll that is a number is clamped as it was");
+  assert.equal(scrollRange(200, 800), 600);
+  // The window itself leaves a piece that stands nowhere out of its measure, and everything that stands in it.
+  const scroller = source("../src/spatial/scroller.tsx");
+  const cut = scroller.slice(scroller.indexOf("function cutToWindow("), scroller.indexOf("function cutToWindow(") + 1200);
+  assert.ok(scroller.includes("function cutToWindow("), "the window cuts and measures its content in one walk");
+  assert.ok(cut.includes("if (to.elements.some(Number.isNaN)) return false;"), "a piece whose place is not a number is walked no further, and reaches nothing");
+});
+
+test("a pointer that drags a window's content or its scrollbar holds the camera, and lets it go when the drag ends", () => {
+  // The bug this holds: a drag on a scrollbar's thumb or on a window's content turned the camera too, and the
+  // table slid out of the view as it was scrolled. What a pointer went down on and drags is not the camera's.
+  const scroller = source("../src/spatial/scroller.tsx");
+  const input = source("../src/spatial/input.tsx");
+  const orbit = source("../src/spatial/xr.tsx");
+  // The scene keeps the holds, without a render: a registry of the pointers that hold something, not state.
+  assert.ok(input.includes("const heldFromCamera = React.useRef(new Set<number>());"), "the scene keeps which pointers hold what is not the camera's to drag");
+  assert.ok(input.includes("holdNavigation: (pointerId: number) => void;") && input.includes("releaseNavigation: (pointerId: number) => void;"), "and every piece that drags tells it");
+  assert.ok(input.includes("draggingControl.current || (pointerId === undefined ? heldFromCamera.current.size > 0 : heldFromCamera.current.has(pointerId) || held.current.has(pointerId))"), "the camera stands still for a pointer that holds a piece, and for one that drags a control");
+  // The window holds the camera from the moment its content may move, and again when the drag begins; it lets it
+  // go when the drag ends.
+  const begin = scroller.slice(scroller.indexOf("const begin = (pointerId: number"), scroller.indexOf("const begin = (pointerId: number") + 700);
+  assert.ok(begin.includes("if (now.moves) holdNavigation?.(pointerId);"), "a press where the content can move holds the camera at once: OrbitControls would begin to turn on the first frames");
+  assert.ok(scroller.includes("if (result.began) {") && scroller.includes("cancelPress?.(pointerId);\n      holdNavigation?.(pointerId);"), "and once the drag has begun");
+  assert.ok(scroller.includes("drag.current = null;\n    releaseNavigation?.(pointerId);"), "the end of the drag gives the pointer back to the camera");
+  // The thumb of the scrollbar: held while it is dragged, let go by every way the drag can end.
+  const bar = scroller.slice(scroller.indexOf("const barHandlers: SpatialSurfaceHandlers"), scroller.indexOf("const barHandlers: SpatialSurfaceHandlers") + 2600);
+  assert.ok(bar.includes("thumbDrag.current = event.pointerId;") && bar.includes("holdNavigation?.(event.pointerId);"), "a pointer on the thumb drags the content, never the camera");
+  assert.ok(scroller.includes("if (thumbDrag.current !== null) releaseNavigation?.(thumbDrag.current);"), "and is the camera's again once the thumb is let go");
+  assert.ok((scroller.match(/letThumb\(\)/g) ?? []).length >= 3, "by an up, a cancel and a lost capture alike");
+  // The controls hear of a press after the scene's own listeners do: they are told to stand still before they
+  // would begin to turn, and not a frame later.
+  assert.ok(orbit.includes('canvas.addEventListener("pointerdown", press);'), "the orbit controls hear of every press on the canvas");
+  assert.ok(orbit.includes("if (still()) controls.enabled = false;"), "and are told to stand still as they hear it");
+  assert.ok(orbit.includes("controls.enabled = !still();"), "and again on every frame, for as long as the pointer holds what it went down on");
+  assert.ok(orbit.includes('window.addEventListener("pointerup", lift, true);') && orbit.includes('window.addEventListener("pointercancel", lift, true);'), "a pointer that is up holds nothing, wherever on the page it came up");
+  assert.ok(orbit.includes("releasePress?.(event.pointerId);\n      releaseNavigation?.(event.pointerId);"), "a pointer that goes down again holds nothing from before");
+});

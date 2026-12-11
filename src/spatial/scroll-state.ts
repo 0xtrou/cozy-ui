@@ -6,12 +6,22 @@
 
 export type SpatialScrollAxis = "x" | "y";
 
-/** How far the content of a window can be moved: the part of it that does not fit. Nothing when it all fits. */
+/**
+ * How far the content of a window can be moved: the part of it that does not fit. Nothing when it all fits, and
+ * nothing when either is not a number: a window or a content that stands nowhere has no range to scroll in.
+ */
 export function scrollRange(view: number, content: number): number {
+  if (!(view > 0) || !Number.isFinite(content)) return 0;
   return Math.max(0, content - view);
 }
 
+/**
+ * Where a scroll may stand: from nothing to the range. A scroll that is not a number is no scroll: the window
+ * shows its content from the start. (A window that once measured NaN scrolled NaN, and its list showed no rows
+ * and then all of them, remounting every row each frame.)
+ */
 export function clampScroll(scroll: number, view: number, content: number): number {
+  if (!Number.isFinite(scroll)) return 0;
   return Math.min(scrollRange(view, content), Math.max(0, scroll));
 }
 

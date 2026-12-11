@@ -248,8 +248,21 @@ export type SpatialContextValue = {
   setMode: (mode: SpatialInputMode) => void;
   arPlacement: ArPlacementState;
   dispatchAr: (event: ArPlacementEvent) => void;
-  isDraggingControl: boolean;
+  /** Says whether a control is being dragged (the thumb of a slider), and so the camera is not to orbit meanwhile. */
   setDraggingControl: (dragging: boolean) => void;
+  /**
+   * Says the pointer holds something that is not the camera's to drag — the thumb of a scrollbar, the content of a
+   * window — and lets it go. A press on a control holds the same by itself (holdPress), and each is let go by
+   * the release of the same pointer.
+   */
+  holdNavigation: (pointerId: number) => void;
+  releaseNavigation: (pointerId: number) => void;
+  /**
+   * Whether the camera is not to orbit: a control is being dragged, or the pointer — asked of one — holds
+   * something that is not the camera's to drag. Read as it is, on the frame: what holds the camera still is told
+   * as the pointer goes down, and a render that came after would be a frame late for it.
+   */
+  navigationHeld: (pointerId?: number) => boolean;
   registerMirror: (item: SpatialMirrorItem) => void;
   unregisterMirror: (id: string) => void;
   mirrors: readonly SpatialMirrorItem[];
@@ -337,7 +350,6 @@ function SpatialProvider({
   const [innerMode, setInnerMode] = React.useState<SpatialInputMode>(defaultMode);
   const mode = controlledMode ?? innerMode;
   const [arPlacement, dispatchAr] = React.useReducer(reduceArPlacement, initialArPosition, createArPlacementState);
-  const [isDraggingControl, setDraggingControl] = React.useState(false);
   const [mirrors, setMirrors] = React.useState<SpatialMirrorItem[]>([]);
   const [announcement, setAnnouncement] = React.useState("");
   const hostRef = React.useRef<HTMLSpanElement | null>(null);
@@ -433,6 +445,24 @@ function SpatialProvider({
     held.current.delete(pointerId);
     press?.cancel();
   }, []);
+  // What keeps the camera still, read as it is on the frame and never through a render: a control being dragged
+  // (the thumb of a slider), the pointers that hold what is not the camera's to drag, and the presses, which hold
+  // it by themselves.
+  const draggingControl = React.useRef(false);
+  const heldFromCamera = React.useRef(new Set<number>());
+  const setDraggingControl = React.useCallback((dragging: boolean) => {
+    draggingControl.current = dragging;
+  }, []);
+  const holdNavigation = React.useCallback((pointerId: number) => {
+    heldFromCamera.current.add(pointerId);
+  }, []);
+  const releaseNavigation = React.useCallback((pointerId: number) => {
+    heldFromCamera.current.delete(pointerId);
+  }, []);
+  const navigationHeld = React.useCallback(
+    (pointerId?: number) => draggingControl.current || (pointerId === undefined ? heldFromCamera.current.size > 0 : heldFromCamera.current.has(pointerId) || held.current.has(pointerId)),
+    [],
+  );
   const focusListeners = React.useRef(new Set<(id: string) => void>());
   const reportFocus = React.useCallback((id: string) => {
     for (const listener of focusListeners.current) listener(id);
@@ -510,8 +540,10 @@ function SpatialProvider({
       setMode,
       arPlacement,
       dispatchAr,
-      isDraggingControl,
       setDraggingControl,
+      holdNavigation,
+      releaseNavigation,
+      navigationHeld,
       registerMirror,
       unregisterMirror,
       get mirrors() {
@@ -537,7 +569,7 @@ function SpatialProvider({
         return announcementRef.current;
       },
     }),
-    [mode, setMode, arPlacement, isDraggingControl, registerMirror, unregisterMirror, focusMirror, reportPress, subscribePress, reportPointer, subscribePointer, holdPress, releasePress, pressDraggedAlong, cancelPress, reportFocus, subscribeFocus, registerList, stepList, rowControl, subscribeRowControls],
+    [mode, setMode, arPlacement, registerMirror, unregisterMirror, focusMirror, reportPress, subscribePress, reportPointer, subscribePointer, holdPress, releasePress, pressDraggedAlong, cancelPress, reportFocus, subscribeFocus, registerList, stepList, rowControl, subscribeRowControls],
   );
 
   const mirrorValue = React.useMemo(() => ({ mirrors, announcement }), [mirrors, announcement]);
