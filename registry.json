@@ -1818,6 +1818,26 @@
       ]
     },
     {
+      "name": "spatial-knob",
+      "type": "registry:ui",
+      "title": "Spatial Knob",
+      "description": "3D Cozy knob: a jewel cap that turns over its painted ring as you drag it up, wheel it or step it by key, its ticks lighting as the value passes them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-knob.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-knob.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-status-indicator",
       "type": "registry:ui",
       "title": "Spatial Status Indicator",
