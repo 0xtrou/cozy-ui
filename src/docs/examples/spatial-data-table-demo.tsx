@@ -6,7 +6,7 @@ import { plots, type Plot } from "./data-table-plots";
 const fmt = new Intl.NumberFormat("en");
 
 /** The columns of the 2D data table demo, as words: ID and Plot, the Status a facet filters by, Area and Yield right-aligned. */
-const columns: SpatialDataTableColumn<Plot>[] = [
+export const columns: SpatialDataTableColumn<Plot>[] = [
   { id: "id", title: "ID", accessor: (plot) => plot.id, width: 90 },
   { id: "name", title: "Plot", accessor: (plot) => plot.name, width: 180 },
   { id: "status", title: "Status", accessor: (plot) => plot.status },
@@ -16,8 +16,8 @@ const columns: SpatialDataTableColumn<Plot>[] = [
 
 /** The whole table stands so its foot rests on the console top (0.71 m up), at the scale the demo shows it. */
 const DESIGN_PX = 422;
-const SCALE = 0.42;
-const TABLE_TOP = 0.71 + ((DESIGN_PX * 0.00375) / 2) * SCALE;
+export const SCALE = 0.42;
+export const TABLE_TOP = 0.71 + ((DESIGN_PX * 0.00375) / 2) * SCALE;
 
 export default function SpatialDataTableDemo() {
   const [line, setLine] = React.useState("nothing yet");

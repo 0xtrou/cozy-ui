@@ -19,6 +19,11 @@ export const doc: ComponentDoc = {
       id: "spatial-data-table-demo",
       description: "The village's 32 plots: sortable ID, Plot, Area and Yield, a Status facet with counts, search, row selection with the Water and Harvest bulk actions, and paging.",
     },
+    {
+      id: "spatial-data-table-states",
+      title: "States",
+      description: "Loading draws bars at the real cell sizes; empty and error keep the frame, say what happened and offer the next step.",
+    },
   ],
   usage: `import { Canvas } from "@react-three/fiber"
 import { SpatialProvider, SpatialDataTable } from "@0xtrou/cozy-ui/spatial"
