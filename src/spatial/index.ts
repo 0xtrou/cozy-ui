@@ -277,6 +277,7 @@ export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
 export * from "./components/spatial-tooltip";
+export * from "./components/spatial-dropdown-menu";
 export * from "./components/spatial-progress";
 // spatial:components:end
 

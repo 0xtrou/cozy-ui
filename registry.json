@@ -1580,6 +1580,16 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/menu-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-paint.ts"
+        },
+        {
+          "path": "src/spatial/menu-state.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-state.ts"
         }
       ]
     },
@@ -1824,6 +1834,26 @@
           "path": "src/spatial/components/spatial-tooltip.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Spatial Dropdown Menu",
+      "description": "3D Cozy dropdown menu: a board of rows that pops in under its trigger, chosen by pointer or keyboard, with sub-menus of its own.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dropdown-menu.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dropdown-menu.tsx"
         }
       ]
     },
