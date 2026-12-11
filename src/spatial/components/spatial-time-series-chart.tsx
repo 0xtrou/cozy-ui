@@ -169,6 +169,7 @@ function BoardFace({
   chartId,
   title,
   showTitle,
+  hasHead,
   titleBox,
   pending,
   spinnerBox,
@@ -196,6 +197,7 @@ function BoardFace({
   chartId: string;
   title: string;
   showTitle: boolean;
+  hasHead: boolean;
   titleBox: SpatialBox;
   pending: boolean;
   spinnerBox: SpatialBox;
@@ -237,7 +239,8 @@ function BoardFace({
           {title}
         </SpatialText>
       )}
-      {pending && showTitle && <ChartSpinner box={spinnerBox} material={material} />}
+      // The 2D head draws the spinner while it is drawn at all (a title or any series), whether a title stands in it or not.
+      {pending && hasHead && <ChartSpinner box={spinnerBox} material={material} />}
       {pillBoxes.map(({ pill, box }) => (
         <ChartPill key={pill.id} id={`${chartId}-pill-${pill.id}`} pill={pill} box={box} material={material} selected={selectedId === pill.id} onSelect={() => onSelect(pill.id)} />
       ))}
@@ -592,6 +595,7 @@ function SpatialTimeSeriesChart({
           chartId={chartId}
           title={title ?? ""}
           showTitle={title != null}
+          hasHead={hasHead}
           titleBox={{ x: contentX, y: titlesY, width: titleBlock ? titleBlock.width : 0, height: titlesHeight }}
           pending={pending}
           spinnerBox={spinnerBox}
