@@ -64,8 +64,8 @@ export const CHART_PAINT = {
   background: "linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 45%, var(--cz-surface-bottom) 100%)",
 } as const;
 
-/** .cz-chart__pill: 32px tall at least, 10px of side padding, its 10px swatch 6px from the words; --cz-font-size-xs. */
-export const CHART_PILL = { height: 32, padX: 10, gap: 6, swatch: 10, swatchRing: 1.5, size: 12 } as const;
+/** .cz-chart__pill: 32px tall at least, 10px of side padding, its 10px swatch 6px from the words; --cz-font-size-xs; hovered it rises 1px (translate: 0 -1px). */
+export const CHART_PILL = { height: 32, padX: 10, gap: 6, swatch: 10, swatchRing: 1.5, size: 12, hoverRise: 1 } as const;
 
 /** .cz-chart__tooltip: 6px 10px of padding, 3px between its rows, its swatch 6px from the words; --cz-font-size-xs. */
 export const CHART_TOOLTIP = { padX: 10, padY: 6, gap: 3, swatchGap: 6, size: 12 } as const;
@@ -307,9 +307,30 @@ export function paintChartStateBorder(ctx: CanvasRenderingContext2D, k: number, 
   ctx.strokeStyle = ink;
   const path = new Path2D();
   const inset = (border * k) / 2;
-  traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, (radius * k) / 2);
+  traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, radius * k);
   ctx.stroke(path);
   ctx.setLineDash([]);
+  return true;
+}
+
+/**
+ * The border of a legend pill (.cz-chart__pill: border: var(--cz-border-thin) solid var(--cz-outline-soft)),
+ * stroked over the face's own border in the rule's colours: --cz-outline-soft at rest, --cz-outline while
+ * hovered or selected (:hover and [data-selected] set border-color: var(--cz-outline)). A capsule
+ * (--cz-radius-full): its corners are as round as half the face is. False when a colour or a length cannot be
+ * read.
+ */
+export function paintChartPillBorder(ctx: CanvasRenderingContext2D, k: number, w: number, h: number, read: CssRead, strong: boolean): boolean {
+  const ink = paintColour(read, strong ? "var(--cz-outline)" : "var(--cz-outline-soft)");
+  const border = cssPx("var(--cz-border-thin)", read);
+  const radius = cssPx("var(--cz-radius-full)", read);
+  if (!ink || border === null || radius === null) return false;
+  ctx.lineWidth = border * k;
+  ctx.strokeStyle = ink;
+  const path = new Path2D();
+  const inset = (border * k) / 2;
+  traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, radius * k);
+  ctx.stroke(path);
   return true;
 }
 
@@ -339,7 +360,7 @@ export function paintChartBoardBorder(ctx: CanvasRenderingContext2D, k: number, 
   ctx.strokeStyle = ink;
   const path = new Path2D();
   const inset = (border * k) / 2;
-  traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, (radius * k) / 2);
+  traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, radius * k);
   ctx.stroke(path);
   return true;
 }
