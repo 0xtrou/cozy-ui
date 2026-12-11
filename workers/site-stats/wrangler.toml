@@ -1,0 +1,17 @@
+# cozy-ui-stats: live Community Quest numbers for the docs homepage. See README.md.
+name = "cozy-ui-stats"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# framework.solo.engineer is a proxied CNAME to Vercel in the solo.engineer zone, so this route runs before Vercel.
+routes = [
+  { pattern = "framework.solo.engineer/cozy-ui/api/stats", zone_id = "04c8962c262cd2ceece2fea6271d8c69" },
+]
+
+[vars]
+POSTHOG_HOST = "https://us.posthog.com"
+POSTHOG_PROJECT_ID = "233876"
+
+# Secret (not in this file): POSTHOG_PERSONAL_API_KEY, a PostHog personal API key with the `query:read` scope only.
+#   npx wrangler secret put POSTHOG_PERSONAL_API_KEY -c workers/site-stats/wrangler.toml

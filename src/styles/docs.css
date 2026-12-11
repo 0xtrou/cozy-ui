@@ -244,6 +244,10 @@ kbd { padding: 1px 6px; border: 1.5px solid color-mix(in srgb, var(--cz-outline)
 .home-quest__milestones li[data-reached] { border-color: var(--cz-outline); background: var(--cz-reward); color: var(--cz-reward-text); }
 .home-quest__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .home-quest__note { margin: 0; color: var(--cz-text-muted); font-size: 14px; }
+.home-quest__live { position: relative; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; background: var(--cz-success); vertical-align: 1px; }
+.home-quest__live::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: var(--cz-success); opacity: 0.3; animation: home-quest-pulse 2s ease-out infinite; }
+@keyframes home-quest-pulse { 70%, 100% { scale: 1.9; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .home-quest__live::after { animation: none; } }
 @media (max-width: 900px) { .home-quest__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
 .home-cell { min-width: 0; }

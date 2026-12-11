@@ -84,3 +84,19 @@ export function countryFlag(code: string): string {
 export function hasStats(stats: SiteStats): boolean {
   return stats.updatedAt != null && stats.visitors > 0;
 }
+
+/** Reads the live payload from /api/stats. Returns null unless it has the full SiteStats shape. */
+export function toSiteStats(raw: unknown): (SiteStats & { live: boolean }) | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const count = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  const iso = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v));
+  if (![r.visitors, r.sessions, r.pageviews, r.componentsExplored].every(count)) return null;
+  if (!Array.isArray(r.countries) || !r.countries.every((c) => typeof c === "string" && /^[A-Z]{2}$/.test(c))) return null;
+  if (!iso(r.since) || !iso(r.updatedAt)) return null;
+  return {
+    visitors: r.visitors as number, sessions: r.sessions as number, pageviews: r.pageviews as number,
+    countries: r.countries as string[], componentsExplored: r.componentsExplored as number,
+    since: r.since as string, updatedAt: r.updatedAt as string, live: r.live === true,
+  };
+}

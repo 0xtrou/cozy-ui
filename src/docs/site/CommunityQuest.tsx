@@ -3,8 +3,10 @@ import { toast } from "sonner";
 import { Achievements, type Achievement } from "@/components/ui/achievements";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { ANALYTICS_HOST } from "../analytics";
 import { siteStats } from "../site-stats";
-import { countryFlag, hasStats, nextMilestone, questBadges, VISITOR_MILESTONES, type SiteStats } from "./quest";
+import { countryFlag, hasStats, nextMilestone, questBadges, toSiteStats, VISITOR_MILESTONES, type SiteStats } from "./quest";
+import { withBase } from "./router";
 
 const SITE_URL = "https://framework.solo.engineer/cozy-ui/";
 const BADGE_ICONS: Record<string, string> = {
@@ -21,13 +23,33 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mon
 function useCountUp<T extends Element>(target: number, duration = 900) {
   const ref = useRef<T>(null);
   const [value, setValue] = useState(target);
+  const seen = useRef(false);
+  const shown = useRef(target);
+  shown.current = value;
+  // Once the tile has been seen, a new target (the live numbers arriving) rolls on from the number on screen.
   useEffect(() => {
+    if (!seen.current || shown.current === target) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setValue(target); return; }
+    const from = shown.current;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      setValue(Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+  useEffect(() => {
+    if (seen.current) return;
     const el = ref.current;
     if (!el || target <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     let frame = 0;
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
+      seen.current = true;
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
@@ -39,7 +61,7 @@ function useCountUp<T extends Element>(target: number, duration = 900) {
     }, { threshold: 0.4 });
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(frame); };
-  }, [target, duration]);
+  }, []);
   return [ref, value] as const;
 }
 
@@ -64,8 +86,30 @@ function invite() {
   navigator.clipboard?.writeText(SITE_URL).then(done, () => toast.error("Could not copy the link"));
 }
 
-/** Homepage Community Quest: the docs' real traffic (a PostHog snapshot taken at build) as a milestone track. */
-export function CommunityQuest({ stats = siteStats }: { stats?: SiteStats }) {
+/**
+ * On the public docs host, swaps the build-time snapshot for the live numbers from the cozy-ui-stats Worker
+ * (same origin, cached at the edge for 10 minutes). Anywhere else, or if the call fails, the snapshot stays.
+ */
+function useLiveStats(initial: SiteStats) {
+  const [stats, setStats] = useState<SiteStats & { live?: boolean }>(initial);
+  useEffect(() => {
+    if (window.location.hostname !== ANALYTICS_HOST) return;
+    const ctrl = new AbortController();
+    fetch(withBase("/api/stats"), { signal: ctrl.signal, headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => {
+        const live = toSiteStats(raw);
+        if (live && hasStats(live)) setStats(live);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  return stats;
+}
+
+/** Homepage Community Quest: the docs' real traffic from PostHog as a milestone track. */
+export function CommunityQuest({ stats: initial = siteStats }: { stats?: SiteStats }) {
+  const stats = useLiveStats(initial);
   if (!hasStats(stats)) return null;
   const goal = nextMilestone(stats.visitors);
   const badges = questBadges(stats);
@@ -122,7 +166,11 @@ export function CommunityQuest({ stats = siteStats }: { stats?: SiteStats }) {
 
       <div className="home-quest__foot">
         <Button variant="reward" onClick={invite}>Invite a friend</Button>
-        <p className="home-quest__note">Updated {fmtDate(stats.updatedAt!)} from PostHog analytics. Counts are totals since launch.</p>
+        <p className="home-quest__note">
+          {stats.live
+            ? <><span className="home-quest__live" aria-hidden="true" /> Live from PostHog analytics, refreshed every 10 minutes. Counts are totals since launch.</>
+            : <>Updated {fmtDate(stats.updatedAt!)} from PostHog analytics. Counts are totals since launch.</>}
+        </p>
       </div>
     </section>
   );

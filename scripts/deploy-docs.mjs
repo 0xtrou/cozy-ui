@@ -3,7 +3,7 @@
  * Docs deploy/check, driven by deploy/production.json. By hand only (needs `gh` logged in):
  *   node scripts/deploy-docs.mjs          dispatch pages.yml on main and wait for the run; fail if it fails
  *   node scripts/deploy-docs.mjs check    read-only: workflow is dispatch-only, last run succeeded, the public URLs
- *                                         answer as declared, DNS (when CLOUDFLARE_API_TOKEN is set) matches
+ *                                         answer as declared, DNS and Worker routes (when CLOUDFLARE_API_TOKEN is set) match
  * The GitHub Pages API is not reachable from the agent proxy, so the Pages source setting is documented in the
  * manifest, not diffed.
  */
@@ -39,6 +39,11 @@ if (process.argv[2] === "check") {
     for (const d of cfg.cloudflare.dns) {
       const rows = ((await (await fetch(`https://api.cloudflare.com/client/v4/zones/${d.zone_id}/dns_records?name=${d.name}`, { headers: { Authorization: `Bearer ${t}` } })).json()).result ?? []);
       if (!rows.some((r) => r.type === d.type && r.content === d.content && r.proxied === d.proxied)) diff(`DNS ${d.name} is not ${d.type} ${d.content} proxied=${d.proxied}`);
+    }
+    for (const w of cfg.cloudflare.workers ?? []) {
+      const routes = ((await (await fetch(`https://api.cloudflare.com/client/v4/zones/${w.zone_id}/workers/routes`, { headers: { Authorization: `Bearer ${t}` } })).json()).result ?? []);
+      if (!routes.some((r) => r.pattern === w.route && r.script === w.name)) diff(`route ${w.route} does not run ${w.name}`);
+      for (const r of routes) if ((cfg.retired.routes ?? []).includes(r.pattern)) diff(`retired route ${r.pattern} is back (${r.script})`);
     }
   } else log("CLOUDFLARE_API_TOKEN not set, skipping DNS check");
   log(problems ? `${problems} difference(s) from deploy/production.json` : "live state matches deploy/production.json");
