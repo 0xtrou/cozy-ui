@@ -15,6 +15,7 @@ import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const twoD = source("../src/components/ui/sheet.tsx");
 const spatial = source("../src/spatial/components/spatial-sheet.tsx");
+const layer = source("../src/spatial/layer.tsx");
 const entry = source("../src/docs/entries/spatial-sheet.ts");
 /** A component's source without its comments: what it says is what it does. */
 const code = (text) => text.replace(/\/\/.*$/gm, "").replace(/\/\*[^]*?\*\//g, "");
@@ -66,6 +67,23 @@ test("the board is the floating layer's, along the edge asked for, and slides as
   // -t and -b, and their -out, for the side it is given.
   assert.ok(!/<mesh\b|<planeGeometry|new THREE\.|createFace|extrudeShape/.test(code(spatial)), "SpatialSheet builds nothing of its own: no mesh, no shape");
   assert.ok(!/kitAnimation\(|useSpatialLoop\(|cz-[a-z-]+ /.test(code(spatial)), "SpatialSheet names no animation: SpatialLayer does");
+});
+
+test("its four slides in, and their four slides out, are the rule's own, and the side the app asks for picks the one that plays", () => {
+  // Each side's rule plays its own slide in (--cz-motion-slow on --cz-motion-ease-bounce), and, the board
+  // being Radix's Dialog, its own slide out on closed (--cz-motion-base on ease-in, forwards).
+  for (const [side, name] of [["right", "cz-slide-r"], ["left", "cz-slide-l"], ["top", "cz-slide-t"], ["bottom", "cz-slide-b"]]) {
+    plastic.declares(`.cz-sheet--${side}`, `animation: ${name} var(--cz-motion-slow) var(--cz-motion-ease-bounce)`);
+    plastic.declares(`.cz-sheet--${side}[data-state="closed"]`, `animation: ${name}-out var(--cz-motion-base) ease-in forwards`);
+  }
+  // The room each side keeps at the edges of the frame is written per side as well (the margins of the left
+  // one held here; the right, the top and the bottom ones where their rules differ, above).
+  plastic.declares(".cz-sheet--left", "top: 8px", "left: 8px", "bottom: 8px");
+  plastic.declares(".cz-sheet", "gap: var(--cz-space-4)", "padding: var(--cz-space-6) var(--cz-space-5) var(--cz-space-5)", "border: var(--cz-border-frame) solid var(--cz-outline)", "overflow-y: auto");
+  // The layer picks the motion by the side the component gives it: sheet-<side>, else the rule's own side.
+  assert.ok(layer.includes("kind === \"sheet\" ? (`sheet-${sideWanted}`"), "the sheet's side picks which of the four slides plays");
+  assert.ok(layer.includes("const sideWanted: SpatialLayerView = side ?? rule.side;"), "the side the app asks for, else the rule's own");
+  // Each slide's stops, over the board's own size, are the floating layer's, held by tests/spatial-layer.test.mjs.
 });
 
 test("the grabber is the first row of a bottom sheet alone", () => {
