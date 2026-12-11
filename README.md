@@ -347,7 +347,7 @@ Bug reports, component ideas and pull requests are welcome. Setup, project layou
 
 The docs site is built by `.github/workflows/pages.yml` and published to GitHub Pages (`gh-pages` branch, https://cozy-ui-framework.github.io/cozy-ui/). It is served at https://framework.solo.engineer/cozy-ui/ through a Vercel rewrite in the `solo-framework` project (github.com/0xtrou/solo.engineer). Nothing deploys on push: after merging to `main`, deploy by hand with `npm run deploy` (or `gh api -X POST repos/Cozy-UI-Framework/cozy-ui/actions/workflows/pages.yml/dispatches -f ref=main`) and verify with `npm run deploy:check`. Everything is declared in `deploy/production.json`.
 
-The homepage's Community Quest reads live visitor numbers from `/cozy-ui/api/stats`, a Cloudflare Worker (`workers/site-stats`, cached 10 minutes at the edge) that queries PostHog with a read-only key. It deploys separately with `npx wrangler deploy -c workers/site-stats/wrangler.toml`; see [workers/site-stats/README.md](workers/site-stats/README.md). Without it the page shows the snapshot taken at build.
+The docs have a public stats API at `/cozy-ui/api/` (one business metric per endpoint; the homepage Community Quest reads `/cozy-ui/api/stats`), a Cloudflare Worker (`workers/site-stats`, cached 10 minutes at the edge) that queries PostHog with a read-only key. It deploys separately with `npx wrangler deploy -c workers/site-stats/wrangler.toml`; see [workers/site-stats/README.md](workers/site-stats/README.md). Without it the page shows the snapshot taken at build.
 
 ## License
 

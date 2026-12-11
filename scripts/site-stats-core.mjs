@@ -13,8 +13,17 @@ export const SITE_PATH = "/cozy-ui/";
 /** The only fields that ever leave this module, in this order. */
 export const PUBLIC_FIELDS = ["visitors", "sessions", "pageviews", "countries", "componentsExplored", "since", "updatedAt"];
 
-// Pageviews from the Cozy UI docs only: tagged app = "cozy-ui" (src/docs/analytics.ts), on the public host, under
-// /cozy-ui/. Bots that run JavaScript are dropped with PostHog's traffic classifier.
+/**
+ * The scope every public query must use: pageviews of the Cozy UI docs only, tagged app = "cozy-ui"
+ * (src/docs/analytics.ts), on the public host, under /cozy-ui/. Bots that run JavaScript are dropped with PostHog's
+ * traffic classifier. tests/site-stats-worker.test.mjs checks that every query carries it.
+ */
+export const DOCS_PAGEVIEWS = `event = '$pageview'
+  AND properties.app = 'cozy-ui'
+  AND properties.$host = '${SITE_HOST}'
+  AND startsWith(properties.$pathname, '${SITE_PATH}')
+  AND NOT isLikelyBot(properties.$raw_user_agent)`;
+
 export const QUERY = `
 SELECT
   count() AS pageviews,
@@ -24,11 +33,7 @@ SELECT
   count(DISTINCT if(properties.$pathname LIKE '%/docs/components/%', properties.$pathname, NULL)) AS components_explored,
   min(timestamp) AS since
 FROM events
-WHERE event = '$pageview'
-  AND properties.app = 'cozy-ui'
-  AND properties.$host = '${SITE_HOST}'
-  AND startsWith(properties.$pathname, '${SITE_PATH}')
-  AND NOT isLikelyBot(properties.$raw_user_agent)
+WHERE ${DOCS_PAGEVIEWS}
 `;
 
 /** Turns PostHog's query response into the SiteStats shape (src/docs/site/quest.ts). Throws on anything unexpected. */
@@ -65,17 +70,22 @@ export function pick(stats) {
 }
 
 /**
- * Runs the query and returns SiteStats. Needs a PostHog personal API key with the `query:read` scope.
- * `fetchImpl` is injectable for tests.
+ * Runs one fixed HogQL query on the pinned project and returns PostHog's raw response. Callers pass only queries
+ * written in this repository. Needs a read-only PostHog personal API key. `fetchImpl` is injectable for tests.
  */
-export async function fetchStats({ key, host = DEFAULT_HOST, projectId = DEFAULT_PROJECT_ID, timeoutMs = 20_000, fetchImpl = fetch, now = () => new Date() }) {
+export async function runQuery({ key, query, name, host = DEFAULT_HOST, projectId = DEFAULT_PROJECT_ID, timeoutMs = 20_000, fetchImpl = fetch }) {
   if (!key) throw new Error("no PostHog key");
   const res = await fetchImpl(`${host}/api/projects/${projectId}/query/`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ query: { kind: "HogQLQuery", query: QUERY }, name: "cozy-ui docs site stats" }),
+    body: JSON.stringify({ query: { kind: "HogQLQuery", query }, name }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`PostHog answered ${res.status}`);
-  return parseStats(await res.json(), now());
+  return res.json();
+}
+
+/** The community totals (SiteStats), used by the build-time snapshot and the /stats endpoint. */
+export async function fetchStats({ now = () => new Date(), ...opts }) {
+  return parseStats(await runQuery({ ...opts, query: QUERY, name: "cozy-ui docs site stats" }), now());
 }
