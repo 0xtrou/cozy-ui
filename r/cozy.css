@@ -754,6 +754,7 @@
     box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 3px 0 var(--cz-outline), 0 7px 8px -4px var(--cz-contact);
   }
   .cz-badge img, .cz-badge svg { width: 1.1em; height: 1.1em; }
+  .cz-badge--reward { --face: var(--cz-reward); --fg: var(--cz-reward-text); }
   .cz-badge--primary { --face: var(--cz-primary); --fg: var(--cz-primary-text); }
   .cz-badge--secondary { --face: var(--cz-secondary); --fg: var(--cz-secondary-text); }
   .cz-badge--success { --face: var(--cz-success); --fg: var(--cz-success-text); }
@@ -762,6 +763,167 @@
   .cz-badge--destructive { --face: var(--cz-danger); --fg: var(--cz-danger-text); }
   .cz-badge--outline { --face: var(--cz-surface); --fg: var(--cz-text); background: var(--face); box-shadow: none; }
   .cz-badge--bounce { animation: cz-bob 1.6s ease-in-out infinite; }
+
+  /* ---------- Display text ---------- */
+  .cz-display {
+    /* A light face on every palette: the surface on a light one, the text colour (cream) on a dark one. */
+    --face: light-dark(var(--cz-surface), var(--cz-text));
+    --edge: var(--cz-outline);
+    display: inline-block;
+    font-family: var(--cz-font-family);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--face);
+    /* Longhands, so the outline is in em and grows with any font size. */
+    -webkit-text-stroke-width: max(3px, 0.075em);
+    -webkit-text-stroke-color: var(--edge);
+    paint-order: stroke fill;
+    text-shadow: 0 0.07em 0 var(--edge);
+    white-space: nowrap;
+  }
+  .cz-display--md { font-size: 2.25rem; }
+  .cz-display--lg { font-size: 3.5rem; }
+  .cz-display--xl { font-size: 5rem; }
+  .cz-display--hero { font-size: clamp(4rem, 12vw, 10rem); }
+  .cz-display--reward { --face: var(--cz-reward); }
+  .cz-display--primary { --face: var(--cz-primary); --edge: var(--cz-primary-wall); }
+  .cz-display--success { --face: var(--cz-success-bright); --edge: var(--cz-success-wall); }
+  .cz-display--info { --face: var(--cz-accent); --edge: var(--cz-outline); }
+
+  /* ---------- Cozy Frame: drawn one frame at a time ---------- */
+  /* The kit's transitions and keyframe animations run on the wall clock; inside a frame everything moves from its time. */
+  .cz-frame { position: relative; }
+  [data-cz-motion="frame"] *,
+  [data-cz-motion="frame"] *::before,
+  [data-cz-motion="frame"] *::after { transition: none !important; animation: none !important; }
+
+  /* ---------- Game moments ---------- */
+  /* Moments are drawn from a clock (see useMoment); they fill the nearest positioned parent. Sizes inside them use
+     --cz-moment-u, one hundredth of the moment's own width times the scale prop. */
+  .cz-speed-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: color-mix(in srgb, var(--cz-surface-top) 55%, transparent); }
+  .cz-speed-lines polygon, .cz-speed-lines rect { fill: currentColor; }
+  .cz-flash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: color-mix(in srgb, var(--cz-surface-top) 55%, white); }
+  .cz-flash[data-tone="reward"] { background: color-mix(in srgb, var(--cz-reward) 45%, white); }
+
+  /* Character portrait: a static SVG face. Skin, hair and topper colours are overridable per portrait. */
+  .cz-portrait {
+    --portrait-skin: color-mix(in oklab, var(--cz-reward) 40%, white);
+    --portrait-hair: color-mix(in oklab, var(--cz-outline) 80%, var(--cz-primary-wall));
+    --portrait-topper: var(--cz-primary);
+    --portrait-band: var(--cz-primary-wall);
+    --portrait-leaf: var(--cz-success-bright);
+    --portrait-cheek: color-mix(in oklab, var(--cz-danger) 40%, var(--portrait-skin));
+    display: inline-block; flex: none; aspect-ratio: 1; line-height: 0;
+  }
+  .cz-portrait svg { display: block; overflow: visible; }
+  .cz-portrait svg * { stroke-linejoin: round; stroke-linecap: round; }
+  .cz-portrait__skin { fill: var(--portrait-skin); stroke: var(--cz-outline); }
+  .cz-portrait__hair { fill: var(--portrait-hair); stroke: var(--cz-outline); }
+  .cz-portrait__topper { fill: var(--portrait-topper); stroke: var(--cz-outline); }
+  .cz-portrait__band { fill: var(--portrait-band); stroke: var(--cz-outline); }
+  .cz-portrait__leaf { fill: var(--portrait-leaf); stroke: var(--cz-outline); }
+  .cz-portrait__stem { stroke: var(--cz-success-wall); fill: none; }
+  .cz-portrait__ink { fill: var(--cz-outline); stroke: none; }
+  .cz-portrait__line { fill: none; stroke: var(--cz-outline); }
+  .cz-portrait__glint { fill: white; stroke: none; }
+  .cz-portrait__mouth { fill: var(--cz-primary-wall); stroke: var(--cz-outline); }
+  .cz-portrait__cheek { fill: var(--portrait-cheek); stroke: none; }
+  .cz-portrait__drop { fill: color-mix(in oklab, var(--cz-info) 35%, white); stroke: var(--cz-outline); }
+  .cz-portrait--framed {
+    padding: 6%; border-radius: 50%; box-sizing: border-box;
+    background: var(--cz-surface);
+    border: calc(var(--cz-border-thick) * 1.5) solid var(--cz-outline);
+    box-shadow: 0 calc(var(--cz-depth-lift) * 1.5) 0 var(--cz-primary-wall);
+  }
+
+  /* Cut-in: a diagonal band with a wall, a portrait ring and a big title. Sizes come from --cz-moment-u, which is
+     declared on the band (a child) so that cqw resolves against this container. The slide uses `translate`. */
+  .cz-cutin { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-cutin[data-tone="secondary"] .cz-cutin__bg { background: var(--cz-secondary); }
+  .cz-cutin[data-tone="secondary"] .cz-cutin__band::after { background: var(--cz-secondary-wall); }
+  .cz-cutin[data-tone="success"] .cz-cutin__bg { background: var(--cz-success); }
+  .cz-cutin[data-tone="success"] .cz-cutin__band::after { background: var(--cz-success-wall); }
+  .cz-cutin[data-tone="info"] .cz-cutin__bg { background: var(--cz-info); }
+  .cz-cutin[data-tone="info"] .cz-cutin__band::after { background: var(--cz-outline); }
+  .cz-cutin[data-tone="reward"] .cz-cutin__bg { background: var(--cz-reward); }
+  .cz-cutin[data-tone="reward"] .cz-cutin__band::after { background: var(--cz-reward-wall); }
+  .cz-cutin[data-tone="danger"] .cz-cutin__bg { background: var(--cz-danger); }
+  .cz-cutin[data-tone="danger"] .cz-cutin__band::after { background: var(--cz-danger-wall); }
+  .cz-cutin__band { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; left: -10cqw; width: 120cqw; height: calc(var(--cz-moment-u) * 26); margin-top: calc(var(--cz-moment-u) * -13); transform: skewY(-6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__band { transform: skewY(6deg); }
+  .cz-cutin__bg { position: absolute; inset: 0; overflow: hidden; background: var(--cz-primary); border-block: calc(var(--cz-moment-u) * 1.1) solid var(--cz-outline); }
+  .cz-cutin__band::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--cz-moment-u) * 1.4); background: var(--cz-primary-wall); }
+  .cz-cutin .cz-speed-lines { color: color-mix(in srgb, var(--cz-surface-top) 35%, transparent); }
+  .cz-cutin__content { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(var(--cz-moment-u) * 3); padding-inline: calc(10cqw + var(--cz-moment-u) * 4); transform: skewY(6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__content { flex-direction: row-reverse; text-align: right; transform: skewY(-6deg); }
+  .cz-cutin[data-side="right"] .cz-cutin__badges { justify-content: flex-end; }
+  .cz-cutin__portrait { flex: none; width: calc(var(--cz-moment-u) * 19); aspect-ratio: 1; }
+  .cz-cutin__text { display: flex; flex-direction: column; gap: calc(var(--cz-moment-u) * 1.2); min-width: 0; }
+  .cz-cutin__badges { display: flex; flex-wrap: nowrap; gap: calc(var(--cz-moment-u) * 1); font-size: calc(var(--cz-moment-u) * 2.6); }
+  .cz-cutin__badges .cz-badge { font-size: inherit; }
+  .cz-cutin__title { font-size: calc(var(--cz-moment-u) * 9); }
+
+  /* Combo counter: a raised badge; the pop scales the inner span, and the badge grows with the parent's font size. */
+  .cz-combo { display: inline-flex; }
+  .cz-combo__pop { display: inline-block; transform-origin: center; }
+  .cz-combo__badge { font-size: 1.1em; padding: 0.15em 0.8em; font-weight: 900; }
+
+  /* Scoreboard: a compact card face (the box-shadow stack of .cz-card) with two scores that bump on change. */
+  .cz-scoreboard {
+    display: inline-flex;
+    padding: var(--cz-space-2) var(--cz-space-4);
+    border: var(--cz-border-thick) solid var(--cz-outline);
+    border-radius: var(--cz-radius-lg);
+    background: linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 38%, var(--cz-surface-bottom) 100%);
+    color: var(--cz-text);
+    font-weight: 900;
+    box-shadow:
+      inset 0 3px 0 color-mix(in srgb, var(--cz-surface-top) 88%, #fff),
+      inset 0 8px 14px -8px rgb(255 255 255 / 0.24),
+      inset 0 -6px 0 rgb(0 0 0 / 0.06),
+      0 var(--cz-depth-lift) 0 var(--cz-surface-wall),
+      0 var(--cz-depth-lift) 0 var(--cz-border-thick) var(--cz-outline),
+      0 calc(var(--cz-depth-lift) + 12px) 24px -8px var(--cz-contact),
+      0 4px 10px -4px color-mix(in srgb, var(--cz-contact) 55%, transparent);
+  }
+  .cz-scoreboard__row { display: flex; align-items: center; gap: var(--cz-space-3); white-space: nowrap; }
+  .cz-scoreboard__name { font-size: 1.1em; text-transform: uppercase; color: var(--cz-primary); }
+  .cz-scoreboard__name[data-tone="info"] { color: var(--cz-info); }
+  .cz-scoreboard__name[data-tone="success"] { color: var(--cz-success); }
+  .cz-scoreboard__name[data-tone="reward"] { color: var(--cz-reward-text); }
+  .cz-scoreboard__score { display: inline-flex; align-items: baseline; gap: 0.15em; font-size: 1.5em; min-width: 3.2em; justify-content: center; font-variant-numeric: tabular-nums; }
+  .cz-scoreboard__score > span { display: inline-block; }
+
+  /* Skill charge: a full-panel special move. The gradient and speed lines use palette roles only. --cz-moment-u is
+     declared on the stage (a child) so that cqw resolves against .cz-charge, the container. */
+  .cz-charge { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-charge__bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--cz-reward) 45%, white) 0%, var(--cz-reward) 38%, var(--cz-primary) 100%); }
+  .cz-charge .cz-speed-lines { color: color-mix(in srgb, var(--cz-surface-top) 55%, transparent); }
+  .cz-charge__stage { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cz-moment-u) * 2.5); }
+  .cz-charge__portrait { width: calc(var(--cz-moment-u) * 24); aspect-ratio: 1; }
+  .cz-charge__name { display: flex; flex-direction: column; align-items: center; gap: calc(var(--cz-moment-u) * 0.3); text-align: center; }
+  .cz-charge__line { font-size: calc(var(--cz-moment-u) * 7.5); }
+  .cz-charge__power { display: flex; align-items: center; gap: calc(var(--cz-moment-u) * 2); width: calc(var(--cz-moment-u) * 70); font-size: calc(var(--cz-moment-u) * 2.4); }
+  .cz-charge__power .cz-badge { font-size: inherit; }
+  .cz-charge__power .cz-progress { flex: 1; }
+  .cz-charge__percent { min-width: 3.4em; justify-content: center; }
+
+  /* Confetti: paper bits drawn from the clock. The root is the container; --cz-moment-u is declared on the field (a
+     child) so that cqw resolves against the root. Each bit has an outline in the outline colour. */
+  .cz-confetti { --cz-confetti-u: calc(1cqw * max(var(--cz-moment-scale, 1), 1)); position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-confetti__field { position: absolute; inset: 0; }
+  .cz-confetti__bit { position: absolute; border: min(1px, calc(var(--cz-confetti-u) * 0.15)) solid var(--cz-outline); border-radius: calc(var(--cz-confetti-u) * 0.25); }
+
+  /* Victory banner: letters that rise, pop and bob, with a confetti burst behind and a slot for a card under them. The
+     letter's font-size is set on the letter too, so the rise in `em` is measured from the letter's own size. */
+  .cz-banner { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; }
+  .cz-banner__inner { --cz-moment-u: calc(1cqw * var(--cz-moment-scale, 1)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cz-moment-u) * 3); }
+  .cz-banner__letters { display: flex; justify-content: center; gap: calc(var(--cz-moment-u) * 0.5); }
+  .cz-banner__letter { display: inline-block; font-size: calc(var(--cz-moment-u) * 19); }
+  .cz-banner__space { display: inline-block; width: calc(var(--cz-moment-u) * 6); }
+  .cz-banner__text { font-size: calc(var(--cz-moment-u) * 19); }
+  .cz-banner__slot { pointer-events: auto; transform-origin: top center; }
 
   /* ---------- Progress ---------- */
   .cz-progress {

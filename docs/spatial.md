@@ -46,6 +46,12 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 
 - **SpatialProgress**3D / XR: The kit's progress with real depth: a fill that springs along a sunken tube, stripes rolling across it.: `label``value``max``tone``size``pending``error`
 
+### Props & camera
+
+- **SpatialTree**3D / XR: A round, cozy tree for the background of a scene, in three palette greens, with an optional breeze.: `tone``sway``scale``position``t`
+
+- **SpatialCameraPath**3D / XR: A keyframed camera: shots eased between, a portrait pull-back and shake impulses, all functions of time.: `keys``t``shakes``portrait``loop``enabled`
+
 ## Three modes, one callback
 
 | Mode | Input & Spatial behavior | Accessibility |

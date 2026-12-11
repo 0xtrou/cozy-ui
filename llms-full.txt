@@ -1,6 +1,6 @@
 # Cozy UI — full reference
 
-Cozy UI is an open-source (MIT) UI kit of 72 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
+Cozy UI is an open-source (MIT) UI kit of 85 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
 
 Registry: https://framework.solo.engineer/cozy-ui/r/{name}.json (namespace Cozy-UI-Framework/cozy-ui). License: MIT.
 
@@ -93,7 +93,7 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 
 ## Introduction
 
-Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 72 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
+Tactile, toy-like UI for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a plastic face, a solid wall and a soft shadow — 85 React components across core UI, Game Kit, simulation controls and Cozy Spatial (React Three Fiber + WebXR), built on Radix UI and Tailwind CSS v4, installable via npm or the zero-config shadcn GitHub Registry.
 
 ### What you get
 
@@ -808,6 +808,12 @@ Try the 3D Test button mounted on the pump body, watch the 3D gauge needle and 2
 
 - **SpatialProgress**3D / XR: The kit's progress with real depth: a fill that springs along a sunken tube, stripes rolling across it.: `label``value``max``tone``size``pending``error`
 
+#### Props & camera
+
+- **SpatialTree**3D / XR: A round, cozy tree for the background of a scene, in three palette greens, with an optional breeze.: `tone``sway``scale``position``t`
+
+- **SpatialCameraPath**3D / XR: A keyframed camera: shots eased between, a portrait pull-back and shake impulses, all functions of time.: `keys``t``shakes``portrait``loop``enabled`
+
 ### Three modes, one callback
 
 | Mode | Input & Spatial behavior | Accessibility |
@@ -911,6 +917,26 @@ Ready-made screens and HUD widgets for 2D web games, simulations, and 3D / VR / 
 - Reward RevealNew: A celebration modal for chests, level-ups and quest rewards. A hero animation sits on top (a chest that pops open, a level badge, or sparkles), then the rewards pop in one by one with a rarity glow. Claim is the primary button, with an optional second one such as "Claim ×2".
 
 - Game MenuNew: The pause menu: big buttons for Resume, Settings, Save and Quit over a dimmed, blurred game, and a settings screen built from plain data (sliders, switches, selects and segmented choices). Sections become tabs on wide screens and a single list on phones. Destructive items can ask first.
+
+#### Moments
+
+- Game MomentsNew: Short, loud pieces of a game or a video: a cut-in banner, a combo counter, a skill charge, a victory banner with confetti. Each is a pure function of a clock: inside a CozyFrame the same time always draws the same picture, and outside one they run live.
+
+- Cut-inNew: A diagonal manga-style banner for a game moment: a tilted band with a wall under it, a portrait in a ring at one end, a row of badges and a big title. It slides in from one side, holds, and slides out. Use it for a combo, a skill name or a level-up call-out.
+
+- Skill chargeNew: A full-panel special-move moment: an iris opens over a palette-coloured radial gradient with speed lines, a framed portrait, the move's name and a power bar that fills to 100%. The panel shakes more as the bar nears full. Use it for a special move, a super attack or a charged skill.
+
+- Victory bannerNew: A victory banner: big letters that rise, pop and bob in one after another, alternating cream and gold faces, with a confetti burst behind them and a slot under them for a result card. Confetti is also exported on its own: a burst of outlined paper bits that flies up and falls off the box. Use them for a level up, a round clear or a win screen.
+
+- Combo counterNew: A badge that pops each time a combo count rises: it swells, then settles at normal size. It shows COMBO ×3 in the primary colour from 3 up, and nothing at 0. Use it for a hit streak, a chain or a multiplier.
+
+- ScoreboardNew: A compact HUD score card: two names and two scores. Each score bumps, swelling by about 30% and returning, when it changes. Use it for a round score, a race lap or a points tally.
+
+- Character PortraitNew: A toy-style SVG face for a character: a big round head, cheeks and simple eyes, with four moods and five toppers (ears, sprout, beanie, cap). Optionally sit it in a round plastic badge. Use it for cut-ins, charge panels and result cards.
+
+- Speed LinesNew: Action lines for a game moment: radial lines that fan out from the centre, or horizontal streaks that run across. They fill the nearest positioned parent and are drawn from a clock, so a CozyFrame can render any moment exactly.
+
+- Screen FlashNew: A full-frame impact flash for a game moment, such as a hit, a critical or a reward. It peaks at one or more times and fades either side. It fills the nearest positioned parent and draws nothing between its peaks.
 
 #### Economy
 
@@ -1244,7 +1270,7 @@ Docs: https://framework.solo.engineer/cozy-ui/docs/unity/
 
 ### What is Cozy UI?
 
-Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 72 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
+Cozy UI is a free, MIT-licensed React UI kit for 2D web apps, games, simulations, and 3D / VR / AR scenes. Every control has a chunky, toy-like 3D look — a plastic face, a solid side wall and a soft contact shadow that sinks when pressed. It ships 85 components (core UI, Game Kit, simulation controls), procedural Web Audio sound, Cozy Spatial controls on React Three Fiber + WebXR, five palettes, Liquid Glass and a motion system.
 
 ### Does Cozy UI support 3D, VR, and AR?
 
@@ -1979,7 +2005,7 @@ import { Badge } from "@/components/ui/badge"
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| variant | `"default" \| "primary" \| "secondary" \| "success" \| "info" \| "accent" \| "destructive" \| "outline"` | `"default"` | Default is the reward colour. |
+| variant | `"default" \| "reward" \| "primary" \| "secondary" \| "success" \| "info" \| "accent" \| "destructive" \| "outline"` | `"default"` | Default is the reward colour; `reward` names it, as Progress's `tone` does. |
 | bounce | `boolean` | `false` | Idle bobbing motion. |
 
 ### Example
@@ -2015,6 +2041,7 @@ const badgeVariants = cva("cz-badge", {
   variants: {
     variant: {
       default: "",
+      reward: "cz-badge--reward",
       primary: "cz-badge--primary",
       secondary: "cz-badge--secondary",
       success: "cz-badge--success",
@@ -2040,6 +2067,245 @@ function Badge({
 }
 
 export { Badge, badgeVariants };
+```
+
+## Display Text
+
+Big, chunky outlined lettering for titles, callouts and game moments: the kit's font at its heaviest, an outline in the palette's outline colour and a solid wall under it, like a toy block.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/display-text/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/display-text`
+
+### Usage
+
+```tsx
+import { DisplayText } from "@/components/ui/display-text"
+
+<DisplayText size="xl" tone="reward">LEVEL UP!</DisplayText>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| size | `"md" \| "lg" \| "xl" \| "hero"` | `"lg"` | 36, 56 or 80 px, or a fluid hero size (64 to 160 px). |
+| tone | `"surface" \| "reward" \| "primary" \| "success" \| "info"` | `"surface"` | Face colour. The outline is the palette outline, or the matching wall for primary and success. |
+| asChild | `boolean` | `false` | Render your own element (an h1, a link) with the display look. |
+
+Display text is decorative lettering. For a page heading, render a heading element with `asChild` so it stays in the document outline.
+
+### Example
+
+```tsx
+import { DisplayText } from "@/components/ui/display-text";
+
+export default function DisplayTextDemo() {
+  return (
+    <div className="flex flex-col items-center gap-3 py-4">
+      <DisplayText size="xl" tone="reward">LEVEL UP!</DisplayText>
+      <DisplayText size="md">Harvest Festival</DisplayText>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/display-text.tsx)
+
+```tsx
+import * as React from "react";
+import { Slot } from "radix-ui";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const displayTextVariants = cva("cz-display", {
+  variants: {
+    size: { md: "cz-display--md", lg: "cz-display--lg", xl: "cz-display--xl", hero: "cz-display--hero" },
+    tone: {
+      surface: "",
+      reward: "cz-display--reward",
+      primary: "cz-display--primary",
+      success: "cz-display--success",
+      info: "cz-display--info",
+    },
+  },
+  defaultVariants: { size: "lg", tone: "surface" },
+});
+
+type DisplayTextProps = React.ComponentProps<"span"> &
+  VariantProps<typeof displayTextVariants> & {
+    asChild?: boolean;
+  };
+
+/**
+ * Big, chunky outlined lettering for titles, callouts and game moments ("LEVEL UP!", "PERFECT!", a move's name): the
+ * kit's font at its heaviest, an outline in the palette's outline colour and a solid wall under it, like a toy
+ * block. Set any size with `style={{ fontSize }}`; the outline and wall scale with it.
+ */
+function DisplayText({ className, size, tone, asChild = false, ...props }: DisplayTextProps) {
+  const Comp = asChild ? Slot.Root : "span";
+  return <Comp data-slot="display-text" className={cn(displayTextVariants({ size, tone }), className)} {...props} />;
+}
+
+export { DisplayText, displayTextVariants };
+export type { DisplayTextProps };
+```
+
+## Cozy Frame
+
+Draws the kit one frame at a time, for video and capture (Remotion, a canvas recorder, a server render). It gives every piece inside one clock in seconds and switches off the kit's wall-clock transitions and animations, so the same frame always draws the same picture.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/cozy-frame/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cozy-frame`
+
+### Usage
+
+```tsx
+import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame"
+import { pop, progress, ease } from "@/lib/timeline"
+
+// In a Remotion composition
+const time = useCurrentFrame() / fps
+
+<CozyFrame time={time} palette="village">
+  <Scene />
+</CozyFrame>
+
+function Scene() {
+  const t = useCozyTime()
+  return <DisplayText style={{ scale: pop(t, 1.2) }}>LEVEL UP!</DisplayText>
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| time | `number` | – | The moment to draw, in seconds. |
+| palette | `"village" \| "meadow" \| "lotus" \| "river" \| "lantern"` | – | Sets data-palette on the frame. |
+| useCozyTime({ paused? }) | `() => number` | – | The frame's time inside a CozyFrame, else seconds since mount on a live clock. |
+| useIsCozyFrame() | `() => boolean` | – | Whether the caller is drawn one frame at a time. |
+| @/lib/timeline | `progress, pop, pulse, keyframes, ease, lerp, within` | – | Pure helpers that turn a time into a number: eased progress between two times, a springy pop, a pulse, keyframed numbers and tuples. |
+| @/lib/palette | `cozyColors(palette), cozyColor(role, palette)` | – | Palette colours as plain strings, from tokens.json, for canvas, three.js and SVG code. |
+
+Inside a CozyFrame, every transition and keyframe animation of the kit is off (`data-cz-motion="frame"`). Hover, press and open states still apply; only their motion is gone.
+
+Wait for the fonts before the first frame (in Remotion: delayRender until `document.fonts.ready`), or the first frames draw in the fallback font.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame";
+import { DisplayText } from "@/components/ui/display-text";
+import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
+import { ease, pop, progress } from "@/lib/timeline";
+
+/** Everything here is a function of the frame's time: the same time always draws the same picture. */
+function Moment() {
+  const t = useCozyTime();
+  const power = progress(t, 0.2, 1.6, ease.inOut);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div style={{ scale: String(pop(t, 1.7, 0.45)) }}>
+        <DisplayText size="lg" tone="reward">
+          LEVEL UP!
+        </DisplayText>
+      </div>
+      <div className="flex w-full max-w-xs items-center gap-2">
+        <Badge variant="reward">Power</Badge>
+        <Progress value={Math.round(power * 100)} tone="reward" />
+      </div>
+      <Badge variant={t >= 1.7 ? "success" : "outline"}>t = {t.toFixed(2)} s</Badge>
+    </div>
+  );
+}
+
+export default function CozyFrameDemo() {
+  const [time, setTime] = React.useState(1.9);
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-5 py-2">
+      <CozyFrame time={time} className="flex h-44 w-full items-center justify-center">
+        <Moment />
+      </CozyFrame>
+      <Slider aria-label="Time" min={0} max={2.5} step={0.01} value={[time]} onValueChange={([v]) => setTime(v)} />
+    </div>
+  );
+}
+```
+
+### Source (components/ui/cozy-frame.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * The clock that frame-driven pieces read, in seconds. Inside a CozyFrame it is the frame's time, so a video
+ * renderer (Remotion, a canvas capture, a server render) gets the same picture for the same frame. Outside one it
+ * is a live clock that starts when the component mounts.
+ */
+const CozyTimeContext = React.createContext<number | null>(null);
+
+type CozyFrameProps = React.ComponentProps<"div"> & {
+  /** The time to draw, in seconds: in Remotion, `useCurrentFrame() / fps`. */
+  time: number;
+  /** Cozy palette to paint with (data-palette). */
+  palette?: "village" | "meadow" | "lotus" | "river" | "lantern";
+};
+
+/**
+ * Draws its children at one moment. Sets the clock for useCozyTime and turns off the kit's own CSS transitions and
+ * keyframe animations below it (data-cz-motion="frame"), which run on the wall clock and would differ from frame to
+ * frame of a render. Everything that moves inside it moves from `time`.
+ */
+function CozyFrame({ time, palette, className, children, ...props }: CozyFrameProps) {
+  return (
+    <CozyTimeContext.Provider value={time}>
+      <div data-slot="cozy-frame" data-cz-motion="frame" data-palette={palette} className={cn("cz-frame", className)} {...props}>
+        {children}
+      </div>
+    </CozyTimeContext.Provider>
+  );
+}
+
+/** Seconds since the first render with a live clock, every animation frame while `running`. */
+function useLiveSeconds(running: boolean): number {
+  const [now, setNow] = React.useState(0);
+  React.useEffect(() => {
+    if (!running) return;
+    const start = performance.now();
+    let id = 0;
+    const tick = () => {
+      setNow((performance.now() - start) / 1000);
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [running]);
+  return now;
+}
+
+/**
+ * The current time in seconds: the CozyFrame's time inside one, else a live clock from mount. Pass `paused` to stop
+ * the live clock (it then reads 0), for example under reduced motion.
+ */
+function useCozyTime({ paused = false }: { paused?: boolean } = {}): number {
+  const frame = React.useContext(CozyTimeContext);
+  const live = useLiveSeconds(frame === null && !paused);
+  return frame ?? live;
+}
+
+/** Whether the caller is inside a CozyFrame, i.e. drawn one frame at a time. */
+function useIsCozyFrame(): boolean {
+  return React.useContext(CozyTimeContext) !== null;
+}
+
+export { CozyFrame, useCozyTime, useIsCozyFrame };
+export type { CozyFrameProps };
 ```
 
 ## Progress
@@ -14639,6 +14905,1526 @@ export { DayClock, SeasonCalendar, SeasonIcon, WeatherIcon };
 export type { DayClockProps, SeasonCalendarProps };
 ```
 
+## Game Moments
+
+Short, loud pieces of a game or a video: a cut-in banner, a combo counter, a skill charge, a victory banner with confetti. Each is a pure function of a clock: inside a CozyFrame the same time always draws the same picture, and outside one they run live.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/game-moments/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/moment-core`
+
+### Usage
+
+```tsx
+import { CozyFrame, useCozyTime } from "@/components/ui/cozy-frame"
+import { CutIn } from "@/components/ui/cut-in"
+import { VictoryBanner } from "@/components/ui/victory-banner"
+import { useCurrentFrame } from "remotion"
+
+// In a Remotion composition: the same frame always draws the same picture
+const time = useCurrentFrame() / 30
+
+<div className="relative aspect-[9/16] overflow-hidden">
+  <CozyFrame time={time} className="absolute inset-0">
+    <Scene />
+  </CozyFrame>
+</div>
+
+function Scene() {
+  return (
+    <>
+      <CutIn at={1.2} title="PETAL BURST!" />
+      <VictoryBanner at={6} text="LEVEL UP!" scale={0.55} />
+    </>
+  )
+}
+
+// Live (no CozyFrame): each piece starts its clock when it mounts
+<div className="relative aspect-[4/3] overflow-hidden">
+  <CutIn title="MOON DASH" side="right" tone="info" />
+</div>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| at | `number` | `0` | Clock time in seconds a moment starts. Default 0: mount time live, clock zero inside a CozyFrame. |
+| scale | `number` | `1` | Multiplies the size unit (1% of the moment's width). 1 suits a phone-width stage; use smaller values for longer text or tall video. |
+| changedAt | `number` | – | ComboCounter and Scoreboard sides: clock time in seconds the value last changed. Pass it inside a CozyFrame; live, it is noticed on its own. |
+| useMoment({ at?, rest? }) | `hook` | `at 0, rest 1` | Returns `{ t, at, frame, reduced }`: the clock in seconds, the start time, whether you are in a CozyFrame, and whether reduced motion applies. `rest` is the end-state time used under reduced motion. |
+| useChangedAt | `hook` | – | Returns the clock time a value last changed: the given `changedAt` in a frame, or noticed live. |
+| momentStyle | `function` | – | Builds the style for a moment root from `scale`, setting the size unit used by its container-unit sizes. |
+| cutInState | `function (@/lib/moments)` | – | Pure: a cut-in's visibility, phase, slide-in and slide-out progress, and offsets at time t. |
+| letterState | `function (@/lib/moments)` | – | Pure: one letter's scale, rise, rotation and bob for a banner. |
+| chargeState | `function (@/lib/moments)` | – | Pure: a skill charge's open and close progress, power percent, ready flag and shake. |
+| shakeOffset / shakeAmount | `functions (@/lib/moments)` | – | Pure: the shake offset for a charge at time t, and how strong it is for a given charge. |
+| counterScale / bumpScale | `functions (@/lib/moments)` | – | Pure: the pop of a counter and the bump of a score after it changes. |
+| flashOpacity | `function (@/lib/moments)` | – | Pure: the opacity of a screen flash at time t, for one time or several. |
+| speedLinesRadial / speedLinesStreak | `functions (@/lib/particles)` | – | Pure: the geometry of radial and streak action lines at time t. |
+| confettiBits / confettiAt | `functions (@/lib/particles)` | – | Pure: the paper bits of a confetti burst, and where each one is since it launched. |
+
+Inside a CozyFrame every piece is a function of the frame time; use it in Remotion with `time = frame / fps`.
+
+Live pieces start their clock when they mount.
+
+Under `prefers-reduced-motion` a live piece shows its end state with no movement; CozyFrame ignores the setting so renders stay identical.
+
+Moments fill the nearest positioned parent and size themselves in container units; give them a `relative` box with a fixed aspect ratio.
+
+Wait for fonts before the first frame (see Cozy Frame).
+
+Characters, names and moves in the demos are original.
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
+import { ComboCounter } from "@/components/ui/combo-counter";
+import { useCozyTime } from "@/components/ui/cozy-frame";
+import { CharacterPortrait } from "@/components/ui/character-portrait";
+import { CutIn } from "@/components/ui/cut-in";
+import { ScreenFlash } from "@/components/ui/screen-flash";
+import { Scoreboard } from "@/components/ui/scoreboard";
+import { SkillCharge } from "@/components/ui/skill-charge";
+import { VictoryBanner } from "@/components/ui/victory-banner";
+import { ScrubStage } from "./moment-stage";
+
+/* One 7.5 s combo: two cut-ins, a combo counter that climbs, a skill charge, a flash and a victory banner. */
+function Scene() {
+  const t = useCozyTime();
+  const combo = t >= 3.4 ? 3 : t >= 2.0 ? 2 : t >= 0.6 ? 1 : 0;
+  const comboAt = [undefined, 0.6, 2.0, 3.4][combo];
+  return (
+    <>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--cz-page-sky, var(--cz-surface-sunken)) 0 62%, var(--cz-success) 62% 100%)" }} />
+      <div className="absolute left-1/2 top-[4%] flex -translate-x-1/2 items-center gap-2">
+        <Scoreboard home={{ name: "Sun", score: t >= 6.0 ? 1 : 0, changedAt: 6.0 }} away={{ name: "Moon", score: 0, tone: "info" }} style={{ fontSize: "0.7rem" }} />
+        <ComboCounter count={combo} changedAt={comboAt} style={{ fontSize: "0.7rem" }} />
+      </div>
+      <CutIn
+        at={0.6}
+        tone="primary"
+        title="PETAL BURST!"
+        badges={
+          <>
+            <Badge variant="secondary">COMBO ×1</Badge>
+            <Badge variant="outline">Round 1</Badge>
+          </>
+        }
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="sprout" label="Hero with a sprout" />}
+      />
+      <CutIn
+        at={2.0}
+        side="right"
+        tone="info"
+        title="MOON DASH"
+        badges={
+          <>
+            <Badge variant="secondary">COMBO ×2</Badge>
+            <Badge variant="outline">Round 2</Badge>
+          </>
+        }
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="ears" label="Hero with ears" />}
+      />
+      <SkillCharge
+        at={3.4}
+        from={3.7}
+        to={5.3}
+        until={5.7}
+        name={["SUN", "BLAZE!!"]}
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="ears" label="Hero with ears" />}
+      />
+      <ScreenFlash at={[5.7, 6.0]} />
+      <VictoryBanner at={6.0} text="LEVEL UP!" scale={0.55}>
+        <Card className="px-4 py-2">
+          <CardContent className="flex flex-col items-center gap-2 p-0">
+            <CardTitle>Round clear!</CardTitle>
+            <CardDescription>Petal Burst → Moon Dash → Sun Blaze</CardDescription>
+            <div className="flex gap-2">
+              <Badge variant="secondary">COMBO ×3</Badge>
+              <Badge variant="success">+300</Badge>
+            </div>
+          </CardContent>
+        </Card>
+      </VictoryBanner>
+    </>
+  );
+}
+
+export default function MomentsCombo() {
+  return (
+    <ScrubStage duration={7.5} initial={4.4} playable className="aspect-[4/5]">
+      <Scene />
+    </ScrubStage>
+  );
+}
+```
+
+### Source (components/ui/moment-core.tsx)
+
+```tsx
+import * as React from "react";
+import { useCozyTime, useIsCozyFrame } from "@/components/ui/cozy-frame";
+
+/* The clock behind every game moment (speed lines, screen flash, cut-ins, charge meters...). A moment is drawn from
+   a clock in seconds, so it can be replayed, scrubbed and captured one frame at a time. */
+
+export type MomentProps = { at?: number; scale?: number };
+
+/** Reads `(prefers-reduced-motion: reduce)`, live. Private: the moment hook is the only user. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  React.useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const on = () => setReduced(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return reduced;
+}
+
+/**
+ * The clock for one moment. `at` is the clock time in seconds at which the moment starts; the default 0 means the
+ * moment starts at mount time when live, and at clock zero inside a CozyFrame. `t` is the clock now.
+ *
+ * Inside a CozyFrame the time always comes from the frame, so the same time draws the same picture. Outside one the
+ * clock runs live. Under reduced motion a live moment shows its end state (`t = at + rest`) and the clock stops;
+ * a CozyFrame ignores the setting so renders stay identical. `reduced` is true only when the end state is shown
+ * because of reduced motion.
+ */
+export function useMoment({ at = 0, rest = 1 }: { at?: number; rest?: number } = {}): { t: number; at: number; frame: boolean; reduced: boolean } {
+  const frame = useIsCozyFrame();
+  const media = useReducedMotion();
+  const pinned = media && !frame; // determinism wins inside a CozyFrame
+  const clock = useCozyTime({ paused: pinned });
+  return { t: pinned ? at + rest : clock, at, frame, reduced: pinned };
+}
+
+/**
+ * The clock time a value last changed: `given` in a CozyFrame (the component has no memory between frames), else
+ * noticed live when `value` changes. `initial` is the live value before any change.
+ */
+export function useChangedAt(value: unknown, { t, frame, given, initial }: { t: number; frame: boolean; given?: number; initial?: number }): number | undefined {
+  const previous = React.useRef(value);
+  const [live, setLive] = React.useState<number | undefined>(initial);
+  React.useEffect(() => {
+    if (previous.current !== value) {
+      previous.current = value;
+      setLive(t);
+    }
+  }, [value]);
+  return frame ? given : live;
+}
+
+/** Adds the `--cz-moment-scale` custom property for a moment's `scale` prop, with any caller style on top. */
+export function momentStyle(scale?: number, style: React.CSSProperties = {}): React.CSSProperties {
+  return scale === undefined ? style : ({ ["--cz-moment-scale" as string]: scale, ...style } as React.CSSProperties);
+}
+```
+
+## Speed Lines
+
+Action lines for a game moment: radial lines that fan out from the centre, or horizontal streaks that run across. They fill the nearest positioned parent and are drawn from a clock, so a CozyFrame can render any moment exactly.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/speed-lines/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/speed-lines`
+
+### Usage
+
+```tsx
+import { SpeedLines } from "@/components/ui/speed-lines"
+
+<div className="relative aspect-square overflow-hidden">
+  <div className="absolute inset-0 bg-[var(--cz-primary)]" />
+  <SpeedLines kind="radial" />
+</div>
+
+<SpeedLines kind="streak" count={30} color="var(--cz-reward)" at={1.2} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| kind | `"radial" \| "streak"` | `"radial"` | Lines fanning out from the centre, or horizontal streaks moving right to left. |
+| count | `number` | `64 radial, 26 streak` | How many lines. |
+| speed | `number` | `1` | Speed multiplier for how fast the lines move. |
+| color | `string` | – | Line colour, any CSS colour. Without it the stylesheet colour is used. |
+| at | `number` | `0` | Clock time in seconds at which the lines start. |
+| className / style | `string / CSSProperties` | – | Added to the SVG. Any other SVG attribute is passed through. |
+
+`at` is the clock time in seconds a moment starts. Outside a CozyFrame the clock starts when the component mounts, so the default `at={0}` means now.
+
+Inside a CozyFrame the same time always draws the same picture.
+
+Under `prefers-reduced-motion` a live ScreenFlash draws nothing and SpeedLines holds still; a CozyFrame ignores the setting so renders stay identical.
+
+Both fill the nearest positioned ancestor.
+
+### Example
+
+```tsx
+import { SpeedLines } from "@/components/ui/speed-lines";
+
+export default function SpeedLinesDemo() {
+  return (
+    <div className="grid w-full max-w-xl grid-cols-2 gap-3">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[var(--cz-radius-lg)] border-2 border-[var(--cz-outline)] bg-[var(--cz-page-sky,var(--cz-surface-sunken))]">
+        <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 48%, var(--cz-reward), var(--cz-primary))" }} />
+        <SpeedLines kind="radial" />
+      </div>
+      <div className="relative aspect-square w-full overflow-hidden rounded-[var(--cz-radius-lg)] border-2 border-[var(--cz-outline)] bg-[var(--cz-page-sky,var(--cz-surface-sunken))]">
+        <div className="absolute inset-0 bg-[var(--cz-primary)]" />
+        <SpeedLines kind="streak" />
+      </div>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/speed-lines.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { speedLinesRadial, speedLinesStreak } from "@/lib/particles";
+import { useMoment } from "@/components/ui/moment-core";
+
+export type SpeedLinesProps = Omit<React.ComponentProps<"svg">, "color"> & {
+  /** Lines fanning out from the centre, or horizontal streaks moving across. */
+  kind?: "radial" | "streak";
+  /** How many lines. Default 64 for radial, 26 for streak. */
+  count?: number;
+  /** Speed multiplier. Default 1. */
+  speed?: number;
+  /** Line colour (any CSS colour). Default: the colour set by the stylesheet. */
+  color?: string;
+  /** Clock time in seconds at which the lines start. */
+  at?: number;
+};
+
+/**
+ * Action lines for a moment. Fills the nearest positioned ancestor. Radial lines fan out from the centre; streaks run
+ * across. The same time always draws the same lines inside a CozyFrame. Under reduced motion they hold still.
+ */
+export function SpeedLines({ kind = "radial", count, speed, color, at, className, style, ...props }: SpeedLinesProps) {
+  const m = useMoment({ at, rest: 0.5 });
+  const time = m.t - m.at;
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      data-slot="speed-lines"
+      className={cn("cz-speed-lines", className)}
+      style={color ? { color, ...style } : style}
+      {...props}
+    >
+      {kind === "radial"
+        ? speedLinesRadial(count ?? 64, time, speed).map((l, i) => {
+            const R = 100;
+            const cx = 50;
+            const cy = 50;
+            const a = l.angle;
+            const hw = l.halfWidth;
+            const points = [
+              [cx + Math.cos(a - hw) * R, cy + Math.sin(a - hw) * R],
+              [cx + Math.cos(a) * R * l.inner, cy + Math.sin(a) * R * l.inner],
+              [cx + Math.cos(a + hw) * R, cy + Math.sin(a + hw) * R],
+            ]
+              .map(([x, y]) => `${x} ${y}`)
+              .join(" ");
+            return <polygon key={i} points={points} />;
+          })
+        : speedLinesStreak(count ?? 26, time, speed).map((l, i) => (
+            <rect key={i} x={l.x * 100} y={l.y * 100} width={l.length * 100} height={l.thickness * 100} rx="0.6" />
+          ))}
+    </svg>
+  );
+}
+```
+
+## Screen Flash
+
+A full-frame impact flash for a game moment, such as a hit, a critical or a reward. It peaks at one or more times and fades either side. It fills the nearest positioned parent and draws nothing between its peaks.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/screen-flash/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/screen-flash`
+
+### Usage
+
+```tsx
+import { ScreenFlash } from "@/components/ui/screen-flash"
+
+<div className="relative aspect-video overflow-hidden">
+  <ScreenFlash at={0.4} />
+</div>
+
+<ScreenFlash at={[0.4, 1.1]} tone="reward" peak={0.6} width={0.15} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| at | `number \| number[]` | `0` | Clock time in seconds at which the flash peaks. Pass several times for several peaks. |
+| width | `number` | `0.1` | Seconds the flash takes to fade in and out either side of each peak. |
+| peak | `number` | `0.85` | Peak opacity, 0 to 1. |
+| tone | `"surface" \| "reward"` | `"surface"` | A surface-coloured wash, or a reward-coloured one. |
+| className / style | `string / CSSProperties` | – | Added to the flash element. Any other div attribute is passed through. |
+
+`at` is the clock time in seconds a moment starts. Outside a CozyFrame the clock starts when the component mounts, so the default `at={0}` means now.
+
+Inside a CozyFrame the same time always draws the same picture.
+
+Under `prefers-reduced-motion` a live ScreenFlash draws nothing and SpeedLines holds still; a CozyFrame ignores the setting so renders stay identical.
+
+Both fill the nearest positioned ancestor.
+
+### Example
+
+```tsx
+import { DisplayText } from "@/components/ui/display-text";
+import { ScreenFlash } from "@/components/ui/screen-flash";
+import { ReplayStage } from "./moment-stage";
+
+export default function ScreenFlashDemo() {
+  return (
+    <ReplayStage>
+      <div className="absolute inset-0 grid place-items-center">
+        <DisplayText size="xl" tone="reward">
+          PERFECT!
+        </DisplayText>
+      </div>
+      <ScreenFlash at={[0.4, 1.1]} />
+    </ReplayStage>
+  );
+}
+```
+
+### Source (components/ui/screen-flash.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { flashOpacity } from "@/lib/moments";
+import { useMoment } from "@/components/ui/moment-core";
+
+export type ScreenFlashProps = React.ComponentProps<"div"> & {
+  /** Clock time in seconds at which the flash peaks, or several times. Default 0. */
+  at?: number | readonly number[];
+  /** Seconds the flash takes to fade in and out either side of each peak. Default 0.1. */
+  width?: number;
+  /** Peak opacity, 0 to 1. Default 0.85. */
+  peak?: number;
+  /** `surface` washes the frame in the surface colour, `reward` in the reward colour. Default `surface`. */
+  tone?: "surface" | "reward";
+};
+
+/**
+ * A full-frame impact flash that fills the nearest positioned ancestor. It draws nothing between its peaks, and
+ * nothing at all under reduced motion while live.
+ */
+export function ScreenFlash({ at, width, peak, tone = "surface", className, style, ...props }: ScreenFlashProps) {
+  const { t, reduced } = useMoment({ rest: 0 });
+  const o = flashOpacity(t, at ?? 0, { width, peak });
+  if (reduced || o <= 0.01) return null;
+  return <div data-slot="screen-flash" aria-hidden="true" data-tone={tone} className={cn("cz-flash", className)} style={{ opacity: o, ...style }} {...props} />;
+}
+```
+
+## Character Portrait
+
+A toy-style SVG face for a character: a big round head, cheeks and simple eyes, with four moods and five toppers (ears, sprout, beanie, cap). Optionally sit it in a round plastic badge. Use it for cut-ins, charge panels and result cards.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/character-portrait/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/character-portrait`
+
+### Usage
+
+```tsx
+import { CharacterPortrait } from "@/components/ui/character-portrait"
+
+<CharacterPortrait />
+
+<CharacterPortrait mood="surprised" topper="beanie" size={120} framed label="Surprised hero" />
+
+<CharacterPortrait mood="focus" topper="sprout" hair="var(--cz-reward-wall)" label="Hero with a sprout" />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| mood | `"neutral" \| "focus" \| "happy" \| "surprised"` | `"neutral"` | The expression: calm, concentrating (brows and a sweat drop), smiling with eyes shut, or surprised. |
+| topper | `"none" \| "ears" \| "sprout" \| "beanie" \| "cap"` | `"none"` | What sits on the head. None means a plain fringe of hair. |
+| skin | `string` | `palette tint` | Skin colour, any CSS colour. Defaults to a tint of the palette's secondary colour. |
+| hair | `string` | `outline tint` | Hair colour, any CSS colour. |
+| topperColor | `string` | `var(--cz-primary)` | Colour of the beanie, cap, the inside of the ears and the pompom band. |
+| framed | `boolean` | `false` | Sit the face in a round plastic badge. |
+| size | `number \| string` | `96` | Width and height. A number is pixels; a string is used as is, for example "12cqw". |
+| label | `string` | – | Accessible name. Without it the portrait is decorative and hidden from assistive tech. |
+| className / style | `string / CSSProperties` | – | Added to the wrapper. Any other div attribute is passed through. |
+
+Static art: no clock, so it needs no `at`.
+
+Pass `label` when the face carries meaning (for example the speaker of a cut-in); otherwise it is hidden from assistive tech.
+
+Colours default to the palette; the face checks out in all five palettes, including Lantern.
+
+Characters are recipes: make your own from `topper`, `skin`, `hair` and `topperColor`.
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { CharacterPortrait, type PortraitMood } from "@/components/ui/character-portrait";
+
+const moods: PortraitMood[] = ["neutral", "focus", "happy", "surprised"];
+
+export default function CharacterPortraitDemo() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      {moods.map((mood) => (
+        <div key={mood} className="flex flex-col items-center gap-2">
+          <CharacterPortrait mood={mood} size={88} framed label={`A face that looks ${mood}`} />
+          <Badge variant="outline">{mood}</Badge>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Source (components/ui/character-portrait.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+export type PortraitMood = "neutral" | "focus" | "happy" | "surprised";
+export type PortraitTopper = "none" | "ears" | "sprout" | "beanie" | "cap";
+
+export type CharacterPortraitProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** Expression of the face. Default `neutral`. */
+  mood?: PortraitMood;
+  /** Something worn or grown on the head. Default `none`. */
+  topper?: PortraitTopper;
+  /** Skin colour, any CSS colour. Default: a tint of the palette's secondary colour. */
+  skin?: string;
+  /** Hair colour, any CSS colour. Default: a dark tint of the outline colour. */
+  hair?: string;
+  /** Colour of the beanie, cap, ears' inner and the pompom band. Default: the primary colour. */
+  topperColor?: string;
+  /** Sit the face in a round plastic badge. Default `false`. */
+  framed?: boolean;
+  /** Width and height. A number is pixels; a string is used as is, e.g. `"12cqw"`. Default 96. */
+  size?: number | string;
+  /** Accessible name. Without it the portrait is decorative and hidden from assistive tech. */
+  label?: string;
+};
+
+/**
+ * A toy-style SVG face with a big round head, cheeks and simple eyes. Four moods and five toppers. It is static art,
+ * so it has no clock. Colours come from the palette unless you pass skin, hair or topperColor.
+ */
+export function CharacterPortrait({
+  mood = "neutral",
+  topper = "none",
+  skin,
+  hair,
+  topperColor,
+  framed = false,
+  size = 96,
+  label,
+  className,
+  style,
+  ...props
+}: CharacterPortraitProps) {
+  const vars: Record<string, string> = {};
+  if (skin) vars["--portrait-skin"] = skin;
+  if (hair) vars["--portrait-hair"] = hair;
+  if (topperColor) vars["--portrait-topper"] = topperColor;
+  const dim = typeof size === "number" ? `${size}px` : size;
+
+  return (
+    <div
+      data-slot="character-portrait"
+      data-mood={mood}
+      data-topper={topper}
+      data-framed={framed ? "" : undefined}
+      className={cn("cz-portrait", framed && "cz-portrait--framed", className)}
+      style={{ width: dim, height: dim, ...vars, ...style } as React.CSSProperties}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      {...props}
+    >
+      <svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true" focusable="false">
+        {topper === "ears" && (
+          <>
+            <path d="M40 70 L52 10 L92 46 Z" className="cz-portrait__hair" strokeWidth={6} />
+            <path d="M160 70 L148 10 L108 46 Z" className="cz-portrait__hair" strokeWidth={6} />
+            <path d="M54 60 L58 28 L78 46 Z" className="cz-portrait__topper" style={{ stroke: "none" }} />
+            <path d="M146 60 L142 28 L122 46 Z" className="cz-portrait__topper" style={{ stroke: "none" }} />
+          </>
+        )}
+        {topper === "sprout" && (
+          <>
+            <path d="M100 30 L100 6" className="cz-portrait__stem" strokeWidth={6} />
+            <ellipse cx={118} cy={8} rx={18} ry={9} transform="rotate(-25 118 8)" className="cz-portrait__leaf" strokeWidth={4} />
+            <ellipse cx={84} cy={10} rx={15} ry={8} transform="rotate(25 84 10)" className="cz-portrait__leaf" strokeWidth={4} />
+          </>
+        )}
+
+        <circle cx={100} cy={110} r={82} className="cz-portrait__skin" strokeWidth={7} />
+
+        {(topper === "none" || topper === "ears" || topper === "sprout") && (
+          <path d="M22 100 C 30 40, 170 40, 178 100 C 150 70, 50 70, 22 100 Z" className="cz-portrait__hair" strokeWidth={6} />
+        )}
+
+        {topper === "beanie" && (
+          <>
+            <path d="M24 104 C 24 18, 176 18, 176 104 Z" className="cz-portrait__topper" strokeWidth={6} />
+            <rect x={20} y={92} width={160} height={24} rx={10} className="cz-portrait__band" strokeWidth={6} />
+            <circle cx={100} cy={20} r={14} className="cz-portrait__band" strokeWidth={5} />
+          </>
+        )}
+        {topper === "cap" && (
+          <>
+            <path d="M30 100 C 34 26, 166 26, 170 100 Z" className="cz-portrait__topper" strokeWidth={6} />
+            <path d="M92 100 C 120 84, 192 90, 196 108 C 160 116, 120 114, 92 108 Z" className="cz-portrait__band" strokeWidth={6} />
+            <circle cx={100} cy={30} r={7} className="cz-portrait__band" strokeWidth={4} />
+          </>
+        )}
+
+        {mood === "neutral" && (
+          <>
+            <ellipse cx={72} cy={122} rx={10} ry={11} className="cz-portrait__ink" />
+            <ellipse cx={128} cy={122} rx={10} ry={11} className="cz-portrait__ink" />
+            <circle cx={76} cy={118} r={4} className="cz-portrait__glint" />
+            <circle cx={132} cy={118} r={4} className="cz-portrait__glint" />
+            <path d="M88 156 Q100 166 112 156" className="cz-portrait__line" strokeWidth={6} />
+          </>
+        )}
+        {mood === "focus" && (
+          <>
+            <path d="M52 92 L88 104" className="cz-portrait__line" strokeWidth={9} />
+            <path d="M148 92 L112 104" className="cz-portrait__line" strokeWidth={9} />
+            <ellipse cx={72} cy={122} rx={11} ry={10} className="cz-portrait__ink" />
+            <ellipse cx={128} cy={122} rx={11} ry={10} className="cz-portrait__ink" />
+            <circle cx={76} cy={118} r={4} className="cz-portrait__glint" />
+            <circle cx={132} cy={118} r={4} className="cz-portrait__glint" />
+            <path d="M86 160 Q100 152 114 160" className="cz-portrait__line" strokeWidth={6} />
+            <path d="M166 96 q8 14 0 22 q-8 -8 0 -22 Z" className="cz-portrait__drop" strokeWidth={3} />
+          </>
+        )}
+        {mood === "happy" && (
+          <>
+            <path d="M60 124 Q72 108 84 124" className="cz-portrait__line" strokeWidth={8} />
+            <path d="M116 124 Q128 108 140 124" className="cz-portrait__line" strokeWidth={8} />
+            <path d="M80 150 Q100 178 120 150 Z" className="cz-portrait__mouth" strokeWidth={5} />
+          </>
+        )}
+        {mood === "surprised" && (
+          <>
+            <circle cx={72} cy={122} r={13} className="cz-portrait__ink" />
+            <circle cx={128} cy={122} r={13} className="cz-portrait__ink" />
+            <circle cx={77} cy={117} r={5} className="cz-portrait__glint" />
+            <circle cx={133} cy={117} r={5} className="cz-portrait__glint" />
+            <path d="M54 98 Q70 86 88 96" className="cz-portrait__line" strokeWidth={7} />
+            <path d="M146 98 Q130 86 112 96" className="cz-portrait__line" strokeWidth={7} />
+            <ellipse cx={100} cy={160} rx={10} ry={13} className="cz-portrait__mouth" />
+          </>
+        )}
+
+        <ellipse cx={52} cy={146} rx={14} ry={8} className="cz-portrait__cheek" />
+        <ellipse cx={148} cy={146} rx={14} ry={8} className="cz-portrait__cheek" />
+      </svg>
+    </div>
+  );
+}
+```
+
+## Cut-in
+
+A diagonal manga-style banner for a game moment: a tilted band with a wall under it, a portrait in a ring at one end, a row of badges and a big title. It slides in from one side, holds, and slides out. Use it for a combo, a skill name or a level-up call-out.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/cut-in/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/cut-in`
+
+### Usage
+
+```tsx
+import { CutIn } from "@/components/ui/cut-in"
+import { CharacterPortrait } from "@/components/ui/character-portrait"
+import { Badge } from "@/components/ui/badge"
+
+<div className="relative aspect-video overflow-hidden">
+  <CutIn
+    at={0.3}
+    title="PETAL BURST!"
+    badges={<Badge variant="secondary">COMBO ×1</Badge>}
+    portrait={<CharacterPortrait framed size="100%" mood="focus" topper="sprout" label="Hero with a sprout" />}
+  />
+</div>
+
+<CutIn at={1.8} side="right" tone="info" title="MOON DASH" />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| title | `ReactNode` | – | The big lettering, a DisplayText. It does not wrap, so keep it short. |
+| badges | `ReactNode` | – | A row of Badge elements above the title. |
+| portrait | `ReactNode` | – | Usually a CharacterPortrait with framed and size="100%". |
+| tone | `"primary" \| "secondary" \| "success" \| "info" \| "reward" \| "danger"` | `"primary"` | The colour of the band and its wall. |
+| side | `"left" \| "right"` | `"left"` | The edge the band slides in from. The right side mirrors the content. |
+| y | `number` | `76` | Centre of the band, in percent from the top of the parent. |
+| at | `number` | `0` | Clock time in seconds at which the cut-in starts. |
+| hold | `number` | `1.05` | Seconds from `at` until the cut-in starts to leave. |
+| slideIn | `number` | `0.22` | Seconds the band takes to slide in. |
+| slideOut | `number` | `0.25` | Seconds the band takes to slide out. |
+| scale | `number` | `1` | Multiplies the size. A phone-width stage fits at 1; use about 0.6 for a 1920 px wide video and 0.9 for a tall 1080 px wide video. |
+| className / style | `string / CSSProperties` | – | Added to the root. Any other div attribute is passed through. |
+
+`at` is the clock time in seconds the cut-in starts; it slides in over `slideIn`, holds, and leaves at `at + hold`.
+
+Inside a CozyFrame it is drawn from the frame time. Live, it runs from mount and removes itself after leaving.
+
+Under `prefers-reduced-motion` a live cut-in stays on screen, held. A CozyFrame ignores the setting so renders stay identical.
+
+It fills the nearest positioned parent and sizes itself in container units, so the parent must be `position: relative` (a CozyFrame is).
+
+Titles do not wrap: keep them short.
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { CharacterPortrait } from "@/components/ui/character-portrait";
+import { CutIn } from "@/components/ui/cut-in";
+import { ReplayStage } from "./moment-stage";
+
+export default function CutInDemo() {
+  return (
+    <ReplayStage>
+      <CutIn
+        at={0.3}
+        tone="primary"
+        title="PETAL BURST!"
+        badges={
+          <>
+            <Badge variant="secondary">COMBO ×1</Badge>
+            <Badge variant="outline">Round 1</Badge>
+          </>
+        }
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="sprout" label="Hero with a sprout" />}
+      />
+      <CutIn
+        at={1.8}
+        side="right"
+        tone="info"
+        title="MOON DASH"
+        badges={
+          <>
+            <Badge variant="secondary">COMBO ×2</Badge>
+            <Badge variant="outline">Round 2</Badge>
+          </>
+        }
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="ears" label="Hero with ears" />}
+      />
+    </ReplayStage>
+  );
+}
+```
+
+### Source (components/ui/cut-in.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { cutInState } from "@/lib/moments";
+import { momentStyle, useMoment, type MomentProps } from "@/components/ui/moment-core";
+import { SpeedLines } from "@/components/ui/speed-lines";
+import { DisplayText } from "@/components/ui/display-text";
+
+export type CutInTone = "primary" | "secondary" | "success" | "info" | "reward" | "danger";
+
+export type CutInProps = Omit<React.ComponentProps<"div">, "title"> &
+  MomentProps & {
+    /** The big lettering, a short title such as "PETAL BURST!". It does not wrap. */
+    title: React.ReactNode;
+    /** A row of `<Badge />` above the title. */
+    badges?: React.ReactNode;
+    /** Usually `<CharacterPortrait framed size="100%" />`. */
+    portrait?: React.ReactNode;
+    /** Colour of the band. Default `primary`. */
+    tone?: CutInTone;
+    /** The edge the band slides in from. Default `left`. */
+    side?: "left" | "right";
+    /** Centre of the band, in % from the top of the parent. Default 76. */
+    y?: number;
+    /** Clock time in seconds at which the cut-in starts. Default 0. */
+    at?: number;
+    /** Seconds from `at` until the cut-in starts to leave. Default 1.05. */
+    hold?: number;
+    /** Seconds the band takes to slide in. Default 0.22. */
+    slideIn?: number;
+    /** Seconds the band takes to slide out. Default 0.25. */
+    slideOut?: number;
+    /** Multiplies the size unit. Default 1. */
+    scale?: number;
+  };
+
+/**
+ * A diagonal manga-style banner: a tilted band with a wall under it, a portrait in a ring at one end, badges and a
+ * big title. It slides in from one side, holds, and slides out. It fills the nearest positioned parent, which must be
+ * `position: relative` (a CozyFrame is). Inside a CozyFrame it is a pure function of the frame time.
+ */
+export function CutIn({
+  title,
+  badges,
+  portrait,
+  tone = "primary",
+  side = "left",
+  y = 76,
+  at = 0,
+  hold = 1.05,
+  slideIn = 0.22,
+  slideOut = 0.25,
+  scale,
+  className,
+  style,
+  ...props
+}: CutInProps) {
+  const { t, frame } = useMoment({ at, rest: slideIn + (hold - slideIn) / 2 });
+  const s = cutInState(t, { at, hold, slideIn, slideOut }, side);
+  if (!s.visible) return null;
+  return (
+    <div
+      data-slot="cut-in"
+      data-tone={tone}
+      data-side={side}
+      role={frame ? undefined : "status"}
+      aria-hidden={frame ? true : undefined}
+      className={cn("cz-cutin", className)}
+      style={momentStyle(scale, style)}
+      {...props}
+    >
+      <div className="cz-cutin__band" style={{ top: `${y}%`, translate: `${(s.offset * 100).toFixed(3)}cqw 0` }}>
+        <div className="cz-cutin__bg">
+          <SpeedLines kind="streak" at={at} />
+        </div>
+        <div className="cz-cutin__content">
+          {portrait && (
+            <div className="cz-cutin__portrait" style={{ rotate: `${s.portraitTilt}deg` }}>
+              {portrait}
+            </div>
+          )}
+          <div className="cz-cutin__text">
+            {badges && <div className="cz-cutin__badges">{badges}</div>}
+            <DisplayText
+              className="cz-cutin__title"
+              style={{ translate: `calc(${s.titleShift} * ${side === "left" ? 8 : -8} * var(--cz-moment-u)) 0` }}
+            >
+              {title}
+            </DisplayText>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Combo counter
+
+A badge that pops each time a combo count rises: it swells, then settles at normal size. It shows COMBO ×3 in the primary colour from 3 up, and nothing at 0. Use it for a hit streak, a chain or a multiplier.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/combo-counter/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/combo-counter`
+
+### Usage
+
+```tsx
+import { ComboCounter } from "@/components/ui/combo-counter"
+
+<ComboCounter count={combo} live />
+
+// In a CozyFrame, pass the time the count last changed
+<ComboCounter count={3} changedAt={2.2} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| count | `number` | – | The combo count. |
+| changedAt | `number` | – | Clock time in seconds the count last changed. Pass it in a CozyFrame. |
+| label | `string` | `"COMBO"` | The word before the count. |
+| tone | `BadgeVariant \| (count: number) => BadgeVariant` | `(n) => (n >= 3 ? "primary" : "secondary")` | The badge colour, or a function of the count. |
+| showZero | `boolean` | `false` | Show the badge at 0. Off renders nothing at 0. |
+| live | `boolean` | `false` | Announce each change as a polite live region, so a screen reader hears it. Leave it off in video. |
+| className / style | `string / CSSProperties` | – | Added to the root. Any other div attribute is passed through. |
+
+In a CozyFrame pass `changedAt`: the clock time in seconds the value last changed; the component draws a pure function of the frame time.
+
+Live, the change is noticed when `count` changes, so you do not need to pass `changedAt`.
+
+`live` makes a polite live region, so a screen reader hears each change; leave it off in video.
+
+Under `prefers-reduced-motion` the pop is skipped and the badge sits at full size.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { ComboCounter } from "@/components/ui/combo-counter";
+
+export default function ComboCounterDemo() {
+  const [count, setCount] = React.useState(0);
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-4">
+      <div className="flex h-16 items-center justify-center">
+        <ComboCounter count={count} live />
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button onClick={() => setCount((c) => c + 1)}>Hit</Button>
+        <Button variant="secondary" onClick={() => setCount(0)}>
+          Reset
+        </Button>
+      </div>
+      <p className="text-center text-sm text-[var(--cz-text-muted)]">Press Hit: the badge pops on each increase.</p>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/combo-counter.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { counterScale } from "@/lib/moments";
+import { useChangedAt, useMoment } from "@/components/ui/moment-core";
+import { Badge } from "@/components/ui/badge";
+
+export type ComboTone = NonNullable<React.ComponentProps<typeof Badge>["variant"]>;
+
+export type ComboCounterProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** The combo count. */
+  count: number;
+  /** Clock time in seconds the count last changed. Pass it in a CozyFrame; live it is noticed on its own. */
+  changedAt?: number;
+  /** The word before the count. Default "COMBO". */
+  label?: string;
+  /** Badge colour: a variant, or a function of the count. Default: primary from 3 up, else secondary. */
+  tone?: ComboTone | ((count: number) => ComboTone);
+  /** Whether to show the badge at 0. Default false: it renders nothing at 0. */
+  showZero?: boolean;
+  /** Announce each change to screen readers as a polite live region. Live use only. Default false. */
+  live?: boolean;
+};
+
+/**
+ * A badge that pops each time the count rises: it swells from 40% to full size over a third of a second. Inside a
+ * CozyFrame it is a pure function of the frame time and `changedAt`; live it notices the change itself.
+ */
+export function ComboCounter({
+  count,
+  changedAt: changedAtProp,
+  label = "COMBO",
+  tone,
+  showZero = false,
+  live = false,
+  className,
+  ...props
+}: ComboCounterProps) {
+  const { t, frame, reduced } = useMoment();
+  const changedAt = useChangedAt(count, { t, frame, given: changedAtProp, initial: 0 });
+  const scale = reduced ? 1 : counterScale(t, changedAt);
+  const variant: ComboTone = typeof tone === "function" ? tone(count) : (tone ?? (count >= 3 ? "primary" : "secondary"));
+  const announce = live && !frame;
+  return (
+    <div
+      data-slot="combo-counter"
+      data-count={count}
+      role={announce ? "status" : undefined}
+      aria-live={announce ? "polite" : undefined}
+      className={cn("cz-combo", className)}
+      {...props}
+    >
+      {(count > 0 || showZero) && (
+        <span className="cz-combo__pop" style={{ scale }}>
+          <Badge variant={variant} className="cz-combo__badge">
+            {label} ×{count}
+          </Badge>
+        </span>
+      )}
+    </div>
+  );
+}
+```
+
+## Scoreboard
+
+A compact HUD score card: two names and two scores. Each score bumps, swelling by about 30% and returning, when it changes. Use it for a round score, a race lap or a points tally.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/scoreboard/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/scoreboard`
+
+### Usage
+
+```tsx
+import { Scoreboard } from "@/components/ui/scoreboard"
+
+<Scoreboard
+  live
+  home={{ name: "Sun", score: homeScore }}
+  away={{ name: "Moon", score: awayScore, tone: "info" }}
+/>
+
+// In a CozyFrame, pass the time each score last changed
+<Scoreboard home={{ name: "Sun", score: 1, changedAt: 1.0 }} away={{ name: "Moon", score: 0 }} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| home | `ScoreSide` | – | The home side: `name`, `score`, optional `changedAt` and `tone`. |
+| away | `ScoreSide` | – | The away side, with the same fields. |
+| separator | `string` | `"–"` | Text between the two scores. |
+| live | `boolean` | `false` | Announce each change as a polite live region, so a screen reader hears the score. Leave it off in video. |
+| className / style | `string / CSSProperties` | – | Added to the root. Any other div attribute is passed through. |
+
+ScoreSide `tone` is `primary`, `info`, `success` or `reward`; the home name defaults to `primary` and the away name to `info`.
+
+In a CozyFrame pass `changedAt` on each side: the clock time in seconds the score last changed. The component draws a pure function of the frame time.
+
+Live, a change is noticed when `score` changes, so you do not need to pass `changedAt`.
+
+`live` makes a polite live region, so a screen reader hears each change; leave it off in video.
+
+Under `prefers-reduced-motion` the bump is skipped and the scores sit at full size.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Scoreboard } from "@/components/ui/scoreboard";
+
+export default function ScoreboardDemo() {
+  const [home, setHome] = React.useState(0);
+  const [away, setAway] = React.useState(0);
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-4">
+      <div className="flex min-h-16 items-center justify-center">
+        <Scoreboard live home={{ name: "Sun", score: home }} away={{ name: "Moon", score: away, tone: "info" }} />
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button onClick={() => setHome((s) => s + 1)}>Sun scores</Button>
+        <Button variant="secondary" onClick={() => setAway((s) => s + 1)}>
+          Moon scores
+        </Button>
+        <Button variant="outline" onClick={() => { setHome(0); setAway(0); }}>
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+### Source (components/ui/scoreboard.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { bumpScale } from "@/lib/moments";
+import { useChangedAt, useMoment } from "@/components/ui/moment-core";
+
+export type ScoreSide = {
+  /** The team or player name. Shown in capitals. */
+  name: string;
+  /** The score. */
+  score: number;
+  /** Clock time in seconds the score last changed. Pass it in a CozyFrame; live it is noticed on its own. */
+  changedAt?: number;
+  /** Colour of the name. Default: `primary` for home, `info` for away. */
+  tone?: "primary" | "info" | "success" | "reward";
+};
+
+export type ScoreboardProps = Omit<React.ComponentProps<"div">, "children"> & {
+  home: ScoreSide;
+  away: ScoreSide;
+  /** Text between the two scores. Default "–". */
+  separator?: string;
+  /** Announce each change to screen readers as a polite live region. Live use only. Default false. */
+  live?: boolean;
+};
+
+/**
+ * A compact score card: two names and two scores, the scores bump when they change. Inside a CozyFrame it is a pure
+ * function of the frame time and each side's `changedAt`; live it notices the change itself.
+ */
+export function Scoreboard({ home, away, separator = "–", live = false, className, ...props }: ScoreboardProps) {
+  const { t, frame, reduced } = useMoment();
+  const homeChangedAt = useChangedAt(home.score, { t, frame, given: home.changedAt });
+  const awayChangedAt = useChangedAt(away.score, { t, frame, given: away.changedAt });
+  const homeScale = reduced ? 1 : bumpScale(t, homeChangedAt);
+  const awayScale = reduced ? 1 : bumpScale(t, awayChangedAt);
+  const announce = live && !frame;
+  return (
+    <div
+      data-slot="scoreboard"
+      role={announce ? "status" : undefined}
+      aria-live={announce ? "polite" : undefined}
+      aria-atomic={live ? true : undefined}
+      className={cn("cz-scoreboard", className)}
+      {...props}
+    >
+      <span className="cz-sr-only">{`${home.name} ${home.score}, ${away.name} ${away.score}`}</span>
+      <div className="cz-scoreboard__row" aria-hidden="true">
+        <span className="cz-scoreboard__name" data-tone={home.tone ?? "primary"}>
+          {home.name}
+        </span>
+        <span className="cz-scoreboard__score">
+          <span style={{ scale: homeScale }}>{home.score}</span>
+          <span className="cz-scoreboard__sep">{separator}</span>
+          <span style={{ scale: awayScale }}>{away.score}</span>
+        </span>
+        <span className="cz-scoreboard__name" data-tone={away.tone ?? "info"}>
+          {away.name}
+        </span>
+      </div>
+    </div>
+  );
+}
+```
+
+## Skill charge
+
+A full-panel special-move moment: an iris opens over a palette-coloured radial gradient with speed lines, a framed portrait, the move's name and a power bar that fills to 100%. The panel shakes more as the bar nears full. Use it for a special move, a super attack or a charged skill.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/skill-charge/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/skill-charge`
+
+### Usage
+
+```tsx
+import { SkillCharge } from "@/components/ui/skill-charge"
+import { CharacterPortrait } from "@/components/ui/character-portrait"
+
+<div className="relative aspect-video overflow-hidden">
+  <SkillCharge
+    at={0.1}
+    from={0.5}
+    to={2.3}
+    until={3.4}
+    name={["SUN", "BLAZE!!"]}
+    portrait={<CharacterPortrait framed size="100%" mood="focus" topper="ears" label="Hero with ears" />}
+  />
+</div>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| name | `string \| readonly string[]` | – | One line, or several. The first line is the DisplayText primary tone, the rest the reward tone. |
+| portrait | `ReactNode` | – | Usually a CharacterPortrait with framed and size="100%". |
+| at | `number` | `0` | Clock time in seconds the iris starts opening. |
+| from | `number` | `at + 0.25` | Clock time in seconds the power bar starts filling. |
+| to | `number` | – | Clock time in seconds the power bar reaches 100%. |
+| until | `number` | `Infinity` | Clock time in seconds the panel starts closing, over 0.17 s. Leave it out to hold at 100%. |
+| nameAt | `number` | `at + 0.3` | Clock time in seconds the name pops in. |
+| label | `string` | `"POWER"` | The label of the power bar. |
+| scale | `number` | `1` | Multiplies the size. A phone-width stage fits at 1; use about 0.6 for a 1920 px wide video. |
+| className / style | `string / CSSProperties` | – | Added to the root. Any other div attribute is passed through. |
+
+`at` opens the iris, `from` to `to` fills the bar, `until` closes the panel; omit `until` to hold at 100%.
+
+The panel shakes more as the bar nears full, as a pure function of the clock.
+
+Colours come from `--cz-reward` and `--cz-primary`, so the panel follows the palette.
+
+Under `prefers-reduced-motion` a live panel shows the charged state with no shake. A CozyFrame ignores the setting so renders stay identical.
+
+It fills the nearest positioned parent; give it a CozyFrame or a `relative` box.
+
+### Example
+
+```tsx
+import { CharacterPortrait } from "@/components/ui/character-portrait";
+import { SkillCharge } from "@/components/ui/skill-charge";
+import { ReplayStage } from "./moment-stage";
+
+export default function SkillChargeDemo() {
+  return (
+    <ReplayStage>
+      <SkillCharge
+        at={0.1}
+        from={0.5}
+        to={2.3}
+        until={3.4}
+        name={["SUN", "BLAZE!!"]}
+        portrait={<CharacterPortrait framed size="100%" mood="focus" topper="ears" label="Hero with ears" />}
+      />
+    </ReplayStage>
+  );
+}
+```
+
+### Source (components/ui/skill-charge.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { chargeState, shakeOffset } from "@/lib/moments";
+import { momentStyle, useMoment } from "@/components/ui/moment-core";
+import { SpeedLines } from "@/components/ui/speed-lines";
+import { DisplayText } from "@/components/ui/display-text";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+
+export type SkillChargeProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** One line, or several: the first line is the DisplayText "surface", the rest the "reward" tone. */
+  name: string | readonly string[];
+  /** Usually `<CharacterPortrait framed size="100%" />`. */
+  portrait?: React.ReactNode;
+  /** Clock time in seconds the iris starts opening. Default 0. */
+  at?: number;
+  /** Clock time the power bar starts filling. Default `at + 0.25`. */
+  from?: number;
+  /** Clock time the power bar reaches 100%. */
+  to: number;
+  /** Clock time the panel starts closing (0.17 s iris-out). Default `Infinity`: hold at 100%. */
+  until?: number;
+  /** Clock time the name pops in. Default `at + 0.3`. */
+  nameAt?: number;
+  /** Label of the power bar. Default "POWER". */
+  label?: string;
+  /** Multiplies the size unit. Default 1. */
+  scale?: number;
+};
+
+/**
+ * A full-panel special-move moment: an iris opens over a palette-coloured radial gradient with speed lines, a portrait,
+ * the move's name and a power bar that fills to 100% while the panel shakes more as it nears full. It fills the nearest
+ * positioned parent. Inside a CozyFrame it is a pure function of the frame time; under reduced motion a live panel
+ * shows the charged state with no shake.
+ */
+export function SkillCharge({
+  name,
+  portrait,
+  at = 0,
+  from = at + 0.25,
+  to,
+  until = Infinity,
+  nameAt = at + 0.3,
+  label = "POWER",
+  scale,
+  className,
+  style,
+  ...props
+}: SkillChargeProps) {
+  const lines = typeof name === "string" ? [name] : [...name];
+  const rest = Math.max(0.1, Math.min(to + 0.5, until - 0.05) - at);
+  const { t, reduced } = useMoment({ at, rest });
+  const s = chargeState(t, { at, from, to, until, nameAt });
+  if (!s.visible) return null;
+  const shake = reduced ? { x: 0, y: 0 } : shakeOffset(t, s.shake);
+  return (
+    <div
+      data-slot="skill-charge"
+      role="group"
+      aria-label={lines.join(" ")}
+      className={cn("cz-charge", className)}
+      style={momentStyle(scale, {
+        clipPath: `circle(${s.open * 120}% at 50% 50%)`,
+        opacity: 1 - s.close,
+        ...style,
+      })}
+      {...props}
+    >
+      <div className="cz-charge__bg" aria-hidden="true" />
+      <SpeedLines kind="radial" at={at} />
+      <div
+        className="cz-charge__stage"
+        style={{
+          translate: `calc(${shake.x.toFixed(4)} * 1.2 * var(--cz-moment-u)) calc(${shake.y.toFixed(4)} * 1.2 * var(--cz-moment-u))`,
+        }}
+      >
+        {portrait && (
+          <div className="cz-charge__portrait" style={{ scale: s.portraitScale }}>
+            {portrait}
+          </div>
+        )}
+        <div className="cz-charge__name" style={{ scale: s.nameScale, rotate: "-4deg" }}>
+          {lines.map((line, i) => (
+            <DisplayText key={i} tone={i === 0 ? "primary" : "reward"} className="cz-charge__line">
+              {line}
+            </DisplayText>
+          ))}
+        </div>
+        <div className="cz-charge__power">
+          <Badge variant="secondary">{label}</Badge>
+          <Progress value={s.percent} tone="reward" aria-label={label} />
+          <Badge variant={s.ready ? "success" : "outline"} className="cz-charge__percent">
+            {s.percent}%
+          </Badge>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Victory banner
+
+A victory banner: big letters that rise, pop and bob in one after another, alternating cream and gold faces, with a confetti burst behind them and a slot under them for a result card. Confetti is also exported on its own: a burst of outlined paper bits that flies up and falls off the box. Use them for a level up, a round clear or a win screen.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/victory-banner/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/victory-banner`
+
+### Usage
+
+```tsx
+import { VictoryBanner, Confetti } from "@/components/ui/victory-banner"
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
+
+<div className="relative aspect-video overflow-hidden">
+  <VictoryBanner at={0.2} text="LEVEL UP!" scale={0.55}>
+    <Card className="px-4 py-2">
+      <CardContent className="flex flex-col items-center gap-2 p-0">
+        <CardTitle>Round clear!</CardTitle>
+        <CardDescription>Petal Burst → Moon Dash → Sun Blaze</CardDescription>
+      </CardContent>
+    </Card>
+  </VictoryBanner>
+</div>
+
+<Confetti at={0.6} origin="bottom" count={60} />
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| VictoryBanner: text | `string` | `"WIN!"` | The word or phrase, one letter at a time. Spaces keep their place but do not bounce. Letters do not wrap. |
+| VictoryBanner: at | `number` | `0` | Clock time in seconds the letters start. |
+| VictoryBanner: stagger | `number` | `0.06` | Seconds between one letter starting and the next. |
+| VictoryBanner: confetti | `boolean \| number` | `true` | true bursts 90 bits; a number sets the count; false shows none. |
+| VictoryBanner: children | `ReactNode` | – | A slot under the letters, usually a Card. It pops in 0.45 s after `at`. |
+| VictoryBanner: scale | `number` | `1` | Multiplies the size. About 0.55 fits a longer phrase such as LEVEL UP!. |
+| VictoryBanner: className / style | `string / CSSProperties` | – | Added to the root. Any other div attribute is passed through. |
+| Confetti: at | `number` | `0` | Clock time in seconds the burst launches. Nothing is drawn before it. |
+| Confetti: count | `number` | `90` | How many paper bits. |
+| Confetti: origin | `"corners" \| "bottom"` | `"corners"` | Launch from the two top corners, or from the bottom edge. |
+| Confetti: colors | `readonly string[]` | `six palette roles` | CSS colours the bits cycle through. The default is primary, reward, info, success-bright, surface-top and secondary. |
+| Confetti: scale | `number` | `1` | Multiplies the size. |
+
+Every bit's position is a function of the clock, so the same frame always draws the same confetti.
+
+`at` is the clock time in seconds the letters start; each letter follows `stagger` seconds later.
+
+Under `prefers-reduced-motion` a live banner shows the letters settled and the confetti at rest. A CozyFrame ignores the setting so renders stay identical.
+
+Letters do not wrap: reduce `scale` for long words.
+
+The banner fills the nearest positioned parent; give it a CozyFrame or a `relative` box. Confetti does the same and takes no pointer events.
+
+### Example
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
+import { VictoryBanner } from "@/components/ui/victory-banner";
+import { ReplayStage } from "./moment-stage";
+
+export default function VictoryBannerDemo() {
+  return (
+    <ReplayStage className="aspect-[4/3]">
+      <VictoryBanner at={0.2} text="LEVEL UP!" scale={0.55}>
+        <Card className="px-4 py-2">
+          <CardContent className="flex flex-col items-center gap-2 p-0">
+            <CardTitle>Round clear!</CardTitle>
+            <CardDescription>Petal Burst → Moon Dash → Sun Blaze</CardDescription>
+            <div className="flex gap-2">
+              <Badge variant="secondary">COMBO ×3</Badge>
+              <Badge variant="success">+300</Badge>
+            </div>
+          </CardContent>
+        </Card>
+      </VictoryBanner>
+    </ReplayStage>
+  );
+}
+```
+
+### Source (components/ui/victory-banner.tsx)
+
+```tsx
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { letterState } from "@/lib/moments";
+import { confettiAt, confettiBits, type ConfettiOrigin } from "@/lib/particles";
+import { pop } from "@/lib/timeline";
+import { momentStyle, useMoment } from "@/components/ui/moment-core";
+import { DisplayText } from "@/components/ui/display-text";
+
+export type ConfettiProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** Clock time in seconds the burst launches. Default 0. */
+  at?: number;
+  /** How many paper bits. Default 90. */
+  count?: number;
+  /** Where the bits launch from: both top corners, or the bottom edge. Default `corners`. */
+  origin?: ConfettiOrigin;
+  /** CSS colours the bits cycle through. Default: six palette roles. */
+  colors?: readonly string[];
+  /** Multiplies the size unit. Default 1. */
+  scale?: number;
+};
+
+const CONFETTI_COLOURS: readonly string[] = [
+  "var(--cz-primary)",
+  "var(--cz-reward)",
+  "var(--cz-info)",
+  "var(--cz-success-bright)",
+  "var(--cz-surface-top)",
+  "var(--cz-secondary)",
+];
+
+/**
+ * A burst of outlined paper bits that flies up and falls off the box. It fills the nearest positioned parent and is
+ * drawn from the clock, so the same time always draws the same pieces. It draws nothing before `at`, and nothing
+ * pointer-sensitive: it never takes a click.
+ */
+export function Confetti({ at = 0, count = 90, origin = "corners", colors = CONFETTI_COLOURS, scale, className, style, ...props }: ConfettiProps) {
+  const { t } = useMoment({ at, rest: 1.2 });
+  const bits = React.useMemo(() => confettiBits(count, origin), [count, origin]);
+  const since = t - at;
+  if (since < 0) return null;
+  return (
+    <div data-slot="confetti" aria-hidden="true" className={cn("cz-confetti", className)} style={momentStyle(scale, style)} {...props}>
+      <div className="cz-confetti__field">
+        {bits.map((bit, i) => {
+          const p = confettiAt(bit, since, origin);
+          if (!p.visible) return null;
+          return (
+            <span
+              key={i}
+              className="cz-confetti__bit"
+              style={{
+                left: `${p.x * 100}%`,
+                top: `${p.y * 100}%`,
+                width: `calc(var(--cz-confetti-u) * ${bit.w * 100})`,
+                height: `calc(var(--cz-confetti-u) * ${bit.h * 100})`,
+                background: colors[bit.color % colors.length],
+                rotate: `${p.rotation}deg`,
+              }}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export type VictoryBannerProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** The word or phrase, one letter at a time. Default "WIN!". Spaces keep their place but do not bounce. */
+  text?: string;
+  /** Clock time in seconds the letters start. Default 0. */
+  at?: number;
+  /** Seconds between one letter starting and the next. Default 0.06. */
+  stagger?: number;
+  /** `true` bursts 90 bits; a number sets the count; `false` shows no confetti. Default `true`. */
+  confetti?: boolean | number;
+  /** A slot under the letters, usually a `<Card />`. It pops in 0.45 s after `at`. */
+  children?: React.ReactNode;
+  /** Multiplies the size unit. Use about 0.55 for a longer phrase such as "LEVEL UP!". Default 1. */
+  scale?: number;
+};
+
+/**
+ * A victory banner: big letters that rise, pop and bob in one after another, alternating cream and gold faces, with a
+ * confetti burst behind them and an optional slot under them for a result card. It fills the nearest positioned
+ * parent. Inside a CozyFrame it is a pure function of the frame time; a live banner announces its text once, and under
+ * reduced motion it shows the letters settled and the confetti at rest.
+ */
+export function VictoryBanner({
+  text = "WIN!",
+  at = 0,
+  stagger = 0.06,
+  confetti = true,
+  children,
+  scale,
+  className,
+  style,
+  ...props
+}: VictoryBannerProps) {
+  const { t, frame } = useMoment({ at, rest: 1.5 });
+  const letters = Array.from(text);
+  return (
+    <div
+      data-slot="victory-banner"
+      role={frame ? undefined : "status"}
+      className={cn("cz-banner", className)}
+      style={momentStyle(scale, style)}
+      {...props}
+    >
+      {confetti !== false && <Confetti at={at} count={typeof confetti === "number" ? confetti : 90} />}
+      <div className="cz-banner__inner">
+        <div className="cz-banner__letters" role="img" aria-label={text}>
+          {letters.map((ch, i) => {
+            if (ch === " ") return <span key={i} className="cz-banner__space" />;
+            const s = letterState(t, at, i, letters.length, { stagger });
+            return (
+              <span
+                key={i}
+                className="cz-banner__letter"
+                aria-hidden="true"
+                style={{
+                  translate: `0 calc((${s.rise} * 0.9 + ${s.bob} * 0.04) * 1em)`,
+                  scale: s.scale,
+                  rotate: `${s.rotate}deg`,
+                }}
+              >
+                <DisplayText tone={i % 2 ? "reward" : "surface"} className="cz-banner__text">
+                  {ch}
+                </DisplayText>
+              </span>
+            );
+          })}
+        </div>
+        {children && (
+          <div className="cz-banner__slot" style={{ scale: pop(t, at + 0.45, 0.45) }}>
+            {children}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+```
+
 ## Quest Log
 
 A quest journal. A list with Active and Completed tabs (with counts) next to a details panel: objectives with progress, rewards (currencies and items), time left and who gave the quest. Buttons to claim finished quests, track them for the HUD and abandon active ones (with a confirm). On a phone the details replace the list with a back button. `QuestTracker` is the compact HUD companion that lists the tracked quests and their objectives. The game owns every quest and its status.
@@ -21044,4 +22830,337 @@ function SpatialProgress({
 }
 
 export { SpatialProgress };
+```
+
+## Spatial Tree
+
+A cozy tree as a kit piece: a short trunk under a round crown, with a smaller lobe on one side. The leaves mix the palette's success and bright success, so the tree reads in every palette and in Lantern; the trunk is the soft outline colour. With sway above 0 the crown rocks gently as a function of t, so in a video the same frame draws the same breeze; with sway 0 the tree is still and reads no clock.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-tree/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-tree`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialTree } from "@0xtrou/cozy-ui/spatial"
+
+<Canvas shadows camera={{ position: [0, 3, 8], fov: 38 }}>
+  <ambientLight intensity={0.6} />
+  <directionalLight position={[-6, 10, 8]} intensity={1.6} castShadow />
+  <SpatialTree position={[-1.5, 0, 0]} tone={0} />
+  <SpatialTree position={[1.5, 0, 0]} tone={2} scale={1.2} sway={0.03} />
+</Canvas>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| t | `number` | – | Time in seconds for the sway. Left out, it is the nearest SpatialClock, else the live clock. It is not read when sway is 0. |
+| position | `[number, number, number]` | `[0, 0, 0]` | The spot the tree stands on, in scene units. |
+| scale | `number` | `1` | Multiplies the whole tree. A tree is 2.9 units tall at scale 1. |
+| tone | `number` | `0` | Which of the three greens: 0, 1 or 2. Any integer works and it wraps, so tone 3 is tone 0. |
+| sway | `number` | `0` | How far the crown rocks, in radians: 0.03 is a breeze. 0 is a still tree. |
+| shadow | `boolean` | `true` | The soft contact shadow on the ground under the tree. |
+
+The three tones wrap: tone 3 is tone 0, and -1 is tone 2. Each tone is a different share of the palette's success and bright success.
+
+With sway 0 the tree needs no clock and nothing re-renders. Only a tree with sway above 0 reads time.
+
+Inside a video, pass t or wrap the scene in SpatialClock: a CozyFrame's time does not cross a Canvas.
+
+Under prefers-reduced-motion a swaying tree without t stands still.
+
+Plastic only: Liquid Glass changes nothing on a tree. It is decorative and is not on the SpatialA11yMirror.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialTree } from "@/spatial";
+import { SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { PropStage } from "@/docs/spatial/prop-stage";
+
+/** The grove: seven trees along the back, each with its own tone and scale, so the three greens show side by side. */
+const GROVE = [
+  { x: -6, tone: 0, scale: 1 },
+  { x: -4, tone: 1, scale: 1.2 },
+  { x: -2, tone: 2, scale: 0.9 },
+  { x: 0, tone: 0, scale: 1.35 },
+  { x: 2, tone: 1, scale: 1 },
+  { x: 4, tone: 2, scale: 1.1 },
+  { x: 6, tone: 0, scale: 0.95 },
+] as const;
+
+export default function SpatialTreeDemo() {
+  const [breeze, setBreeze] = React.useState(false);
+  return (
+    <SpatialDemoFrame
+      toggles={[{ id: "breeze", label: "Breeze", checked: breeze, onChange: setBreeze }]}
+      status={`Breeze: ${breeze ? "on" : "off"}`}
+      camera={{ position: [0, 3, 11], fov: 38 }}
+      target={[0, 1.4, 0]}
+      orbit={{ minDistance: 3, maxDistance: 20 }}
+    >
+      <PropStage />
+      {GROVE.map(({ x, tone, scale }) => (
+        <SpatialTree key={x} position={[x, 0, -2]} tone={tone} scale={scale} sway={breeze ? 0.03 : 0} />
+      ))}
+      <SpatialTree position={[-1, 0, 2]} tone={1} scale={0.6} />
+      <SpatialTree position={[1.4, 0, 2.4]} tone={2} scale={0.5} />
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-tree.tsx)
+
+```tsx
+// The round, cozy tree of Cozy Spatial: a short trunk under a round crown in three greens of the palette. It takes its
+// colours from treePaint and its materials from the kit, and it decides no colour or shape of its own. With sway 0 it
+// reads no clock and stands still; with sway it rocks as a function of time (t, else the nearest SpatialClock, else the
+// live clock), so a frame of a video draws the same tree. Not on the a11y mirror (decorative), plastic only.
+import * as React from "react";
+import { useCozySpatialColors } from "../theme";
+import { SpatialLitMaterial, SpatialUnlitMaterial } from "../materials";
+import { treePaint } from "../prop-look";
+import { useSpatialTime } from "../clock";
+
+export type SpatialTreeProps = {
+  /** Time in seconds for the sway; else the nearest SpatialClock, else the live clock. Not read when `sway` is 0. */
+  t?: number;
+  position?: [number, number, number];
+  /** Multiplies the whole tree (a tree is 2.9 tall at scale 1). */
+  scale?: number;
+  /** Which of three greens: 0, 1 or 2 (any integer; it wraps). */
+  tone?: number;
+  /** How far the crown rocks, in radians (0.03 is a breeze). 0 is a still tree. */
+  sway?: number;
+  /** The soft contact shadow on the ground. Default true. */
+  shadow?: boolean;
+};
+
+function SpatialTree({ t, position = [0, 0, 0], scale = 1, tone = 0, sway = 0, shadow = true }: SpatialTreeProps) {
+  const colors = useCozySpatialColors();
+  const paint = React.useMemo(() => treePaint(colors, tone), [colors, tone]);
+  const time = useSpatialTime(t, { active: sway > 0 });
+  const rock = sway > 0 ? Math.sin(time * 1.3 + position[0] * 0.7) * sway : 0;
+  return (
+    <group position={position} scale={scale}>
+      <group rotation={[0, 0, rock]}>
+        <mesh position={[0, 0.7, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.22, 1.4, 10]} />
+          <SpatialLitMaterial color={paint.trunk} />
+        </mesh>
+        <mesh position={[0, 1.9, 0]} castShadow>
+          <sphereGeometry args={[1, 20, 16]} />
+          <SpatialLitMaterial color={paint.leaf} />
+        </mesh>
+        <mesh position={[0.55, 1.6, 0.3]} castShadow>
+          <sphereGeometry args={[0.65, 16, 12]} />
+          <SpatialLitMaterial color={paint.leaf} />
+        </mesh>
+      </group>
+      {shadow && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, 0]}>
+          <circleGeometry args={[1.05, 24]} />
+          <SpatialUnlitMaterial color={paint.shadow} opacity={0.18} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+export { SpatialTree };
+```
+
+## Spatial Camera Path
+
+A keyframed camera as a kit piece. Each key says where the camera stands, what it looks at and how wide it sees at time at; between keys the position, the target and the field of view all ease with the kit's in-out curve. A portrait canvas pulls the camera back 1.55 times and adds 14 degrees of field of view, so a 9:16 render keeps its subject in frame. Shake impulses add a short wobble that falls away over their width. The camera is a function of time alone, so in a video the same frame always draws the same shot. It renders nothing: it assigns the canvas camera on every render, which is why the orbit controls must be off while it is enabled.
+
+Docs: https://framework.solo.engineer/cozy-ui/docs/components/spatial-camera-path/
+
+Install: `npx shadcn@latest add Cozy-UI-Framework/cozy-ui/spatial-camera-path`
+
+### Usage
+
+```tsx
+import { Canvas } from "@react-three/fiber"
+import { SpatialCameraPath, SpatialClock, SpatialTree, type CameraKey } from "@0xtrou/cozy-ui/spatial"
+
+const KEYS: CameraKey[] = [
+  { at: 0, position: [-3.4, 1.3, 3.2], target: [0, 0.6, -0.5], fov: 42 },
+  { at: 4, position: [-0.2, 0.55, 0.9], target: [0.8, 0.7, -1.2], fov: 52 },
+  { at: 8, position: [3.4, 1.2, 2.6], target: [0, 0.6, -0.5], fov: 44 },
+];
+
+<Canvas shadows>
+  <SpatialClock time={t}>
+    <SpatialCameraPath keys={KEYS} shakes={[{ at: 4, amount: 0.015, width: 0.3 }]} />
+  </SpatialClock>
+  <SpatialTree position={[-0.9, 0, 0.4]} scale={0.3} />
+</Canvas>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| keys | `readonly CameraKey[]` | `required` | The shots: at time at the camera is at position, looking at target, fov degrees wide, eased between keys. At least one, sorted by at. |
+| t | `number` | – | Time in seconds. Left out, it is the nearest SpatialClock, else the live clock. Under reduced motion without t the camera rests on the last key. |
+| shakes | `readonly CameraShake[]` | – | Impulses that rattle the camera, each { at, amount, width? }: amount is the wobble in metres at its peak, width how long it lasts in seconds. |
+| portrait | `boolean \| "auto" \| CameraPortrait` | `"auto"` | "auto" pulls the camera back and widens it when the canvas is taller than wide; true or false force it; { pullBack, widen } tunes the two amounts. |
+| enabled | `boolean` | `true` | false leaves the camera alone, so it can be orbited by hand. |
+| loop | `number` | – | Seconds: the time wraps at this length, for a live loop. Left out, the time runs on. |
+| keys[].at | `number` | `required` | The time, in seconds, at which the camera reaches this key. Keys are sorted by it. |
+| keys[].position | `[number, number, number]` | `required` | Where the camera stands at this key, in scene units. |
+| keys[].target | `[number, number, number]` | `required` | What the camera looks at at this key, in scene units. |
+| keys[].fov | `number` | `40` | The vertical field of view at this key, in degrees. |
+| shakes[].at | `number` | `required` | The time, in seconds, at which the impulse peaks. |
+| shakes[].amount | `number` | `required` | The size of the wobble at its peak, in metres. |
+| shakes[].width | `number` | `0.15` | How long the impulse lasts, in seconds, falling to nothing either side of its peak. |
+
+It assigns the canvas camera on every render and renders nothing, so turn the orbit controls off while it is enabled (the docs demo does, with orbit.enabled).
+
+The camera holds the first key before it and the last key after.
+
+portrait: "auto" reads the canvas: taller than wide is a portrait frame.
+
+The pure arithmetic is cameraAt, cameraShake, cameraPortrait and cameraFrame. They are exported and usable in a video composition or a test.
+
+To drive it from a video frame give t={frame / fps}, or wrap the scene in <SpatialClock time={frame / fps}>. A CozyFrame around the <Canvas> does not reach inside it: React context does not cross the canvas, which is why t and SpatialClock exist.
+
+Under prefers-reduced-motion without t it rests on the last shot.
+
+### Example
+
+```tsx
+import * as React from "react";
+import { SpatialCameraPath, SpatialClock, SpatialLabel, SpatialTree, type CameraKey, type CameraShake } from "@/spatial";
+import { DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { PropStage } from "@/docs/spatial/prop-stage";
+import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
+
+/** The grove: [x, z] of each tree, in metres. */
+const GROVE: [number, number][] = [[-2.2, -0.6], [-1.2, -1.8], [0.2, -1.5], [1.5, -1.9], [2.4, -0.4], [2.2, 1.9], [-2.5, 0.9], [-0.9, 0.4], [0.6, -0.2], [1.0, 2.0]];
+/** A quiet walk: in from the left, through the aisle, out on the right, round and back to where it began. */
+const KEYS: CameraKey[] = [
+  { at: 0, position: [-3.4, 1.3, 3.2], target: [0, 0.6, -0.5], fov: 42 },
+  { at: 2, position: [-1.6, 0.9, 2.6], target: [0, 0.6, -0.4], fov: 46 },
+  { at: 4, position: [-0.2, 0.55, 0.9], target: [0.8, 0.7, -1.2], fov: 52 },
+  { at: 6, position: [3.0, 0.9, 0.9], target: [0, 0.7, -0.5], fov: 46 },
+  { at: 7, position: [3.4, 1.2, 2.6], target: [0, 0.6, -0.5], fov: 44 },
+  { at: 8, position: [-3.4, 1.3, 3.2], target: [0, 0.6, -0.5], fov: 42 },
+];
+const SHAKES: CameraShake[] = [{ at: 4, amount: 0.015, width: 0.3 }];
+
+export default function GroveDemo() {
+  const [time, setTime] = React.useState(0);
+  const [playing, setPlaying] = React.useState(false);
+  const [ride, setRide] = React.useState(true);
+  const [portrait, setPortrait] = React.useState(false);
+  const [breeze, setBreeze] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!playing) return;
+    let frame = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const delta = (now - last) / 1000;
+      last = now;
+      setTime((t) => (t + delta) % 8);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+
+  return (
+    <SpatialDemoFrame
+      toggles={[
+        { id: "ride", label: "Ride the path", checked: ride, onChange: setRide },
+        { id: "portrait", label: "Portrait", checked: portrait, onChange: setPortrait },
+        { id: "breeze", label: "Breeze", checked: breeze, onChange: setBreeze },
+      ]}
+      controls={
+        <DemoField label="Time">
+          <div className="w-44">
+            <Slider value={[time]} min={0} max={8} step={0.01} aria-label="Time in seconds" onValueChange={([v]) => setTime(v)} />
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setPlaying((p) => !p)}>
+            {playing ? "Pause" : "Play"}
+          </Button>
+        </DemoField>
+      }
+      status={`t = ${time.toFixed(2)} s`}
+      camera={{ position: [-3.4, 1.3, 3.2], fov: 42 }}
+      target={[0, 0.6, -0.5]}
+      orbit={{ minDistance: 0.8, maxDistance: 10, enabled: !ride }}
+    >
+      <PropStage radius={6} />
+      <SpatialClock time={time}>
+        {GROVE.map(([x, z], i) => (
+          <SpatialTree key={i} position={[x, 0, z]} scale={0.3} tone={i} sway={breeze ? 0.04 : 0} />
+        ))}
+        <SpatialLabel text="Grove" subtitle={`t = ${time.toFixed(1)} s`} position={[0, 1.15, -0.5]} />
+        <SpatialCameraPath keys={KEYS} shakes={SHAKES} portrait={portrait ? true : "auto"} enabled={ride} />
+      </SpatialClock>
+    </SpatialDemoFrame>
+  );
+}
+```
+
+### Source (spatial/components/spatial-camera-path.tsx)
+
+```tsx
+// The keyframed camera of Cozy Spatial: keys of position, target and field of view, eased in time, with a portrait
+// pull-back and shake impulses. It takes its time from t, else the nearest SpatialClock, else the live clock, and
+// assigns the canvas camera on every render; it renders nothing. So it needs the orbit controls off while it is
+// enabled (SpatialOrbitControls enabled={false}), or the two fight over the camera. enabled={false} leaves the camera
+// alone, to orbit by hand. Under reduced motion without t the camera rests on the last key.
+import * as React from "react";
+import type * as THREE from "three";
+import { useThree } from "@react-three/fiber";
+import { useSpatialTime } from "../clock";
+import { cameraFrame, type CameraKey, type CameraPortrait, type CameraShake } from "../camera-state";
+
+export type SpatialCameraPathProps = {
+  /** The shots: at time `at` the camera is at `position`, looking at `target`, `fov` degrees wide (default 40); eased between keys. At least one, sorted by `at`. */
+  keys: readonly CameraKey[];
+  /** Seconds. Else the nearest SpatialClock, else the live clock. Under reduced motion without `t` the camera rests on the last key. */
+  t?: number;
+  /** Impulses that rattle the camera: { at, amount (metres), width? (seconds, default 0.15) }. */
+  shakes?: readonly CameraShake[];
+  /** "auto" (default): a portrait canvas pulls back and widens; true or false force it; { pullBack, widen } tunes it. */
+  portrait?: boolean | "auto" | CameraPortrait;
+  /** false leaves the camera alone, to orbit by hand. Default true. */
+  enabled?: boolean;
+  /** Seconds: the time wraps at this length (a live loop). Default none. */
+  loop?: number;
+};
+
+function SpatialCameraPath({ keys, t, shakes, portrait = "auto", enabled = true, loop }: SpatialCameraPathProps) {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const invalidate = useThree((state) => state.invalidate);
+  const last = keys.length ? keys[keys.length - 1].at : 0;
+  const raw = useSpatialTime(t, { rest: last, active: enabled });
+  const time = loop && loop > 0 ? raw % loop : raw;
+  const tall = portrait === "auto" ? size.height > size.width : portrait;
+  const shot = cameraFrame(time, keys, { shakes, portrait: tall });
+  // No dependency array on purpose: the camera follows every render, and a render happens when the time changes.
+  React.useLayoutEffect(() => {
+    const lens = camera as THREE.PerspectiveCamera;
+    if (!enabled || !lens.isPerspectiveCamera) return;
+    lens.position.set(shot.position[0], shot.position[1], shot.position[2]);
+    lens.fov = shot.fov;
+    lens.updateProjectionMatrix();
+    lens.lookAt(shot.target[0], shot.target[1], shot.target[2]);
+    invalidate();
+  });
+  return null;
+}
+export { SpatialCameraPath };
 ```

@@ -1,6 +1,6 @@
 # Cozy UI
 
-> Cozy UI is an open-source (MIT) UI kit of 72 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
+> Cozy UI is an open-source (MIT) UI kit of 85 chunky, toy-like React components across 2D apps, games, simulations, and 3D / VR / AR (Cozy Spatial on React Three Fiber and WebXR): buttons you can press, a built-in Game Kit (GameShell, inventory, character sheet, collectible cards, world map, shop, perks, skill tree, quests, farming, crafting, dialogue), simulation controls (Knob, Gauge, StatusIndicator, TimeSeriesChart), spatial controls (SpatialButton, SpatialLabel, SpatialPanel, SpatialGauge), procedural Web Audio UI sound, five palettes, Liquid Glass, springy motion and a full data table. Built on Radix UI and Tailwind CSS v4, installed with npm or the shadcn GitHub Registry.
 
 Every docs page below links to its Markdown version (`<page>.md`). The HTML page is the same URL without `.md`, with a trailing slash. License: MIT. Source: https://github.com/Cozy-UI-Framework/cozy-ui
 
@@ -124,6 +124,18 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 - [Reward Reveal](https://framework.solo.engineer/cozy-ui/docs/components/reward-reveal.md): A celebration modal for chests, level-ups and quest rewards. A hero animation sits on top (a chest that pops open, a level badge, or sparkles), then the rewards pop in one by one with a rarity glow. Claim is the primary button, with an optional second one such as "Claim ×2". Exports: `RewardReveal`. Types: `RevealReward`.
 - [Game Menu](https://framework.solo.engineer/cozy-ui/docs/components/game-menu.md): The pause menu: big buttons for Resume, Settings, Save and Quit over a dimmed, blurred game, and a settings screen built from plain data (sliders, switches, selects and segmented choices). Sections become tabs on wide screens and a single list on phones. Destructive items can ask first. Exports: `GameMenu`. Types: `GameMenuItem`, `GameSettingOption`, `GameSetting`.
 
+### Game kit: Moments
+
+- [Game Moments](https://framework.solo.engineer/cozy-ui/docs/components/game-moments.md): Short, loud pieces of a game or a video: a cut-in banner, a combo counter, a skill charge, a victory banner with confetti. Each is a pure function of a clock: inside a CozyFrame the same time always draws the same picture, and outside one they run live. Exports: `useMoment`, `useChangedAt`, `momentStyle`.
+- [Cut-in](https://framework.solo.engineer/cozy-ui/docs/components/cut-in.md): A diagonal manga-style banner for a game moment: a tilted band with a wall under it, a portrait in a ring at one end, a row of badges and a big title. It slides in from one side, holds, and slides out. Use it for a combo, a skill name or a level-up call-out. Exports: `CutIn`. Types: `CutInTone`.
+- [Skill charge](https://framework.solo.engineer/cozy-ui/docs/components/skill-charge.md): A full-panel special-move moment: an iris opens over a palette-coloured radial gradient with speed lines, a framed portrait, the move's name and a power bar that fills to 100%. The panel shakes more as the bar nears full. Use it for a special move, a super attack or a charged skill. Exports: `SkillCharge`.
+- [Victory banner](https://framework.solo.engineer/cozy-ui/docs/components/victory-banner.md): A victory banner: big letters that rise, pop and bob in one after another, alternating cream and gold faces, with a confetti burst behind them and a slot under them for a result card. Confetti is also exported on its own: a burst of outlined paper bits that flies up and falls off the box. Use them for a level up, a round clear or a win screen. Exports: `Confetti`, `VictoryBanner`.
+- [Combo counter](https://framework.solo.engineer/cozy-ui/docs/components/combo-counter.md): A badge that pops each time a combo count rises: it swells, then settles at normal size. It shows COMBO ×3 in the primary colour from 3 up, and nothing at 0. Use it for a hit streak, a chain or a multiplier. Exports: `ComboCounter`. Types: `ComboTone`.
+- [Scoreboard](https://framework.solo.engineer/cozy-ui/docs/components/scoreboard.md): A compact HUD score card: two names and two scores. Each score bumps, swelling by about 30% and returning, when it changes. Use it for a round score, a race lap or a points tally. Exports: `Scoreboard`. Types: `ScoreSide`.
+- [Character Portrait](https://framework.solo.engineer/cozy-ui/docs/components/character-portrait.md): A toy-style SVG face for a character: a big round head, cheeks and simple eyes, with four moods and five toppers (ears, sprout, beanie, cap). Optionally sit it in a round plastic badge. Use it for cut-ins, charge panels and result cards. Exports: `CharacterPortrait`. Types: `PortraitMood`, `PortraitTopper`.
+- [Speed Lines](https://framework.solo.engineer/cozy-ui/docs/components/speed-lines.md): Action lines for a game moment: radial lines that fan out from the centre, or horizontal streaks that run across. They fill the nearest positioned parent and are drawn from a clock, so a CozyFrame can render any moment exactly. Exports: `SpeedLines`.
+- [Screen Flash](https://framework.solo.engineer/cozy-ui/docs/components/screen-flash.md): A full-frame impact flash for a game moment, such as a hit, a critical or a reward. It peaks at one or more times and fades either side. It fills the nearest positioned parent and draws nothing between its peaks. Exports: `ScreenFlash`.
+
 ### Game kit: Economy
 
 - [Currency Bar](https://framework.solo.engineer/cozy-ui/docs/components/currency-bar.md): The HUD wallet: one chip per currency with its icon and amount. When an amount changes it counts up or down and a small "+120" or "−60" floats off the chip. Chips can show a cap with a fill bar (energy), a "+" button, a clickable state, and a shake with a red face for "not enough coins". Screen readers hear one polite message per change, not every frame. The game owns the wallet; this only draws it. Exports: `CurrencyBar`.
@@ -160,6 +172,11 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 ### Spatial (3D / VR / AR): Feedback
 
 - [Spatial Progress](https://framework.solo.engineer/cozy-ui/docs/components/spatial-progress.md): 3D Cozy progress, the .cz-progress of the kit with real depth: a sunken tube in a thick outline, and in it a fill that springs to its value on --cz-motion-slow with ease-bounce while stripes roll across it. A full bar glints; a pending one narrows and sweeps the tube; an invalid one turns to danger behind a flush ring. It reads to screen readers as a progressbar on its SpatialA11yMirror. Under Liquid Glass the tube is a strip of tinted glass and the fill wears an inner light along its top edge. Exports: `SpatialProgress`.
+
+### Spatial (3D / VR / AR): Props & camera
+
+- [Spatial Tree](https://framework.solo.engineer/cozy-ui/docs/components/spatial-tree.md): A cozy tree as a kit piece: a short trunk under a round crown, with a smaller lobe on one side. The leaves mix the palette's success and bright success, so the tree reads in every palette and in Lantern; the trunk is the soft outline colour. With sway above 0 the crown rocks gently as a function of t, so in a video the same frame draws the same breeze; with sway 0 the tree is still and reads no clock. Exports: `SpatialTree`.
+- [Spatial Camera Path](https://framework.solo.engineer/cozy-ui/docs/components/spatial-camera-path.md): A keyframed camera as a kit piece. Each key says where the camera stands, what it looks at and how wide it sees at time at; between keys the position, the target and the field of view all ease with the kit's in-out curve. A portrait canvas pulls the camera back 1.55 times and adds 14 degrees of field of view, so a 9:16 render keeps its subject in frame. Shake impulses add a short wobble that falls away over their width. The camera is a function of time alone, so in a video the same frame always draws the same shot. It renders nothing: it assigns the canvas camera on every render, which is why the orbit controls must be off while it is enabled. Exports: `SpatialCameraPath`.
 
 ### Forms
 
@@ -215,6 +232,11 @@ Install Cozy UI in this project. Cozy UI is an MIT React UI kit for 2D apps, web
 
 - [Breadcrumb](https://framework.solo.engineer/cozy-ui/docs/components/breadcrumb.md): Where you are, and the way back. Used on detail screens opened from a table. Exports: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`.
 - [Pagination](https://framework.solo.engineer/cozy-ui/docs/components/pagination.md): Page links as small blocks; the current page is the raised primary one. Exports: `Pagination`, `PaginationContent`, `PaginationLink`, `PaginationItem`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
+
+### Motion & video
+
+- [Display Text](https://framework.solo.engineer/cozy-ui/docs/components/display-text.md): Big, chunky outlined lettering for titles, callouts and game moments: the kit's font at its heaviest, an outline in the palette's outline colour and a solid wall under it, like a toy block. Exports: `DisplayText`.
+- [Cozy Frame](https://framework.solo.engineer/cozy-ui/docs/components/cozy-frame.md): Draws the kit one frame at a time, for video and capture (Remotion, a canvas recorder, a server render). It gives every piece inside one clock in seconds and switches off the kit's wall-clock transitions and animations, so the same frame always draws the same picture. Exports: `CozyFrame`, `useCozyTime`, `useIsCozyFrame`.
 
 ## Optional
 

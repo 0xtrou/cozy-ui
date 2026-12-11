@@ -23,6 +23,8 @@
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/card/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/tabs/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/badge/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/display-text/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/cozy-frame/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/progress/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/avatar/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/tooltip/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
@@ -65,6 +67,15 @@
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/plot-grid/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/growth-timer/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/day-clock/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/game-moments/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/speed-lines/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/screen-flash/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/character-portrait/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/cut-in/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/combo-counter/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/scoreboard/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/skill-charge/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/victory-banner/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/quest-log/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/achievements/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/daily-reward/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
@@ -85,6 +96,8 @@
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-textarea/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-tooltip/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-progress/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-tree/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://framework.solo.engineer/cozy-ui/docs/components/spatial-camera-path/</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/pump-station/</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/tiny-farm/</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>
   <url><loc>https://framework.solo.engineer/cozy-ui/demos/memory-match/</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>

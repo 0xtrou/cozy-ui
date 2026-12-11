@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge"
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| variant | `"default" \| "primary" \| "secondary" \| "success" \| "info" \| "accent" \| "destructive" \| "outline"` | `"default"` | Default is the reward colour. |
+| variant | `"default" \| "reward" \| "primary" \| "secondary" \| "success" \| "info" \| "accent" \| "destructive" \| "outline"` | `"default"` | Default is the reward colour; `reward` names it, as Progress's `tone` does. |
 | bounce | `boolean` | `false` | Idle bobbing motion. |
 
 ### Example
@@ -54,6 +54,7 @@ const badgeVariants = cva("cz-badge", {
   variants: {
     variant: {
       default: "",
+      reward: "cz-badge--reward",
       primary: "cz-badge--primary",
       secondary: "cz-badge--secondary",
       success: "cz-badge--success",

@@ -1,1 +1,0 @@
-import{c as e,ct as t,dt as n,et as r}from"./index-Dnryw8sc.js";var i=n(t(),1),a=r();function o(){let[t,n]=(0,i.useState)(!1);return(0,a.jsx)(e,{variant:`success`,loading:t,onClick:()=>{n(!0),setTimeout(()=>n(!1),1600)},children:t?`Threshing…`:`Thresh rice`})}export{o as default};
