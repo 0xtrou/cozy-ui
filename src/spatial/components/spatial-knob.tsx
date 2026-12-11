@@ -123,10 +123,38 @@ function SpatialKnob({
   // The value, as the 2D knob holds it: snapped onto a step of its range, controlled or not.
   const [current, set] = useSpatialValue(value, knobSnapped(defaultValue ?? min, min, max, step), onValueChange);
   const name = ariaLabel ?? (typeof label === "string" && label ? label : "Rotary knob");
-  const slider = useSpatialSlider({ id: controlId, label: name, value: current, min, max, step, disabled, pending, sound, onChange: set });
+
+  // One design px in metres: the whole knob is laid out with it.
+  const each = px(1);
+
+  // The drag: the knob turns by how far the pointer rose, not by where it is, so it can be dragged past its
+  // own size. The rise is read in the knob's own space, in design px.
+  const rootRef = React.useRef<THREE.Group>(null);
+  const hit = React.useMemo(() => new THREE.Vector3(), []);
+  const held = React.useRef<{ startY: number; startVal: number; pointerId: number } | null>(null);
+  const localY = React.useCallback(
+    (event: SpatialSurfacePointerEvent) => {
+      const root = rootRef.current;
+      if (!root || !event.point) return null;
+      hit.set(event.point.x, event.point.y, event.point.z);
+      return root.worldToLocal(hit).y / each;
+    },
+    [hit, each],
+  );
+
+  // Every change the slider is put on lands here. A change that did not come from a drag is its own final
+  // one, as the 2D knob's commit(next, true) is: the keys of the mirror and a step of the wheel commit as
+  // they land; a drag commits when the pointer lets the dial go (onPointerUp).
+  const commitOnChange = React.useCallback(
+    (next: number) => {
+      set(next);
+      if (!held.current) onValueCommit?.(next);
+    },
+    [set, onValueCommit],
+  );
+  const slider = useSpatialSlider({ id: controlId, label: name, value: current, min, max, step, disabled, pending, sound, onChange: commitOnChange });
 
   // Where the value stands: the turn of the cap, the arc it fills the track with, the ticks it has lit.
-  const each = px(1);
   const knob = px(size === "sm" ? KNOB.smallPx : size === "lg" ? KNOB.largePx : KNOB.sizePx);
   const dial = knob / each;
   const angle = knobAngle(current, min, max);
@@ -153,21 +181,6 @@ function SpatialKnob({
   useFrame(() => {
     if (capTurn.current) capTurn.current.rotation.z = (-angle * Math.PI) / 180;
   });
-
-  // The drag: the knob turns by how far the pointer rose, not by where it is, so it can be dragged past its
-  // own size. The rise is read in the knob's own space, in design px.
-  const rootRef = React.useRef<THREE.Group>(null);
-  const hit = React.useMemo(() => new THREE.Vector3(), []);
-  const held = React.useRef<{ startY: number; startVal: number; pointerId: number } | null>(null);
-  const localY = React.useCallback(
-    (event: SpatialSurfacePointerEvent) => {
-      const root = rootRef.current;
-      if (!root || !event.point) return null;
-      hit.set(event.point.x, event.point.y, event.point.z);
-      return root.worldToLocal(hit).y / each;
-    },
-    [hit, each],
-  );
 
   const [over, setOver] = React.useState(false);
   const handlers = React.useMemo<SpatialSurfaceHandlers>(
@@ -224,11 +237,13 @@ function SpatialKnob({
         slider.dispatch({ type: "cancel" });
       },
       // A wheel step, as the 2D knob takes it: a wheel that turns up raises the value; the board around it does not scroll.
+      // The step is the value the knob commits, as commit(value + dir * step, true) is in the 2D one.
       onWheel: (event) => {
         event.stopPropagation();
         if (blocked) return;
-        slider.put(knobSnapped(knobWheelValue(current, event.deltaY, step), min, max, step));
-        onValueCommit?.(current);
+        const next = knobSnapped(knobWheelValue(current, event.deltaY, step), min, max, step);
+        slider.put(next);
+        onValueCommit?.(next);
       },
     }),
     [blocked, current, localY, min, max, step, slider, holdPress, releasePress, voice, onValueCommit],

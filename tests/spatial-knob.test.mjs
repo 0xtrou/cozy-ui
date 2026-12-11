@@ -242,16 +242,26 @@ test("each animation of the knob is the rule's own shorthand, whichever material
 test("the 3D knob is the 2D one's arithmetic and the rule's own words, with no look of its own", () => {
   // It is useSpatialSlider + the knob's own arithmetic, as the recipe says.
   for (const line of [
-    "useSpatialSlider({ id: controlId, label: name, value: current, min, max, step, disabled, pending, sound, onChange: set })",
+    "useSpatialSlider({ id: controlId, label: name, value: current, min, max, step, disabled, pending, sound, onChange: commitOnChange })",
     "knobSnapped(defaultValue ?? min, min, max, step)",
     "slider.put(knobSnapped(knobDragValue(drag.startVal, at - drag.startY, min, max, Boolean(event.nativeEvent?.shiftKey)), min, max, step))",
-    "slider.put(knobSnapped(knobWheelValue(current, event.deltaY, step), min, max, step))",
+    "const next = knobSnapped(knobWheelValue(current, event.deltaY, step), min, max, step);",
     "const angle = knobAngle(current, min, max);",
     "const arc = knobArc(current, min, max);",
     "knobTickAngles(ticks)",
     "knobTickLit(deg, angle)",
   ]) {
     assert.ok(spatial.includes(line), `the knob no longer says "${line}"`);
+  }
+  // Every change lands on the slider's onChange, and one that did not come from a drag is its own final one:
+  // the keys of the mirror and a step of the wheel commit as they land, a drag commits on letting the dial go.
+  for (const line of [
+    "if (!held.current) onValueCommit?.(next);",
+    "held.current = null;",
+    "slider.dispatch({ type: \"up\", pointerId: event.pointerId });",
+    "onValueCommit?.(current);",
+  ]) {
+    assert.ok(spatial.includes(line), `the commit is no longer wired as the 2D one is: "${line}"`);
   }
   // The ring is painted in the dial's 100-unit box with the kit's own strokes.
   for (const line of ["paintArc(ctx, c, c, KNOB.ring * u, KNOB.startDeg, KNOB.startDeg + KNOB.sweepDeg, KNOB.stroke * u", "paintSegment(ctx, x0, y0, x1, y1, KNOB.tickStroke * u", "KNOB.tickFrom * u", "KNOB.tickTo * u"]) {
