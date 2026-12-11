@@ -172,6 +172,11 @@ export type SpatialDialogProps = {
   onOpenChange?: (open: boolean) => void;
   /** Whether the board wears the kit's close control. Default true, as DialogContent's showCloseButton. */
   showCloseButton?: boolean;
+  /**
+   * Width of the board, in design px, where a component's own rule keeps a different one
+   * (.cz-gallery__viewer's max-width of 420px, for one). Default: the dialog rule's own.
+   */
+  width?: number;
   /** How far in front of the camera the board stands, in metres. */
   distance?: number;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
@@ -192,6 +197,7 @@ function SpatialDialog({
   defaultOpen = false,
   onOpenChange,
   showCloseButton = true,
+  width,
   distance,
   material,
 }: SpatialDialogProps) {
@@ -200,6 +206,8 @@ function SpatialDialog({
   const { tokens } = useCozySpatialTheme(material);
   // When it opens (dialog-state.ts), and what it tells the app.
   const [open, setWanted] = useBoardOpen(boardTrigger, controlledOpen, defaultOpen, onOpenChange);
+  // The board is as wide as the dialog rule makes it, or as wide as a component's own rule keeps it.
+  const boardWidth = width ?? LAYER_RULE.dialog.width;
   return (
     <>
       <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
@@ -207,7 +215,7 @@ function SpatialDialog({
           and its reading are the layer's, from the rule (LAYER_RULE.dialog). */}
       <SpatialLayer
         kind="dialog"
-        size={{ width: LAYER_RULE.dialog.width, height: "auto" }}
+        size={{ width: boardWidth, height: "auto" }}
         open={open}
         onOpenChange={(next) => setWanted({ open: next })}
         label={title}

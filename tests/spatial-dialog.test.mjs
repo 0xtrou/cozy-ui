@@ -97,7 +97,8 @@ test("a press on the trigger opens the dialog, whatever asks it to close closes 
 test("the board is the floating layer's, centred in the view, as wide as the rule's dialog and no taller than the view", () => {
   // One board for every kind of floating layer: the dialog gives its kind, its size and its words.
   assert.ok(spatial.includes('<SpatialLayer') && spatial.includes('kind="dialog"'), "the board is a SpatialLayer of kind dialog");
-  assert.ok(spatial.includes('size={{ width: LAYER_RULE.dialog.width, height: "auto" }}'), "440px across, as tall as what it holds");
+  assert.ok(spatial.includes('size={{ width: boardWidth, height: "auto" }}'), "as tall as what it holds, and as wide as the board is set");
+  assert.ok(spatial.includes("const boardWidth = width ?? LAYER_RULE.dialog.width;"), "440px across by default — the rule's own dialog width, unless a component's rule keeps another");
   assert.ok(spatial.includes("label={title}"), "and read by its title");
   // Centred in the view, not beside a trigger: no anchor, as the 2D dialog is fixed and centred.
   assert.ok(!code(spatial).includes("anchor="), "the board stands in the view itself");
