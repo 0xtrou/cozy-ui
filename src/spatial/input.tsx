@@ -164,6 +164,14 @@ export type SpatialMirrorItem = (
       onKey: (key: SpatialSliderKey, shift: boolean) => void;
       onFocusChange?: (focused: boolean) => void;
     }
+  | {
+      id: string;
+      /** A status indicator (SpatialStatusIndicator): a live status, read only; nothing can focus it or change it by key. */
+      kind: "status";
+      label: string;
+      /** The lamp alone (.cz-status--dot), which carries its name as an aria-label. */
+      dot?: boolean;
+    }
 ) & { layer?: string };
 
 /** What the scene can ask of the DOM field of a text entry: to put its caret at `start`, or its selection from `start` to `end`. Null while the field is not drawn. */
@@ -1311,6 +1319,13 @@ function SpatialA11yMirror({ className }: { className?: string }) {
             aria-valuetext={`${m.value}${m.unit ? ` ` + m.unit : ""}`}
           >
             {m.label}: {m.value}{m.unit ? ` ` + m.unit : ""}
+          </div>
+        );
+      }
+      if (m.kind === "status") {
+        return (
+          <div key={m.id} data-spatial-mirror={m.id} role="status" aria-label={m.dot ? m.label : undefined}>
+            {m.label}
           </div>
         );
       }

@@ -1580,6 +1580,16 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/status-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/status-paint.ts"
+        },
+        {
+          "path": "src/spatial/status-state.ts",
+          "type": "registry:file",
+          "target": "spatial/status-state.ts"
         }
       ]
     },
@@ -1804,6 +1814,26 @@
           "path": "src/spatial/components/spatial-textarea.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-status-indicator",
+      "type": "registry:ui",
+      "title": "Spatial Status Indicator",
+      "description": "3D Cozy status: the jewel lamp of the kit — circle, diamond, square, spinner — beside its label, in the framed pill or bare, its ring pulsing on the active states.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-status-indicator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-status-indicator.tsx"
         }
       ]
     },
