@@ -10,7 +10,8 @@ import { useCozySpatialTheme } from "../theme";
 import { SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialGlyph } from "../glyph";
-import type { SpatialGlyphName } from "../paint";
+import type { SpatialGlyphName, TextBlock } from "../paint";
+import type { SpatialTokens } from "../tokens";
 import { kitAnimation } from "../kit-keyframes";
 import { useSpatialLoop } from "../use-motion";
 import { SpatialSurface, spatialBorderPx, useSpatialFrame } from "../surface";
@@ -122,19 +123,56 @@ const GLYPH_OF: Partial<Record<SpatialToastVariant, { glyph: SpatialGlyphName; t
 
 /** What a board's face holds while it lays itself out. */
 type LaidOut = {
+  /** Where the words begin, and how much room they have, in design px of the row the face stands on. */
   wordsX: number;
   wordsWidth: number;
+  /** The row the rule stands the glyph and the words on: the taller of the two. */
   row: number;
-  title: { height: number };
-  description: { height: number } | null;
+  title: TextBlock;
+  description: TextBlock | null;
 };
 
-/** The words and the glyph of one toast, on the board the layer cuts, and the pointer that expands and lets the board go. */
-function Face({ item, glyph, laid, onHover, onClose }: { item: ToastItem; glyph: { glyph: SpatialGlyphName; tone: "muted" | "success" | "info" | "danger" } | null; laid: LaidOut; onHover: (on: boolean) => void; onClose: (id: string) => void }) {
+/** The glyph of a kind, or none for a plain toast. */
+type Glyph = { glyph: SpatialGlyphName; tone: "muted" | "success" | "info" | "danger" } | null;
+
+/**
+ * How the face of one toast is laid out on a row `width` wide, in design px of that row. The words begin past
+ * the glyph, with the rule's gap between (.cz-toast: display flex, gap var(--cz-space-3)); a plain toast has
+ * no glyph, and its words begin at the row's edge. The row is the taller of its glyph and its words
+ * (.cz-toast: align-items: center). The width is the one the board really has: .cz-toast is
+ * min(360px, calc(100vw - 32px)), and on a view narrower than its 360px the words wrap in what is left.
+ */
+function layOut(width: number, item: ToastItem, glyph: Glyph, tokens: SpatialTokens, measure: ReturnType<typeof useSpatialMeasure>): LaidOut {
+  const wordsX = glyph ? ICON_PX + tokens.space["3"] : 0;
+  const wordsWidth = Math.max(0, width - wordsX);
+  const title = measure(item.title, "body", wordsWidth);
+  const description = item.description === null ? null : measure(item.description, "small", wordsWidth);
+  const row = Math.max(glyph ? ICON_PX : 0, title.height + (description?.height ?? 0));
+  return { wordsX, wordsWidth, row, title, description };
+}
+
+/** The board a row makes: the row, the rule's room round it (.cz-toast: padding var(--cz-space-3) var(--cz-space-4)) and its border. */
+const boardHeight = (row: number, border: number) => row + LAYER_RULE.toast.padding.top + LAYER_RULE.toast.padding.bottom + 2 * border;
+
+/**
+ * The words and the glyph of one toast, on the board the layer cuts, and the pointer that expands the stack
+ * and lets the board go. The face lays itself out on the row the layer gives it, and tells the stack how tall
+ * that made the board, as sonner takes a toast's height from the stack once it is measured.
+ */
+function Face({ item, glyph, material, onHover, onClose, onMeasure, onForget }: { item: ToastItem; glyph: Glyph; material?: CozySpatialMaterial; onHover: (on: boolean) => void; onClose: (id: string) => void; onMeasure: (id: string, height: number) => void; onForget: (id: string) => void }) {
+  const { tokens, colors } = useCozySpatialTheme(material);
+  const measure = useSpatialMeasure();
   const frame = useSpatialFrame();
   // The loading glyph turns about its own centre, as the 2D SpinnerGlyph does (glyphs.tsx: cz-spin 0.9s linear infinite).
   const spin = useSpatialLoop(kitAnimation("cz-spin 0.9s linear infinite"), undefined, item.variant === "loading");
-  if (!frame) return null;
+  const laid = frame ? layOut(frame.width, item, glyph, tokens, measure) : null;
+  const ownHeight = laid ? boardHeight(laid.row, spatialBorderPx("toast", colors.isGlass, tokens)) : 0;
+  // A dismissed board stops telling its height, from the moment its board leaves the stage.
+  React.useEffect(() => {
+    if (laid) onMeasure(item.id, ownHeight);
+  }, [item.id, laid, ownHeight, onMeasure]);
+  React.useEffect(() => () => onForget(item.id), [item.id, onForget]);
+  if (!frame || !laid) return null;
   return (
     // The board itself is the layer's; what is on it takes the pointer: resting on a board expands the stack
     // and pauses every timer (sonner's hover on the list), and pressing one lets it go — the stand-in here for
@@ -176,16 +214,20 @@ function Board({
   item,
   place,
   expanded,
+  measured,
   frontHeight,
   onHover,
   onClose,
   onMeasure,
   onForget,
   material,
+  distance,
 }: {
   item: ToastItem;
   place: ToastPlace;
   expanded: boolean;
+  /** How tall the stack knows this board to be, in design px, once its face has laid itself out. */
+  measured: number | undefined;
   /** How tall the front board of the stack is, in design px: what a collapsed board behind it is drawn at. */
   frontHeight: number;
   onHover: (on: boolean) => void;
@@ -193,6 +235,7 @@ function Board({
   onMeasure: (id: string, height: number) => void;
   onForget: (id: string) => void;
   material?: CozySpatialMaterial;
+  distance?: number;
 }) {
   const { tokens, colors } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
@@ -201,22 +244,10 @@ function Board({
   const border = spatialBorderPx("toast", colors.isGlass, tokens);
   const width = rule.width;
 
-  // The words begin past the glyph, with the rule's gap between (.cz-toast: display flex, gap var(--cz-space-3));
-  // a plain toast has no glyph, and its words begin at the padding.
-  const wordsX = rule.padding.left + (glyph ? ICON_PX + tokens.space["3"] : 0);
-  const wordsWidth = Math.max(0, width - 2 * border - wordsX - rule.padding.right);
-  const title = measure(item.title, "body", wordsWidth);
-  const description = item.description === null ? null : measure(item.description, "small", wordsWidth);
-  const words = title.height + (description?.height ?? 0);
-  // The row is the taller of its glyph and its words, and the rule pads it round (.cz-toast: padding var(--cz-space-3) var(--cz-space-4)).
-  const row = Math.max(glyph ? ICON_PX : 0, words);
-  const ownHeight = row + rule.padding.top + rule.padding.bottom + 2 * border;
-  const laid: LaidOut = { wordsX, wordsWidth, row, title, description };
-
-  // sonner takes a toast's height from the stack as soon as it is measured, and the offsets of the toasts
-  // behind it follow; a dismissed board stops telling its height.
-  React.useEffect(() => onMeasure(item.id, ownHeight), [item.id, ownHeight, onMeasure]);
-  React.useEffect(() => () => onForget(item.id), [item.id, onForget]);
+  // What the board is on the rule's own width, until its face has laid itself out on the row the layer really
+  // cut and told the stack how tall that made it.
+  const estimate = boardHeight(layOut(width - 2 * border - rule.padding.left - rule.padding.right, item, glyph, tokens, measure).row, border);
+  const ownHeight = measured ?? estimate;
 
   // A board that is leaving goes out from where it stood: sonner freezes a toast's offset the moment it takes
   // its height from the stack (its offsetBeforeRemove), and the exit plays there.
@@ -241,8 +272,9 @@ function Board({
       margin={{ top: rule.margin.top + at.offset }}
       open={!item.leaving}
       material={material}
+      distance={distance}
     >
-      <Face item={item} glyph={glyph} laid={laid} onHover={onHover} onClose={onClose} />
+      <Face item={item} glyph={glyph} material={material} onHover={onHover} onClose={onClose} onMeasure={onMeasure} onForget={onForget} />
     </SpatialLayer>
   );
 }
@@ -252,6 +284,14 @@ function Board({
 export type SpatialToasterProps = {
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /**
+   * How far in front of the camera the boards stand, in metres. The stack hangs from the top of what the camera
+   * sees, as the 2D one hangs from the top of the window; it stands SPATIAL_LAYER_DISTANCE in front of the
+   * camera by default. A board is 360px wide where the view there is wider than that, and the view's own 16px
+   * margins less where it is not (as .cz-toast is on a narrow window), so beside a scene the camera is 2m away
+   * from, give it that 2m for boards the size they keep beside what the scene shows.
+   */
+  distance?: number;
 };
 
 /**
@@ -259,7 +299,7 @@ export type SpatialToasterProps = {
  * of the view, the newest board in front, the rest behind it a gap apart; resting the pointer on any board
  * expands the stack to every board's own place and pauses every timer, and pressing a board lets it go.
  */
-function SpatialToaster({ material }: SpatialToasterProps) {
+function SpatialToaster({ material, distance }: SpatialToasterProps) {
   const stackState = React.useSyncExternalStore(subscribe, () => stack, () => TOAST_EMPTY_STACK);
   /** The board heights the stack places its toasts by, as sonner keeps them, in design px. */
   const [heights, setHeights] = React.useState<Readonly<Record<string, number>>>({});
@@ -307,12 +347,14 @@ function SpatialToaster({ material }: SpatialToasterProps) {
             item={item}
             place={place}
             expanded={stackState.expanded}
+            measured={heights[item.id]}
             frontHeight={frontHeight}
             onHover={hover}
             onClose={close}
             onMeasure={measure}
             onForget={forget}
             material={material}
+            distance={distance}
           />
         );
       })}

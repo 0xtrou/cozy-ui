@@ -78,8 +78,9 @@ export default function SpatialToastDemo() {
         }}
         onSaid={setStatus}
       />
-      {/* The toaster: mounted once, it says what toast() is told, at the top centre of the view. */}
-      <SpatialToaster />
+      {/* The toaster: mounted once, it says what toast() is told, at the top centre of the view. The boards stand as
+          far from the camera as the console does, so a toast keeps the size it has beside what the scene shows. */}
+      <SpatialToaster distance={2.1} />
     </SpatialDemoFrame>
   );
 }

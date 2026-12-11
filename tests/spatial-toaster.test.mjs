@@ -203,6 +203,34 @@ test("the board is the floating layer's, hung where the 2D Toaster hangs the sta
   assert.ok(code(spatial).includes("dispatch({ type: \"add\", id, title, description: options?.description, variant, duration: options?.duration })"), "what toast() is given is what the stack is told");
 });
 
+test("a board is laid out on the row the layer really cuts, as wide as .cz-toast is on the view it stands in", () => {
+  // .cz-toast: width min(360px, calc(100vw - 32px)). On a view narrower than its 360px the board is what the view
+  // has left inside its own margins, and the words wrap in what is left of that.
+  plastic.declares(".cz-toast", "width: min(360px, calc(100vw - 32px))");
+  assert.equal(LAYER_RULE.toast.margin.left + LAYER_RULE.toast.margin.right, 32, "the 32px the rule keeps is the view's two margins of 16px");
+  const face = spatial.slice(spatial.indexOf("function Face("), spatial.indexOf("/** One board of the stack"));
+  const lay = code(spatial.slice(spatial.indexOf("function layOut("), spatial.indexOf("/** The board a row makes")));
+  // The bug this holds: the words were placed in the board's own coordinates, on a face that stands in the row
+  // the rule pads — 16px in from the board's edge — so they began 16px past where the rule puts them and ran
+  // 16px past the board's padding, cut off by the window. And they were measured for the rule's 360px on a board
+  // the layer had cut narrower.
+  assert.ok(face.includes("const frame = useSpatialFrame();"), "the face reads the row the layer gives it");
+  assert.ok(face.includes("layOut(frame.width, item, glyph, tokens, measure)"), "and lays its words out on that width");
+  assert.ok(!code(face).includes("rule.width"), "never on the rule's own width, which the board does not always have");
+  assert.ok(lay.includes('const wordsX = glyph ? ICON_PX + tokens.space["3"] : 0;'), "the words begin a glyph and the rule's gap in from the row's edge (.cz-toast: display flex, gap var(--cz-space-3))");
+  assert.ok(lay.includes("const wordsWidth = Math.max(0, width - wordsX);"), "and have the rest of the row to wrap in");
+  assert.ok(lay.includes("const row = Math.max(glyph ? ICON_PX : 0, title.height + (description?.height ?? 0));"), "the row is the taller of its glyph and its words (.cz-toast: align-items: center)");
+  assert.ok(face.includes("boardHeight(laid.row, spatialBorderPx(\"toast\", colors.isGlass, tokens))"), "the board is the row, the rule's room round it and its border");
+  // The face tells the stack how tall that made the board, as sonner takes a toast's height once it is measured;
+  // until then the board stands on what the rule's own width makes.
+  assert.ok(face.includes("if (laid) onMeasure(item.id, ownHeight);"), "the board's height is the one its face measured");
+  assert.ok(spatial.includes("const ownHeight = measured ?? estimate;"), "and an estimate on the rule's width until then");
+  // How far the boards stand from the camera is the app's to say, as a dialog's and a sheet's is.
+  assert.ok(spatial.includes("distance?: number;") && spatial.includes("distance={distance}"), "the toaster stands as far in front of the camera as it is told");
+  // The demo stands the stack where the console stands: the page shows a toast the size it keeps beside what the scene shows.
+  assert.match(demo, /<SpatialToaster distance=\{2\.1\} \/>/);
+});
+
 test("sonner's own numbers are the ones the lockfile pins", (t) => {
   if (!sonner) {
     t.skip("sonner is not installed here: the pinned constants are asserted in the test above");
