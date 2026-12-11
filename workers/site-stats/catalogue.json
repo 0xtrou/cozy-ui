@@ -337,6 +337,51 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/game-moments",
+      "title": "Game Moments",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/speed-lines",
+      "title": "Speed Lines",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/screen-flash",
+      "title": "Screen Flash",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/character-portrait",
+      "title": "Character Portrait",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/cut-in",
+      "title": "Cut-in",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/combo-counter",
+      "title": "Combo counter",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/scoreboard",
+      "title": "Scoreboard",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/skill-charge",
+      "title": "Skill charge",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/victory-banner",
+      "title": "Victory banner",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/quest-log",
       "title": "Quest Log",
       "group": "Components"
