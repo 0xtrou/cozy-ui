@@ -1685,6 +1685,21 @@
           "path": "src/spatial/select-state.ts",
           "type": "registry:file",
           "target": "spatial/select-state.ts"
+        },
+        {
+          "path": "src/spatial/breadcrumb-state.ts",
+          "type": "registry:file",
+          "target": "spatial/breadcrumb-state.ts"
+        },
+        {
+          "path": "src/spatial/pagination-state.ts",
+          "type": "registry:file",
+          "target": "spatial/pagination-state.ts"
+        },
+        {
+          "path": "src/spatial/tabs-state.ts",
+          "type": "registry:file",
+          "target": "spatial/tabs-state.ts"
         }
       ]
     },
@@ -2213,6 +2228,67 @@
           "path": "src/spatial/components/spatial-avatar.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-breadcrumb",
+      "type": "registry:ui",
+      "title": "Spatial Breadcrumb",
+      "description": "3D Cozy breadcrumb: the trail of links behind the page at the kit's chevron between neighbours, wrapped whole pieces when its room is narrow; tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-breadcrumb.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-pagination",
+      "type": "registry:ui",
+      "title": "Spatial Pagination",
+      "description": "3D Cozy pagination: a row of the kit's own buttons — the pages around the one the user is on, a step back and forth on the chevron, the dots where pages hide — tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-pagination.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-pagination.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tabs",
+      "type": "registry:ui",
+      "title": "Spatial Tabs",
+      "description": "3D Cozy tabs: a sunken tray of triggers with the one indicator of the rule sliding beneath the active one, the panel rising in on cz-rise; the row scrolls and hides its scrollbar.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tabs.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tabs.tsx"
         }
       ]
     },
