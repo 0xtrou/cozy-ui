@@ -12,8 +12,17 @@ import { autoFill, type LayoutBox } from "./layout";
 
 /** --cz-space-4, the padding of .cz-inventory: the room the board keeps round its grid. */
 export const INVENTORY_PADDING = "var(--cz-space-4)" as const;
+/** --cz-space-3, the gap of .cz-inventory: between the head, the tools and the grid. */
+export const INVENTORY_GAP = "var(--cz-space-3)" as const;
+/**
+ * What the bag's own item card is given, as the 2D TooltipProvider gives it: the card's tag comes in after
+ * 250ms of a pointer's rest — every other tooltip of the kit waits the 120 the tooltip-state keeps — and stands
+ * at the card's right.
+ */
+export const INVENTORY_TIP = { delay: 250, side: "right" } as const;
 
 /** The lengths and numbers of .cz-inventory and .cz-slot, each the rule's own word or figure. */
+
 export const INVENTORY = {
   /** .cz-slot { --slot: 64px } — the tile's own default, what the 2D Inventory's slotSize falls back on. */
   slot: 64,
@@ -157,19 +166,26 @@ export const INVENTORY_ANNOUNCE = {
 export type InventoryMetrics = {
   /** --cz-space-4 of padding round the grid. */
   padding: number;
+  /** --cz-space-3, the gap of .cz-inventory: between the head, the tools and the grid. */
+  gap: number;
   /** The 8px gap of .cz-inventory__grid. */
   gridGap: number;
   /** --slot, the tile's side. */
   slot: number;
 };
 
-/** What the board lays out: how many slots there are, the fixed column count, and the empty message when the bag holds nothing. */
+/** What the board lays out: the head and the tools above the grid, how many slots there are, the fixed column
+   count, and the empty message when nothing stands in the grid — no slot at all, or a filter that matches none. */
 export type InventorySpec = {
-  /** Total slots, the items padded with empties, as the 2D slots prop is. */
+  /** The head laid out already, or null for the board without one. */
+  head: InventoryHeadLayout | null;
+  /** The tools laid out already, or null for the board without them. */
+  tools: InventoryToolsLayout | null;
+  /** Total slots shown, the visible ones, as the 2D slots prop is. */
   slots: number;
   /** The fixed column count; null fills the width with as many --slot columns as fit (auto-fill). */
   columns: number | null;
-  /** The empty message, when the bag holds no slot at all to lay a tile in. */
+  /** The empty message, when nothing stands in the grid. */
   emptyText: string | null;
 };
 
@@ -177,6 +193,10 @@ export type InventorySpec = {
 export type InventoryLayout = {
   /** How tall the board stands: the 2D board grows with its content, and so does this one. */
   height: number;
+  /** The head's row on the face, or null. */
+  head: LayoutBox | null;
+  /** The tools' row on the face, or null. */
+  tools: LayoutBox | null;
   /** The window the rows of tiles stand in, inside the rule's padding; the scrollbar stands along its inner edge. */
   window: LayoutBox;
   /** How many columns the grid lays, fixed or auto-filled. */
@@ -247,21 +267,29 @@ export function layoutInventory(width: number, m: InventoryMetrics, spec: Invent
   const rows = inventoryRows(spec.slots, columns);
   const rowsHeight = rows > 0 ? rows * cell + (rows - 1) * m.gridGap : 0;
   const empty = spec.emptyText != null ? measure(spec.emptyText) : null;
+  // The head, the tools and the grid, a board gap apart, as .cz-inventory's grid lays its children.
+  let top = m.padding;
+  const head = spec.head ? { x: m.padding, y: top, width: inner, height: spec.head.height } : null;
+  if (spec.head) top += spec.head.height + m.gap;
+  const tools = spec.tools ? { x: m.padding, y: top, width: inner, height: spec.tools.height } : null;
+  if (spec.tools) top += spec.tools.height + m.gap;
   const window: LayoutBox = {
     x: m.padding,
-    y: m.padding,
+    y: top,
     width: inner,
     height: empty ? empty.height + 2 * m.padding : (windowHeight ?? rowsHeight),
   };
   return {
-    height: 2 * m.padding + window.height,
+    height: top + window.height + m.padding,
+    head,
+    tools,
     window,
     columns,
     cell,
     gridWidth,
     rows,
     rowsHeight,
-    empty: empty ? { x: m.padding, y: m.padding, width: inner, height: empty.height + 2 * m.padding } : null,
+    empty: empty ? { x: m.padding, y: top, width: inner, height: empty.height + 2 * m.padding } : null,
   };
 }
 
@@ -416,4 +444,294 @@ export function slotAtContent(x: number, y: number, cell: number, gap: number, c
   if (x - column * (cell + gap) >= cell || y - row * (cell + gap) >= cell) return null;
   const index = row * columns + column;
   return index >= 0 && index < total ? index : null;
+}
+
+/* ------------------------------------------------------------------ the head and the tools */
+
+/**
+ * What the head and its tools lay out with, as their rules write it: --cz-space-2 and --cz-space-3 of gap in
+ * the head (12px across a row, 8px down to a wrapped one), the 10px and 2px of the capacity chip's padding, and
+ * the tools' --cz-space-2 of gap.
+ */
+export const INVENTORY_HEAD = {
+  columnGap: 12,
+  rowGap: 8,
+  /** .cz-inventory__cap: padding 2px 10px. */
+  capPadX: 10,
+  capPadY: 2,
+} as const;
+
+/** .cz-inventory__cap, as its rule paints it in plastic: the sunken chip, its count in the muted ink. */
+export const INVENTORY_CAP = {
+  background: "var(--cz-surface-sunken)",
+} as const;
+
+/** .cz-inventory__cap under Liquid Glass (glass.css): the sunken chip at half over the glass, and the rim. */
+export const INVENTORY_CAP_GLASS = {
+  background: "color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent)",
+  boxShadow: "var(--cz-glass-rim)",
+} as const;
+
+/** The lengths of the tools row, as its rules write them. */
+export const INVENTORY_TOOLS = {
+  /** .cz-inventory__tools gap: var(--cz-space-2) — 8px both ways. */
+  gap: 8,
+  /** .cz-inventory__tabs: 4px of padding, its tabs 4px apart. */
+  trayPad: 4,
+  trayGap: 4,
+  /** .cz-inventory__tab, .cz-inventory__sort: 34px tall, 12px of side padding, the icon 6px before the label, an 18px icon. */
+  tabHeight: 34,
+  tabPadX: 12,
+  tabGap: 6,
+  iconSide: 18,
+  /** .cz-inventory__tab[aria-selected="true"] box-shadow: 0 2px 0 — the chosen tab's drop. */
+  selectedDrop: 2,
+  /** .cz-inventory__sort box-shadow: 0 3px 0 — and 0 1px 0 while it is held (translate: 0 2px). */
+  sortDrop: 3,
+  sortPressDrop: 1,
+  /** .cz-inventory__search: flex 1 1 160px, max-width 260px, min-height 40px. */
+  searchMin: 160,
+  searchMax: 260,
+  searchHeight: 40,
+} as const;
+
+/** What the tray and its buttons paint themselves with in plastic, as their rules write them. */
+export const INVENTORY_TOOLS_LOOK = {
+  /** .cz-inventory__tabs. */
+  trayBackground: "var(--cz-surface-sunken)",
+  trayBoxShadow: "var(--cz-shadow-well)",
+  /** .cz-inventory__tab[aria-selected="true"]: the dome of the kit over the surface, its drop of outline. */
+  selectedBackground: "var(--cz-shadow-plastic), var(--cz-surface)",
+  selectedBorder: "var(--cz-outline)",
+  selectedBoxShadow: "0 2px 0 var(--cz-outline)",
+  /** .cz-inventory__sort: the dome on its 3px drop (0 1px 0 while it is held). */
+  sortBackground: "var(--cz-shadow-plastic), var(--cz-surface)",
+  sortBorder: "var(--cz-outline)",
+  sortBoxShadow: "0 3px 0 var(--cz-outline)",
+  sortPressBoxShadow: "0 1px 0 var(--cz-outline)",
+} as const;
+
+/** What the tray and its buttons paint themselves with under Liquid Glass (glass.css). */
+export const INVENTORY_TOOLS_GLASS = {
+  trayBackground: "color-mix(in srgb, var(--cz-surface-sunken) var(--cz-glass-track), transparent)",
+  trayBoxShadow: "var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.1)",
+  /** .cz-inventory__tab[aria-selected="true"], .cz-inventory__sort: the clear fill on the rule's own soft drop. */
+  selectedBackground: "var(--cz-glass-sheen), var(--cz-glass-fill-hover)",
+  selectedBoxShadow: "var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25)",
+  sortBackground: "var(--cz-glass-sheen), var(--cz-glass-fill-hover)",
+  sortBoxShadow: "var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25)",
+} as const;
+
+/** What of a GameItem the tools filter by: the category id, the free-text type line, and the tags. */
+export type InventoryFilterItem = { name?: string; type?: string; tags?: string[]; category?: string };
+
+/** A category of the tablist, as the 2D InventoryCategory is, its label already read as a string. */
+export type InventoryCategoryTable<C> = { id: string; match?: (item: C) => boolean };
+
+/**
+ * What the tools show of the bag, as the 2D component's visible is: every slot while no filter holds — the
+ * empty ones included — and otherwise only the slots whose item is of the chosen category (the table's own
+ * match, where it gives one) and whose name, type and tags carry the query's words.
+ */
+export function inventoryVisible<T extends InventoryFilterItem>(
+  items: readonly (T | null)[],
+  categoryId: string,
+  query: string,
+  categories: readonly InventoryCategoryTable<T>[],
+): { item: T | null; index: number }[] {
+  const cat = categories.find((c) => c.id === categoryId);
+  const q = query.trim().toLowerCase();
+  const filtering = categoryId !== "__all" || q !== "";
+  const all: { item: T | null; index: number }[] = items.map((item, index) => ({ item, index }));
+  if (!filtering) return all;
+  return all.filter((entry): entry is { item: T; index: number } => {
+    const { item } = entry;
+    if (!item) return false;
+    return (
+      (!cat || (cat.match ? cat.match(item) : item.category === cat.id)) &&
+      (!q || `${item.name} ${item.type ?? ""} ${(item.tags ?? []).join(" ")}`.toLowerCase().includes(q))
+    );
+  });
+}
+
+/** Measures one line the way the head and its tools will draw it, in design px. */
+export type InventoryToolsMeasure = (text: string, role: "title" | "small") => { width: number; height: number };
+
+/** The head of the board: the title, with the capacity chip beside it when it is asked for (.cz-inventory__head,
+   and the 2D showCapacity). */
+export type InventoryHeadSpec = { title: string; cap: { used: number; capacity: number } | null };
+
+export type InventoryHeadLayout = {
+  /** How tall the row stands. */
+  height: number;
+  /** The title, where it stands in the row. */
+  title: LayoutBox;
+  /** The capacity chip round its count, and the count's own words, when there is one. */
+  cap: LayoutBox | null;
+  capText: string | null;
+};
+
+/** Lays the head out across `width` design px: the title at its own size, the chip after it — under it, when
+   the two do not share the row. */
+export function layoutInventoryHead(width: number, spec: InventoryHeadSpec, measure: InventoryToolsMeasure): InventoryHeadLayout {
+  const title = measure(spec.title, "title");
+  const capText = spec.cap != null ? `${spec.cap.used} / ${spec.cap.capacity}` : null;
+  const text = capText != null ? measure(capText, "small") : null;
+  const cap: LayoutBox | null = text
+    ? { x: 0, y: 0, width: text.width + 2 * INVENTORY_HEAD.capPadX, height: text.height + 2 * INVENTORY_HEAD.capPadY }
+    : null;
+  const shares = cap != null && title.width + INVENTORY_HEAD.columnGap + cap.width <= width;
+  const height = cap == null || !shares ? title.height + (cap != null && !shares ? INVENTORY_HEAD.rowGap + cap.height : 0) : Math.max(title.height, cap.height);
+  return {
+    height,
+    title: { x: 0, y: (height - title.height) / 2, width: title.width, height: title.height },
+    cap: cap == null || shares ? (cap ? { ...cap, x: title.width + INVENTORY_HEAD.columnGap, y: (height - cap.height) / 2 } : null) : { ...cap, y: title.height + INVENTORY_HEAD.rowGap },
+    capText,
+  };
+}
+
+/** The tools of the board: the category tabs in their tray, the search field, and the sorts (.cz-inventory__tools). */
+export type InventoryToolsSpec = {
+  /** The tabs, the "All" one the caller adds first. */
+  tabs: { id: string; label: string; icon: boolean }[];
+  /** The search's placeholder, or null for no search at all. */
+  search: string | null;
+  sorts: { id: string; label: string }[];
+};
+
+export type InventoryToolsLayout = {
+  /** How tall the row stands, wrapped rows and all. */
+  height: number;
+  /** The tray round the tabs, where it stands in the row. */
+  tray: LayoutBox | null;
+  /** Each tab, its box in the row, its icon and its label inside it. */
+  tabs: { id: string; box: LayoutBox; icon: LayoutBox | null; label: LayoutBox }[];
+  /** The search field's box, or null. */
+  search: LayoutBox | null;
+  /** Each sort button, its box in the row. */
+  sorts: { id: string; box: LayoutBox }[];
+};
+
+/** The width one tab or sort button stands at: its label, the 6px before an icon, and 12px of side padding. */
+export function inventoryTabWidth(label: { width: number }, icon: boolean): number {
+  return 2 * INVENTORY_TOOLS.tabPadX + (icon ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0) + label.width;
+}
+
+/**
+ * Lays the tools row out across `width` design px, as flex-wrap lays it: the tray with its tabs — one row of
+ * them, or the row's whole width with the tabs wrapped inside — then the search field, which shares the tray's
+ * row when its 160px fit under what the tray left and otherwise wraps to a row of its own, taking what its
+ * line gives it up to its 260px, then the sorts. Wrapped rows stand --cz-space-2 apart, as the tools' gap does.
+ */
+export function layoutInventoryTools(width: number, spec: InventoryToolsSpec, measure: InventoryToolsMeasure): InventoryToolsLayout {
+  const gap = INVENTORY_TOOLS.gap;
+  const tabTexts = spec.tabs.map((tab) => measure(tab.label, "small"));
+  const sortTexts = spec.sorts.map((sort) => measure(sort.label, "small"));
+  const sortWidths = sortTexts.map((text) => inventoryTabWidth(text, false));
+  const tabWidths = spec.tabs.map((tab, i) => inventoryTabWidth(tabTexts[i], tab.icon));
+  const trayNatural =
+    spec.tabs.length > 0
+      ? 2 * INVENTORY_TOOLS.trayPad + tabWidths.reduce((sum, w) => sum + w, 0) + (spec.tabs.length - 1) * INVENTORY_TOOLS.trayGap
+      : 0;
+  // The tray: one row of tabs while the row holds it, else the row's whole width, its tabs wrapped inside.
+  const trayOwnsRow = trayNatural > width;
+  const trayWidth = trayOwnsRow ? width : trayNatural;
+  const trayRows = (() => {
+    if (!trayOwnsRow) return 1;
+    let rows = 1;
+    let cursor = 0;
+    tabWidths.forEach((w) => {
+      const step = (cursor > 0 ? INVENTORY_TOOLS.trayGap : 0) + w;
+      if (cursor + step > trayWidth - 2 * INVENTORY_TOOLS.trayPad) {
+        rows++;
+        cursor = w;
+      } else {
+        cursor += step;
+      }
+    });
+    return rows;
+  })();
+  const trayHeight = trayOwnsRow
+    ? trayRows * INVENTORY_TOOLS.tabHeight + (trayRows - 1) * INVENTORY_TOOLS.trayGap + 2 * INVENTORY_TOOLS.trayPad
+    : INVENTORY_TOOLS.tabHeight + 2 * INVENTORY_TOOLS.trayPad;
+
+  // The lines of the row: what stands on each, and how tall it stands. The search's width is the line's own
+  // leftover, between its 160px and its 260px — all of a line of its own.
+  const searchAfterTray = trayNatural > 0;
+  const searchShares = searchAfterTray && trayWidth + gap + INVENTORY_TOOLS.searchMin <= width;
+  const lines: { pieces: { draw: (x: number, y: number) => void; width: number; height: number }[] }[] = [];
+  let line: { pieces: { draw: (x: number, y: number) => void; width: number; height: number }[] } = { pieces: [] };
+  const lineCursor = () => line.pieces.reduce((sum, piece) => sum + piece.width, 0) + (line.pieces.length - 1) * gap;
+  const put = (piece: { draw: (x: number, y: number) => void; width: number; height: number }) => {
+    if (line.pieces.length > 0 && lineCursor() + gap + piece.width > width) {
+      lines.push(line);
+      line = { pieces: [] };
+    }
+    line.pieces.push(piece);
+  };
+
+  let tray: LayoutBox | null = null;
+  const tabs: InventoryToolsLayout["tabs"] = [];
+  let search: LayoutBox | null = null;
+  const sorts: InventoryToolsLayout["sorts"] = [];
+
+  if (trayNatural > 0) {
+    put({
+      width: trayWidth,
+      height: trayHeight,
+      draw: (x, y) => {
+        tray = { x, y, width: trayWidth, height: trayHeight };
+        // The tabs, in one row or wrapped inside the tray, each centred in its 34px.
+        const room = trayWidth - 2 * INVENTORY_TOOLS.trayPad;
+        let tx = INVENTORY_TOOLS.trayPad;
+        let ty = y + INVENTORY_TOOLS.trayPad;
+        spec.tabs.forEach((tab, i) => {
+          if (trayOwnsRow && tx - INVENTORY_TOOLS.trayPad + tabWidths[i] > room && tx > INVENTORY_TOOLS.trayPad) {
+            tx = INVENTORY_TOOLS.trayPad;
+            ty += INVENTORY_TOOLS.tabHeight + INVENTORY_TOOLS.trayGap;
+          } else if (tx > INVENTORY_TOOLS.trayPad) {
+            tx += INVENTORY_TOOLS.trayGap;
+          }
+          const icon = tab.icon
+            ? { x: x + tx + INVENTORY_TOOLS.tabPadX, y: ty + (INVENTORY_TOOLS.tabHeight - INVENTORY_TOOLS.iconSide) / 2, width: INVENTORY_TOOLS.iconSide, height: INVENTORY_TOOLS.iconSide }
+            : null;
+          const textX = x + tx + INVENTORY_TOOLS.tabPadX + (icon ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0);
+          tabs.push({
+            id: tab.id,
+            box: { x: x + tx, y: ty, width: tabWidths[i], height: INVENTORY_TOOLS.tabHeight },
+            icon,
+            label: { x: textX, y: ty + (INVENTORY_TOOLS.tabHeight - tabTexts[i].height) / 2, width: tabTexts[i].width, height: tabTexts[i].height },
+          });
+          tx += tabWidths[i];
+        });
+      },
+    });
+  }
+  if (spec.search != null) {
+    const widthOnLine = searchShares ? Math.min(INVENTORY_TOOLS.searchMax, Math.max(INVENTORY_TOOLS.searchMin, width - trayWidth - gap)) : Math.min(INVENTORY_TOOLS.searchMax, width);
+    put({ width: widthOnLine, height: INVENTORY_TOOLS.searchHeight, draw: (x, y) => (search = { x, y, width: widthOnLine, height: INVENTORY_TOOLS.searchHeight }) });
+  }
+  spec.sorts.forEach((sort, i) => {
+    put({ width: sortWidths[i], height: INVENTORY_TOOLS.tabHeight, draw: (x, y) => sorts.push({ id: sort.id, box: { x, y, width: sortWidths[i], height: INVENTORY_TOOLS.tabHeight } }) });
+  });
+  lines.push(line);
+
+  // Where each line stands: the pieces drawn at their own x, every line after the first under the ones before.
+  let y = 0;
+  for (const one of lines) {
+    const height = Math.max(INVENTORY_TOOLS.tabHeight, ...one.pieces.map((piece) => piece.height));
+    let x = 0;
+    for (const piece of one.pieces) {
+      piece.draw(x, y);
+      x += piece.width + gap;
+    }
+    y += height + gap;
+  }
+  return {
+    height: Math.max(0, y - gap),
+    tray,
+    tabs,
+    search,
+    sorts,
+  };
 }

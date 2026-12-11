@@ -1,22 +1,28 @@
 // The kit's inventory with real depth (.cz-inventory in components.css, its Liquid Glass half in glass.css,
 // drawn in 2D by src/components/ui/inventory.tsx on the shared pieces of game-core.tsx): the shared game board
 // — the surface fading from top through 40% to the bottom, the light along its top edge, the block's wall and
-// outline ring under it — over the grid of slots. Every tile of the grid is the 2D .cz-slot: the radial wash of
-// its item's rarity over the sunken face (the rule's stripes on a locked tile), the well inside the
-// rarity-tinted edge, the icon at 72% of the tile, the stack count over its stroke, the corner mark, the meter
-// strip — hovered it rises 2px and swells to 1.04 on the rule's own fast bounce, chosen it stands on the reward
-// edge with its 3px ring cast round it, and an epic or a legendary item's ring and halo are cast with it. Items
-// move: dragging a tile past the 2D drag's own 6px picks its item up — the tile dims to 45% and shrinks to
-// 0.94, a ghost of the tile follows the pointer at -6° and 1.12 over its cast contact shadow, the tile it hangs
-// over takes the primary edge, its 4px ring and a swell to 1.06, and letting go moves the item (two stacks of
-// one item merge up to maxStack), as applyMove lays it out; on the mirror the 2D Space picks an item up with
-// Enter or Space, the arrows step the rows and another activation drops it. What moving makes of the bag is
-// the app's: the bag hands the next slots and the change back through onItemsChange. The grid is a list
-// (PLAYBOOK section 4): rows of tiles in a SpatialList in a SpatialScroller on the board, from the first row,
-// whatever the length; the scrollbar stands at the window's inner edge, outside the rule's padding. Every
-// number and colour is read once from the rule in inventory-state.ts. To assistive technology the board is a
-// named group on its SpatialA11yMirror, each slot a button that says what it holds and whether it is pressed,
-// and what the keyboard does is said as the 2D component says it.
+// outline ring under it — with the head (the title and the used/capacity chip of .cz-inventory__cap) and the
+// tools of .cz-inventory__tools over the grid of slots. The tools are their own piece, SpatialInventoryTools —
+// the gallery shows the same row: the category tabs of .cz-inventory__tab in their sunken tray, the search
+// field of the kit's own SpatialInput, and the sorts, each the dome of the kit on its drop, filtering the bag
+// as the 2D visible does. Every tile of the grid is the 2D .cz-slot: the radial wash of its item's rarity over
+// the sunken face (the rule's stripes on a locked tile), the well inside the rarity-tinted edge, the icon at
+// 72% of the tile, the stack count over its stroke, the corner mark, the meter strip — hovered it rises 2px
+// and swells to 1.04 on the rule's own fast bounce, chosen it stands on the reward edge with its 3px ring cast
+// round it, and an epic or a legendary item's ring and halo are cast with it. An item's own card — the compact
+// SpatialItemInfo — swings in beside its tile after the 250ms the 2D TooltipProvider gives it, and while the
+// pointer rests there. Items move: dragging a tile past the 2D drag's own 6px picks its item up — the tile
+// dims to 45% and shrinks to 0.94, a ghost of the tile follows the pointer at -6° and 1.12 over its cast
+// contact shadow, the tile it hangs over takes the primary edge, its 4px ring and a swell to 1.06, and letting
+// go moves the item (two stacks of one item merge up to maxStack), as applyMove lays it out; on the mirror the
+// 2D Space picks an item up with Enter or Space, the arrows step the rows and another activation drops it.
+// What moving makes of the bag is the app's: the bag hands the next slots and the change back through
+// onItemsChange. The grid is a list (PLAYBOOK section 4): rows of tiles in a SpatialList in a SpatialScroller
+// on the board, from the first row, whatever the length; the scrollbar stands at the window's inner edge,
+// outside the rule's padding. Every number and colour is read once from the rule in inventory-state.ts. To
+// assistive technology the board is a named group on its SpatialA11yMirror, each slot a button that says what
+// it holds and whether it is pressed, the tabs a tab list, the search a text field, and what the keyboard does
+// is said as the 2D component says it.
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
@@ -24,35 +30,52 @@ import type { RarityConfig } from "@/components/ui/game-core";
 import { useOptionalCozySound } from "@/components/ui/sound";
 import { cssColorText, cssInsetShadows, cssOuterShadows, cssPx, withVars, type CssRead } from "../css";
 import { SpatialCast } from "../cast";
-import { paintGradient } from "../gradient";
+import { paintBackground, paintGradient } from "../gradient";
 import { SpatialIcon } from "../icon";
 import { SpatialImage } from "../image";
 import {
   INVENTORY,
   INVENTORY_ANNOUNCE,
   INVENTORY_BOARD,
+  INVENTORY_CAP_GLASS,
   INVENTORY_DRAG,
+  INVENTORY_GAP,
   INVENTORY_GLASS,
   INVENTORY_PADDING,
   INVENTORY_SLOT,
   INVENTORY_SLOT_GLASS,
   INVENTORY_SLOT_GLOW,
+  INVENTORY_TIP,
+  INVENTORY_TOOLS,
+  INVENTORY_TOOLS_GLASS,
   applyMove,
+  applySort,
   inventorySlotFlags,
   inventorySlotBox,
+  inventoryVisible,
   layoutInventory,
+  layoutInventoryHead,
+  layoutInventoryTools,
   moveAllowed,
   slotAtContent,
   slotLabel,
   slotLocked,
   type InventoryChange,
+  type InventoryHeadLayout,
+  type InventoryToolsLayout,
 } from "../inventory-state";
-import { rarityColour, rarityLabel } from "../item-info-state";
-import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
+import { ITEMINFO, rarityColour, rarityLabel } from "../item-info-state";
+import { SpatialItemInfo, type SpatialItemInfoStat } from "./spatial-item-info";
+import { SpatialInput } from "./spatial-input";
+import { GLASS_INSET } from "../shadows";
+import { reduceTooltip } from "../tooltip-state";
+import { SpatialLayer } from "../layer";
+import { LAYER_RULE } from "../layer-rule";
+import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup, useSpatialTrigger } from "../input";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { paintInsetShadows } from "../shadows";
-import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "../surface";
+import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox, type SpatialSurfaceHandlers, type SpatialSurfacePointerEvent } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialList } from "../list";
@@ -79,6 +102,20 @@ export type SpatialInventoryItem = {
   maxStack?: number;
   /** Anything the app needs, handed back in the callbacks, as the 2D data is. */
   data?: unknown;
+  /** The category the tablist filters by, as the 2D category is. */
+  category?: string;
+  /** The free-text type line the query looks in and the card shows ("Seed · Spring"). */
+  type?: string;
+  /** Words the query looks in with the name and the type, as the 2D tags are. */
+  tags?: string[];
+  /** The card's level line ("Lv 8"). */
+  level?: number;
+  /** The card's description. */
+  description?: string;
+  /** The card's value line: "{value} coins", as the 2D formatValue writes it. */
+  value?: number;
+  /** The card's stat rows, with the +/- a compare would give (the card shows them bare). */
+  stats?: SpatialItemInfoStat[];
 };
 
 /** What a move, a merge or a sort of the bag is, as the 2D component reports it. */
@@ -120,6 +157,20 @@ export type SpatialInventoryProps = {
   canMove?: (from: number, to: number, items: (SpatialInventoryItem | null)[]) => boolean;
   /** What each rarity is called and what colour it is; the five defaults of game-core when not given. */
   rarities?: Record<string, RarityConfig>;
+  /** The board's title, in the head with the capacity chip beside it (.cz-inventory__head). */
+  title?: string;
+  /** Show "used / capacity" in the head. Default true when a title is set, as the 2D showCapacity is. */
+  showCapacity?: boolean;
+  /** Tabs to filter the bag by; an "All" tab stands before them, as the 2D categories are. */
+  categories?: { id: string; label: string; icon?: React.ReactNode; match?: (item: SpatialInventoryItem) => boolean }[];
+  /** The first tab's label. Default "All", the 2D allLabel is. */
+  allLabel?: string;
+  /** Show the search field (true) or set its placeholder. */
+  search?: boolean | string;
+  /** Sort buttons; sorting lays the filled unlocked slots out again, as the 2D sorts are. */
+  sorts?: { id: string; label: string; compare: (a: SpatialInventoryItem, b: SpatialInventoryItem) => number }[];
+  /** Show an item's own card beside its tile on hover and focus. Default true, as the 2D tooltip is. */
+  tooltip?: boolean;
   /** An icon for the empty slots (one <svg>), at the rule's 54% of the tile. */
   placeholder?: React.ReactNode;
   /** Text when the bag holds no slot at all. Default "Nothing here", the 2D one's own. */
@@ -460,6 +511,13 @@ function SpatialInventory({
   stacking = true,
   canMove,
   rarities,
+  title,
+  showCapacity,
+  categories,
+  allLabel = "All",
+  search,
+  sorts,
+  tooltip = true,
   placeholder,
   emptyText = "Nothing here",
   label,
@@ -493,6 +551,14 @@ function SpatialInventory({
     () => Array.from({ length: total }, (_, i) => source[i] ?? null),
     [source, total],
   );
+  // The tools' own state: the chosen category and the query, as the 2D component holds them. A filter shows the
+  // slots it matches, the empty ones hidden, and nothing moves while it holds (the 2D canDrag).
+  const [category, setCategory] = React.useState("__all");
+  const [query, setQuery] = React.useState("");
+  const tabTable = React.useMemo(() => [{ id: "__all" }, ...(categories ?? [])], [categories]);
+  const visible = React.useMemo(() => inventoryVisible(source, category, query, tabTable), [source, category, query, tabTable]);
+  const filtering = category !== "__all" || query !== "";
+  const canDrag = movable && !filtering;
   const [innerSelected, setInnerSelected] = React.useState<number | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : innerSelected;
   const select = (index: number) => {
@@ -514,24 +580,63 @@ function SpatialInventory({
     return true;
   };
 
+  // The 2D sortBy: the filled unlocked slots laid out again, the sort's own change with it.
+  const sortBy = (id: string) => {
+    const sort = sorts?.find((one) => one.id === id);
+    if (!sort) return;
+    commit(applySort(source, lockedFrom ?? null, sort.compare), { type: "sort", sortId: sort.id });
+  };
+
   // The lengths of the rule, read through the theme: what cannot be read is an error that names it, never a guess.
   const padding = cssPx(INVENTORY_PADDING, read);
-  if (padding === null) throw new Error(`Cozy Spatial: "${INVENTORY_PADDING}" cannot be read as the padding of the inventory`);
+  const gap = cssPx(INVENTORY_GAP, read);
+  if (padding === null || gap === null) throw new Error(`Cozy Spatial: the padding or the gap of the inventory cannot be read as a length`);
 
   // The board's width: what the columns the tiles fill need, when none is given — six --slot tiles and their
   // gaps, the bag the 2D demos are given. A fixed column count never overflows a given width: the tiles shrink
   // alike (minmax(0, var(--slot))), as the 2D grid does.
   const boardWidth = width ?? (columns != null ? columns * slotSize + (columns - 1) * INVENTORY.gridGap : 6 * slotSize + 5 * INVENTORY.gridGap);
+  // The head and the tools, laid out in the board's own measure: the title at its own size, everything else the
+  // kit's small. The capacity's count is of the whole bag, as the 2D used and capacity are.
+  const measureRow = React.useCallback(
+    (text: string, role: "title" | "small") =>
+      role === "title" ? measureTextBlock(text, { size: tokens.font.sizeLg, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family) : measureBase(text, "small"),
+    [tokens, measureBase],
+  );
+  const used = React.useMemo(() => source.filter(Boolean).length, [source]);
+  const capacity = lockedFrom != null ? Math.min(lockedFrom, total) : total;
+  const head = React.useMemo(
+    () => (title != null ? layoutInventoryHead(boardWidth - 2 * padding, { title, cap: showCapacity ?? true ? { used, capacity } : null }, measureRow) : null),
+    [title, showCapacity, used, capacity, boardWidth, padding, measureRow],
+  );
+  const tools = React.useMemo(() => {
+    if (!categories?.length && search == null && !sorts?.length) return null;
+    return layoutInventoryTools(
+      boardWidth - 2 * padding,
+      {
+        tabs: [{ id: "__all", label: allLabel, icon: false }, ...(categories ?? []).map((one) => ({ id: one.id, label: one.label, icon: one.icon != null }))],
+        search: search != null ? (typeof search === "string" ? search : "Search items…") : null,
+        sorts: (sorts ?? []).map((one) => ({ id: one.id, label: one.label })),
+      },
+      measureRow,
+    );
+  }, [categories, search, sorts, allLabel, boardWidth, padding, measureRow]);
   const layout = React.useMemo(
     () =>
       layoutInventory(
         boardWidth,
-        { padding, gridGap: INVENTORY.gridGap, slot: slotSize },
-        { slots: total, columns: columns ?? null, emptyText: total === 0 ? emptyText : null },
+        { padding, gap, gridGap: INVENTORY.gridGap, slot: slotSize },
+        {
+          head,
+          tools,
+          slots: visible.length,
+          columns: columns ?? null,
+          emptyText: visible.length === 0 ? emptyText : null,
+        },
         height ?? null,
         (text) => measureBase(text, "small"),
       ),
-    [boardWidth, padding, slotSize, total, columns, emptyText, height, measureBase],
+    [boardWidth, padding, gap, slotSize, head, tools, visible.length, columns, emptyText, height, measureBase],
   );
   const boardHeight = layout.height;
   const size: [number, number] = [px(boardWidth), px(boardHeight)];
@@ -580,9 +685,12 @@ function SpatialInventory({
   const suppressRef = React.useRef(false);
   const hit = React.useMemo(() => new THREE.Vector3(), []);
 
-  // What the frame the handlers run on read: no closure goes stale.
-  const live = React.useRef({ boardWidth, boardHeight, window: layout.window, cell: layout.cell, columns: layout.columns, total, movable });
-  live.current = { boardWidth, boardHeight, window: layout.window, cell: layout.cell, columns: layout.columns, total, movable };
+  // What the frame the handlers run on read: no closure goes stale. `visible` maps a tile's place in the grid
+  // back to the slot it stands in, as the 2D data-pos and data-inv-index do.
+  const visibleRef = React.useRef(visible);
+  visibleRef.current = visible;
+  const live = React.useRef({ boardWidth, boardHeight, window: layout.window, cell: layout.cell, columns: layout.columns, total: visible.length, movable: canDrag });
+  live.current = { boardWidth, boardHeight, window: layout.window, cell: layout.cell, columns: layout.columns, total: visible.length, movable: canDrag };
   const actions = React.useRef({ doMove, select, sfx, announce: spatial?.announce });
   actions.current = { doMove, select, sfx, announce: spatial?.announce };
 
@@ -618,6 +726,12 @@ function SpatialInventory({
       actions.current.doMove(held.from, held.over);
       actions.current.select(held.over);
     }
+  };
+
+  /** The slot a place in the grid stands for: the visible tile's own slot, or nothing past them. */
+  const slotOver = (place: number | null): number | null => {
+    if (place == null) return null;
+    return visibleRef.current[place]?.index ?? null;
   };
 
   /** The pointer's press was cancelled (its capture was taken back): the drag ends where it stands. Says
@@ -656,7 +770,7 @@ function SpatialInventory({
               pointerId: held.pointerId,
               x: at.x,
               y: at.y,
-              over: slotAtContent(at.x, at.y, now.cell, INVENTORY.gridGap, now.columns, now.total),
+              over: slotOver(slotAtContent(at.x, at.y, now.cell, INVENTORY.gridGap, now.columns, now.total)),
             };
             dragRef.current = next;
             setDrag(next);
@@ -666,7 +780,7 @@ function SpatialInventory({
           return;
         }
         if (report.pointerId === drag.pointerId) {
-          const next = { ...drag, x: at.x, y: at.y, over: slotAtContent(at.x, at.y, now.cell, INVENTORY.gridGap, now.columns, now.total) };
+          const next = { ...drag, x: at.x, y: at.y, over: slotOver(slotAtContent(at.x, at.y, now.cell, INVENTORY.gridGap, now.columns, now.total)) };
           dragRef.current = next;
           setDrag(next);
         }
@@ -708,7 +822,7 @@ function SpatialInventory({
     }
     const item = padded[index] ?? null;
     const locked = slotLocked(index, lockedFrom ?? null) || item?.locked === true;
-    if (movable && !fromPointer && item && !locked) {
+    if (canDrag && !fromPointer && item && !locked) {
       grabbedRef.current = index;
       setGrabbed(index);
       sfx?.play("drag");
@@ -730,9 +844,15 @@ function SpatialInventory({
   );
   const pressCancelled = React.useCallback((pointerId: number) => cancelDragFor(pointerId), []);
 
-  // The rows of the grid, as a list in a window on the board (PLAYBOOK section 4): the last row ends the
-  // content, the rows before it keep a grid gap to the next.
+  // The rows of the grid over the slots a filter leaves, as a list in a window on the board (PLAYBOOK section
+  // 4): the last row ends the content, the rows before it keep a grid gap to the next.
   const rows = React.useMemo(() => Array.from({ length: layout.rows }, (_, row) => row), [layout.rows]);
+  const toolsTabs = React.useMemo(
+    () => [{ id: "__all", label: allLabel, icon: undefined as React.ReactNode }, ...(categories ?? []).map((one) => ({ id: one.id, label: one.label, icon: one.icon }))],
+    [categories, allLabel],
+  );
+  const toolsSearch = search != null ? (typeof search === "string" ? search : "Search items…") : null;
+  const toolsSorts = React.useMemo(() => (sorts ?? []).map((one) => ({ id: one.id, label: one.label })), [sorts]);
 
   // The ghost of the tile the drag carries: the tile's own face, turned -6° and swollen to 1.12, floating over
   // the board at the pointer and casting the shadow its rule lays under it. The 2D ghost is position: fixed at
@@ -795,24 +915,26 @@ function SpatialInventory({
               >
                 {(row, _index, rowBox) => (
                   <>
-                    {Array.from({ length: Math.min(layout.columns, total - row * layout.columns) }, (_, column) => {
-                      const index = row * layout.columns + column;
-                      const item = padded[index] ?? null;
+                    {Array.from({ length: Math.min(layout.columns, visible.length - row * layout.columns) }, (_, column) => {
+                      const place = row * layout.columns + column;
+                      const entry = visible[place];
+                      if (!entry) return null;
+                      const index = entry.index;
+                      const item = entry.item;
                       const flags = inventorySlotFlags(index, item, lockedFrom ?? null, selected);
-                      const place = inventorySlotBox(index, layout.columns, layout.cell, INVENTORY.gridGap);
-                      return (
+                      const box = inventorySlotBox(place, layout.columns, layout.cell, INVENTORY.gridGap);
+                      const tile = (
                         <InventoryTile
-                          key={index}
                           id={`${groupId}-slot-${index}`}
                           index={index}
                           item={item}
                           flags={flags}
                           label={slotLabel(index, item, flags.locked, rarityLabel(item?.rarity, rarities))}
-                          box={{ x: rowBox.x + place.x, y: rowBox.y, width: place.width, height: place.height }}
+                          box={{ x: rowBox.x + box.x, y: rowBox.y + box.y, width: box.width, height: box.height }}
                           reads={readsOf(item)}
                           glass={glass}
                           tokens={tokens}
-                          movable={movable}
+                          movable={canDrag}
                           grabbed={grabbed === index || drag?.from === index}
                           pointerTarget={drag != null && drag.over === index && drag.from !== index}
                           keyboardTarget={grabbed != null && grabbed !== index}
@@ -822,11 +944,46 @@ function SpatialInventory({
                           onPressCancelled={pressCancelled}
                         />
                       );
+                      // The item's own card beside its tile, as the 2D ItemTooltip wraps the slot — never while
+                      // the pointer carries an item, as the 2D tooltip is not.
+                      return item && tooltip && drag == null ? (
+                        <InventoryTileTip
+                          key={index}
+                          item={item}
+                          rarities={rarities}
+                          material={material}
+                        >
+                          {tile}
+                        </InventoryTileTip>
+                      ) : (
+                        <React.Fragment key={index}>{tile}</React.Fragment>
+                      );
                     })}
                   </>
                 )}
               </SpatialList>
             </SpatialScroller>
+          )}
+          {/* The head: the title at its own size, the used/capacity chip beside it (.cz-inventory__head). */}
+          {layout.head && head && title != null && (
+            <InventoryHeadRow box={layout.head} head={head} title={title} glass={glass} label={`${used} of ${capacity} slots used`} />
+          )}
+          {/* The tools: the tabs, the search and the sorts, the gallery's own row too. */}
+          {layout.tools && tools && (
+            <InventoryToolsRow
+              groupId={groupId}
+              box={layout.tools}
+              layout={tools}
+              tabs={toolsTabs}
+              searchPlaceholder={toolsSearch}
+              searchValue={query}
+              onSearch={setQuery}
+              sorts={toolsSorts}
+              category={category}
+              onCategory={setCategory}
+              onSort={sortBy}
+              material={material}
+            />
           )}
         </SpatialSurface>
         {drag && dragItem && (
@@ -869,4 +1026,463 @@ function SpatialInventory({
   );
 }
 
-export { SpatialInventory };
+
+/** The tools' own pieces stand on a face with a box, the way the board's tiles do: what they read of the frame
+   is their own to place. The row they stand in is the same row the gallery shows. */
+
+/** One tab of the tray (.cz-inventory__tab): the chosen one the dome of the kit on its 2px drop — under Liquid
+   Glass the clear fill on the rule's own soft drop — the others the muted ink that the pointer darkens. */
+function InventoryTabButton({
+  id,
+  groupId,
+  label,
+  icon,
+  selected,
+  box,
+  material,
+  onPress,
+}: {
+  id: string;
+  groupId: string;
+  label: string;
+  icon?: React.ReactNode;
+  selected: boolean;
+  box: SpatialBox;
+  material?: CozySpatialMaterial;
+  onPress: () => void;
+}) {
+  const theme = useCozySpatialTheme(material);
+  const placed = useSpatialPlacement(box, 0, [0, 0, 0], theme.px(1));
+  const { tokens, px, colors } = theme;
+  const { state, pointerHandlers } = useSpatialControl({ id, label, role: "tab", checked: selected, group: groupId, onPress });
+  const glass = colors.isGlass;
+  const lit = selected || state.phase === "hovered" || state.phase === "pressed";
+  return (
+    <>
+      {selected && glass && (
+        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.selectedBoxShadow} position={[0, 0, -SPATIAL_PLANE_GAP / 2]} />
+      )}
+      <SpatialSurface
+        size={[box.width * px(1), box.height * px(1)]}
+        tone="surface"
+        finish={selected && !glass ? "plastic" : "none"}
+        relief={selected && !glass ? "raised" : "flat"}
+        depth={selected && !glass ? INVENTORY_TOOLS.selectedDrop : undefined}
+        wall={selected && !glass ? colors.outline : undefined}
+        band={0}
+        border={selected && !glass ? tokens.border.thin : 0}
+        radius={glass ? tokens.radius.full : tokens.radius.sm}
+        veil={selected && glass ? "hover" : undefined}
+        animate={false}
+        feedback={{ brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: null }}
+        handlers={pointerHandlers}
+        focus={state.focused}
+        position={placed.at}
+        name={id}
+      >
+        {icon != null && <SpatialIcon icon={icon} size={INVENTORY_TOOLS.iconSide} at={{ x: INVENTORY_TOOLS.tabPadX + INVENTORY_TOOLS.iconSide / 2, y: INVENTORY_TOOLS.tabHeight / 2 }} />}
+        <SpatialText variant="small" tone={lit ? "auto" : "muted"} box={{ x: icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0, y: 0, width: box.width - 2 * INVENTORY_TOOLS.tabPadX - (icon != null ? INVENTORY_TOOLS.iconSide + INVENTORY_TOOLS.tabGap : 0), height: INVENTORY_TOOLS.tabHeight }} align="center">
+          {label}
+        </SpatialText>
+      </SpatialSurface>
+    </>
+  );
+}
+
+/** One sort button (.cz-inventory__sort): the dome of the kit standing 3px on its outline, sinking to 1px while
+   it is held — under Liquid Glass the clear fill on the rule's own soft drop. */
+function InventorySortButton({
+  id,
+  label,
+  box,
+  material,
+  onPress,
+}: {
+  id: string;
+  label: string;
+  box: SpatialBox;
+  material?: CozySpatialMaterial;
+  onPress: () => void;
+}) {
+  const theme = useCozySpatialTheme(material);
+  const placed = useSpatialPlacement(box, 0, [0, 0, 0], theme.px(1));
+  const { tokens, px, colors } = theme;
+  const { state, pointerHandlers } = useSpatialControl({ id, label, onPress });
+  const glass = colors.isGlass;
+  const held = state.phase === "pressed";
+  return (
+    <>
+      {glass && (
+        <SpatialCast size={[box.width * px(1), box.height * px(1)]} radius={tokens.radius.full} shadow={INVENTORY_TOOLS_GLASS.sortBoxShadow} position={[0, 0, -SPATIAL_PLANE_GAP / 2]} />
+      )}
+      <SpatialSurface
+        size={[box.width * px(1), box.height * px(1)]}
+        tone="surface"
+        finish={glass ? "none" : "plastic"}
+        relief={glass ? "flat" : "raised"}
+        depth={glass ? undefined : held ? INVENTORY_TOOLS.sortPressDrop : INVENTORY_TOOLS.sortDrop}
+        wall={glass ? undefined : colors.outline}
+        band={0}
+        border={glass ? 0 : tokens.border.thin}
+        radius={glass ? tokens.radius.full : tokens.radius.sm}
+        veil={glass ? "hover" : undefined}
+        animate={false}
+        feedback={{ brightness: 1, saturate: 1, scaleX: 1, scaleY: 1, lift: null }}
+        handlers={pointerHandlers}
+        focus={state.focused}
+        position={placed.at}
+        name={id}
+      >
+        <SpatialText variant="small" box={{ x: 0, y: 0, width: box.width, height: INVENTORY_TOOLS.tabHeight }} align="center">
+          {label}
+        </SpatialText>
+      </SpatialSurface>
+    </>
+  );
+}
+
+/** The capacity chip (.cz-inventory__cap): the sunken chip, its count in the muted ink — at half over the glass,
+   with the rim the glass face carries of its own. */
+function InventoryCapChip({ box, text, label, glass, material }: { box: SpatialBox; text: string; label: string; glass: boolean; material?: CozySpatialMaterial }) {
+  const frame = useSpatialFrame();
+  const { px, read } = useCozySpatialTheme(material);
+  if (!frame) return null;
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      const wide = box.width * k;
+      const tall = box.height * k;
+      ctx.save();
+      drawRoundedRect(ctx, 0, 0, wide, tall, (box.height / 2) * k);
+      ctx.clip();
+      paintBackground(ctx, INVENTORY_CAP_GLASS.background, read, { x: 0, y: 0, w: wide, h: tall }, k);
+      ctx.restore();
+    },
+    [box.width, box.height, read],
+  );
+  return (
+    <group position={frame.place(box)} name={label}>
+      <SpatialSurface
+        size={[box.width * px(1), box.height * px(1)]}
+        tone="sunken"
+        finish="none"
+        relief="flat"
+        radius={box.height / 2}
+        border={0}
+        band={0}
+        animate={false}
+        paint={glass ? paint : undefined}
+      >
+        <SpatialText variant="small" tone="muted" box={{ x: 0, y: 0, width: box.width, height: box.height }} align="center">
+          {text}
+        </SpatialText>
+      </SpatialSurface>
+    </group>
+  );
+}
+
+/** What the tools row is made of, laid out already: what SpatialInventory lays out for its board, and what
+   SpatialInventoryTools lays out for the face it stands on. */
+function InventoryToolsRow({
+  groupId,
+  box,
+  layout,
+  tabs,
+  searchPlaceholder,
+  searchValue,
+  onSearch,
+  sorts,
+  category,
+  onCategory,
+  onSort,
+  material,
+}: {
+  groupId: string;
+  /** Where the row stands on the face it is laid out for, in that face's design px. Without it, the row stands
+     at its own origin (SpatialInventoryTools puts it there). */
+  box?: SpatialBox;
+  layout: InventoryToolsLayout;
+  tabs: { id: string; label: string; icon?: React.ReactNode }[];
+  searchPlaceholder: string | null;
+  searchValue: string;
+  onSearch: (value: string) => void;
+  sorts: { id: string; label: string }[];
+  category: string;
+  onCategory: (id: string) => void;
+  onSort: (id: string) => void;
+  material?: CozySpatialMaterial;
+}) {
+  const frame = useSpatialFrame();
+  const glass = useCozySpatialTheme(material).colors.isGlass;
+  // .cz-inventory__tabs' aria-label, the set the tabs belong to.
+  const tablistId = `${groupId}-categories`;
+  useSpatialGroup(tablistId, "Categories", "tablist");
+  const row = (
+    <>
+      {layout.tray && <TraySurface box={layout.tray} glass={glass} material={material} trayId={`${groupId}-tray`} />}
+      {layout.tabs.map((tab, i) => (
+        <InventoryTabButton
+          key={tab.id}
+          id={`${groupId}-tab-${tab.id}`}
+          groupId={tablistId}
+          label={tabs[i]?.label ?? tab.id}
+          icon={tabs[i]?.icon}
+          selected={category === tab.id}
+          box={tab.box}
+          material={material}
+          onPress={() => onCategory(tab.id)}
+        />
+      ))}
+      {layout.search && searchPlaceholder != null && (
+        <SpatialInput
+          id={`${groupId}-search`}
+          label="Search items"
+          placeholder={searchPlaceholder}
+          value={searchValue}
+          onValueChange={onSearch}
+          box={layout.search}
+          material={material}
+        />
+      )}
+      {layout.sorts.map((sort, i) => (
+        <InventorySortButton key={sort.id} id={`${groupId}-sort-${sort.id}`} label={sorts[i]?.label ?? sort.id} box={sort.box} material={material} onPress={() => onSort(sort.id)} />
+      ))}
+    </>
+  );
+  return box && frame ? <group position={frame.place(box)}>{row}</group> : row;
+}
+
+/** The tray round the tabs (.cz-inventory__tabs): the sunken tray and its well — the track mix over the glass,
+   with the tray's own inner light where the well was. */
+function TraySurface({ box, glass, material, trayId }: { box: SpatialBox; glass: boolean; material?: CozySpatialMaterial; trayId: string }) {
+  const theme = useCozySpatialTheme(material);
+  const placed = useSpatialPlacement(box, 0, [0, 0, 0], theme.px(1));
+  const { tokens, px, read } = theme;
+  const radius = glass ? tokens.radius.full : tokens.radius.md;
+  const paint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => {
+      if (!glass) return;
+      const wide = box.width * k;
+      const tall = box.height * k;
+      ctx.save();
+      drawRoundedRect(ctx, 0, 0, wide, tall, radius * k);
+      ctx.clip();
+      paintBackground(ctx, INVENTORY_TOOLS_GLASS.trayBackground, read, { x: 0, y: 0, w: wide, h: tall }, k);
+      ctx.restore();
+    },
+    [glass, box.width, box.height, radius, read],
+  );
+  return (
+    <SpatialSurface
+      size={[box.width * px(1), box.height * px(1)]}
+      tone="sunken"
+      finish="plain"
+      relief={glass ? "flat" : "sunken"}
+      glassShade={GLASS_INSET.tray}
+      radius={radius}
+      border={0}
+      band={0}
+      animate={false}
+      paint={paint}
+      position={placed.at}
+      name={trayId}
+      userData={{ spatialHit: true }}
+    />
+  );
+}
+
+export type SpatialInventoryToolsProps = {
+  /** Stable id for SpatialA11yMirror: automatic when omitted. The pieces take `${id}-…`. */
+  id?: string;
+  /** The width the row lays itself out across, in design px: the face's inner width it stands on. */
+  width: number;
+  /** Tabs to filter by; an "All" tab stands before them, as the 2D categories are. */
+  categories?: { id: string; label: string; icon?: React.ReactNode }[];
+  /** The first tab's label. Default "All", the 2D allLabel is. */
+  allLabel?: string;
+  /** Show the search field (true) or set its placeholder. */
+  search?: boolean | string;
+  /** Sort buttons; the bag's own sorting is the app's to run from onSort. */
+  sorts?: { id: string; label: string }[];
+  /** The chosen tab (controlled). */
+  category?: string;
+  defaultCategory?: string;
+  onCategoryChange?: (id: string) => void;
+  query?: string;
+  defaultQuery?: string;
+  onQueryChange?: (value: string) => void;
+  onSort?: (id: string) => void;
+  /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
+  material?: CozySpatialMaterial;
+  position?: [number, number, number];
+  scale?: number;
+};
+
+/**
+ * The tools row of the kit's game boards (.cz-inventory__tools), the gallery's too: the category tabs in their
+ * sunken tray, the search field of the kit's own SpatialInput, and the sorts. It stands on the face it is put
+ * on, laid out across its `width` as the 2D row wraps; the choice, the query and the sorts are the app's, told
+ * back through onCategoryChange, onQueryChange and onSort.
+ */
+function SpatialInventoryTools({
+  id,
+  width,
+  categories,
+  allLabel = "All",
+  search,
+  sorts,
+  category: categoryProp,
+  defaultCategory = "__all",
+  onCategoryChange,
+  query: queryProp,
+  defaultQuery = "",
+  onQueryChange,
+  onSort,
+  material,
+  position = [0, 0, 0],
+  scale = 1,
+}: SpatialInventoryToolsProps) {
+  const groupId = id ?? `spatial-inventory-tools-${React.useId()}`;
+  const { tokens } = useCozySpatialTheme(material);
+  const measureBase = useSpatialMeasure();
+  const [innerCategory, setInnerCategory] = React.useState(defaultCategory);
+  const category = categoryProp !== undefined ? categoryProp : innerCategory;
+  const choose = (id: string) => {
+    if (categoryProp === undefined) setInnerCategory(id);
+    onCategoryChange?.(id);
+  };
+  const [innerQuery, setInnerQuery] = React.useState(defaultQuery);
+  const query = queryProp !== undefined ? queryProp : innerQuery;
+  const write = (value: string) => {
+    if (queryProp === undefined) setInnerQuery(value);
+    onQueryChange?.(value);
+  };
+  const layout = React.useMemo(
+    () =>
+      layoutInventoryTools(width, {
+        tabs: [{ id: "__all", label: allLabel, icon: false }, ...(categories ?? []).map((one) => ({ id: one.id, label: one.label, icon: one.icon != null }))],
+        search: search != null ? (typeof search === "string" ? search : "Search items…") : null,
+        sorts: (sorts ?? []).map((one) => ({ id: one.id, label: one.label })),
+      }, (text, role) =>
+        role === "title" ? measureTextBlock(text, { size: tokens.font.sizeLg, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family) : measureBase(text, "small"),
+      ),
+    [width, categories, allLabel, search, sorts, tokens, measureBase],
+  );
+  const tabs = [{ id: "__all", label: allLabel, icon: undefined as React.ReactNode }, ...(categories ?? []).map((one) => ({ id: one.id, label: one.label, icon: one.icon }))];
+  const placeholders = search != null ? (typeof search === "string" ? search : "Search items…") : null;
+  return (
+    <group position={position} scale={scale} name={groupId}>
+      <InventoryToolsRow
+        groupId={groupId}
+        layout={layout}
+        tabs={tabs}
+        searchPlaceholder={placeholders}
+        searchValue={query}
+        onSearch={write}
+        sorts={(sorts ?? []).map((one) => ({ id: one.id, label: one.label }))}
+        category={category}
+        onCategory={choose}
+        onSort={(id) => onSort?.(id)}
+        material={material}
+      />
+    </group>
+  );
+}
+
+/** The head's row (.cz-inventory__head): the title at its own size, the capacity chip beside it — under it when
+   the two do not share the row. */
+function InventoryHeadRow({ box, head, title, glass, label }: { box: SpatialBox; head: InventoryHeadLayout; title: string; glass: boolean; label: string }) {
+  const frame = useSpatialFrame();
+  if (!frame) return null;
+  return (
+    <group position={frame.place(box)}>
+      <SpatialText variant="title" box={head.title}>
+        {title}
+      </SpatialText>
+      {head.cap && head.capText && <InventoryCapChip box={head.cap} text={head.capText} label={label} glass={glass} />}
+    </group>
+  );
+}
+
+/** Runs `effect` when `value` is no longer what it was on the render before (spatial-tooltip's own helper, kept
+   apart there; the bag's card tag opens the same way). */
+function useOnChange<T>(value: T, effect: (value: T) => void) {
+  const last = React.useRef(value);
+  const run = React.useRef(effect);
+  run.current = effect;
+  React.useEffect(() => {
+    if (last.current === value) return;
+    last.current = value;
+    run.current(value);
+  }, [value]);
+}
+
+/** The item's own card (.cz-iteminfo-tip): the compact SpatialItemInfo swinging in beside its tile after the
+   250ms the 2D TooltipProvider gives the bag, and at once for the keyboard. */
+function InventoryTileTip({
+  item,
+  rarities,
+  material,
+  children,
+}: {
+  item: SpatialInventoryItem;
+  rarities?: Record<string, RarityConfig>;
+  material?: CozySpatialMaterial;
+  children: React.ReactElement;
+}) {
+  const trigger = useSpatialTrigger();
+  const control = React.useRef<THREE.Group>(null);
+  const [wanted, setWanted] = React.useState({ open: false });
+  const hovered = trigger.state?.hovered ?? false;
+  const focused = trigger.state?.focused ?? false;
+  const pressed = trigger.state?.pressed ?? false;
+  useOnChange(hovered, (on) => setWanted((state) => reduceTooltip(state, { type: "hover", on })));
+  useOnChange(focused, (on) => setWanted((state) => reduceTooltip(state, { type: "focus", on })));
+  useOnChange(pressed, (press) => {
+    if (press) setWanted((state) => reduceTooltip(state, { type: "press" }));
+  });
+  React.useEffect(() => {
+    if (!hovered) return;
+    const timer = window.setTimeout(() => setWanted((state) => reduceTooltip(state, { type: "tick", ms: INVENTORY_TIP.delay })), INVENTORY_TIP.delay);
+    return () => window.clearTimeout(timer);
+  }, [hovered]);
+  // The card: what the 2D ItemInfo of the compact kind reads off the item.
+  const card = React.useMemo(
+    () => ({
+      name: item.name,
+      icon: item.icon,
+      iconImage: item.iconImage,
+      quantity: item.quantity,
+      rarity: item.rarity,
+      type: item.type,
+      level: item.level,
+      description: item.description,
+      stats: item.stats,
+      value: item.value,
+    }),
+    [item],
+  );
+  return (
+    <>
+      <group ref={control}>
+        <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
+      </group>
+      {/* The tag of the kind's own rule comes in beside the tile; the card is what it holds. The 2D tag has no
+         face of its own here (.cz-iteminfo-tip) — the layer's one board per kind is the rule's, and stands
+         behind the card. */}
+      <SpatialLayer
+        kind="tooltip"
+        size={{ width: ITEMINFO.compact.width + LAYER_RULE.tooltip.padding.left + LAYER_RULE.tooltip.padding.right, height: "auto" }}
+        anchor={control}
+        side={INVENTORY_TIP.side}
+        open={wanted.open}
+        onOpenChange={(next) => setWanted({ open: next })}
+        label={item.name}
+        material={material}
+      >
+        <SpatialItemInfo item={card} variant="compact" rarities={rarities} material={material} />
+      </SpatialLayer>
+    </>
+  );
+}
+
+export { SpatialInventory, SpatialInventoryTools };

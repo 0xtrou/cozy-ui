@@ -12,12 +12,19 @@ import {
   INVENTORY,
   INVENTORY_ANNOUNCE,
   INVENTORY_BOARD,
+  INVENTORY_CAP_GLASS,
   INVENTORY_DRAG,
+  INVENTORY_GAP,
   INVENTORY_GLASS,
+  INVENTORY_HEAD,
   INVENTORY_PADDING,
   INVENTORY_SLOT,
   INVENTORY_SLOT_GLASS,
   INVENTORY_SLOT_GLOW,
+  INVENTORY_TIP,
+  INVENTORY_TOOLS,
+  INVENTORY_TOOLS_GLASS,
+  INVENTORY_TOOLS_LOOK,
   applyMove,
   applySort,
   inventoryCell,
@@ -28,7 +35,11 @@ import {
   inventoryRows,
   inventorySlotBox,
   inventorySlotFlags,
+  inventoryTabWidth,
+  inventoryVisible,
   layoutInventory,
+  layoutInventoryHead,
+  layoutInventoryTools,
   moveAllowed,
   slotAtContent,
   slotLabel,
@@ -41,6 +52,7 @@ import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const twoDee = source("../src/components/ui/inventory.tsx");
 const gameCore = source("../src/components/ui/game-core.tsx");
+const itemInfo = source("../src/components/ui/item-info.tsx");
 const spatial = source("../src/spatial/components/spatial-inventory.tsx");
 const ROOT = ":where(:root, [data-palette], [data-theme])";
 const rarityColours = Object.fromEntries(
@@ -555,6 +567,234 @@ test("the bag moves its items: the pointer drags, the mirror picks up, and the c
   assert.ok(spatial.includes("grabbedRef.current = null;\n      setGrabbed(null);"), "the pick-up ends when the item lands");
   assert.ok(spatial.includes("movable = true"), "the bag moves by default, as the 2D movable is");
   assert.ok(spatial.includes("stacking = true"), "stacks merge by default, as the 2D stacking is");
+  // Nothing is a colour literal: the painters read the rule.
+  const code = spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  assert.ok(!/["'][#][0-9a-fA-F]{3,8}["']/.test(code) && !/\brgba?\(/.test(code), "no colour literal in the component");
+});
+
+test("the head and the tools are the rules' own, in plastic and under Liquid Glass", () => {
+  // The head: a wrapping row of title and chip, the title at its own size, the chip the sunken pill.
+  plastic.declares(
+    ".cz-inventory__head",
+    "display: flex",
+    "flex-wrap: wrap",
+    "align-items: center",
+    "gap: var(--cz-space-2) var(--cz-space-3)",
+  );
+  plastic.declares(".cz-inventory__title", "font-size: var(--cz-font-size-lg)");
+  plastic.declares(
+    ".cz-inventory__cap",
+    "padding: 2px 10px",
+    "border-radius: var(--cz-radius-full)",
+    "background: var(--cz-surface-sunken)",
+    "color: var(--cz-text-muted)",
+    "font-size: var(--cz-font-size-sm)",
+  );
+  assert.equal(INVENTORY_CAP_GLASS.background, glass.declaration(".cz-inventory__cap", "background"));
+  assert.equal(INVENTORY_CAP_GLASS.boxShadow, glass.declaration(".cz-inventory__cap", "box-shadow"));
+  // The head's own numbers, the tokens they are the values of.
+  assert.deepEqual([INVENTORY_HEAD.columnGap, INVENTORY_HEAD.rowGap, INVENTORY_HEAD.capPadX, INVENTORY_HEAD.capPadY], [tokens.space["3"], tokens.space["2"], 10, 2]);
+  // The tools: the wrapping row, the tray with its tabs 4px apart and 4px in, and the buttons of 34px.
+  plastic.declares(".cz-inventory__tools", "gap: var(--cz-space-2)");
+  plastic.declares(
+    ".cz-inventory__tabs",
+    "gap: 4px",
+    "padding: 4px",
+    "border-radius: var(--cz-radius-md)",
+    "background: var(--cz-surface-sunken)",
+    "box-shadow: var(--cz-shadow-well)",
+  );
+  plastic.declares(
+    ".cz-inventory__tab",
+    "gap: 6px",
+    "min-height: 34px",
+    "padding: 0 12px",
+    "border: var(--cz-border-thin) solid transparent",
+    "border-radius: var(--cz-radius-sm)",
+    "color: var(--cz-text-muted)",
+    "font-size: var(--cz-font-size-sm)",
+  );
+  plastic.declares(".cz-inventory__tab:hover", "color: var(--cz-text)");
+  plastic.declares(
+    ".cz-inventory__tab[aria-selected=\"true\"]",
+    "border-color: var(--cz-outline)",
+    "background: var(--cz-shadow-plastic), var(--cz-surface)",
+    "color: var(--cz-text)",
+    "box-shadow: 0 2px 0 var(--cz-outline)",
+  );
+  plastic.declares(".cz-inventory__tab-icon", "width: 18px", "height: 18px");
+  plastic.declares(".cz-inventory__sort", "border-color: var(--cz-outline)", "background: var(--cz-shadow-plastic), var(--cz-surface)", "box-shadow: 0 3px 0 var(--cz-outline)");
+  plastic.declares(".cz-inventory__sort:active", "translate: 0 2px", "box-shadow: 0 1px 0 var(--cz-outline)");
+  plastic.declares(".cz-inventory__search", "flex: 1 1 160px", "max-width: 260px", "min-height: 40px");
+  // The tray and its buttons paint the rule's own words, held once in the state module.
+  assert.equal(INVENTORY_TOOLS_LOOK.trayBackground, plastic.declaration(".cz-inventory__tabs", "background"));
+  assert.equal(INVENTORY_TOOLS_LOOK.trayBoxShadow, plastic.declaration(".cz-inventory__tabs", "box-shadow"));
+  assert.equal(INVENTORY_TOOLS_LOOK.selectedBackground, plastic.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "background"));
+  assert.equal(INVENTORY_TOOLS_LOOK.selectedBorder, plastic.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "border-color"));
+  assert.equal(INVENTORY_TOOLS_LOOK.selectedBoxShadow, plastic.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "box-shadow"));
+  assert.equal(INVENTORY_TOOLS_LOOK.sortBorder, plastic.declaration(".cz-inventory__sort", "border-color"));
+  assert.equal(INVENTORY_TOOLS_LOOK.sortBoxShadow, plastic.declaration(".cz-inventory__sort", "box-shadow"));
+  assert.equal(INVENTORY_TOOLS_LOOK.sortPressBoxShadow, plastic.declaration(".cz-inventory__sort:active", "box-shadow"));
+  // The tools' own numbers, held where the rules write them.
+  assert.equal(INVENTORY_TOOLS.gap, tokens.space["2"]);
+  assert.deepEqual(
+    [INVENTORY_TOOLS.trayPad, INVENTORY_TOOLS.trayGap, INVENTORY_TOOLS.tabHeight, INVENTORY_TOOLS.tabPadX, INVENTORY_TOOLS.tabGap, INVENTORY_TOOLS.iconSide],
+    [4, 4, 34, 12, 6, 18],
+  );
+  assert.deepEqual([INVENTORY_TOOLS.selectedDrop, INVENTORY_TOOLS.sortDrop, INVENTORY_TOOLS.sortPressDrop], [2, 3, 1]);
+  assert.deepEqual([INVENTORY_TOOLS.searchMin, INVENTORY_TOOLS.searchMax, INVENTORY_TOOLS.searchHeight], [160, 260, 40]);
+  // Under Liquid Glass the tray is the track mix on the rim and its inner light; the chosen tab and the sort
+  // are the clear fill on the rule's own soft drop.
+  glass.declares(
+    ".cz-inventory__tabs",
+    "border-radius: var(--cz-radius-full)",
+    "background: color-mix(in srgb, var(--cz-surface-sunken) var(--cz-glass-track), transparent)",
+    "box-shadow: var(--cz-glass-rim), inset 0 2px 6px rgb(0 0 0 / 0.1)",
+  );
+  glass.declares(
+    ".cz-inventory__tab[aria-selected=\"true\"]",
+    "border-color: transparent",
+    "border-radius: var(--cz-radius-full)",
+    "background: var(--cz-glass-sheen), var(--cz-glass-fill-hover)",
+    "box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25)",
+  );
+  assert.equal(INVENTORY_TOOLS_GLASS.trayBackground, glass.declaration(".cz-inventory__tabs", "background"));
+  assert.equal(INVENTORY_TOOLS_GLASS.trayBoxShadow, glass.declaration(".cz-inventory__tabs", "box-shadow"));
+  assert.equal(INVENTORY_TOOLS_GLASS.selectedBackground, glass.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "background"));
+  assert.equal(INVENTORY_TOOLS_GLASS.selectedBoxShadow, glass.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "box-shadow"));
+  assert.equal(INVENTORY_TOOLS_GLASS.sortBackground, glass.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "background"));
+  assert.equal(INVENTORY_TOOLS_GLASS.sortBoxShadow, glass.declaration(".cz-inventory__tab[aria-selected=\"true\"]", "box-shadow"));
+  // The board's own gap, the --cz-space-3 its grid lays its children with.
+  assert.equal(INVENTORY_GAP, plastic.declaration(".cz-inventory", "gap"));
+  assert.equal(cssPx(INVENTORY_GAP, theme), tokens.space["3"]);
+});
+
+test("the head and the tools lay out as the 2D row wraps", () => {
+  const measure = (text, role) => ({ width: text.length * (role === "title" ? 12 : 8), height: role === "title" ? 24 : 19 });
+
+  // The head: the chip beside the title while they share the row, under it when they do not, and no chip
+  // without one.
+  const full = layoutInventoryHead(400, { title: "Backpack", cap: { used: 12, capacity: 24 } }, measure);
+  const title = measure("Backpack", "title");
+  assert.equal(full.title.x, 0);
+  assert.equal(full.cap.x, title.width + INVENTORY_HEAD.columnGap);
+  assert.equal(full.cap.width, measure("12 / 24", "small").width + 2 * INVENTORY_HEAD.capPadX);
+  assert.equal(full.height, Math.max(title.height, full.cap.height));
+  assert.equal(full.capText, "12 / 24");
+  const under = layoutInventoryHead(100, { title: "Backpack", cap: { used: 12, capacity: 24 } }, measure);
+  assert.equal(under.cap.y, title.height + INVENTORY_HEAD.rowGap, "the chip under the title");
+  assert.equal(under.height, title.height + INVENTORY_HEAD.rowGap + under.cap.height);
+  const bare = layoutInventoryHead(400, { title: "Backpack", cap: null }, measure);
+  assert.deepEqual([bare.cap, bare.capText, bare.height], [null, null, title.height]);
+
+  // The tools: the search shares the tray's row and takes what it leaves, up to its 260px.
+  const tools = layoutInventoryTools(
+    424,
+    { tabs: [{ id: "__all", label: "All", icon: false }, { id: "seeds", label: "Seeds", icon: true }], search: "Search items…", sorts: [] },
+    measure,
+  );
+  assert.equal(tools.tray.width, inventoryTabWidth(measure("All", "small"), false) + inventoryTabWidth(measure("Seeds", "small"), true) + INVENTORY_TOOLS.trayGap + 2 * INVENTORY_TOOLS.trayPad);
+  assert.equal(tools.tray.height, INVENTORY_TOOLS.tabHeight + 2 * INVENTORY_TOOLS.trayPad);
+  assert.equal(tools.tabs.length, 2);
+  assert.equal(tools.tabs[1].icon.width, INVENTORY_TOOLS.iconSide);
+  assert.equal(tools.search.width, Math.min(INVENTORY_TOOLS.searchMax, 424 - tools.tray.width - INVENTORY_TOOLS.gap));
+  assert.equal(tools.search.height, INVENTORY_TOOLS.searchHeight);
+  assert.equal(tools.height, Math.max(tools.tray.height, INVENTORY_TOOLS.searchHeight));
+  // Alone on its line the search takes the line up to its 260px; a sort the line cannot hold wraps under.
+  const alone = layoutInventoryTools(200, { tabs: [], search: "Search items…", sorts: [{ id: "a", label: "Sort A" }] }, measure);
+  assert.equal(alone.search.width, 200, "the line's own width: the 260px is a ceiling, not a floor");
+  assert.equal(alone.sorts[0].box.y, INVENTORY_TOOLS.searchHeight + INVENTORY_TOOLS.gap, "the sort under the search");
+  assert.equal(alone.height, INVENTORY_TOOLS.searchHeight + INVENTORY_TOOLS.gap + INVENTORY_TOOLS.tabHeight);
+  // Tabs the tray cannot hold in one row wrap inside it, and the tray stands taller by a row.
+  const wrapped = layoutInventoryTools(120, { tabs: [{ id: "a", label: "Alphabet", icon: false }, { id: "b", label: "Berry", icon: false }], search: null, sorts: [] }, measure);
+  assert.equal(wrapped.tray.width, 120);
+  assert.equal(wrapped.tabs[1].box.y, INVENTORY_TOOLS.trayPad + INVENTORY_TOOLS.tabHeight + INVENTORY_TOOLS.trayGap);
+  assert.equal(wrapped.height, INVENTORY_TOOLS.tabHeight * 2 + INVENTORY_TOOLS.trayGap + 2 * INVENTORY_TOOLS.trayPad);
+  // A board lays the head, the tools and the grid out a board gap apart.
+  const board = layoutInventory(456, { padding: 16, gap: 12, gridGap: 8, slot: 64 }, { head: full, tools, slots: 24, columns: 6, emptyText: null }, null, (text) => ({ width: text.length * 8, height: 19 }));
+  assert.deepEqual([board.head.x, board.head.y, board.head.height], [16, 16, full.height]);
+  assert.equal(board.tools.y, board.head.y + full.height + 12);
+  assert.equal(board.window.y, board.tools.y + tools.height + 12);
+  assert.equal(board.height, board.window.y + board.window.height + 16);
+  const plain = layoutInventory(456, { padding: 16, gap: 12, gridGap: 8, slot: 64 }, { head: null, tools: null, slots: 24, columns: 6, emptyText: null }, null, (text) => ({ width: text.length * 8, height: 19 }));
+  assert.deepEqual([plain.head, plain.tools, plain.window.y, plain.height], [null, null, 16, 312], "a board without head or tools stands as it did");
+});
+
+test("the tools filter the bag as the 2D visible does, and the board says what it holds", () => {
+  // The 2D filter, held line for line.
+  for (const line of [
+    "const cat = categories?.find((c) => c.id === category);",
+    "const q = query.trim().toLowerCase();",
+    "const filtering = category !== \"__all\" || q !== \"\";",
+    "const canDrag = movable && !filtering;",
+    "(!cat || (cat.match ? cat.match(item) : item.category === cat.id)) && (!q || `${item.name} ${item.type ?? \"\"} ${(item.tags ?? []).join(\" \")}`.toLowerCase().includes(q))",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D tools no longer say "${line}"`);
+  }
+  const rice = { name: "Rice seeds", category: "seeds", type: "Seed · Spring", tags: ["spring"] };
+  const hat = { name: "Straw hat", category: "gear", type: "Head" };
+  const categories = [{ id: "seeds" }, { id: "gear", match: (item) => item.category === "gear" && item.name.startsWith("Straw") }];
+  // No filter: every slot, the empty ones included.
+  const all = inventoryVisible([rice, null, hat], "__all", "", categories);
+  assert.deepEqual(all.map((entry) => entry.index), [0, 1, 2]);
+  // A category: the slots whose item is of it, the empties hidden, the original indices kept.
+  const seeds = inventoryVisible([rice, null, hat], "seeds", "", categories);
+  assert.deepEqual(seeds.map((entry) => entry.index), [0]);
+  // The table's own match, where it gives one.
+  assert.deepEqual(inventoryVisible([rice, null, hat], "gear", "", categories).map((entry) => entry.index), [2]);
+  // The query: the name, the type and the tags, trimmed and caseless.
+  assert.deepEqual(inventoryVisible([rice, null, hat], "__all", "  SPRING ", categories).map((entry) => entry.index), [0]);
+  assert.deepEqual(inventoryVisible([rice, null, hat], "__all", "head", categories).map((entry) => entry.index), [2]);
+  assert.deepEqual(inventoryVisible([rice, null, hat], "__all", "seeds straw", categories), [], "one query is one line of words");
+  // The 2D sort, run through applySort and the bag's own change.
+  for (const line of [
+    "  sfx?.play(\"drop\");",
+    "  commit(next, { type: \"sort\", sortId: s.id });",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D sort no longer says "${line}"`);
+  }
+  assert.ok(spatial.includes("commit(applySort(source, lockedFrom ?? null, sort.compare), { type: \"sort\", sortId: sort.id })"), "a sort is applySort with the bag's change");
+  // The 2D capacity, held line for line.
+  for (const line of [
+    "const used = items.filter(Boolean).length;",
+    "const capacity = lockedFrom != null ? Math.min(lockedFrom, total) : total;",
+    "aria-label={`${used} of ${capacity} slots used`}",
+  ]) {
+    assert.ok(twoDee.includes(line), `the 2D head no longer says "${line}"`);
+  }
+  assert.ok(spatial.includes("const used = React.useMemo(() => source.filter(Boolean).length, [source]);"), "the count is of the whole bag");
+  assert.ok(spatial.includes("const capacity = lockedFrom != null ? Math.min(lockedFrom, total) : total;"), "the capacity stops at the lock");
+});
+
+test("the tools and the tags are on the mirror and the board, and the card comes beside its tile", () => {
+  // The tools row is its own export, after the component, in the file's one export statement.
+  assert.ok(spatial.includes("export { SpatialInventory, SpatialInventoryTools };"), "the tools row leaves with the bag");
+  // The tabs are the 2D tab list under its own name, each a pressed-able tab.
+  assert.ok(spatial.includes('useSpatialGroup(tablistId, "Categories", "tablist")'), "the tray is the 2D aria-label's tab list");
+  assert.ok(spatial.includes('role: "tab"'), "a tab is a tab on the mirror");
+  assert.ok(spatial.includes("checked: selected"), "the chosen tab says it is chosen");
+  assert.ok(twoDee.includes('aria-label="Categories"'), "the 2D tray no longer says Categories");
+  // The search is the kit's own field, named as the 2D one is, with the 2D default placeholder.
+  assert.ok(spatial.includes('label="Search items"'), "the field is the 2D aria-label's");
+  assert.ok(twoDee.includes('aria-label="Search items"'), "the 2D search no longer says its name");
+  assert.ok(spatial.includes('typeof search === "string" ? search : "Search items…"'), "the placeholder is the 2D default's");
+  // The card: the compact SpatialItemInfo beside the tile, on the tooltip layer, after the 2D provider's 250ms.
+  assert.ok(spatial.includes('<SpatialItemInfo item={card} variant="compact"'), "the card is the compact item card");
+  assert.ok(spatial.includes('kind="tooltip"'), "the card stands in the kind's own layer");
+  assert.ok(spatial.includes("side={INVENTORY_TIP.side}"), "the card stands at the 2D ItemTooltip's side");
+  assert.ok(twoDee.includes("delayDuration={250}"), "the 2D provider no longer waits 250ms");
+  assert.equal(INVENTORY_TIP.delay, 250);
+  assert.equal(INVENTORY_TIP.side, "right");
+  assert.ok(itemInfo.includes('function ItemTooltip({ children, side = "right", enabled = true, ...info }: ItemTooltipProps)'), "the 2D card no longer stands at the right");
+  // The card is hidden while the pointer carries an item, as the 2D tooltip is.
+  assert.ok(twoDee.includes("item && tooltip && !drag ? ("), "the 2D tag no longer hides while a drag runs");
+  assert.ok(spatial.includes("item && tooltip && drag == null ? ("), "the card hides while a drag runs");
+  // The card reads what the item carries, as the 2D ItemInfo does.
+  for (const field of ["icon: item.icon", "iconImage: item.iconImage", "quantity: item.quantity", "rarity: item.rarity", "type: item.type", "level: item.level", "description: item.description", "stats: item.stats", "value: item.value"]) {
+    assert.ok(spatial.includes(field), `the card reads ${field.split(":")[0]}`);
+  }
+  // The gallery's row stands where the bag lays it out: the same renderer, its own box.
+  assert.ok(spatial.includes("<InventoryToolsRow\n              groupId={groupId}\n              box={layout.tools}"), "the board lays its row out where the layout says");
   // Nothing is a colour literal: the painters read the rule.
   const code = spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.ok(!/["'][#][0-9a-fA-F]{3,8}["']/.test(code) && !/\brgba?\(/.test(code), "no colour literal in the component");

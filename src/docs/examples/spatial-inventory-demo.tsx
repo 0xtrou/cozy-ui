@@ -1,35 +1,55 @@
 import * as React from "react";
+import * as THREE from "three";
 import { SpatialInventory, type SpatialInventoryChange, type SpatialInventoryItem } from "@/spatial";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Coin, Fish, Grain, Pumpkin, Sprout, Tools, Tree } from "@/docs/art";
 import { Gem, Hoe, Lantern, StrawHat, Teapot, WateringCan } from "@/docs/art/game";
 
+/** The console's desk top, the ground the board stands on. */
+const DESK_TOP = 0.71;
+
 /** The bag of the 2D demo — the same slots in the same order, with the tail of the bag locked. The two piles
-   of rice seeds carry the same stackKey and a maxStack, so a drop of one on the other merges them. */
+   of rice seeds carry the same stackKey and a maxStack, so a drop of one on the other merges them; the items
+   carry what the tabs, the search and the item card read. */
 const BAG: (SpatialInventoryItem | null)[] = [
-  { name: "Rice seeds", icon: <Grain />, quantity: 24, maxStack: 99, stackKey: "rice", rarity: "common" },
-  { name: "Corn seeds", icon: <Sprout />, quantity: 12, rarity: "uncommon" },
-  { name: "Giant pumpkin", icon: <Pumpkin />, quantity: 2, rarity: "rare" },
+  { name: "Rice seeds", icon: <Grain />, quantity: 24, maxStack: 99, stackKey: "rice", rarity: "common", category: "seeds", type: "Seed · Spring", description: "Plant in a flooded paddy. Ready in 4 minutes.", value: 5 },
+  { name: "Corn seeds", icon: <Sprout />, quantity: 12, rarity: "uncommon", category: "seeds", type: "Seed · Summer", description: "Tall stalks, sweet ears. Likes sun.", value: 12 },
+  { name: "Giant pumpkin", icon: <Pumpkin />, quantity: 2, rarity: "rare", category: "crops", type: "Crop · Autumn", description: "Wins ribbons at the harvest fair.", value: 95 },
   null,
-  { name: "River carp", icon: <Fish />, quantity: 3, rarity: "uncommon" },
-  { name: "Lucky coin", icon: <Coin />, rarity: "epic" },
-  { name: "Lotus hat", icon: <StrawHat />, rarity: "rare" },
-  { name: "Paper lantern", icon: <Lantern />, quantity: 4, rarity: "rare" },
-  { name: "Rice seeds", icon: <Grain />, quantity: 9, maxStack: 99, stackKey: "rice", rarity: "common" },
-  { name: "Banana sapling", icon: <Tree />, quantity: 2, rarity: "common" },
+  { name: "River carp", icon: <Fish />, quantity: 3, rarity: "uncommon", category: "fish", type: "Fish · River", description: "Caught at dawn near the bamboo bridge.", value: 40 },
+  { name: "Lucky coin", icon: <Coin />, rarity: "epic", category: "treasure", type: "Charm", description: "Rubbing it before a harvest feels right.", value: 300 },
+  { name: "Lotus hat", icon: <StrawHat />, rarity: "rare", category: "gear", type: "Head", description: "Woven by the best hands in the village.", value: 180, level: 8, stats: [{ label: "Heat resist", value: "+7", amount: 7 }, { label: "Charm", value: "+3", amount: 3 }] },
+  { name: "Paper lantern", icon: <Lantern />, quantity: 4, rarity: "rare", category: "decor", type: "Decoration", description: "Hang it by the door for the mid-autumn festival.", value: 70 },
+  { name: "Rice seeds", icon: <Grain />, quantity: 9, maxStack: 99, stackKey: "rice", rarity: "common", category: "seeds", type: "Seed · Spring", description: "Plant in a flooded paddy. Ready in 4 minutes.", value: 5 },
+  { name: "Banana sapling", icon: <Tree />, quantity: 2, rarity: "common", category: "seeds", type: "Tree", description: "Fruits every three days once grown.", value: 30 },
   null,
-  { name: "Moon gem", icon: <Gem />, rarity: "legendary", corner: "★" },
-  { name: "Jade teapot", icon: <Teapot />, rarity: "epic" },
-  { name: "Repair kit", icon: <Tools />, quantity: 5, rarity: "common" },
-  { name: "Watering can", icon: <WateringCan />, rarity: "common", meter: 0.6, corner: "2" },
-  { name: "Iron hoe", icon: <Hoe />, rarity: "uncommon", meter: 0.85, corner: "1" },
+  { name: "Moon gem", icon: <Gem />, rarity: "legendary", category: "treasure", type: "Gem", description: "Glows softly on festival nights.", value: 1200, corner: "★" },
+  { name: "Jade teapot", icon: <Teapot />, rarity: "epic", category: "decor", type: "Decoration", description: "Guests stay longer when it is on the table.", value: 420 },
+  { name: "Repair kit", icon: <Tools />, quantity: 5, rarity: "common", category: "gear", type: "Consumable", description: "Fixes one tool's durability.", value: 15 },
+  { name: "Watering can", icon: <WateringCan />, rarity: "common", category: "gear", type: "Tool", description: "Waters three tiles in a row.", value: 40, meter: 0.6, corner: "2" },
+  { name: "Iron hoe", icon: <Hoe />, rarity: "uncommon", category: "gear", type: "Tool", description: "Tills soil twice as fast as wood.", value: 90, meter: 0.85, corner: "1" },
 ];
 
 /** The cellar: more slots than its window holds, so the window scrolls and its scrollbar stands at its edge. */
 const CELLAR: (SpatialInventoryItem | null)[] = Array.from({ length: 54 }, (_, i) =>
-  i % 7 === 3 ? null : { name: `Jar ${i + 1}`, icon: <Grain />, quantity: 1 + (i % 9), rarity: (["common", "common", "uncommon", "rare", "epic"] as const)[i % 5] },
+  i % 7 === 3 ? null : { name: `Jar ${i + 1}`, icon: <Grain />, quantity: 1 + (i % 9), rarity: (["common", "common", "uncommon", "rare", "epic"] as const)[i % 5], category: "decor" },
 );
+
+const CATEGORIES = [
+  { id: "seeds", label: "Seeds", icon: <Sprout /> },
+  { id: "crops", label: "Crops", icon: <Pumpkin /> },
+  { id: "fish", label: "Fish", icon: <Fish /> },
+  { id: "gear", label: "Gear", icon: <Tools /> },
+  { id: "decor", label: "Decor", icon: <Lantern /> },
+  { id: "treasure", label: "Treasure", icon: <Gem /> },
+];
+
+const RANK: Record<string, number> = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
+const SORTS = [
+  { id: "rarity", label: "Sort by rarity", compare: (a: SpatialInventoryItem, b: SpatialInventoryItem) => (RANK[a.rarity ?? "common"] ?? 9) - (RANK[b.rarity ?? "common"] ?? 9) || a.name.localeCompare(b.name) },
+  { id: "name", label: "Sort A–Z", compare: (a: SpatialInventoryItem, b: SpatialInventoryItem) => a.name.localeCompare(b.name) },
+];
 
 /** What the change the bag hands back says, in the status line. */
 const changeOf = (change: SpatialInventoryChange): string => {
@@ -38,10 +58,42 @@ const changeOf = (change: SpatialInventoryChange): string => {
   return `Sorted by ${change.sortId}.`;
 };
 
+/** The board stands on the console, its centre as high as the board itself stands: the head and the tools
+   change what the bag's own layout makes of it, so the board is measured where it stands — after the content
+   it shows changes, and never while a drag carries the ghost round it. */
+function OnDesk({ content, children }: { content: unknown; children: React.ReactNode }) {
+  const stand = React.useRef<THREE.Group>(null);
+  const board = React.useRef<THREE.Group>(null);
+  const bounds = React.useMemo(() => new THREE.Box3(), []);
+  const size = React.useMemo(() => new THREE.Vector3(), []);
+  React.useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      const group = stand.current;
+      if (!board.current || !group) return;
+      bounds.setFromObject(board.current);
+      bounds.getSize(size);
+      if (size.y > 0) group.position.set(0, DESK_TOP + size.y / 2 + 0.0005, 0.03);
+    };
+    // The frame after the one the scene drew the new content in.
+    raf = requestAnimationFrame(() => {
+      measure();
+      raf = requestAnimationFrame(measure);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [content, bounds, size]);
+  return (
+    <group ref={stand} position={[0, DESK_TOP + 1, 0.03]}>
+      <group ref={board}>{children}</group>
+    </group>
+  );
+}
+
 export default function SpatialInventoryDemo() {
   const [view, setView] = React.useState<"bag" | "cellar" | "empty">("bag");
   const [lockedTail, setLockedTail] = React.useState(true);
   const [movable, setMovable] = React.useState(true);
+  const [tips, setTips] = React.useState(true);
   const [bags, setBags] = React.useState<{ bag: (SpatialInventoryItem | null)[]; cellar: (SpatialInventoryItem | null)[]; empty: (SpatialInventoryItem | null)[] }>({
     bag: BAG,
     cellar: CELLAR,
@@ -51,13 +103,13 @@ export default function SpatialInventoryDemo() {
   const [log, setLog] = React.useState("");
   const bag = bags[view];
   const item = picked != null ? bag[picked] : null;
-  const tall = view === "cellar" ? 240 : view === "empty" ? 85 : 312;
   const status = item ? `Picked slot ${(picked ?? 0) + 1}: ${item.name}` : view === "empty" ? "The bag holds no slot at all." : "Pick a slot of the bag.";
   return (
     <SpatialDemoFrame
       toggles={[
         { id: "locked", label: "Locked tail", checked: lockedTail, onChange: setLockedTail },
         { id: "movable", label: "Movable", checked: movable, onChange: setMovable },
+        { id: "tips", label: "Item cards", checked: tips, onChange: setTips },
       ]}
       controls={
         <DemoField label="Bag">
@@ -79,32 +131,38 @@ export default function SpatialInventoryDemo() {
         </DemoField>
       }
       status={log || status}
-      camera={{ position: [0.15, 0.85, 3.4], fov: 38 }}
-      target={[0, 0.55, 0]}
-      orbit={{ minDistance: 1.8, maxDistance: 7 }}
+      camera={{ position: [0.12, 1.4, 4.6], fov: 38 }}
+      target={[0, 1.4, 0]}
+      orbit={{ minDistance: 2.2, maxDistance: 9 }}
     >
       <CozyConsole />
-      {/* The board of the 2D demo, standing on the console: the five rarities, the counts over their stroke,
-         the corner marks, the meter strips, the locked tail, and the chosen slot in its ring of --cz-reward.
-         Drag a tile past a hair's width and its ghost follows the pointer; drop it on another tile to swap the
-         two — on the rice seeds, to merge the stacks. The cellar is given a shorter window, and its rows scroll
-         under the scrollbar at the window's edge; the empty bag shows the rule's own line where its grid would
-         stand. */}
-      <SpatialInventory
-        id="demo-bag"
-        items={bag}
-        onItemsChange={(next, change) => {
-          setBags((all) => ({ ...all, [view]: next }));
-          setLog(changeOf(change));
-        }}
-        columns={6}
-        movable={movable}
-        lockedFrom={view === "bag" && lockedTail ? 18 : undefined}
-        selected={picked}
-        onSelect={(_, index) => setPicked(index)}
-        height={view === "cellar" ? 208 : undefined}
-        position={[0, 0.71 + (tall * 0.00375) / 2, 0.03]}
-      />
+      {/* The board of the 2D demo, standing on the console: its head and its tools — the title and the capacity
+         chip, the tabs of Seeds through Treasure in their tray, the search field, and the two sorts — over the
+         grid of tiles. Drag a tile past a hair's width and its ghost follows the pointer; drop it on another
+         tile to swap the two — on the rice seeds, to merge the stacks. Rest on a filled tile for its own card.
+         The cellar is given a shorter window, and its rows scroll under the scrollbar at the window's edge; the
+         empty bag shows the rule's own line where its grid would stand. */}
+      <OnDesk content={bag}>
+        <SpatialInventory
+          id="demo-bag"
+          items={bag}
+          onItemsChange={(next, change) => {
+            setBags((all) => ({ ...all, [view]: next }));
+            setLog(changeOf(change));
+          }}
+          title="Backpack"
+          columns={6}
+          categories={view === "bag" ? CATEGORIES : undefined}
+          search={view === "bag" ? true : undefined}
+          sorts={view === "bag" ? SORTS : undefined}
+          movable={movable}
+          tooltip={tips}
+          lockedFrom={view === "bag" && lockedTail ? 18 : undefined}
+          selected={picked}
+          onSelect={(_, index) => setPicked(index)}
+          height={view === "cellar" ? 208 : undefined}
+        />
+      </OnDesk>
     </SpatialDemoFrame>
   );
 }
