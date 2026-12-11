@@ -281,6 +281,7 @@ export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
 export * from "./components/spatial-calendar";
+export * from "./components/spatial-select";
 export * from "./components/spatial-knob";
 export * from "./components/spatial-time-series-chart";
 export * from "./components/spatial-status-indicator";

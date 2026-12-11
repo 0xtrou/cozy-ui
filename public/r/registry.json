@@ -1665,6 +1665,16 @@
           "path": "src/spatial/skeleton-state.ts",
           "type": "registry:file",
           "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/select-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/select-paint.ts"
+        },
+        {
+          "path": "src/spatial/select-state.ts",
+          "type": "registry:file",
+          "target": "spatial/select-state.ts"
         }
       ]
     },
@@ -1909,6 +1919,27 @@
           "path": "src/spatial/components/spatial-calendar.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-select",
+      "type": "registry:ui",
+      "title": "Spatial Select",
+      "description": "3D Cozy select: a trigger that presses in while its menu board of options stands under it — single or multiple choice, grouped, chosen by pointer or keyboard.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-select.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-select.tsx"
         }
       ]
     },
