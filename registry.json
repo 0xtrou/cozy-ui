@@ -1580,6 +1580,16 @@
           "path": "src/spatial/tooltip-state.ts",
           "type": "registry:file",
           "target": "spatial/tooltip-state.ts"
+        },
+        {
+          "path": "src/spatial/calendar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-paint.ts"
+        },
+        {
+          "path": "src/spatial/calendar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-state.ts"
         }
       ]
     },
