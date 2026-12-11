@@ -23,45 +23,49 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mon
 function useCountUp<T extends Element>(target: number, duration = 900) {
   const ref = useRef<T>(null);
   const [value, setValue] = useState(target);
-  const seen = useRef(false);
   const shown = useRef(target);
+  const latest = useRef(target);
+  const seen = useRef(false);
+  const frame = useRef(0);
   shown.current = value;
-  // Once the tile has been seen, a new target (the live numbers arriving) rolls on from the number on screen.
-  useEffect(() => {
-    if (!seen.current || shown.current === target) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setValue(target); return; }
-    const from = shown.current;
+  latest.current = target;
+
+  /** One animation at a time, always ending on the newest target. */
+  const roll = (from: number) => {
+    cancelAnimationFrame(frame.current);
     const start = performance.now();
-    let frame = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      setValue(Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) frame = requestAnimationFrame(tick);
+      const to = latest.current;
+      setValue(Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame.current = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration]);
+    frame.current = requestAnimationFrame(tick);
+  };
+  const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Entrance: count up from 0 the first time the tile scrolls into view.
   useEffect(() => {
-    if (seen.current) return;
     const el = ref.current;
-    if (!el || target <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    let frame = 0;
+    if (!el || still() || !("IntersectionObserver" in window)) { seen.current = true; return; }
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
       seen.current = true;
-      const start = performance.now();
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / duration);
-        setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
-        if (t < 1) frame = requestAnimationFrame(tick);
-      };
-      setValue(0);
-      frame = requestAnimationFrame(tick);
+      if (latest.current > 0) roll(0);
     }, { threshold: 0.4 });
     io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(frame); };
+    return () => { io.disconnect(); cancelAnimationFrame(frame.current); };
   }, []);
+
+  // A new target (the live numbers arriving): before the tile is seen, just take it (the entrance will count to it);
+  // after, roll on from the number on screen, or jump under reduced motion.
+  useEffect(() => {
+    if (shown.current === target) return;
+    if (!seen.current || still()) { cancelAnimationFrame(frame.current); setValue(target); return; }
+    roll(shown.current);
+  }, [target]);
+
   return [ref, value] as const;
 }
 
