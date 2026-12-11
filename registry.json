@@ -1665,6 +1665,16 @@
           "path": "src/spatial/skeleton-state.ts",
           "type": "registry:file",
           "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/item-info-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-info-state.ts"
+        },
+        {
+          "path": "src/spatial/character-state.ts",
+          "type": "registry:file",
+          "target": "spatial/character-state.ts"
         }
       ]
     },
@@ -2193,6 +2203,51 @@
           "path": "src/spatial/components/spatial-game-map.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-game-map.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-item-info",
+      "type": "registry:ui",
+      "title": "Spatial Item Info",
+      "description": "3D Cozy item card: the rarity wash and its band, the icon in its sunken tile, the stats and their deltas, the value and the actions.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-item-info.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-item-info.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-character-info",
+      "type": "registry:ui",
+      "title": "Spatial Character Info",
+      "description": "3D Cozy character sheet: the portrait on its rarity stage, the level chip, the bars, the status chips, the attributes and their +/-, the equipment slots.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-badge",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-character-info.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-character-info.tsx"
         }
       ]
     }
