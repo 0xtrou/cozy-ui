@@ -1656,6 +1656,11 @@
           "path": "src/spatial/timing.ts",
           "type": "registry:file",
           "target": "spatial/timing.ts"
+        },
+        {
+          "path": "src/spatial/prop-look.ts",
+          "type": "registry:file",
+          "target": "spatial/prop-look.ts"
         }
       ]
     },

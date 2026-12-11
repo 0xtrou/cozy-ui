@@ -267,6 +267,10 @@ export type {
 export { SpatialClock, useSpatialTime } from "./clock";
 export type { SpatialClockProps, SpatialTimeOptions } from "./clock";
 
+// What the props of Cozy Spatial are painted with, decided once from the palette's roles.
+export { treePaint } from "./prop-look";
+export type { TreePaint } from "./prop-look";
+
 // The components, one line per entry file in src/docs/entries and in the order of the docs.
 // spatial:components:start
 export * from "./components/spatial-button";
