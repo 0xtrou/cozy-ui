@@ -580,7 +580,7 @@ function CardMesh({
         ctx.fillStyle = inkOf(TCARD_GEM.background, readsPointer, "the gem's face");
         ctx.fillRect(-side / 2, -side / 2, side, side);
         ctx.lineWidth = metrics.gemBorder * k;
-        ctx.strokeStyle = inkOf(TCARD_GEM.border, readsPointer, "the gem's border");
+        ctx.strokeStyle = inkOf(borderInk(TCARD_GEM.border), readsPointer, "the gem's border");
         ctx.strokeRect(-side / 2, -side / 2, side, side);
         ctx.restore();
       }
