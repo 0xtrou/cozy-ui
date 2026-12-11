@@ -1841,7 +1841,7 @@
       "name": "spatial-dropdown-menu",
       "type": "registry:ui",
       "title": "Spatial Dropdown Menu",
-      "description": "3D Cozy dropdown menu: a board of rows that pops in under its trigger, chosen by pointer or keyboard, with sub-menus of its own.",
+      "description": "3D Cozy dropdown menu: a board of rows that pops in under its trigger, chosen by pointer or keyboard, searched and with sub-menus of its own.",
       "dependencies": [
         "three",
         "@react-three/fiber"
