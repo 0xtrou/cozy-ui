@@ -36,6 +36,19 @@
         "content": "cname.vercel-dns.com",
         "proxied": true
       }
+    ],
+    "workers": [
+      {
+        "name": "cozy-ui-stats",
+        "source": "workers/site-stats (wrangler.toml)",
+        "route": "framework.solo.engineer/cozy-ui/api/stats",
+        "zone_id": "04c8962c262cd2ceece2fea6271d8c69",
+        "secrets": [
+          "POSTHOG_PERSONAL_API_KEY (PostHog personal key, scope query:read only, project 233876)"
+        ],
+        "comment": "Live Community Quest numbers. Exact-path route: it must not grow back into the retired framework.solo.engineer/cozy-ui* catch-all.",
+        "deploy_command": "npx wrangler deploy -c workers/site-stats/wrangler.toml"
+      }
     ]
   },
   "checks": [
@@ -56,6 +69,11 @@
     {
       "url": "https://framework.solo.engineer/cozy-ui/nope-does-not-exist.html",
       "status": 404
+    },
+    {
+      "url": "https://framework.solo.engineer/cozy-ui/api/stats",
+      "status": 200,
+      "content_type": "application/json"
     }
   ],
   "retired": {
