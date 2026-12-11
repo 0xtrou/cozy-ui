@@ -4,10 +4,11 @@
 // texture. Every colour, length and shadow arrives resolved from game-map-state.ts (mapLook), which reads the
 // rule through the theme; nothing is designed here. The fog's clouds are the tile of map-path.ts, tiled from the
 // map's origin and clipped per tile, as the 2D component's <pattern> is. Dependency-free: pnpm test.
-import { MAP_BOARD, type MapRegionName } from "./game-map-state";
-import { fogTilesOver, MAP_FOG_TILE, mapPolygonBox, type MapPoint } from "./map-path";
+import { MAP_BOARD, MAP_MARK, type MapRegionName } from "./game-map-state";
+import { fogTilesOver, mapPolygonBox, MAP_FOG_TILE, MAP_SHAPES, type MapPoint } from "./map-path";
+import { traceDisc } from "./geometry";
 import { colorWithAlpha } from "./material";
-import { drawRoundedRect, measureTextBlock, paintPolyline, paintShade, paintTextBlock, type StrokeStyle } from "./paint";
+import { drawRoundedRect, measureTextBlock, paintPolyline, paintShade, paintTextBlock, textDecorReach, type StrokeStyle, type TextBlock } from "./paint";
 import { fitImage } from "./layout";
 import type { BoxShadow } from "./shadows";
 
@@ -223,4 +224,315 @@ export function paintMapBoard(ctx: CanvasRenderingContext2D, k: number, board: M
 function setLetterSpacing(ctx: CanvasRenderingContext2D, px: number) {
   const spaced = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
   if ("letterSpacing" in ctx) spaced.letterSpacing = `${px}px`;
+}
+
+/* ------------------------------------------------- what stands on the board */
+
+/** Traces a rounded rectangle whose corners take their own radii, clockwise from the top left. */
+function traceCorners(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radii: readonly [number, number, number, number]) {
+  const [tl, tr, br, bl] = radii;
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.arcTo(x + w, y, x + w, y + h, tr);
+  ctx.arcTo(x + w, y + h, x, y + h, br);
+  ctx.arcTo(x, y + h, x, y, bl);
+  ctx.arcTo(x, y, x + w, y, tl);
+  ctx.closePath();
+}
+
+/** The pin of a marker, whole: its shadow and rings first, then the turned pin with its catchlight, then the alert. */
+export type MapPinPaint = {
+  /** The marker's box (the 30 × 38 of .cz-map__marker) in canvas px; the margin round it is the painter's own. */
+  box: { x: number; y: number; w: number; h: number };
+  /** --kc, resolved. */
+  colour: string;
+  /** The catchlight the rule lays over --kc, read whole (cssGradient of MAP_LOOK.pinCatchlight). */
+  catchlight: { at: [number, number]; stops: { at: number; colour: string }[] };
+  outline: string;
+  selected: boolean;
+  focus: boolean;
+  alert: boolean;
+  /** --cz-ring of the keyboard focus, and --cz-danger and --cz-reward of the alert and the selected ring. */
+  ring: string;
+  danger: string;
+  reward: string;
+  /** The colours the rule reads its shadow lines in: the outline of the shadow, the ring, the alert's border. */
+  scale: number;
+};
+
+/** Everything of one pin but its icon and its label: the shadow, the selected and focus rings, the turned pin, the alert. */
+export function paintPin(ctx: CanvasRenderingContext2D, pin: MapPinPaint) {
+  const mark = MAP_MARK.marker;
+  const k = pin.scale;
+  const side = mark.pin * k;
+  const radii: [number, number, number, number] = [mark.radius * k, mark.radius * k, mark.radius * k, mark.tip * k];
+  const cx = pin.box.x + (mark.inset + mark.pin / 2) * k;
+  const cy = pin.box.y + (mark.inset + mark.pin / 2) * k;
+  const at = (dx: number, dy: number, grow = 0) => {
+    ctx.save();
+    ctx.translate(cx + dx, cy + dy);
+    ctx.rotate((-45 * Math.PI) / 180);
+    traceCorners(ctx, -side / 2 - grow, -side / 2 - grow, side + 2 * grow, side + 2 * grow, radii.map((r) => r + grow) as [number, number, number, number]);
+    ctx.restore();
+  };
+  // box-shadow: -1.5px 2.5px 0 var(--cz-outline) — the turned pin again, where its shadow is thrown.
+  at(mark.shadow[0] * k, mark.shadow[1] * k);
+  ctx.fillStyle = pin.outline;
+  ctx.fill();
+  // [data-selected]: 0 0 0 3px var(--cz-reward) round the pin.
+  if (pin.selected) {
+    at(0, 0, mark.selectRing * k);
+    ctx.fillStyle = pin.reward;
+    ctx.fill();
+  }
+  // :focus-visible: outline 3px of --cz-ring, 2px out.
+  if (pin.focus) {
+    at(0, 0, (mark.focusOffset + mark.focusRing) * k);
+    ctx.fillStyle = pin.ring;
+    ctx.fill();
+  }
+  // The pin itself: --kc under the catchlight, in its 2.5px outline, turned 45° so the tip points down.
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((-45 * Math.PI) / 180);
+  traceCorners(ctx, -side / 2, -side / 2, side, side, radii);
+  ctx.fillStyle = pin.colour;
+  ctx.fill();
+  // radial-gradient(circle at 35% 30%, …): the light sits where the rule puts it and runs to the farthest corner.
+  const lx = -side / 2 + pin.catchlight.at[0] * side;
+  const ly = -side / 2 + pin.catchlight.at[1] * side;
+  const reach = Math.max(
+    Math.hypot(lx + side / 2, ly + side / 2),
+    Math.hypot(side / 2 - lx, ly + side / 2),
+    Math.hypot(lx + side / 2, side / 2 - ly),
+    Math.hypot(side / 2 - lx, side / 2 - ly),
+  );
+  const light = ctx.createRadialGradient(lx, ly, 0, lx, ly, reach);
+  for (const stop of pin.catchlight.stops) light.addColorStop(Math.max(0, Math.min(1, stop.at)), stop.colour);
+  traceCorners(ctx, -side / 2, -side / 2, side, side, radii);
+  ctx.fillStyle = light;
+  ctx.fill();
+  ctx.lineWidth = mark.border * k;
+  ctx.strokeStyle = pin.outline;
+  ctx.stroke();
+  ctx.restore();
+  // .cz-map__alert: a disc of --cz-danger on a 2px outline, at right -5px top -5px of the marker's box.
+  if (pin.alert) {
+    const [ax, ay] = mark.alertAt;
+    const disc = mark.alert * k;
+    const centreX = pin.box.x + pin.box.w - ax * k - disc / 2;
+    const centreY = pin.box.y + ay * k + disc / 2;
+    traceDisc(ctx, centreX, centreY, disc / 2);
+    ctx.fillStyle = pin.danger;
+    ctx.fill();
+    ctx.lineWidth = mark.alertBorder * k;
+    ctx.strokeStyle = pin.outline;
+    ctx.stroke();
+  }
+}
+
+/** The pill of a cluster: its shadow, its 4px halo of --kc, the pill itself, the count set in it, and its alert. */
+export type MapClusterPaint = {
+  /** The pill's box in canvas px — at least 34 × 34 wide by its text's room plus the rule's 8px padding. */
+  box: { x: number; y: number; w: number; h: number };
+  colour: string;
+  /** color-mix(in srgb, var(--kc) 35%, transparent), resolved. */
+  halo: string;
+  outline: string;
+  danger: string;
+  alert: boolean;
+  scale: number;
+  /** The count the 2D component sets in the pill: 15px, in --cz-text. */
+  count: string;
+  countColour: string;
+  countSize: number;
+  countWeight: number;
+  countFamily: string;
+};
+
+export function paintCluster(ctx: CanvasRenderingContext2D, cluster: MapClusterPaint) {
+  const mark = MAP_MARK.cluster;
+  const k = cluster.scale;
+  // .cz-map__cluster: border-radius: 99px — a capsule, as round as its height once it is taller than that.
+  const radius = Math.min(cluster.box.h / 2, 99 * k);
+  const pill = (grow = 0) => {
+    drawRoundedRect(ctx, cluster.box.x - grow, cluster.box.y - grow, cluster.box.w + 2 * grow, cluster.box.h + 2 * grow, radius + grow);
+  };
+  // box-shadow: 0 2.5px 0 var(--cz-outline), 0 0 0 4px color-mix(in srgb, var(--kc) 35%, transparent).
+  pill(mark.shadow[1] * k);
+  ctx.fillStyle = cluster.outline;
+  ctx.fill();
+  pill(mark.halo * k);
+  ctx.fillStyle = cluster.halo;
+  ctx.fill();
+  pill();
+  ctx.fillStyle = cluster.colour;
+  ctx.fill();
+  ctx.lineWidth = mark.border * k;
+  ctx.strokeStyle = cluster.outline;
+  ctx.stroke();
+  // The count, centred: 15px in --cz-text (font-variant-numeric: tabular-nums is not a canvas's to set).
+  const block = measureTextBlock(cluster.count, { size: cluster.countSize, weight: cluster.countWeight, lineHeight: 1 }, cluster.countFamily);
+  paintTextBlock(ctx, block, { size: cluster.countSize, weight: cluster.countWeight, lineHeight: 1 }, cluster.countFamily, cluster.countColour, { x: cluster.box.x + (cluster.box.w - block.width * k) / 2, y: cluster.box.y + (cluster.box.h - block.height * k) / 2 }, "left", k, {});
+  // .cz-map__cluster .cz-map__alert: unturned, at right -3px top -3px.
+  if (cluster.alert) {
+    const [ax, ay] = mark.alertAt;
+    const disc = MAP_MARK.marker.alert * k;
+    const centreX = cluster.box.x + cluster.box.w - ax * k - disc / 2;
+    const centreY = cluster.box.y + ay * k + disc / 2;
+    traceDisc(ctx, centreX, centreY, disc / 2);
+    ctx.fillStyle = cluster.danger;
+    ctx.fill();
+    ctx.lineWidth = MAP_MARK.marker.alertBorder * k;
+    ctx.strokeStyle = cluster.outline;
+    ctx.stroke();
+  }
+}
+
+/** The board's measure of a pin label: the block, and the canvas box that keeps its halo or its hover pill in. */
+export function pinLabelBox(
+  text: string,
+  style: { size: number; weight: number; lineHeight: number; family: string },
+  pill: boolean,
+  decor: { width: number } | null,
+  pillPadX: number,
+  pillBorder: number,
+): { width: number; height: number; block: TextBlock } {
+  const block = measureTextBlock(text, style, style.family);
+  const reach = decor ? textDecorReach({ stroke: { width: decor.width, color: "" } }) : 0;
+  const room = pill ? pillPadX + pillBorder : reach + 1;
+  return { width: block.width + 2 * room, height: style.lineHeight + 2 * room, block };
+}
+
+/** A pin's label beside it, as .cz-map__label draws it: the halo under the letters, or the pill it rises in on hover. */
+export type MapLabelPaint = {
+  box: TextBlock;
+  colour: string;
+  stroke: { width: number; color: string } | null;
+  size: number;
+  weight: number;
+  lineHeight: number;
+  family: string;
+  /** The pill a hidden label rises in on hover; null while the label stands plain. */
+  pill: { background: string; border: string; shadow: BoxShadow; padX: number; borderWidth: number } | null;
+  scale: number;
+};
+
+export function paintLabel(ctx: CanvasRenderingContext2D, label: MapLabelPaint) {
+  const k = label.scale;
+  const style = { size: label.size, weight: label.weight, lineHeight: label.lineHeight };
+  const reach = label.stroke ? textDecorReach({ stroke: { width: label.stroke.width, color: "" } }) : 0;
+  const pill = label.pill;
+  const room = pill ? pill.padX + pill.borderWidth : reach + 1;
+  if (pill) {
+    // .cz-map__marker:hover .cz-map__label[data-hidden]: the pill of --cz-surface-top, on its 2px outline.
+    const pillBox = { x: room - pill.padX - pill.borderWidth, y: room - pill.borderWidth, w: label.box.width + 2 * pill.padX + 2 * pill.borderWidth, h: label.lineHeight + 2 * pill.borderWidth };
+    const radius = Math.min(pillBox.h / 2, 99 * k);
+    drawRoundedRect(ctx, pillBox.x, pillBox.y - pill.shadow.y * k, pillBox.w, pillBox.h, radius);
+    ctx.fillStyle = colorWithAlpha(pill.shadow.color, pill.shadow.alpha);
+    ctx.fill();
+    drawRoundedRect(ctx, pillBox.x, pillBox.y, pillBox.w, pillBox.h, radius);
+    ctx.fillStyle = pill.background;
+    ctx.fill();
+    ctx.lineWidth = pill.borderWidth * k;
+    ctx.strokeStyle = pill.border;
+    ctx.stroke();
+    paintTextBlock(ctx, label.box, style, label.family, label.colour, { x: room, y: room }, "left", k, {});
+  } else {
+    paintTextBlock(ctx, label.box, style, label.family, label.colour, { x: room, y: room }, "left", k, {
+      stroke: label.stroke ? { width: label.stroke.width, color: label.stroke.color } : null,
+      shadows: [],
+    });
+  }
+}
+
+/** The shadow the board's marks throw with no blur: the shape again, where its rule throws it. */
+function castShadow(ctx: CanvasRenderingContext2D, trace: () => void, dx: number, dy: number, colour: string, k: number) {
+  ctx.save();
+  ctx.translate(dx * k, dy * k);
+  trace();
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.restore();
+}
+
+/** The player's arrow, pointing up at heading 0 (the 2D component's PlayerArrow, fill over a 3-unit stroke). */
+export type MapPlayerArrowPaint = { fill: string; stroke: string; shadow: string; scale: number; side: number };
+
+export function paintPlayerArrow(ctx: CanvasRenderingContext2D, arrow: MapPlayerArrowPaint) {
+  const { size, points } = MAP_SHAPES.playerArrow;
+  const k = (arrow.side * arrow.scale) / size[0];
+  const trace = () => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, x * k, y * k));
+    ctx.closePath();
+  };
+  // filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25)) — the arrow again, 2px down.
+  castShadow(ctx, trace, 0, 2, arrow.shadow, arrow.scale);
+  trace();
+  ctx.fillStyle = arrow.fill;
+  ctx.fill();
+  ctx.lineWidth = 3 * k;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = arrow.stroke;
+  ctx.stroke();
+}
+
+/** The disc a player icon stands in (.cz-map__player-icon): --cz-reward in a 3px outline. */
+export function paintPlayerDisc(ctx: CanvasRenderingContext2D, disc: { reward: string; outline: string; shadow: string; scale: number; side: number; border: number }) {
+  const centre = (disc.side * disc.scale) / 2;
+  const trace = () => traceDisc(ctx, centre, centre, centre);
+  castShadow(ctx, trace, 0, 2, disc.shadow, disc.scale);
+  traceDisc(ctx, centre, centre, centre - (disc.border * disc.scale) / 2);
+  ctx.fillStyle = disc.reward;
+  ctx.fill();
+  ctx.lineWidth = disc.border * disc.scale;
+  ctx.strokeStyle = disc.outline;
+  traceDisc(ctx, centre, centre, centre - (disc.border * disc.scale) / 2);
+  ctx.stroke();
+}
+
+/** The flag of a waypoint (the 2D component's Flag): the pole first, then the pennant, over their shadow. */
+export type MapFlagPaint = { fill: string; stroke: string; shadow: string; scale: number; side: number; poleWidth: number };
+
+export function paintFlag(ctx: CanvasRenderingContext2D, flag: MapFlagPaint) {
+  const shape = MAP_SHAPES.flag;
+  const k = (flag.side * flag.scale) / shape.size[0];
+  const pole = (colour: string) => {
+    ctx.beginPath();
+    ctx.moveTo(shape.pole.from[0] * k, shape.pole.from[1] * k);
+    ctx.lineTo(shape.pole.to[0] * k, shape.pole.to[1] * k);
+    ctx.lineCap = "round";
+    ctx.lineWidth = shape.pole.width * k;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
+  };
+  const pennant = (fill: string, stroke: string) => {
+    ctx.beginPath();
+    shape.pennant.points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, x * k, y * k));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = shape.pennant.width * k;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  };
+  // filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.2)) — the whole flag again, 2px down, in the shadow's own colour.
+  ctx.save();
+  ctx.translate(0, 2 * flag.scale);
+  pole(flag.shadow);
+  pennant(flag.shadow, flag.shadow);
+  ctx.restore();
+  pole(flag.stroke);
+  pennant(flag.fill, flag.stroke);
+}
+
+/** The ring of cz-map-ping (.cz-map__player-ring): a circle of --cz-reward, 3px wide, that the loop swells and fades. */
+export function paintRing(ctx: CanvasRenderingContext2D, ring: { colour: string; border: number; side: number; scale: number }) {
+  const centre = (ring.side * ring.scale) / 2;
+  traceDisc(ctx, centre, centre, (ring.side * ring.scale - ring.border * ring.scale) / 2);
+  ctx.lineWidth = ring.border * ring.scale;
+  ctx.strokeStyle = ring.colour;
+  ctx.stroke();
 }

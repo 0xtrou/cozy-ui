@@ -3,8 +3,9 @@
 // the paths and the region names, the animation its dashed route plays, and which of the names the board shows.
 // Nothing here is designed: every word is the one its rule writes, and tests/spatial-game-map.test.mjs holds
 // each of them against the stylesheet. Dependency-free: pnpm test.
-import { cssColor, cssColorString, cssOuterShadows, cssTextShadows, cssTextStroke, withVars, type CssRead } from "./css";
-import { mapCentroid, type MapPoint } from "./map-path";
+import type { ReactNode } from "react";
+import { cssColor, cssColorString, cssGradient, cssOuterShadows, cssTextShadows, cssTextStroke, withVars, type CssPlace, type CssRead } from "./css";
+import { mapCentroid, mapRegionAt, type MapPoint } from "./map-path";
 import type { BoxShadow } from "./shadows";
 
 /** A region of the map, as the 2D component's MapRegion is (its `points` in map units, y down). */
@@ -71,6 +72,25 @@ export const MAP_LOOK = {
   glassBorder: "color-mix(in srgb, var(--cz-outline) 30%, transparent)",
   /** .cz-map__fog: stroke: var(--cz-map-cloud), the clouds themselves round an undiscovered region. */
   fogStroke: "var(--cz-map-cloud)",
+  /** .cz-map__label: colour, of --kc, and the narrower halo of a pin's label. */
+  labelColour: "color-mix(in srgb, var(--kc) 30%, var(--cz-text))",
+  labelStroke: "3.5px var(--cz-map-halo)",
+  /** .cz-map__cluster: the halo round it, of --kc. */
+  clusterHalo: "color-mix(in srgb, var(--kc) 35%, transparent)",
+  /** .cz-map__pin: the catchlight over --kc, read whole by cssGradient (a radial at 35% 30%). */
+  pinCatchlight: "radial-gradient(circle at 35% 30%, #fff8 0 16%, transparent 44%)",
+  /** .cz-map__marker:hover .cz-map__label[data-hidden]: the pill a hidden label rises in. */
+  hoverPillBorder: "var(--cz-outline)",
+  hoverPillBackground: "var(--cz-surface-top)",
+  hoverPillShadow: "0 2px 0 var(--cz-outline)",
+  /** .cz-map__waypoint > svg and .cz-map__player > svg: the drop-shadow of no blur, as a colour reads it. */
+  flagShadow: "rgb(0 0 0 / 0.2)",
+  playerShadow: "rgb(0 0 0 / 0.25)",
+  /** PlayerArrow and Flag: fill over stroke, as the 2D component's own <svg>s write them. */
+  playerFill: "var(--cz-reward)",
+  playerStroke: "var(--cz-outline)",
+  flagFill: "var(--cz-danger)",
+  flagStroke: "var(--cz-outline)",
 } as const;
 
 /** The lengths of the board, each the one its rule writes. */
@@ -101,6 +121,81 @@ export const MAP_BOARD = {
   /** The name layout of useLayout: a name's box is its measured width + 12, 26 tall. */
   nameBoxPadX: 12,
   nameBoxHeight: 26,
+} as const;
+
+/** The lengths of what stands on the board, each the one its rule writes. */
+export const MAP_MARK = {
+  /** .cz-map__marker: a 30 × 38 box; .cz-map__pin: 28 round but for its 4px tip, on a 2.5px outline 1px in. */
+  marker: {
+    width: 30,
+    height: 38,
+    pin: 28,
+    inset: 1,
+    border: 2.5,
+    radius: 14,
+    tip: 4,
+    iconInset: 3,
+    /** box-shadow: -1.5px 2.5px 0 var(--cz-outline). */
+    shadow: [-1.5, 2.5] as const,
+    /** :hover lifts the pin 3px; [data-selected] scales it 1.35 and lifts it 6px, on --cz-motion-base ease-bounce. */
+    hoverLift: 3,
+    selectScale: 1.35,
+    selectLift: 6,
+    /** [data-selected] .cz-map__pin: 0 0 0 3px var(--cz-reward) round it. */
+    selectRing: 3,
+    /** :focus-visible: outline 3px solid var(--cz-ring), offset 2px. */
+    focusRing: 3,
+    focusOffset: 2,
+    /** .cz-map__alert: a 12px disc of --cz-danger on a 2px outline, at right -5px top -5px. */
+    alert: 12,
+    alertBorder: 2,
+    alertAt: [-5, -5] as const,
+    /** How much canvas the shadow, the rings and the alert run past the marker box by, each way. */
+    canvasMargin: 4,
+  },
+  /** .cz-map__label: 13.5px on a 20px line, 3px of padding each way, 6px down; selected it is 15px at the top. */
+  label: {
+    size: 13.5,
+    lineHeight: 20,
+    padX: 3,
+    top: 6,
+    selectedSize: 15,
+    selectedTop: 0,
+    /** The label box of useLayout: the measured width + 6, 20 tall, 2px over the pin's edge. */
+    boxPadX: 6,
+    boxHeight: 20,
+    overlap: 2,
+    /** A hidden label that rises on hover takes a pill: 0 8px of padding and a 2px outline. */
+    hoverPadX: 8,
+    hoverBorder: 2,
+  },
+  /** .cz-map__cluster: a pill 34 tall and at least 34 wide (0 8px of padding), 15px tabular numerals. */
+  cluster: {
+    side: 34,
+    padX: 8,
+    border: 2.5,
+    /** box-shadow: 0 2.5px 0 var(--cz-outline), 0 0 0 4px color-mix(in srgb, var(--kc) 35%, transparent). */
+    shadow: [0, 2.5] as const,
+    halo: 4,
+    haloAlpha: 0.35,
+    text: 15,
+    /** A cluster's alert dot stands at right -3px top -3px, unturned. */
+    alertAt: [-3, -3] as const,
+    /** The room useLayout promises a cluster: a 44 × 44 box about it. */
+    taken: 22,
+    /** The game-map default: pins nearer than this many screen px gather into one (game-map.tsx: cluster = 34). */
+    distance: 34,
+  },
+  /** .cz-map__waypoint: a 32 × 40 flag, anchored 25% in from its left and 96% down from its top. */
+  waypoint: { width: 32, height: 40, anchorX: -0.25, anchorY: -0.96 },
+  /** .cz-map__player: a 34px arrow or icon, with the ring of cz-map-ping 10px out, 3px wide. */
+  player: { side: 34, iconBorder: 3, iconFill: 0.76, ring: 10, ringBorder: 3 },
+} as const;
+
+/** The animations the marks of the board play. The march of a dashed route is MAP_ANIMATION's, and no pose carries it. */
+export const MARK_ANIMATION = {
+  /** .cz-map__player-ring: animation: cz-map-ping 2s ease-out infinite. */
+  ping: "cz-map-ping 2s ease-out infinite",
 } as const;
 
 /** The animations the board's rules play. The march is a stroke's dash offset, which no pose of the kit carries. */
@@ -157,6 +252,20 @@ export type MapLook = {
   fogShadow: BoxShadow;
   /** The drop-shadow a route throws before itself, 1.5px of --cz-outline straight down. */
   pathShadow: BoxShadow;
+  /** A pin label's halo (-webkit-text-stroke 3.5px), and the pill a hidden label rises in on hover. */
+  labelStroke: { width: number; color: string };
+  hoverPillBorder: string;
+  hoverPillBackground: string;
+  hoverPillShadow: BoxShadow;
+  /** The catchlight of a pin (.cz-map__pin's radial at 35% 30%), read whole: where it sits and what it says. */
+  pinCatchlight: { at: [number, number]; stops: { at: number; colour: string }[] };
+  /** The shadows and the colours of the player's arrow and the waypoint's flag. */
+  flagShadow: string;
+  playerShadow: string;
+  playerFill: string;
+  playerStroke: string;
+  flagFill: string;
+  flagStroke: string;
 };
 
 /** Reads the board's look from the theme: every word through MAP_LOOK, nothing retyped. */
@@ -166,6 +275,11 @@ export function mapLook(read: CssRead): MapLook {
   if (!stroke || !stroke.color) throw new Error(`Cozy Spatial: "${MAP_LOOK.nameStroke}" cannot be read as the stroke of a region name`);
   const shadows = cssTextShadows(MAP_LOOK.nameShadow, own);
   if (!shadows) throw new Error(`Cozy Spatial: "${MAP_LOOK.nameShadow}" cannot be read as the shadow of a region name`);
+  const labelStroke = cssTextStroke(MAP_LOOK.labelStroke, own);
+  if (!labelStroke || !labelStroke.color) throw new Error(`Cozy Spatial: "${MAP_LOOK.labelStroke}" cannot be read as the stroke of a pin label`);
+  const catchlight = cssGradient(MAP_LOOK.pinCatchlight, own);
+  if (!catchlight) throw new Error(`Cozy Spatial: "${MAP_LOOK.pinCatchlight}" cannot be read as the catchlight of a pin`);
+  const hoverPillShadow = readShadow(MAP_LOOK.hoverPillShadow, own);
   return {
     water: readColour(MAP_LOOK.water, own),
     fog: readColour(MAP_LOOK.fog, own),
@@ -182,7 +296,26 @@ export function mapLook(read: CssRead): MapLook {
     fogStroke: readColour(MAP_LOOK.fogStroke, own),
     fogShadow: readShadow(MAP_LOOK.fogShadow, own),
     pathShadow: readShadow(MAP_LOOK.pathShadow, own),
+    labelStroke: { width: labelStroke.width, color: labelStroke.color },
+    hoverPillBorder: readColour(MAP_LOOK.hoverPillBorder, own),
+    hoverPillBackground: readColour(MAP_LOOK.hoverPillBackground, own),
+    hoverPillShadow,
+    pinCatchlight: {
+      at: [shareOf(catchlight.at[0]), shareOf(catchlight.at[1])],
+      stops: catchlight.stops.map((stop) => ({ at: shareOf(stop.at), colour: stop.color })),
+    },
+    flagShadow: readColour(MAP_LOOK.flagShadow, own),
+    playerShadow: readColour(MAP_LOOK.playerShadow, own),
+    playerFill: readColour(MAP_LOOK.playerFill, own),
+    playerStroke: readColour(MAP_LOOK.playerStroke, own),
+    flagFill: readColour(MAP_LOOK.flagFill, own),
+    flagStroke: readColour(MAP_LOOK.flagStroke, own),
   };
+}
+
+/** Where a gradient's stop or centre stands, as a share: percents are what they are, and a stop that says nothing stands at none. */
+function shareOf(place: CssPlace | null): number {
+  return place ? place.percent / 100 + place.px : 0;
 }
 
 /** The fill and the stroke of one region, of --rc: its own colour, or the primary the rule falls back to. */
@@ -232,4 +365,158 @@ export function mapRegionNames(
     }
   }
   return shown;
+}
+
+/* ------------------------------------------------------- what stands on the board */
+
+/** The colour of a marker or a cluster, of --kc: its own, its kind's, or the primary the rule falls back to. */
+export function mapMarkerColour(marker: { color?: string; kind?: string }, kinds?: Record<string, { color?: string }>): string {
+  return marker.color ?? (marker.kind ? kinds?.[marker.kind]?.color : undefined) ?? MAP_LOOK.defaultRegionColour;
+}
+
+/** A pin label's colour, of --kc: the text the marker's colour pulls 30% of the way. */
+export function mapLabelColour(read: CssRead, colour: string): string {
+  return readColour(MAP_LOOK.labelColour, withVars(read, { "--kc": colour }));
+}
+
+/** The halo a cluster throws round itself, of --kc (35%, transparent). */
+export function mapClusterHalo(read: CssRead, colour: string): string {
+  return readColour(MAP_LOOK.clusterHalo, withVars(read, { "--kc": colour }));
+}
+
+/** A colour the app brings (--kc, --rc or --pc: a CSS colour, or the var the rule names) as a canvas takes it. */
+export function mapMarkColour(read: CssRead, text: string): string {
+  return readColour(text, read);
+}
+
+/** A marker of the map, as the 2D component's MapMarker is (its display fields; the panel's are the 2D one's). */
+export type MapMarkerLike = {
+  id: string;
+  x: number;
+  y: number;
+  label: string;
+  kind?: string;
+  color?: string;
+  /** Overrides the kind's icon: the one <svg> the node renders (SpatialIcon rasterises it); an image URL is the 2D component's own, and no WebGL face draws one. */
+  icon?: ReactNode;
+  /** Higher wins when labels compete for space. Default 0. */
+  priority?: number;
+  /** A small disc on the pin, e.g. a quest that is ready. */
+  alert?: boolean;
+  /** On the map the player follows, a marker worth an arrow at the edge. It sorts beside an alert one. */
+  tracked?: boolean;
+  hidden?: boolean;
+};
+
+/** The pins one bubble gathers, at the average of their places (the 2D component's Cluster). */
+export type MapMarkerCluster = { id: string; x: number; y: number; members: MapMarkerLike[] };
+
+/** A box in map units, as the taken boxes of useLayout are. */
+export type MapBox = Box;
+
+/**
+ * The markers the board shows, as the 2D component's useVisible picks them: not hidden, not of a hidden kind,
+ * and not under the clouds of an undiscovered region (mapRegionAt reads where each one stands).
+ */
+export function visibleMarkers<T extends MapMarkerLike>(
+  markers: readonly T[] | undefined,
+  regions: readonly MapRegionShape[] | undefined,
+  hiddenKinds?: ReadonlySet<string>,
+): T[] {
+  const fogged = (regions ?? []).filter((region) => region.discovered === false);
+  return (markers ?? []).filter(
+    (marker) => !marker.hidden && !(marker.kind && hiddenKinds?.has(marker.kind)) && !(fogged.length && mapRegionAt(fogged, marker.x, marker.y)),
+  );
+}
+
+export type MapMarkerLayout = {
+  singles: MapMarkerLike[];
+  clusters: MapMarkerCluster[];
+  /** The side of the pin each shown label stands on; an absent marker's label is hidden until it is hovered. */
+  labels: Map<string, "right" | "left">;
+  /** Everything the layout promised room to, for the region names that come after the pins (mapRegionNames). */
+  taken: MapBox[];
+};
+
+/**
+ * Where the pins, the clusters and their labels stand, as the 2D component's useLayout lays them out, at
+ * `unit` design px to a map unit: the chosen pin first, then by priority, by alert and by order; pins nearer
+ * than `cluster` screen px gather into one bubble at the average of their places (the chosen pin never joins);
+ * a label takes the side of its pin that touches nothing shown before it, and the chosen one always stands on
+ * the right. `taken` is what the board has already promised room to, in map units.
+ */
+export function mapMarkerLayout(
+  markers: readonly MapMarkerLike[],
+  unit: number,
+  measure: (text: string) => number,
+  selectedId: string | null,
+  cluster: number,
+  taken: readonly MapBox[] = [],
+): MapMarkerLayout {
+  const order = markers
+    .map((marker, i) => ({ marker, i }))
+    .sort(
+      (a, b) =>
+        Number(b.marker.id === selectedId) - Number(a.marker.id === selectedId) ||
+        (b.marker.priority ?? 0) - (a.marker.priority ?? 0) ||
+        Number(!!b.marker.alert || !!b.marker.tracked) - Number(!!a.marker.alert || !!a.marker.tracked) ||
+        a.i - b.i,
+    )
+    .map(({ marker }) => marker);
+
+  const half = MAP_MARK.marker.width / 2;
+  const tall = MAP_MARK.marker.height;
+  const singles: MapMarkerLike[] = [];
+  const clusters: MapMarkerCluster[] = [];
+  if (cluster > 0) {
+    const groups: { x: number; y: number; members: MapMarkerLike[] }[] = [];
+    for (const marker of order) {
+      if (marker.id === selectedId) {
+        groups.push({ x: marker.x, y: marker.y, members: [marker] });
+        continue;
+      }
+      const g = groups.find((g) => g.members[0].id !== selectedId && Math.hypot((g.x - marker.x) * unit, (g.y - marker.y) * unit) < cluster);
+      if (g) g.members.push(marker);
+      else groups.push({ x: marker.x, y: marker.y, members: [marker] });
+    }
+    for (const g of groups) {
+      if (g.members.length === 1) singles.push(g.members[0]);
+      else {
+        const x = g.members.reduce((s, m) => s + m.x, 0) / g.members.length;
+        const y = g.members.reduce((s, m) => s + m.y, 0) / g.members.length;
+        clusters.push({ id: `cluster-${g.members.map((m) => m.id).join("-")}`, x, y, members: g.members });
+      }
+    }
+  } else singles.push(...order);
+
+  const boxes = [...taken];
+  const ownOf = new Map<string, Box>();
+  for (const marker of singles) {
+    const own: Box = { x0: marker.x * unit - half, y0: marker.y * unit - tall, x1: marker.x * unit + half, y1: marker.y * unit };
+    ownOf.set(marker.id, own);
+    boxes.push(own);
+  }
+  const room = MAP_MARK.cluster.taken;
+  for (const c of clusters) boxes.push({ x0: c.x * unit - room, y0: c.y * unit - room, x1: c.x * unit + room, y1: c.y * unit + room });
+
+  const labels = new Map<string, "right" | "left">();
+  const over = MAP_MARK.label.overlap;
+  for (const marker of singles) {
+    const width = measure(marker.label) + MAP_MARK.label.boxPadX;
+    const height = MAP_MARK.label.boxHeight;
+    const at = marker.y * unit;
+    const sy = at - tall / 2 - height / 2 - MAP_MARK.label.overlap;
+    const own = ownOf.get(marker.id);
+    const right: Box = { x0: marker.x * unit + half - over, y0: sy, x1: marker.x * unit + half - over + width, y1: sy + height };
+    const left: Box = { x0: marker.x * unit - half + over - width, y0: sy, x1: marker.x * unit - half + over, y1: sy + height };
+    const free = (b: Box) => !boxes.some((t) => t !== own && hits(b, t));
+    if (marker.id === selectedId || free(right)) {
+      labels.set(marker.id, "right");
+      boxes.push(right);
+    } else if (free(left)) {
+      labels.set(marker.id, "left");
+      boxes.push(left);
+    }
+  }
+  return { singles, clusters, labels, taken: boxes };
 }

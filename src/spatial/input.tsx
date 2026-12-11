@@ -79,6 +79,12 @@ export type SpatialMirrorItem = (
     }
   | {
       id: string;
+      /** A picture the scene shows, that takes no pointer and no key: the 2D component draws it role="img". */
+      kind: "image";
+      label: string;
+    }
+  | {
+      id: string;
       /** A control that is on or off: a checkbox, a switch, a radio, or the pressed state of a toggle. A tab is the chosen one of its list. */
       kind: "checkbox" | "switch" | "radio" | "toggle" | "tab";
       label: string;
@@ -1313,6 +1319,9 @@ function SpatialA11yMirror({ className }: { className?: string }) {
             {m.label}: {m.value}{m.unit ? ` ` + m.unit : ""}
           </div>
         );
+      }
+      if (m.kind === "image") {
+        return <div key={m.id} data-spatial-mirror={m.id} role="img" aria-label={m.label} />;
       }
       if (m.kind !== "panel") return null;
       return (

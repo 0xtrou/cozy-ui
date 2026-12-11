@@ -8,10 +8,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cssColor, cssColorString, cssOuterShadows, cssTextStroke } from "../src/spatial/css.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
-import { colorWithAlpha } from "../src/spatial/material.ts";
-import { paintMapBoard } from "../src/spatial/game-map-paint.ts";
-import { fogTilesOver, mapCentroid, mapPolygonBox, MAP_FOG_TILE } from "../src/spatial/map-path.ts";
-import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames } from "../src/spatial/game-map-state.ts";
+import { colorWithAlpha, spatialPoseAt } from "../src/spatial/material.ts";
+import { paintCluster, paintFlag, paintMapBoard, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
+import { fogTilesOver, mapCentroid, mapPolygonBox, mapRegionAt, MAP_FOG_TILE, MAP_SHAPES } from "../src/spatial/map-path.ts";
+import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MARK_ANIMATION, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerLayout, visibleMarkers } from "../src/spatial/game-map-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -25,7 +25,7 @@ function recorder() {
     {
       get: (_, key) => (...args) => {
         calls.push([key, ...args]);
-        return key === "createLinearGradient" ? { addColorStop: (at, color) => calls.push(["stop", at, color]) } : undefined;
+        return key === "createLinearGradient" || key === "createRadialGradient" ? { addColorStop: (at, color) => calls.push(["stop", at, color]) } : undefined;
       },
       has: () => true,
       set: (_, key, value) => {
@@ -353,7 +353,7 @@ test("the march of a dashed route is named: a stroke's dash offset, which no pos
   assert.equal(march.durationMs, 1200);
   // The dashed route draws its dashes where the rule starts them; nothing in the board asks for an animation.
   const spatial = source("../src/spatial/components/spatial-game-map.tsx");
-  assert.ok(!/\buseKitAnimation\(|\bkitAnimation\(|<SpatialLoop\b/.test(spatial), "the board plays nothing of its own");
+  assert.ok(!/\buseKitAnimation\(|\bkitAnimation\(/.test(spatial), "the board reads no shorthand but the state module's");
 });
 
 test("the board is a page of the Game kit, assembled from the rule tables and the painter", () => {
@@ -361,10 +361,376 @@ test("the board is a page of the Game kit, assembled from the rule tables and th
   // The block is the surface's, the shapes the painter's: the component assembles and decides no look of its own.
   assert.ok(spatial.includes("<SpatialSurface"), "the board is a SpatialSurface of the foundation");
   assert.ok(spatial.includes("paintMapBoard(ctx, k, {"), "the shapes are painted by the board painter");
-  assert.ok(spatial.includes("mapRegionNames(regions ?? [], unit, measure, lockedName)"), "the names are laid out by the state module, as useLayout lays them out");
+  assert.ok(spatial.includes("mapRegionNames(regions ?? [], unit, measure, lockedName, layout.taken)"), "the names are laid out by the state module, after the pins have taken their room");
   assert.ok(spatial.includes("useSpatialImage(background ?? \"\")"), "the background art is the image the foundation loads");
   // The page says where the board stands among the pages of the docs, as the 2D one does in the World section.
   const entry = source("../src/docs/entries/spatial-game-map.ts");
   assert.ok(entry.includes('section: "Game kit"'), "the map board is a Game kit page");
   assert.ok(entry.includes("cz-map-march"), "the page names the march the poses cannot carry");
+});
+
+/* ------------------------------------------------- what stands on the board */
+
+test("a pin, its label and its alert are drawn as their rules draw them", () => {
+  plastic.declares(
+    ".cz-map__marker",
+    "width: 30px",
+    "height: 38px",
+    "transform: scale(calc(var(--ps, 1) / var(--z))) rotate(var(--cr, 0deg)) translate(-50%, -100%)",
+  );
+  plastic.declares(
+    ".cz-map__pin",
+    "left: 1px",
+    "top: 1px",
+    "width: 28px",
+    "height: 28px",
+    "border: 2.5px solid var(--cz-outline)",
+    "border-radius: 50% 50% 50% 4px",
+    "rotate: -45deg",
+    "transform-origin: 50% 50%",
+    "background: radial-gradient(circle at 35% 30%, #fff8 0 16%, transparent 44%), var(--kc)",
+    "box-shadow: -1.5px 2.5px 0 var(--cz-outline)",
+    "transition: scale var(--cz-motion-base) var(--cz-motion-ease-bounce), translate var(--cz-motion-base) var(--cz-motion-ease-bounce)",
+  );
+  plastic.declares(".cz-map__pin-icon", "inset: 3px", "rotate: 45deg");
+  plastic.declares(
+    ".cz-map__alert",
+    "right: -5px",
+    "top: -5px",
+    "width: 12px",
+    "height: 12px",
+    "border: 2px solid var(--cz-outline)",
+    "border-radius: 50%",
+    "background: var(--cz-danger)",
+    "rotate: 45deg",
+  );
+  plastic.declares(".cz-map__marker:hover .cz-map__pin", "translate: 0 -3px");
+  plastic.declares(".cz-map__marker:focus-visible .cz-map__pin", "translate: 0 -3px");
+  plastic.declares(
+    ".cz-map__marker[data-selected] .cz-map__pin",
+    "scale: 1.35",
+    "translate: 0 -6px",
+    "box-shadow: -1.5px 2.5px 0 var(--cz-outline), 0 0 0 3px var(--cz-reward)",
+  );
+  plastic.declares(".cz-map__marker:focus-visible .cz-map__pin", "outline: 3px solid var(--cz-ring)", "outline-offset: 2px");
+  assert.deepEqual(
+    [MAP_MARK.marker.width, MAP_MARK.marker.height, MAP_MARK.marker.pin, MAP_MARK.marker.inset, MAP_MARK.marker.border, MAP_MARK.marker.radius, MAP_MARK.marker.tip, MAP_MARK.marker.iconInset],
+    [30, 38, 28, 1, 2.5, 14, 4, 3],
+  );
+  assert.deepEqual([[...MAP_MARK.marker.shadow], MAP_MARK.marker.hoverLift, MAP_MARK.marker.selectScale, MAP_MARK.marker.selectLift, MAP_MARK.marker.selectRing, MAP_MARK.marker.focusRing, MAP_MARK.marker.focusOffset], [[-1.5, 2.5], 3, 1.35, 6, 3, 3, 2]);
+  assert.deepEqual([[...MAP_MARK.marker.alertAt], MAP_MARK.marker.alert, MAP_MARK.marker.alertBorder], [[-5, -5], 12, 2]);
+  // The lift and the scale move on the rule's own transition: base, on ease-bounce.
+  assert.deepEqual([tokens.motion.base, tokens.motion.easeBounce], [220, [0.34, 1.56, 0.64, 1]]);
+});
+
+test("a label stands beside its pin as its rule writes it, and rises in its pill on hover", () => {
+  plastic.declares(
+    ".cz-map__label",
+    "top: 6px",
+    "padding: 0 3px",
+    "font-size: 13.5px",
+    "line-height: 20px",
+    "color: color-mix(in srgb, var(--kc) 30%, var(--cz-text))",
+    "-webkit-text-stroke: 3.5px var(--cz-map-halo)",
+  );
+  plastic.declares(".cz-map__label[data-side=\"right\"]", "left: calc(100% - 2px)");
+  plastic.declares(".cz-map__label[data-side=\"left\"]", "right: calc(100% - 2px)");
+  plastic.declares(
+    ".cz-map__marker:hover .cz-map__label[data-hidden]",
+    "padding: 0 8px",
+    "border: 2px solid var(--cz-outline)",
+    "border-radius: 99px",
+    "background: var(--cz-surface-top)",
+    "-webkit-text-stroke: 0",
+    "box-shadow: 0 2px 0 var(--cz-outline)",
+  );
+  plastic.declares(".cz-map__marker:focus-visible .cz-map__label[data-hidden]", "padding: 0 8px");
+  plastic.declares(".cz-map__marker[data-selected] .cz-map__label", "top: 0", "font-size: 15px");
+  assert.deepEqual([MAP_MARK.label.size, MAP_MARK.label.lineHeight, MAP_MARK.label.padX, MAP_MARK.label.top, MAP_MARK.label.selectedSize, MAP_MARK.label.selectedTop, MAP_MARK.label.boxPadX, MAP_MARK.label.boxHeight, MAP_MARK.label.overlap, MAP_MARK.label.hoverPadX, MAP_MARK.label.hoverBorder], [13.5, 20, 3, 6, 15, 0, 6, 20, 2, 8, 2]);
+  // The colour of a label is the marker's colour pulling the text 30% of the way, read of --kc.
+  const withKc = (read, colour) => (name) => (name === "--kc" ? colour : read(name));
+  assert.equal(mapLabelColour(theme, "#e9a23b"), cssColorString(cssColor(MAP_LOOK.labelColour, withKc(theme, "#e9a23b"))));
+  // The label's halo is 3.5px of the map's own halo.
+  const halo = cssColorString(cssColor("color-mix(in srgb, var(--cz-surface-top) 92%, #fff)", theme));
+  assert.deepEqual(mapLook(theme).labelStroke, { width: 3.5, color: halo });
+});
+
+test("a cluster is the pill of --kc its rule draws, with the count set in it", () => {
+  plastic.declares(
+    ".cz-map__cluster",
+    "min-width: 34px",
+    "height: 34px",
+    "padding: 0 8px",
+    "border: 2.5px solid var(--cz-outline)",
+    "border-radius: 99px",
+    "background: var(--kc)",
+    "color: var(--cz-text)",
+    "box-shadow: 0 2.5px 0 var(--cz-outline), 0 0 0 4px color-mix(in srgb, var(--kc) 35%, transparent)",
+    "font-size: 15px",
+    "font-variant-numeric: tabular-nums",
+  );
+  plastic.declares(".cz-map__cluster .cz-map__alert", "rotate: 0deg", "right: -3px", "top: -3px");
+  assert.deepEqual([MAP_MARK.cluster.side, MAP_MARK.cluster.padX, MAP_MARK.cluster.border, MAP_MARK.cluster.halo, MAP_MARK.cluster.haloAlpha, MAP_MARK.cluster.text, [...MAP_MARK.cluster.shadow], [...MAP_MARK.cluster.alertAt], MAP_MARK.cluster.taken, MAP_MARK.cluster.distance], [34, 8, 2.5, 4, 0.35, 15, [0, 2.5], [-3, -3], 22, 34]);
+  // The halo is the rule's own mix of --kc, read per cluster.
+  const withKc = (read, colour) => (name) => (name === "--kc" ? colour : read(name));
+  assert.equal(mapClusterHalo(theme, "#7fc4e0"), cssColorString(cssColor(MAP_LOOK.clusterHalo, withKc(theme, "#7fc4e0"))));
+  assert.equal(mapClusterHalo(theme, "var(--cz-surface-top)"), cssColorString(cssColor(MAP_LOOK.clusterHalo, withKc(theme, "var(--cz-surface-top)"))), "a mixed bubble takes the surface top, through --kc");
+});
+
+test("the player and the waypoint are the shapes the 2D component draws itself, as their rules write them", () => {
+  plastic.declares(
+    ".cz-map__player",
+    "width: 34px",
+    "height: 34px",
+    "transform-origin: 0 0",
+    "transform: scale(calc(var(--ps, 1) / var(--z))) rotate(var(--heading)) translate(-50%, -50%)",
+  );
+  plastic.declares(".cz-map__player > svg", "filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25))");
+  plastic.declares(".cz-map__player-icon", "filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25))");
+  plastic.declares(".cz-map__player-icon", "border: 3px solid var(--cz-outline)", "border-radius: 50%", "background: var(--cz-reward)");
+  plastic.declares(".cz-map__player-icon > *", "width: 76%", "height: 76%");
+  plastic.declares(".cz-map__player-ring", "inset: -10px", "border: 3px solid var(--cz-reward)", "border-radius: 50%", "opacity: 0", "animation: cz-map-ping 2s ease-out infinite");
+  plastic.declares(".cz-map__waypoint", "width: 32px", "height: 40px", "transform: scale(calc(var(--ps, 1) / var(--z))) rotate(var(--cr, 0deg)) translate(-25%, -96%)");
+  plastic.declares(".cz-map__waypoint > svg", "filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.2))");
+  assert.deepEqual([MAP_MARK.player.side, MAP_MARK.player.iconBorder, MAP_MARK.player.iconFill, MAP_MARK.player.ring, MAP_MARK.player.ringBorder], [34, 3, 0.76, 10, 3]);
+  assert.deepEqual([MAP_MARK.waypoint.width, MAP_MARK.waypoint.height, MAP_MARK.waypoint.anchorX, MAP_MARK.waypoint.anchorY], [32, 40, -0.25, -0.96]);
+  // The arrow and the flag, exactly as the 2D component's own <svg>s write them.
+  assert.ok(map.includes('<path d="M16 3 27 27 16 21 5 27Z" fill="var(--cz-reward)" stroke="var(--cz-outline)" strokeWidth="3" strokeLinejoin="round" />'), "the arrow of PlayerArrow, kept where it is drawn");
+  assert.deepEqual([...MAP_SHAPES.playerArrow.size, MAP_SHAPES.playerArrow.points.map((p) => [...p])], [32, 32, [[16, 3], [27, 27], [16, 21], [5, 27]]]);
+  assert.ok(map.includes('<path d="M8 38V4" stroke="var(--cz-outline)" strokeWidth="3.5" strokeLinecap="round" />'), "the pole of Flag");
+  assert.ok(map.includes('<path d="M9 5h17l-4 6 4 6H9Z" fill="var(--cz-danger)" stroke="var(--cz-outline)" strokeWidth="3" strokeLinejoin="round" />'), "the pennant of Flag");
+  assert.deepEqual([...MAP_SHAPES.flag.size], [32, 40]);
+  assert.deepEqual([...MAP_SHAPES.flag.pole.from, ...MAP_SHAPES.flag.pole.to, MAP_SHAPES.flag.pole.width], [8, 38, 8, 4, 3.5]);
+  assert.deepEqual(MAP_SHAPES.flag.pennant.points.map((p) => [...p]), [[9, 5], [26, 5], [22, 11], [26, 17], [9, 17]], "M9 5h17l-4 6 4 6H9Z");
+  assert.deepEqual([MAP_SHAPES.flag.pennant.width], [3]);
+  // The colours of both, as the rules name them.
+  const look = mapLook(theme);
+  assert.deepEqual([look.playerFill, look.playerStroke, look.flagFill, look.flagStroke], [cssColorString(cssColor("var(--cz-reward)", theme)), cssColorString(cssColor("var(--cz-outline)", theme)), cssColorString(cssColor("var(--cz-danger)", theme)), palette.outline.toLowerCase()]);
+  assert.deepEqual([look.playerShadow, look.flagShadow], ["rgba(0, 0, 0, 0.25)", "rgba(0, 0, 0, 0.2)"]);
+});
+
+test("the pin's catchlight is the rule's own radial, read whole", () => {
+  const catchlight = mapLook(theme).pinCatchlight;
+  assert.deepEqual(catchlight.at, [0.35, 0.3], "circle at 35% 30%");
+  assert.deepEqual(
+    catchlight.stops.map((stop) => [stop.at, stop.colour]),
+    [[0, "rgba(255, 255, 255, 0.533)"], [0.16, "rgba(255, 255, 255, 0.533)"], [0.44, "rgba(0, 0, 0, 0)"]],
+    "#fff8 is white at a half and a bit, to 16%, out by 44%",
+  );
+});
+
+test("the region that contains a point is the 2D component's own read", () => {
+  assert.ok(map.includes("if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;"), "the ray of regionAt, as the 2D component casts it");
+  const regions = [
+    { points: [[0, 0], [100, 0], [100, 100], [0, 100]] },
+    { points: [[50, 50], [150, 50], [150, 150], [50, 150]] },
+  ];
+  assert.equal(mapRegionAt(regions, 20, 20), regions[0]);
+  assert.equal(mapRegionAt(regions, 120, 120), regions[1]);
+  assert.equal(mapRegionAt(regions, 80, 80), regions[1], "the last one wins where they overlap");
+  assert.equal(mapRegionAt(regions, 200, 200), undefined, "nothing contains a point outside them all");
+  assert.equal(mapRegionAt(undefined, 1, 1), undefined);
+});
+
+test("a pin under the clouds shows nothing, and one hidden or of a hidden kind does not either", () => {
+  assert.ok(map.includes("!(fogged.length && regionAt(fogged, m.x, m.y))"), "the 2D component hides what the clouds stand over");
+  const regions = [
+    { id: "open", name: "Open", points: [[0, 0], [100, 0], [100, 100], [0, 100]] },
+    { id: "fogged", name: "Fogged", points: [[100, 0], [200, 0], [200, 100], [100, 100]], discovered: false },
+  ];
+  const markers = [
+    { id: "a", x: 50, y: 50, label: "A" },
+    { id: "b", x: 150, y: 50, label: "B" },
+    { id: "c", x: 120, y: 20, label: "C", hidden: true },
+    { id: "d", x: 50, y: 20, label: "D", kind: "shop" },
+  ];
+  const shown = visibleMarkers(markers, regions, new Set(["shop"]));
+  assert.deepEqual(
+    shown.map((marker) => marker.id),
+    ["a"],
+    "B stands under clouds, C is hidden, D is of a hidden kind",
+  );
+  // With the clouds lifted, B stands out again.
+  const open = visibleMarkers(markers, regions.map((r) => (r.id === "fogged" ? { ...r, discovered: true } : r)));
+  assert.deepEqual(
+    open.map((marker) => marker.id),
+    ["a", "b", "d"],
+    "with the clouds lifted, B stands out again; D is back but for its kind",
+  );
+});
+
+test("the pins gather, their labels take a free side, and the chosen one always shows on the right", () => {
+  // The layout of useLayout: pins nearer than 34 screen px gather; a label takes the side that touches nothing.
+  assert.ok(map.includes("Math.hypot((g.x - m.x) * zoom, (g.y - m.y) * zoom) < cluster"), "the 2D component gathers by screen distance");
+  assert.ok(map.includes("const w = textWidth(m.label, LABEL_PX, family) + 6, h = 20;"), "a label's box is its measured width + 6, 20 tall");
+  const measure = (text) => text.length * 10;
+  const markers = [
+    { id: "chosen", x: 100, y: 100, label: "Chosen", priority: 2 },
+    { id: "far", x: 150, y: 300, label: "Far" },
+    { id: "harbour", x: 310, y: 300, label: "Harbour quay" },
+    { id: "east", x: 270, y: 300, label: "East" },
+  ];
+  const layout = mapMarkerLayout(markers, 1, measure, "chosen", 34);
+  assert.deepEqual(
+    layout.singles.map((marker) => marker.id),
+    ["chosen", "far", "harbour", "east"],
+    "none of them stands within 34px of another",
+  );
+  assert.deepEqual(layout.clusters, [], "nothing gathers");
+  // The chosen label is on the right whatever the room; Harbour quay's long label is free on the right; East's
+  // right box runs into Harbour's pin, so East takes the left, where nothing stands.
+  assert.deepEqual([...layout.labels.entries()].sort(), [["chosen", "right"], ["east", "left"], ["far", "right"], ["harbour", "right"]]);
+  // What the marks have taken is room the region names come after.
+  assert.ok(layout.taken.length >= 7, `pins and labels have taken ${layout.taken.length} boxes`);
+  // Near pins gather into one bubble at the average of their places, the chosen pin never joining.
+  const crowded = [
+    { id: "chosen", x: 100, y: 100, label: "Chosen" },
+    { id: "near", x: 110, y: 105, label: "Near" },
+    { id: "also", x: 116, y: 110, label: "Also near" },
+  ];
+  const gathered = mapMarkerLayout(crowded, 1, measure, "chosen", 34);
+  assert.deepEqual(
+    gathered.singles.map((marker) => marker.id),
+    ["chosen"],
+    "the chosen pin never gathers",
+  );
+  assert.deepEqual(gathered.clusters.map((c) => c.members.map((m) => m.id)), [["near", "also"]]);
+  assert.deepEqual([gathered.clusters[0].x, gathered.clusters[0].y], [113, 107.5], "a bubble stands at the average of its pins");
+  assert.match(gathered.clusters[0].id, /^cluster-near-also$/, "a bubble is named by its pins, as the 2D one is");
+  // Without gathering every pin stands alone, and an alert one sorts ahead of a plain neighbour.
+  const loose = mapMarkerLayout(
+    [
+      { id: "plain", x: 300, y: 100, label: "Plain" },
+      { id: "urgent", x: 200, y: 100, label: "Urgent", alert: true },
+    ],
+    1,
+    measure,
+    null,
+    0,
+  );
+  assert.deepEqual(
+    loose.singles.map((marker) => marker.id),
+    ["urgent", "plain"],
+    "an alert pin sorts ahead of a plain one",
+  );
+});
+
+test("the painter paints a pin as the rule draws it: shadow, rings, catchlight, outline and alert", () => {
+  const { ctx, calls } = recorder();
+  paintPin(ctx, {
+    box: { x: 8, y: 8, w: 60, h: 76 },
+    colour: "#e9a23b",
+    catchlight: mapLook(theme).pinCatchlight,
+    outline: palette.outline,
+    selected: true,
+    focus: true,
+    alert: true,
+    ring: palette.ring,
+    danger: palette.danger,
+    reward: palette.reward,
+    scale: 2,
+  });
+  // The turned pieces: the chosen ring, the focus ring and the pin itself turn about the pin's centre at (38, 38);
+  // the shadow turns about where its offset throws the pin.
+  const turned = calls.filter(([call, x, y]) => call === "translate" && x === 38 && y === 38).length;
+  assert.equal(turned, 3, "chosen ring, focus ring and pin turn about the pin's centre");
+  assert.ok(calls.some(([call, x, y]) => call === "translate" && x === 35 && y === 43), "the shadow is the pin 1.5px back and 2.5px down (3 and 5 canvas px)");
+  assert.ok(calls.every(([call, angle]) => call !== "rotate" || angle === -Math.PI / 4), "each of them is the pin turned -45 degrees");
+  // The corner radii, at 2 canvas px to a design px: three of 28 and the tip of 8; the rings grow by their width.
+  const corners = calls.filter(([call]) => call === "arcTo").map(([, , , , , r]) => r);
+  assert.ok(corners.includes(28), "a round corner of the pin is 14px, 28 canvas px");
+  assert.ok(corners.includes(8), "the tip is 4px, 8 canvas px");
+  assert.ok(corners.includes(34), "the chosen ring's corner is grown by its 3px (6 canvas px)");
+  assert.ok(corners.includes(38), "the focus ring's corner is grown by its 2px offset and 3px width (10 canvas px)");
+  assert.ok(calls.some(([call, value]) => call === "= fillStyle" && value === palette.outline), "the shadow takes the outline");
+  assert.ok(calls.some(([call, value]) => call === "= fillStyle" && value === palette.reward), "the chosen ring takes --cz-reward");
+  assert.ok(calls.some(([call, value]) => call === "= fillStyle" && value === palette.ring), "the focus ring takes --cz-ring");
+  assert.ok(calls.some(([call, value]) => call === "= fillStyle" && value === "#e9a23b"), "the pin takes --kc");
+  assert.ok(calls.some(([call, value]) => call === "= lineWidth" && value === 5), "the outline is 2.5px wide");
+  // The catchlight sits where the rule puts it: 35% 30% of the turned pin, running to its farthest corner.
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const light = calls.find(([call, x, y, r0]) => call === "createRadialGradient" && near(x, -8.4) && near(y, -11.2) && r0 === 0);
+  assert.ok(light, "the catchlight starts at 35% 30% of the 28px pin, from nothing");
+  const reach = light ? light[6] : 0;
+  assert.ok(reach > 50, `and runs to the farthest corner (${reach})`);
+  // The alert: a 12px disc of danger on a 2px outline, at right -5px top -5px of the marker's box.
+  assert.ok(calls.some(([call, x, y, r]) => call === "arc" && x === 66 && y === 10 && r === 12), "the alert disc sits at right -5px top -5px");
+  assert.ok(calls.some(([call, value]) => call === "= fillStyle" && value === palette.danger), "the alert takes --cz-danger");
+  assert.ok(calls.some(([call, value]) => call === "= lineWidth" && value === 4), "its outline is 2px wide");
+});
+
+test("the painter paints a bubble, the flag, the arrow and the ring as their rules draw them", () => {
+  // A bubble: shadow, 4px halo of --kc, the pill of --kc, the count, and its alert unturned at -3px.
+  const cluster = recorder();
+  paintCluster(cluster.ctx, {
+    box: { x: 14, y: 14, w: 68, h: 68 },
+    colour: "#7fc4e0",
+    halo: "rgba(127, 196, 224, 0.35)",
+    outline: palette.outline,
+    danger: palette.danger,
+    alert: true,
+    scale: 2,
+    count: "3",
+    countColour: palette.text,
+    countSize: 15,
+    countWeight: tokens.font.weightRegular,
+    countFamily: tokens.font.family,
+  });
+  assert.ok(cluster.calls.some(([call, value]) => call === "= fillStyle" && value === palette.outline), "the shadow takes the outline");
+  assert.ok(cluster.calls.some(([call, value]) => call === "= fillStyle" && value === "rgba(127, 196, 224, 0.35)"), "the halo is --kc at its 35%");
+  assert.ok(cluster.calls.some(([call, value]) => call === "= fillStyle" && value === "#7fc4e0"), "the pill is --kc");
+  assert.ok(cluster.calls.some(([call, value]) => call === "= fillStyle" && value === palette.text), "the count is --cz-text");
+  assert.ok(cluster.calls.some(([call, x, y, r]) => call === "arc" && x === 76 && y === 20 && r === 12), "the alert stands at right -3px top -3px, unturned");
+  assert.ok(cluster.calls.some(([call, value]) => call === "= lineWidth" && value === 5), "the pill's outline is 2.5px wide");
+
+  // The flag: the pole first (3.5 wide, its ends round), then the pennant of --cz-danger on its 3px outline,
+  // and the whole of it again 2px down in the shadow's own colour.
+  const flag = recorder();
+  paintFlag(flag.ctx, { fill: palette.danger, stroke: palette.outline, shadow: "rgba(0, 0, 0, 0.2)", scale: 2, side: 32, poleWidth: 3.5 });
+  assert.ok(flag.calls.some(([call, x, y]) => call === "translate" && x === 0 && y === 4), "the shadow is the flag 2px down");
+  assert.ok(flag.calls.some(([call, value]) => call === "= strokeStyle" && value === "rgba(0, 0, 0, 0.2)"), "the shadow is in its own colour");
+  assert.ok(flag.calls.some(([call, x, y]) => call === "moveTo" && x === 16 && y === 76), "the pole runs from 8, 38 at 2 canvas px to one");
+  assert.ok(flag.calls.some(([call, value]) => call === "= lineWidth" && value === 7), "the pole is 3.5px wide");
+  assert.ok(flag.calls.some(([call, value]) => call === "= fillStyle" && value === palette.danger), "the pennant takes --cz-danger");
+  assert.ok(flag.calls.some(([call, value]) => call === "= lineWidth" && value === 6), "its outline is 3px wide");
+
+  // The arrow: fill over its 3-unit stroke, with the shadow of its rule before it.
+  const arrow = recorder();
+  paintPlayerArrow(arrow.ctx, { fill: palette.reward, stroke: palette.outline, shadow: "rgba(0, 0, 0, 0.25)", scale: 2, side: 34 });
+  assert.ok(arrow.calls.some(([call, x, y]) => call === "translate" && x === 0 && y === 4), "the shadow is the arrow 2px down");
+  assert.ok(arrow.calls.some(([call, x, y]) => call === "moveTo" && x === 34 && y === 6.375), "the arrow starts at 16, 3 of its 32-unit box, drawn 34px wide");
+  assert.ok(arrow.calls.some(([call, value]) => call === "= fillStyle" && value === palette.reward), "it takes --cz-reward");
+  assert.ok(arrow.calls.some(([call, value]) => call === "= lineWidth" && value === 6.375), "its outline is 3 units of the 34px it is drawn at");
+
+  // The ring of cz-map-ping: a circle of --cz-reward, 3px wide, on the 54px the inset -10px gives it.
+  const ring = recorder();
+  paintRing(ring.ctx, { colour: palette.reward, border: 3, side: 54, scale: 2 });
+  assert.ok(ring.calls.some(([call, x, y, r]) => call === "arc" && x === 54 && y === 54 && r === 51), "the ring runs about the 54px box, 3px in from its edge");
+  assert.ok(ring.calls.some(([call, value]) => call === "= lineWidth" && value === 6), "3px wide");
+});
+
+test("the ring plays cz-map-ping, the one animation of the marks a pose carries", () => {
+  // .cz-map__player-ring: opacity 0.9 and scale 0.4 at the start of a round, gone and grown at its end.
+  const ping = kitPlays(MARK_ANIMATION.ping);
+  assert.deepEqual([ping.durationMs, ping.ease], [2000, [0, 0, 0.58, 1]], "2s ease-out");
+  assert.deepEqual([spatialPoseAt(ping, 0).opacity, spatialPoseAt(ping, 0).scaleX], [0.9, 0.4]);
+  assert.deepEqual([spatialPoseAt(ping, 2000).opacity, spatialPoseAt(ping, 2000).scaleX, spatialPoseAt(ping, 2000).scaleY], [0, 1.4, 1.4]);
+  // The board plays it through a SpatialLoop, and reads no shorthand of its own but the state module's.
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  assert.ok(spatial.includes("<SpatialLoop animation={MARK_ANIMATION.ping}"), "the ring loops through a SpatialLoop of the rule's own shorthand");
+  assert.ok(!/useKitAnimation\(|kitAnimation\(/.test(spatial), "no shorthand is read but the state module's, once");
+});
+
+test("the pins and the bubbles speak on the mirror, and the player and the flag are pictures there", () => {
+  // A pin is the 2D component's own button with aria-pressed; a bubble is its button; a picture is role="img".
+  const mirror = source("../src/spatial/input.tsx");
+  assert.ok(mirror.includes('aria-pressed={m.kind === "toggle" ? checked(m) : undefined}'), "the mirror presses a toggle as the 2D pin is pressed");
+  assert.ok(mirror.includes('kind: "image"'), "the mirror carries pictures of a kind of its own");
+  assert.ok(mirror.includes('role="img"'), "drawn role=\"img\", as the 2D component writes the player and the flag");
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  assert.ok(spatial.includes('role: "toggle"'), "a pin registers as a toggle of its own");
+  assert.ok(spatial.includes("label: `${marker.label}${kindLabel ? `, ${kindLabel}` : \"\"}`"), "a pin is named as the 2D component's aria-label is");
+  assert.ok(spatial.includes("Zoom in`"), "a bubble keeps the 2D component's own name");
+  assert.ok(spatial.includes('kind: "image", label: label ?? "You"'), "the player is a picture named as the 2D component names it");
+  assert.ok(spatial.includes('kind: "image", label: "Waypoint"'), "the flag is a picture named Waypoint");
 });

@@ -60,3 +60,34 @@ export function fogTilesOver(box: { x0: number; y0: number; x1: number; y1: numb
   }
   return tiles;
 }
+
+/**
+ * The region that contains a point, if any — the last one wins when regions overlap — as the 2D component's
+ * `regionAt` is: the ray the point throws to the left is counted against every edge (game-map.tsx).
+ */
+export function mapRegionAt(regions: readonly { points: readonly MapPoint[] }[] | undefined, x: number, y: number): { points: readonly MapPoint[] } | undefined {
+  let hit: { points: readonly MapPoint[] } | undefined;
+  for (const region of regions ?? []) {
+    let inside = false;
+    const p = region.points;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, yi] = p[i];
+      const [xj, yj] = p[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) hit = region;
+  }
+  return hit;
+}
+
+/**
+ * The shapes the 2D component draws itself for what stands on the map, each as that component's <svg> writes it:
+ * the player's arrow, pointing up at heading 0, and the flag of a waypoint. Their colours are the rule's
+ * (--cz-reward over --cz-outline, --cz-danger over --cz-outline) and live in MAP_LOOK.
+ */
+export const MAP_SHAPES = {
+  /** PlayerArrow: viewBox "0 0 32 32", fill var(--cz-reward), stroke var(--cz-outline) 3, round joins. */
+  playerArrow: { size: [32, 32], points: [[16, 3], [27, 27], [16, 21], [5, 27]] } as const,
+  /** Flag: viewBox "0 0 32 40"; the pole first (stroke 3.5, its ends round), then the pennant (fill var(--cz-danger), stroke 3). */
+  flag: { size: [32, 40], pole: { from: [8, 38], to: [8, 4], width: 3.5 }, pennant: { points: [[9, 5], [26, 5], [22, 11], [26, 17], [9, 17]], width: 3 } } as const,
+} as const;

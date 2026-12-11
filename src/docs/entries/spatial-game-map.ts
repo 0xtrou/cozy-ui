@@ -6,18 +6,18 @@ export const doc: ComponentDoc = {
   file: "spatial-game-map",
   section: "Game kit",
   order: 10,
-  short: "3D Cozy game map: the board of the kit's map — water in a thick outline, dashed regions, routes, the clouds of the undiscovered and haloed names.",
+  short: "3D Cozy game map: the board and what stands on it — water, regions, routes, the clouds of the undiscovered, the pins, their bubbles, the player and a waypoint.",
   card: {
-    what: "The kit's map board in depth: water, regions, routes, clouds and names, on a block you orbit.",
-    props: "mapWidth, mapHeight, background, regions, paths, lockedName",
+    what: "The kit's map in depth: regions, routes, clouds, names, and the pins, bubbles, player and waypoint on them.",
+    props: "mapWidth, mapHeight, regions, paths, markers, kinds, player, waypoint, selectedId",
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy game map, the `.cz-map` of the kit as a block you orbit: the water of `--cz-map-water` inside its 3px outline and `--cz-radius-lg` corner, standing 5px off its outline band, with the regions in their dashed colour, the routes in theirs, the clouds of what is not discovered yet and the names over all of it, each finished with the halo of `--cz-map-halo`. It is the board itself — the first of the map's pieces in 3D. The pins, the clusters, the place panel, the search and the chips are the pieces after it; a board takes no pointer and no key, so it registers nothing on the mirror yet.",
+    "3D Cozy game map, the `.cz-map` of the kit as a block you orbit: the water of `--cz-map-water` inside its 3px outline and `--cz-radius-lg` corner, standing 5px off its outline band, with the regions in their dashed colour, the routes in theirs, the clouds of what is not discovered yet and the names over all of it, each finished with the halo of `--cz-map-halo`; and on it the pins of the places — a teardrop of `--kc` with its catchlight and its alert dot, lifted and scaled on `--cz-motion-base` ease-bounce — the bubbles the close pins gather into, the player with its `cz-map-ping` ring, and the flag of a waypoint. Press a pin with the pointer, a touch or a controller ray, or from the mirror, where a pin is the 2D component's own button with `aria-pressed`, a bubble its button and the player and the flag `role=\"img\"` pictures. The place panel, the search, the filter chips and the zoom controls are the piece after this one.",
   examples: [
     {
       id: "spatial-game-map-demo",
-      description: "The village board of the 2D demo: three named regions, two under clouds in their locked pills, two dashed routes and one solid. Orbit around it; Explore lifts the clouds off a region.",
+      description: "The village board of the 2D demo: the pins and kinds of the 2D map, one pin chosen in its 1.35 scale and ring, the player turned to its heading with the ring playing, a waypoint flag, and two regions under clouds. Press a pin; Explore lifts the clouds off a region.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"
@@ -33,6 +33,10 @@ import { SpatialProvider, SpatialA11yMirror, SpatialGameMap } from "@0xtrou/cozy
         { id: "grove", name: "Bamboo grove", points: [[20, 140], [230, 140], [230, 280], [20, 280]], discovered: false },
       ]}
       paths={[{ id: "route", dashed: true, points: [[470, 290], [500, 320], [560, 340]] }]}
+      markers={[{ id: "market", x: 746, y: 466, label: "Market", kind: "shop", alert: true }]}
+      kinds={{ shop: { label: "Shops", color: "#7FC4E0" } }}
+      player={{ x: 520, y: 300, heading: 120 }}
+      waypoint={[560, 360]}
       rotation={[-0.4, 0, 0]}
     />
   </Canvas>
@@ -41,9 +45,16 @@ import { SpatialProvider, SpatialA11yMirror, SpatialGameMap } from "@0xtrou/cozy
   props: [
     { name: "mapWidth / mapHeight", type: "number", default: "required", description: "Map size in the game's own units (x 0..mapWidth, y 0..mapHeight), as MapData carries them. The face holds the whole map at whatever design px its width shares out: one map unit is the zoom the 2D world's --z stands for." },
     { name: "background", type: "string", default: "", description: "The art of .cz-map__bg, as an image URL, fitted to the board the way the 2D <img> is (object-fit: cover). The 2D component's React-node art is a DOM node, which no WebGL face can draw." },
-    { name: "regions", type: "MapRegion[]", default: "", description: "The regions of the map, the 2D component's own type: points in map units, a colour of their own (--rc) or the primary, and discovered: false for one still under clouds, named with lockedName in the pill of clouds." },
+    { name: "regions", type: "MapRegion[]", default: "", description: "The regions of the map, the 2D component's own type: points in map units, a colour of their own (--rc) or the primary, and discovered: false for one still under clouds, named with lockedName in the pill of clouds. A pin standing in a fogged one shows nothing." },
     { name: "paths", type: "MapPath[]", default: "", description: "The routes across the board (MapPath of the 2D component): points, a colour of their own (--pc) or the reward, 4px wide or their own width, and dashed for one the rule marches (cz-map-march)." },
-    { name: "lockedName", type: "string", default: '"""???"""', description: "What an undiscovered region is called while it is under clouds." },
+    { name: "markers", type: "MapMarker[]", default: "", description: "The pins of the places (MapMarker of the 2D component). One hidden, or standing under clouds, shows nothing. Press one and it scales 1.35, lifts 6px and wears its 3px ring of --cz-reward; press it again and onMarkerSelect hears null, as the 2D component does." },
+    { name: "kinds", type: "Record<string, MapKind>", default: "", description: "The kinds of the pins: the colour (--kc) and the icon of each. A bubble of pins that are not all of one kind takes --cz-surface-top instead of --kc, as the 2D component does." },
+    { name: "player", type: "MapPlayer | null", default: "", description: "The player, as MapData carries it: the arrow of the 2D component, or the icon it brings in its disc of --cz-reward, turned to its heading about the place it stands at, with the ring of cz-map-ping swelling out around it." },
+    { name: "waypoint", type: "MapPoint | null", default: "", description: "The flag the player placed, anchored a quarter in from its left and almost all the way down, as the 2D component anchors it." },
+    { name: "selectedId / defaultSelectedId / onMarkerSelect", type: "string | null / fn", default: "uncontrolled", description: "The chosen pin. Pressing the chosen pin deselects it and calls onMarkerSelect(null), as the 2D component does." },
+    { name: "onClusterActivate", type: "(members) => void", default: "", description: "Called when a bubble is pressed. The 2D component zooms into the cluster; this board has no view to zoom yet, so it reports the press and its pins." },
+    { name: "cluster", type: "number", default: "34", description: "Pins nearer than this many screen px gather into one bubble (the chosen pin never joins). 0 turns gathering off." },
+    { name: "lockedName", type: "string", default: '"???"', description: "What an undiscovered region is called while it is under clouds." },
     { name: "label", type: "string", default: '"Map"', description: "The board's name, as the 2D component's label prop is." },
     { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Tactile plastic, or Liquid Glass: the board is a glass slab, and the locked pill takes the 80% clouds and the sheen glass.css gives it." },
     { name: "width", type: "number", default: "1.44", description: "Physical width in metres; the height follows the map's own aspect. The default is the 384px the kit's own demos give a piece." },
@@ -51,10 +62,13 @@ import { SpatialProvider, SpatialA11yMirror, SpatialGameMap } from "@0xtrou/cozy
   ],
   notes: [
     "The board is the rule composed once: the water of `--cz-map-water` inside the 3px outline and the `--cz-radius-lg` corner of `.cz-map`, standing 5px off its outline band (the solid drop of the rule's box-shadow). The regions are the rule's own mixes of `--rc` (10% inside, 55% round), the outline dashed 8 and 8 at a screen-width 2px (`vector-effect: non-scaling-stroke`), the routes `--pc` at `--pw` with the 1.5px shadow their filter throws, the fog the tile of clouds the 2D component draws as its `<pattern>`, clipped tile by tile, under a 6px stroke of the clouds.",
-    "A region's name shows while the box it would take — its measured width + 12, 26 tall — touches nothing shown before it, the layout `useLayout` makes; an undiscovered region's pill always shows. The names are painted with `paintTextBlock`: the 4px halo stroked under the letters as `paint-order: stroke fill` draws it, the 1px halo shadow under all, and the letter-spacing of the rule set on the canvas run.",
-    "Every word is read from the rule through the theme, once, in `game-map-state.ts` (MAP_LOOK, MAP_BOARD), and the shapes are painted by `game-map-paint.ts` on the face canvas — the drop-shadows of no blur as the offset copies they are. `map-path.ts` keeps the path data of the board: the fog tile, the centroid a name hangs from, and the box a polygon covers.",
+    "A pin is a SpatialPaint of its own: the teardrop of `--kc` turned -45° (three 14px corners and the 4px tip of the rule), the catchlight of its radial at 35% 30% read whole by `cssGradient`, the 2.5px outline and the -1.5px 2.5px shadow of the rule, the 12px disc of --cz-danger at right -5px top -5px, and the chosen and focus rings of the rule painted in. Hovered it lifts 3px, chosen it scales 1.35 and lifts 6px, on the rule's `--cz-motion-base` ease-bounce (a `useSpatialTween` each).",
+    "The pins gather into bubbles and their labels take the side of the pin that touches nothing, the layout `useLayout` makes, read pure in `mapMarkerLayout`; the region names come after the pins' room, as they do in the 2D component. A bubble is the pill of `--kc` with its 4px halo and the count in it; a label is 13.5px with its 3.5px halo (15px at the top when chosen), and a hidden one rises on hover in the pill of `--cz-surface-top` the rule gives it.",
+    "The player and the waypoint are the 2D component's own `<svg>` shapes, kept in `map-path.ts` as they are written there (MAP_SHAPES), with their drop-shadows of no blur painted as the offset copies they are. The player turns about the place it stands at, as `rotate(var(--heading))` does about its 0 0 origin; its ring is a `SpatialLoop` of `cz-map-ping 2s ease-out infinite`.",
+    "On the mirror a pin is the 2D component's own button with `aria-pressed` (kind \"toggle\"), named as the 2D aria-label is; a bubble is its button; and the player and the flag are `role=\"img\"` pictures — a new kind of mirror item (\"image\"), added as the playbook says and held by the map's test.",
+    "Every word is read from the rule through the theme, once, in `game-map-state.ts` (MAP_LOOK, MAP_BOARD, MAP_MARK, MARK_ANIMATION), and the shapes are painted by `game-map-paint.ts` on the face canvas and on each mark's own. `map-path.ts` keeps the path data of the board: the fog tile, the centroid a name hangs from, the box a polygon covers, the region that contains a point, and the arrow and the flag.",
     "The march of a dashed route (`cz-map-march 1.2s linear infinite`) is a stroke's dash offset, which no pose of the kit carries: the dashes draw where the rule starts them and are named `unsupported` by the kit's own reader, not dropped in silence.",
     "Under Liquid Glass the board is a glass slab and the locked pill takes the 80% clouds and the sheen of glass.css; the faint 30%-outline border the rule keeps on a glass board is not carried (the slab wears its own rim), and neither is the soft cast of the rule's box-shadow, which the block's own depth stands in for.",
-    "The 2D component scales its pins and names with the view's zoom so they stay screen-sized; this board has no view to zoom yet, so the world draws at one map unit to its design px and the names at the rule's 17px on it. The pins, the clusters, the place panel, the search, the chips and the controls are the pieces after this one; the mirror registration comes with the first of them that takes the pointer (the pins), for none of the board does.",
+    "The 2D component scales its pins and names with the view's zoom so they stay screen-sized; this board has no view to zoom yet, so the world draws at one map unit to its design px while the marks keep the screen sizes their rule writes (a pin stays 30 × 38). Not carried yet either: the view itself (drag, wheel, pinch, the keyboard of the 2D viewport, the scale bar), a marker icon given as an image URL (only a node that renders one `<svg>` is rasterised), `renderMarker` and `renderDetails` (React nodes), the label that moves the place panel of the 2D component — the panel, the search, the chips and the controls are the piece after this one — and the `font-variant-numeric: tabular-nums` of a bubble's count, which a canvas cannot set.",
   ],
 };
