@@ -456,6 +456,17 @@ test("a label stands beside its pin as its rule writes it, and rises in its pill
   assert.deepEqual(mapLook(theme).labelStroke, { width: 3.5, color: halo });
 });
 
+test("a pin's icon stands at the pin's centre, in the pin group's own frame", () => {
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  // .cz-map__pin-icon: inset 3px, rotate 45deg — the icon turned upright inside the pin that turned -45deg.
+  assert.ok(spatial.includes("size={mark.pin - 2 * mark.iconInset}"), "the icon keeps the rule's inset of the 28px pin");
+  // The icon mounts in the group the board already placed at the pin's centre, so its frame is design px about
+  // that origin, as the player's icon takes the turned player group's own frame. Offsetting about
+  // frame.place(centre) as well paid the group's place twice and threw the icon to the face's top-left corner.
+  assert.ok(!spatial.includes("offsetFrame("), "no icon's frame is offset about a place its group already stands at");
+  assert.ok(spatial.includes("const about = localFrame(frame, { x: 0, y: 0 });"), "the pin's icon takes the pin group's own frame, as the player's icon does");
+});
+
 test("a cluster is the pill of --kc its rule draws, with the count set in it", () => {
   plastic.declares(
     ".cz-map__cluster",

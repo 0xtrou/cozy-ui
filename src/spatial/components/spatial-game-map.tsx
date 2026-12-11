@@ -27,7 +27,7 @@ import { useSpatialImage } from "../image";
 import { useSpatialFontsReady } from "../fonts";
 import { useOptionalSpatialContext, useSpatialControl, useSpatialToggle } from "../input";
 import { measureCanvasText, measureTextBlock, paintPolyline, paintTextBlock } from "../paint";
-import { SPATIAL_PLANE_GAP, SpatialInkContext, SpatialOrderContext, SpatialSurface, SpatialSurfaceFrameContext, offsetFrame, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
+import { SPATIAL_PLANE_GAP, SpatialInkContext, SpatialOrderContext, SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
 import { layoutColumn, type LayoutItem } from "../layout";
 import { SpatialUnlitMaterial } from "../materials";
 import { SpatialLoop } from "../pose-group";
@@ -161,16 +161,19 @@ function MapPin({
       <SpatialSurface size={[mark.width * px(1), mark.height * px(1)]} position={frame.place(box)} finish="none" relief="flat" animate={false} handlers={pointerHandlers} hitPadding={0} />
       <group ref={pin} position={frame.place({ x: centre.x, y: centre.y, width: 0, height: 0 })}>
         <SpatialPaint size={{ width: mark.width + 2 * mark.canvasMargin, height: mark.height + 2 * mark.canvasMargin }} paint={paint} z={SPATIAL_PLANE_GAP} />
-        {marker.icon != null && typeof marker.icon !== "string" && <PinIcon frame={frame} at={centre} icon={marker.icon} size={mark.pin - 2 * mark.iconInset} />}
+        {marker.icon != null && typeof marker.icon !== "string" && <PinIcon frame={frame} icon={marker.icon} size={mark.pin - 2 * mark.iconInset} />}
       </group>
       <MapLabel marker={marker} side={side} hovered={state.phase === "hovered"} selected={selected} unit={unit} colour={mapMarkColour(read, colour)} look={look} read={read} />
     </group>
   );
 }
 
-/** A pin's icon, turned upright inside the pin that turned it 45°, at its centre. */
-function PinIcon({ frame, at, icon, size }: { frame: SpatialSurfaceFrame; at: { x: number; y: number }; icon: React.ReactNode; size: number }) {
-  const about = offsetFrame(frame, frame.place({ x: at.x, y: at.y, width: 0, height: 0 }));
+/** A pin's icon, turned upright inside the pin that turned it 45°, at the pin's centre. */
+function PinIcon({ frame, icon, size }: { frame: SpatialSurfaceFrame; icon: React.ReactNode; size: number }) {
+  // The pin group already stands at the pin's centre, so the icon's frame is design px about that origin —
+  // as the player's icon takes the turned player group's own frame. Offsetting about frame.place(centre) as
+  // well paid the group's place twice and threw the icon to the top-left corner of the board's face.
+  const about = localFrame(frame, { x: 0, y: 0 });
   return (
     <SpatialSurfaceFrameContext.Provider value={about}>
       <SpatialIcon icon={icon} size={size} rotation={45} at={{ x: 0, y: 0 }} lift={2} />
