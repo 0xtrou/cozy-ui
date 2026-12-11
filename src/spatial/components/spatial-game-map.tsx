@@ -13,20 +13,29 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { MapKind, MapMarker, MapPath, MapPlayer, MapPoint, MapRegion } from "@/components/ui/game-map";
-import { MAP_BOARD, MAP_MARK, MARK_ANIMATION, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerLayout, mapPathLook, mapRegionLook, mapRegionNames, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
-import { paintCluster, paintFlag, paintLabel, paintPin, paintPlayerArrow, paintPlayerDisc, paintRing, pinLabelBox, paintMapBoard } from "../game-map-paint";
-import { MAP_SHAPES } from "../map-path";
+import { MAP_BOARD, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapRegionNames, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
+import { paintCloseDisc, paintCluster, paintFlag, paintLabel, paintPanelIcon, paintPin, paintPlayerArrow, paintPlayerDisc, paintRing, pinLabelBox, paintMapBoard } from "../game-map-paint";
+import { mapRegionAt, MAP_SHAPES } from "../map-path";
+import { SpatialCast } from "../cast";
+import { SpatialGlyph } from "../glyph";
 import { SpatialIcon } from "../icon";
+import { SpatialImage } from "../image";
+import { SpatialLayer, useSpatialLayerSpace } from "../layer";
+import { LAYER_RULE } from "../layer-rule";
 import { SpatialPaint } from "../paint-plane";
 import { useSpatialImage } from "../image";
 import { useSpatialFontsReady } from "../fonts";
 import { useOptionalSpatialContext, useSpatialControl, useSpatialToggle } from "../input";
-import { measureCanvasText, measureTextBlock } from "../paint";
-import { SPATIAL_PLANE_GAP, SpatialOrderContext, SpatialSurface, SpatialSurfaceFrameContext, offsetFrame, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
+import { measureCanvasText, measureTextBlock, paintPolyline, paintTextBlock } from "../paint";
+import { SPATIAL_PLANE_GAP, SpatialInkContext, SpatialOrderContext, SpatialSurface, SpatialSurfaceFrameContext, offsetFrame, useSpatialFrame, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
+import { layoutColumn, type LayoutItem } from "../layout";
+import { SpatialUnlitMaterial } from "../materials";
 import { SpatialLoop } from "../pose-group";
+import { SpatialText } from "../text";
 import { useCozySpatialTheme } from "../theme";
 import { useSpatialTween } from "../use-motion";
 import type { CozySpatialMaterial } from "../material";
+import type { CssRead } from "../css";
 
 export type SpatialGameMapProps<T = unknown> = {
   /** Stable id for the scene node and the mirror: automatic when omitted. */
@@ -444,6 +453,7 @@ function SpatialGameMap<T = unknown>({
   width: widthMetres = BOARD_WIDTH_M,
 }: SpatialGameMapProps<T>) {
   const boardId = id ?? `spatial-game-map-${React.useId()}`;
+  const boardAnchor = React.useRef<THREE.Group>(null);
   const { colors, tokens, px, read } = useCozySpatialTheme(material);
   // A web font only loads once something asks for it; the first paint may be in the fallback face and is redone.
   const fontsReady = useSpatialFontsReady(tokens.font.family, [tokens.font.weightRegular]);
@@ -477,6 +487,13 @@ function SpatialGameMap<T = unknown>({
     [selectedId, selectedProp, onMarkerSelect],
   );
   const layout = React.useMemo(() => mapMarkerLayout(shown, unit, measureLabel, selectedId, cluster), [shown, unit, measureLabel, selectedId, cluster]);
+  const selected = shown.find((marker) => marker.id === selectedId) ?? null;
+  const deselect = React.useCallback(() => {
+    if (selectedProp === undefined) setSelectedInner(null);
+    onMarkerSelect?.(null);
+  }, [selectedProp, onMarkerSelect]);
+  const selectedRegion = selected ? (mapRegionAt(regions, selected.x, selected.y) as MapRegion | undefined) : undefined;
+  const selectedRegionName = selectedRegion && selectedRegion.discovered !== false ? selectedRegion.name : undefined;
 
   // The names give way to the pins and the bubbles: the room the marks have taken is theirs first.
   const names = React.useMemo(
@@ -527,7 +544,7 @@ function SpatialGameMap<T = unknown>({
   );
 
   return (
-    <group position={position} rotation={rotation} scale={scale} name={boardId} userData={{ spatialLabel: label }}>
+    <group ref={boardAnchor} position={position} rotation={rotation} scale={scale} name={boardId} userData={{ spatialLabel: label }}>
       <SpatialSurface
         size={[widthMetres, faceHeight * px(1)]}
         tone="surface"
@@ -575,7 +592,189 @@ function SpatialGameMap<T = unknown>({
         )}
         {waypoint && <MapWaypointMark boardId={boardId} point={waypoint} unit={unit} look={look} />}
       </SpatialSurface>
+      {selected && (
+        <PlaceSheet
+          boardId={boardId}
+          boardAnchor={boardAnchor}
+          marker={selected}
+          kindLabel={selected.kind ? kinds?.[selected.kind]?.label : undefined}
+          regionName={selectedRegionName}
+          colour={mapMarkColour(read, mapMarkerColour(selected, kinds))}
+          read={read}
+          onClose={deselect}
+        />
+      )}
     </group>
+  );
+}
+
+
+/** The sheet a chosen place opens (.cz-map__panel on the narrow layout the rule gives the map, a SpatialLayer of the kind the rule matches): the art of the place on its sunken strip, the chip of --kc with the place's icon and its title, the small of its kind and region, its second line, and its description under the dashed edge — and the close disc, which speaks to the mirror as the 2D component's own button. */
+function PlaceSheet({
+  boardId,
+  boardAnchor,
+  marker,
+  kindLabel,
+  regionName,
+  colour,
+  read,
+  onClose,
+}: {
+  boardId: string;
+  boardAnchor: React.RefObject<THREE.Group | null>;
+  marker: MapMarkerLike;
+  kindLabel: string | undefined;
+  regionName: string | undefined;
+  colour: string;
+  read: CssRead;
+  onClose: () => void;
+}) {
+  const { tokens, px, colors } = useCozySpatialTheme();
+  const panel = MAP_PANEL;
+  const pad = LAYER_RULE.sheet.padding;
+  const closeId = `${boardId}-close`;
+  const { state, pointerHandlers } = useSpatialControl({ id: closeId, label: `Close ${marker.label}`, role: "button", onPress: onClose });
+  const space = useSpatialLayerSpace();
+  const frame = useSpatialFrame();
+  // A web font only loads once something asks for it; the lines are measured again once the real face has loaded.
+  const fontsReady = useSpatialFontsReady(tokens.font.family, [tokens.font.weightRegular]);
+  const subtitle = [kindLabel, regionName].filter(Boolean).join(" · ");
+  const small = React.useMemo(
+    () => measureTextBlock(subtitle, { size: panel.subtitleSize, weight: tokens.font.weightRegular, lineHeight: panel.titleLineHeight }, tokens.font.family),
+    [subtitle, panel.subtitleSize, panel.titleLineHeight, tokens.font, fontsReady],
+  );
+  const line = React.useMemo(
+    () => (typeof marker.subtitle === "string" ? measureTextBlock(marker.subtitle, { size: panel.subSize, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family) : null),
+    [marker.subtitle, panel.subSize, tokens.font],
+  );
+  const description = React.useMemo(
+    () =>
+      typeof marker.description === "string"
+        ? measureTextBlock(marker.description, { size: panel.descSize, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family, frame?.width)
+        : null,
+    [marker.description, panel.descSize, tokens.font, frame?.width, fontsReady],
+  );
+  const title = React.useMemo(
+    () => measureTextBlock(marker.label, { size: panel.titleSize, weight: tokens.font.weightRegular, lineHeight: panel.titleLineHeight }, tokens.font.family),
+    [marker.label, panel.titleSize, panel.titleLineHeight, tokens.font, fontsReady],
+  );
+  if (!frame || !space) return null;
+  const innerW = frame.width;
+  const roomW = space.width;
+  const hasImage = typeof marker.image === "string";
+  const headHeight = Math.max(panel.iconSide, title.height + small.height + (small.height ? 2 : 0));
+  const blocks: LayoutItem[] = [
+    ...(hasImage ? [{ width: "fill" as const, height: panel.imageHeight }] : []),
+    { width: "fill" as const, height: headHeight },
+    ...(line ? [{ width: "fill" as const, height: line.height }] : []),
+    ...(description ? [{ width: "fill" as const, height: panel.descEdge + panel.descGapTop + description.height }] : []),
+  ];
+  const rows = layoutColumn({ width: innerW, height: blocks.reduce((sum, b) => sum + (b.height as number), 0) + panel.gap * (blocks.length - 1) }, blocks, { gap: panel.gap, align: "start" });
+  const headBox = rows[hasImage ? 1 : 0];
+  const iconCentre = { x: headBox.x + panel.iconSide / 2, y: headBox.y + panel.iconSide / 2 };
+  const titleBox = { x: headBox.x + panel.iconSide + panel.headGap, y: headBox.y };
+  const subBox = rows[hasImage ? 2 : 1];
+  const descBox = rows[hasImage ? 3 : 2];
+  const closeBox = { x: roomW - pad.right - panel.closeRight - panel.closeSide, y: -pad.top + panel.closeTop, width: panel.closeSide, height: panel.closeSide };
+  const discPaint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) =>
+      paintCloseDisc(ctx, {
+        side: panel.closeSide,
+        border: panel.closeBorder,
+        background: mapMarkColour(read, PANEL_LOOK.panelBackground),
+        outline: colors.outline,
+        ring: colors.ring,
+        focused: false,
+        focusRing: 3,
+        focusOffset: 2,
+        shadow: panel.closeShadow,
+        scale: k,
+      }),
+    [panel.closeSide, panel.closeBorder, panel.closeShadow, read, colors.outline, colors.ring],
+  );
+  const ink = React.useContext(SpatialInkContext) ?? colors.text;
+  return (
+    // The kind the rule matches: the 2D map opens its place panel as a sheet (cz-map-sheet-in), and the layer
+    // is the sheet's — its face, its slide in from its edge, its place at the foot of the board and its
+    // dismissal are the layer's, once. The 2D panel takes no veil: not modal.
+    <SpatialLayer
+      kind="sheet"
+      size={{ width: MAP_PANEL.width, height: "auto" }}
+      anchor={boardAnchor}
+      side="bottom"
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      label={marker.label}
+      modal={false}
+    >
+      {/* .cz-map__panel-image: the art of the place, cover, over a 2.5px outline, on the sunken surface. */}
+      {hasImage && (
+        <group position={frame.place({ x: -pad.left, y: -pad.top, width: innerW + pad.left + pad.right, height: panel.imageHeight })}>
+          <SpatialImage src={marker.image as string} size={{ width: innerW + pad.left + pad.right, height: panel.imageHeight }} fit="cover" color={colors.surfaceSunken} />
+          <mesh position={[0, (panel.imageHeight / 2 - panel.imageBorder / 2) * px(1), SPATIAL_PLANE_GAP]} renderOrder={4}>
+            <planeGeometry args={[(innerW + pad.left + pad.right) * px(1), panel.imageBorder * px(1)]} />
+            <SpatialUnlitMaterial color={colors.outline} />
+          </mesh>
+        </group>
+      )}
+      {/* .cz-map__panel-head: the chip of --kc and its icon, the title, and the small of its kind and region. */}
+      <group position={frame.place({ x: headBox.x, y: headBox.y, width: panel.iconSide, height: panel.iconSide })}>
+        <SpatialPaint
+          size={{ width: panel.iconSide, height: panel.iconSide }}
+          paint={(ctx, k) => paintPanelIcon(ctx, { box: { x: 0, y: 0, w: panel.iconSide * k, h: panel.iconSide * k }, colour, outline: colors.outline, scale: k })}
+        />
+      </group>
+      {marker.icon != null && typeof marker.icon !== "string" && (
+        <SpatialIcon icon={marker.icon} size={panel.iconSide - 2 * panel.iconPad} at={iconCentre} lift={2} />
+      )}
+      <SpatialText variant="title" box={{ x: titleBox.x, y: titleBox.y, width: Math.max(0, innerW - panel.headRoom - panel.iconSide - panel.headGap), height: title.height }} maxWidth={Math.max(0, innerW - panel.headRoom - panel.iconSide - panel.headGap)}>
+        {marker.label}
+      </SpatialText>
+      {subtitle && (
+        <group position={frame.place({ x: titleBox.x, y: titleBox.y + title.height, width: small.width, height: small.height })}>
+          <SpatialPaint
+            size={{ width: small.width + 2, height: small.height + 2 }}
+            paint={(ctx, k) => paintTextBlock(ctx, small, { size: panel.subtitleSize, weight: tokens.font.weightRegular, lineHeight: panel.titleLineHeight }, tokens.font.family, colors.textMuted, { x: k, y: k }, "left", k, {})}
+          />
+        </group>
+      )}
+      {/* .cz-map__panel-sub: the place's own second line. */}
+      {line && (
+        <group position={frame.place({ x: 0, y: subBox.y, width: line.width, height: line.height })}>
+          <SpatialPaint
+            size={{ width: line.width + 2, height: line.height + 2 }}
+            paint={(ctx, k) => paintTextBlock(ctx, line, { size: panel.subSize, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family, ink, { x: k, y: k }, "left", k, {})}
+          />
+        </group>
+      )}
+      {/* .cz-map__panel-desc: the text of the place, under the rule's dashed edge. */}
+      {description && (
+        <group position={frame.place({ x: 0, y: descBox.y, width: innerW, height: panel.descEdge + panel.descGapTop + description.height })}>
+          <SpatialPaint
+            size={{ width: innerW, height: panel.descEdge + panel.descGapTop + description.height }}
+            paint={(ctx, k) => {
+              paintPolyline(ctx, [{ x: k, y: (panel.descEdge / 2) * k }, { x: innerW * k, y: (panel.descEdge / 2) * k }], panel.descEdge * k, mapPanelDivider(read), { dash: [3 * panel.descEdge * k, 3 * panel.descEdge * k] });
+              paintTextBlock(ctx, description, { size: panel.descSize, weight: tokens.font.weightRegular, lineHeight: tokens.font.lineHeight }, tokens.font.family, ink, { x: 0, y: (panel.descEdge + panel.descGapTop) * k }, "left", k, {});
+            }}
+          />
+        </group>
+      )}
+      {/* .cz-map__panel-close: the close disc of the rule, over its 0 2px shadow, with the kit's own × in it. */}
+      <group position={frame.place(closeBox)}>
+        {/* The volume the 2D button takes; with the keyboard on it, the foundation's own focus ring. */}
+        <SpatialSurface size={[panel.closeSide * px(1), panel.closeSide * px(1)]} shape="rect" radius={panel.closeSide / 2} finish="none" relief="flat" animate={false} handlers={pointerHandlers} hitPadding={0} focus={state.focused} />
+        <SpatialCast size={[panel.closeSide * px(1), panel.closeSide * px(1)]} radius={panel.closeSide / 2} shadow={`0 ${panel.closeShadow[1]}px 0 ${colors.outline}`} />
+        <SpatialPaint
+          size={{ width: panel.closeSide + 4, height: panel.closeSide + 4 }}
+          paint={discPaint}
+          z={SPATIAL_PLANE_GAP}
+          renderOrder={5}
+        />
+      </group>
+      <SpatialGlyph glyph="close" size={panel.closeGlyph} tone="auto" at={{ x: closeBox.x + panel.closeSide / 2, y: closeBox.y + panel.closeSide / 2 }} lift={3} />
+    </SpatialLayer>
   );
 }
 

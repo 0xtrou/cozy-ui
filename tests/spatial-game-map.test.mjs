@@ -9,10 +9,11 @@ import { readFileSync } from "node:fs";
 import { cssColor, cssColorString, cssOuterShadows, cssTextStroke } from "../src/spatial/css.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { colorWithAlpha, spatialPoseAt } from "../src/spatial/material.ts";
-import { paintCluster, paintFlag, paintMapBoard, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
+import { paintCloseDisc, paintCluster, paintFlag, paintMapBoard, paintPanelIcon, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
 import { fogTilesOver, mapCentroid, mapPolygonBox, mapRegionAt, MAP_FOG_TILE, MAP_SHAPES } from "../src/spatial/map-path.ts";
-import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MARK_ANIMATION, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerLayout, visibleMarkers } from "../src/spatial/game-map-state.ts";
+import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
+import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const map = source("../src/components/ui/game-map.tsx");
@@ -733,4 +734,140 @@ test("the pins and the bubbles speak on the mirror, and the player and the flag 
   assert.ok(spatial.includes("Zoom in`"), "a bubble keeps the 2D component's own name");
   assert.ok(spatial.includes('kind: "image", label: label ?? "You"'), "the player is a picture named as the 2D component names it");
   assert.ok(spatial.includes('kind: "image", label: "Waypoint"'), "the flag is a picture named Waypoint");
+});
+
+/* ------------------------------------------------- the sheet the map opens */
+
+test("the place panel is the rule's sheet, and the rule plays it cz-map-sheet-in", () => {
+  plastic.declares(
+    ".cz-map__panel",
+    "gap: 10px",
+    "padding: 16px",
+    "border: 2.5px solid var(--cz-outline)",
+    "background: var(--cz-surface-top)",
+    "box-shadow: 0 4px 0 var(--cz-outline), 0 14px 24px -10px var(--cz-contact)",
+    "transition: translate 260ms var(--cz-motion-ease-out)",
+  );
+  plastic.declares(
+    '.cz-map[data-layout="narrow"] .cz-map__panel',
+    "max-height: min(50%, 230px)",
+    "padding-top: 6px",
+    "border-radius: 22px 22px 0 0",
+    "animation: cz-map-sheet-in 280ms var(--cz-motion-ease-out)",
+  );
+  plastic.declares(
+    '.cz-map[data-layout="wide"] .cz-map__panel',
+    "width: min(340px, 45%)",
+    "border-radius: 22px",
+    "animation: cz-map-panel-in 260ms var(--cz-motion-ease-out)",
+  );
+  assert.equal(plastic.keyframe("cz-map-sheet-in"), "@keyframes cz-map-sheet-in { from { translate: 0 100%; } }");
+  assert.equal(plastic.keyframe("cz-map-panel-in"), "@keyframes cz-map-panel-in { from { translate: -24px 0; opacity: 0; } }");
+  assert.deepEqual([MAP_PANEL.padding, MAP_PANEL.gap, MAP_PANEL.width], [16, 10, 340], "16px of padding, a 10px gap, min(340px, 45%) wide");
+  // The sheet slides in from below its own height, on the kit's ease-out; the wide panel from 24px to the left.
+  const box = { width: MAP_PANEL.width, height: 200 };
+  const sheet = kitPlays("cz-map-sheet-in 280ms var(--cz-motion-ease-out)");
+  assert.deepEqual(sheet.keys.map((key) => [key.at, key.x, key.yShare]), [[0, 0, -1], [1, undefined, undefined]]);
+  assert.deepEqual([sheet.durationMs, sheet.ease], [280, [0.2, 0.8, 0.2, 1]]);
+  assert.deepEqual(spatialPoseAt(sheet, 0, box).y, -200, "the sheet stands one height of itself below, and slides up");
+  const wide = kitPlays("cz-map-panel-in 260ms var(--cz-motion-ease-out)");
+  assert.deepEqual(wide.keys.map((key) => [key.at, key.x, key.opacity]), [[0, -24, 0], [1, undefined, undefined]]);
+  assert.equal(wide.durationMs, 260);
+});
+
+test("the sheet's own lines are the rule's: chip, title, small, second line, description and close", () => {
+  plastic.declares(".cz-map__panel-image", "height: 140px", "margin: -16px -16px 0", "border-bottom: 2.5px solid var(--cz-outline)", "background: var(--cz-surface-sunken)");
+  plastic.declares(".cz-map__panel-head", "gap: 12px", "padding-right: 36px");
+  plastic.declares(
+    ".cz-map__panel-icon",
+    "width: 46px",
+    "height: 46px",
+    "padding: 6px",
+    "border: 2.5px solid var(--cz-outline)",
+    "border-radius: 14px",
+    "background: var(--kc)",
+    "box-shadow: 0 2.5px 0 var(--cz-outline)",
+  );
+  plastic.declares(".cz-map__panel-title h3", "font-size: 20px");
+  plastic.declares(".cz-map__panel-title small", "color: var(--cz-text-muted)", "font-size: 13.5px");
+  plastic.declares(".cz-map__panel-sub", "color: var(--cz-text-muted)", "font-size: 14px");
+  plastic.declares(".cz-map__panel-desc", "padding-top: 10px", "border-top: 2px dashed color-mix(in srgb, var(--cz-outline) 25%, transparent)", "font-size: 14.5px", "line-height: 1.45");
+  plastic.declares(
+    ".cz-map__panel-close",
+    "right: 10px",
+    "top: 10px",
+    "width: 32px",
+    "height: 32px",
+    "border: 2px solid var(--cz-outline)",
+    "border-radius: 50%",
+    "background: var(--cz-surface-top)",
+    "font-size: 20px",
+    "box-shadow: 0 2px 0 var(--cz-outline)",
+  );
+  plastic.declares('.cz-map[data-layout="narrow"] .cz-map__panel-close', "top: 14px");
+  plastic.declares(".cz-map__panel-close:focus-visible", "outline: 3px solid var(--cz-ring)", "outline-offset: 2px");
+  glass.declares(".cz-map__panel", "border-color: transparent", "box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.35)");
+  assert.deepEqual(
+    [MAP_PANEL.imageHeight, MAP_PANEL.imageBorder, MAP_PANEL.iconSide, MAP_PANEL.iconPad, MAP_PANEL.iconRadius, MAP_PANEL.iconBorder, [...MAP_PANEL.iconShadow], MAP_PANEL.headGap, MAP_PANEL.headRoom, MAP_PANEL.titleSize, MAP_PANEL.titleLineHeight, MAP_PANEL.subtitleSize, MAP_PANEL.subSize, MAP_PANEL.descSize, MAP_PANEL.descLineHeight, MAP_PANEL.descEdge, MAP_PANEL.descGapTop, MAP_PANEL.closeSide, MAP_PANEL.closeBorder, MAP_PANEL.closeGlyph, MAP_PANEL.closeTop, MAP_PANEL.closeRight, [...MAP_PANEL.closeShadow]],
+    [140, 2.5, 46, 6, 14, 2.5, [0, 2.5], 12, 36, 20, 1.2, 13.5, 14, 14.5, 1.45, 2, 10, 32, 2, 20, 14, 10, [0, 2]],
+  );
+  // The dashed edge and the panel's own surface, as the rule writes them.
+  assert.equal(plastic.declaration(".cz-map__panel", "background"), PANEL_LOOK.panelBackground);
+  assert.equal(plastic.declaration(".cz-map__panel-desc", "border-top"), `2px dashed ${PANEL_LOOK.descDivider}`);
+  assert.equal(mapPanelDivider(theme), cssColorString(cssColor("color-mix(in srgb, var(--cz-outline) 25%, transparent)", theme)));
+});
+
+test("the sheet opens as a layer of the kind the rule matches, and closes as the 2D panel closes", () => {
+  const mirror = source("../src/spatial/input.tsx");
+  const layer = source("../src/spatial/layer.tsx");
+  // The place panel of the 2D component is role="dialog" named by the place.
+  assert.ok(map.includes('role="dialog"'), "the 2D panel is a dialog");
+  assert.ok(map.includes("aria-label={selected.label}"), "named by the chosen place");
+  // The layer kind carries the sheet: its role is the dialog of the rule, and a press outside closes it, as a
+  // press on the 2D map clears the chosen pin. The 2D panel takes no veil, so the sheet is not modal.
+  assert.equal(LAYER_RULE.sheet.role, "dialog");
+  assert.equal(LAYER_RULE.sheet.scrolls, true, "the sheet's rule scrolls what does not fit");
+  assert.ok(layer.includes("role, label: label ?? kind, modal: isModal"), "the layer registers as its rule's role");
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  assert.ok(spatial.includes('kind="sheet"'), "the map opens a sheet");
+  assert.ok(spatial.includes('side="bottom"'), "at the foot of the board, where the 2D sheet rises from");
+  assert.ok(spatial.includes("modal={false}"), "no veil, as the 2D panel takes none");
+  assert.ok(spatial.includes("label={marker.label}"), "named by the chosen place");
+  assert.ok(spatial.includes("onOpenChange={(next) => {"), "the layer closing itself is the map deselecting");
+  assert.ok(spatial.includes("anchor={boardAnchor}"), "anchored to the board, at the board's own scale");
+  // The close disc speaks to the mirror as the 2D button does.
+  assert.ok(spatial.includes("label: `Close ${marker.label}`"), "the close button is named Close and the place");
+  // The lines of the place: title in the kit's 20px type, the rest painted at the rule's own sizes.
+  assert.ok(spatial.includes('<SpatialText variant="title"'), "the title is the kit's 20px type");
+  assert.ok(spatial.includes("paintTextBlock(ctx, small,"), "the small of the head is painted at its rule's 13.5px");
+  assert.ok(spatial.includes("paintTextBlock(ctx, line,"), "the place's second line at its rule's 14px");
+  assert.ok(spatial.includes("paintTextBlock(ctx, description,"), "the description at its rule's 14.5px");
+  assert.ok(spatial.includes('<SpatialGlyph glyph="close"'), "the × of the close disc is the kit's own glyph");
+  assert.ok(spatial.includes("paintPanelIcon(ctx,"), "the chip of --kc is the painter's");
+  assert.ok(spatial.includes('<SpatialImage src={marker.image as string}'), "a picture given as a URL draws through the foundation's image");
+});
+
+test("the painter paints the chip of --kc and the close disc as their rules draw them", () => {
+  const chip = recorder();
+  paintPanelIcon(chip.ctx, { box: { x: 6, y: 8, w: 92, h: 92 }, colour: "#7fc4e0", outline: palette.outline, scale: 2 });
+  // The shadow is the chip again, 2.5px down (5 canvas px) and no further right: the same path drawn twice.
+  const tops = chip.calls.filter(([call, x, y]) => call === "moveTo").map(([, x, y]) => [x, y]);
+  assert.deepEqual(tops, [[34, 13], [34, 8]], "shadow first at +2.5px, then the chip itself");
+  assert.ok(chip.calls.some(([call, value]) => call === "= fillStyle" && value === palette.outline), "the shadow takes the outline");
+  assert.ok(chip.calls.some(([call, value]) => call === "= fillStyle" && value === "#7fc4e0"), "the chip takes --kc");
+  assert.ok(chip.calls.some(([call, value]) => call === "= lineWidth" && value === 5), "its outline is 2.5px wide");
+  const rounded = chip.calls.filter(([call, , , , , r]) => call === "arcTo").map(([, , , , , r]) => r);
+  assert.ok(rounded.includes(28), "the chip's corner is the rule's 14px, 28 canvas px");
+
+  const close = recorder();
+  paintCloseDisc(close.ctx, { side: 32, border: 2, background: palette.surfaceTop, outline: palette.outline, ring: palette.ring, focused: true, focusRing: 3, focusOffset: 2, shadow: [0, 2], scale: 2 });
+  assert.ok(close.calls.some(([call, value]) => call === "= fillStyle" && value === palette.outline), "the shadow takes the outline");
+  const discs = close.calls.filter(([call, x, y]) => call === "moveTo").map(([, x, y]) => [x, y]);
+  assert.deepEqual(discs, [[32, 4], [32, -4], [32, 0]], "the shadow 2px down, the ring 2px out, then the disc itself");
+  assert.ok(close.calls.some(([call, value]) => call === "= fillStyle" && value === palette.ring), "with the keyboard on it, the rule's ring of --cz-ring");
+  assert.ok(close.calls.some(([call, value]) => call === "= fillStyle" && value === palette.surfaceTop), "the disc takes --cz-surface-top");
+  assert.ok(close.calls.some(([call, value]) => call === "= lineWidth" && value === 4), "its outline is 2px wide");
+  const closeRadius = close.calls.filter(([call]) => call === "arcTo").map(([, , , , , r]) => r);
+  assert.ok(closeRadius.includes(32), "a disc: as round as its 32px side");
+  assert.ok(closeRadius.includes(36), "the ring's corner grows by its 2px offset");
 });

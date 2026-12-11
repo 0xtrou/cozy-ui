@@ -399,6 +399,12 @@ export type MapMarkerLike = {
   color?: string;
   /** Overrides the kind's icon: the one <svg> the node renders (SpatialIcon rasterises it); an image URL is the 2D component's own, and no WebGL face draws one. */
   icon?: ReactNode;
+  /** Picture at the top of the place sheet; an image URL of it is what the sheet draws (SpatialImage, cover). */
+  image?: ReactNode;
+  /** Second line in the place sheet, e.g. "Open 5–9 am"; a string of it is what the sheet reads. */
+  subtitle?: ReactNode;
+  /** The text under the place's own lines; a string of it is what the sheet reads. */
+  description?: ReactNode;
   /** Higher wins when labels compete for space. Default 0. */
   priority?: number;
   /** A small disc on the pin, e.g. a quest that is ready. */
@@ -519,4 +525,56 @@ export function mapMarkerLayout(
     }
   }
   return { singles, clusters, labels, taken: boxes };
+}
+
+/* ------------------------------------------------------- the sheet the map opens */
+
+/** The lengths of the place panel (.cz-map__panel), each the one its rule writes. */
+export const MAP_PANEL = {
+  /** .cz-map__panel: 16px of padding round its rows, a 10px gap between them, min(340px, 45%) wide on a wide map. */
+  padding: 16,
+  gap: 10,
+  width: 340,
+  /** .cz-map__panel-image: 140px tall, over a 2.5px outline, on --cz-surface-sunken. */
+  imageHeight: 140,
+  imageBorder: 2.5,
+  /** .cz-map__panel-head: a 46px chip of --kc (6px of padding, a 14px corner, a 2.5px outline, a 0 2.5px shadow), 12px from the title, 36px kept for the close button. */
+  iconSide: 46,
+  iconPad: 6,
+  iconRadius: 14,
+  iconBorder: 2.5,
+  iconShadow: [0, 2.5] as const,
+  headGap: 12,
+  headRoom: 36,
+  /** .cz-map__panel-title: 20px on a 1.2 line, the small of it 13.5px in --cz-text-muted. */
+  titleSize: 20,
+  titleLineHeight: 1.2,
+  subtitleSize: 13.5,
+  /** .cz-map__panel-sub: 14px. */
+  subSize: 14,
+  /** .cz-map__panel-desc: 14.5px on a 1.45 line, under a 2px dashed edge 10px above it. */
+  descSize: 14.5,
+  descLineHeight: 1.45,
+  descEdge: 2,
+  descGapTop: 10,
+  /** .cz-map__panel-close: a 32px disc on a 2px outline, × 20px, 10px in from the right and the top of the panel (14px down on the narrow sheet the rule gives the map). */
+  closeSide: 32,
+  closeBorder: 2,
+  closeGlyph: 20,
+  closeTop: 14,
+  closeRight: 10,
+  closeShadow: [0, 2] as const,
+} as const;
+
+/** The colours of the place panel, as its rule writes them (the face itself is the layer kind's). */
+export const PANEL_LOOK = {
+  /** .cz-map__panel: background: var(--cz-surface-top). */
+  panelBackground: "var(--cz-surface-top)",
+  /** .cz-map__panel-desc: border-top: 2px dashed color-mix(in srgb, var(--cz-outline) 25%, transparent). */
+  descDivider: "color-mix(in srgb, var(--cz-outline) 25%, transparent)",
+} as const;
+
+/** The dashed edge above a place's description, read whole. */
+export function mapPanelDivider(read: CssRead): string {
+  return readColour(PANEL_LOOK.descDivider, read);
 }

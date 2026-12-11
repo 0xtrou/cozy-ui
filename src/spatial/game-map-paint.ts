@@ -4,7 +4,7 @@
 // texture. Every colour, length and shadow arrives resolved from game-map-state.ts (mapLook), which reads the
 // rule through the theme; nothing is designed here. The fog's clouds are the tile of map-path.ts, tiled from the
 // map's origin and clipped per tile, as the 2D component's <pattern> is. Dependency-free: pnpm test.
-import { MAP_BOARD, MAP_MARK, type MapRegionName } from "./game-map-state";
+import { MAP_BOARD, MAP_MARK, MAP_PANEL, type MapRegionName } from "./game-map-state";
 import { fogTilesOver, mapPolygonBox, MAP_FOG_TILE, MAP_SHAPES, type MapPoint } from "./map-path";
 import { traceDisc } from "./geometry";
 import { colorWithAlpha } from "./material";
@@ -534,5 +534,42 @@ export function paintRing(ctx: CanvasRenderingContext2D, ring: { colour: string;
   traceDisc(ctx, centre, centre, (ring.side * ring.scale - ring.border * ring.scale) / 2);
   ctx.lineWidth = ring.border * ring.scale;
   ctx.strokeStyle = ring.colour;
+  ctx.stroke();
+}
+
+/** The chip of --kc a place's icon stands in (.cz-map__panel-icon): its shadow first, then the chip on its 2.5px outline. */
+export function paintPanelIcon(ctx: CanvasRenderingContext2D, chip: { box: { x: number; y: number; w: number; h: number }; colour: string; outline: string; scale: number }) {
+  const mark = MAP_PANEL;
+  const k = chip.scale;
+  const radius = Math.min(mark.iconRadius * k, chip.box.w / 2, chip.box.h / 2);
+  drawRoundedRect(ctx, chip.box.x + mark.iconShadow[0] * k, chip.box.y + mark.iconShadow[1] * k, chip.box.w, chip.box.h, radius);
+  ctx.fillStyle = chip.outline;
+  ctx.fill();
+  drawRoundedRect(ctx, chip.box.x, chip.box.y, chip.box.w, chip.box.h, radius);
+  ctx.fillStyle = chip.colour;
+  ctx.fill();
+  ctx.lineWidth = mark.iconBorder * k;
+  ctx.strokeStyle = chip.outline;
+  ctx.stroke();
+}
+
+/** The close disc of the place panel (.cz-map__panel-close): its 0 2px shadow, the disc of --cz-surface-top on its 2px outline, and the keyboard ring of the rule. */
+export function paintCloseDisc(ctx: CanvasRenderingContext2D, disc: { side: number; border: number; background: string; outline: string; ring: string; focused: boolean; focusRing: number; focusOffset: number; shadow: readonly [number, number]; scale: number }) {
+  const k = disc.scale;
+  const side = disc.side * k;
+  const half = side / 2;
+  drawRoundedRect(ctx, disc.shadow[0] * k, disc.shadow[1] * k, side, side, half);
+  ctx.fillStyle = disc.outline;
+  ctx.fill();
+  if (disc.focused) {
+    drawRoundedRect(ctx, -disc.focusOffset * k, -disc.focusOffset * k, side + 2 * disc.focusOffset * k, side + 2 * disc.focusOffset * k, half + disc.focusOffset * k);
+    ctx.fillStyle = disc.ring;
+    ctx.fill();
+  }
+  drawRoundedRect(ctx, 0, 0, side, side, half);
+  ctx.fillStyle = disc.background;
+  ctx.fill();
+  ctx.lineWidth = disc.border * k;
+  ctx.strokeStyle = disc.outline;
   ctx.stroke();
 }

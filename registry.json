@@ -1866,7 +1866,7 @@
       "name": "spatial-game-map",
       "type": "registry:ui",
       "title": "Spatial Game Map",
-      "description": "3D Cozy game map: the board and what stands on it — water, regions, routes, the clouds of the undiscovered, the pins, their bubbles, the player and a waypoint.",
+      "description": "3D Cozy game map: the board, what stands on it, and the sheet a chosen place opens — water, regions, routes, clouds, pins, bubbles, the player, a waypoint.",
       "dependencies": [
         "three",
         "@react-three/fiber"
