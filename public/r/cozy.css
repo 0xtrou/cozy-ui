@@ -754,6 +754,7 @@
     box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 3px 0 var(--cz-outline), 0 7px 8px -4px var(--cz-contact);
   }
   .cz-badge img, .cz-badge svg { width: 1.1em; height: 1.1em; }
+  .cz-badge--reward { --face: var(--cz-reward); --fg: var(--cz-reward-text); }
   .cz-badge--primary { --face: var(--cz-primary); --fg: var(--cz-primary-text); }
   .cz-badge--secondary { --face: var(--cz-secondary); --fg: var(--cz-secondary-text); }
   .cz-badge--success { --face: var(--cz-success); --fg: var(--cz-success-text); }
@@ -762,6 +763,40 @@
   .cz-badge--destructive { --face: var(--cz-danger); --fg: var(--cz-danger-text); }
   .cz-badge--outline { --face: var(--cz-surface); --fg: var(--cz-text); background: var(--face); box-shadow: none; }
   .cz-badge--bounce { animation: cz-bob 1.6s ease-in-out infinite; }
+
+  /* ---------- Display text ---------- */
+  .cz-display {
+    /* A light face on every palette: the surface on a light one, the text colour (cream) on a dark one. */
+    --face: light-dark(var(--cz-surface), var(--cz-text));
+    --edge: var(--cz-outline);
+    display: inline-block;
+    font-family: var(--cz-font-family);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--face);
+    /* Longhands, so the outline is in em and grows with any font size. */
+    -webkit-text-stroke-width: max(3px, 0.075em);
+    -webkit-text-stroke-color: var(--edge);
+    paint-order: stroke fill;
+    text-shadow: 0 0.07em 0 var(--edge);
+    white-space: nowrap;
+  }
+  .cz-display--md { font-size: 2.25rem; }
+  .cz-display--lg { font-size: 3.5rem; }
+  .cz-display--xl { font-size: 5rem; }
+  .cz-display--hero { font-size: clamp(4rem, 12vw, 10rem); }
+  .cz-display--reward { --face: var(--cz-reward); }
+  .cz-display--primary { --face: var(--cz-primary); --edge: var(--cz-primary-wall); }
+  .cz-display--success { --face: var(--cz-success-bright); --edge: var(--cz-success-wall); }
+  .cz-display--info { --face: var(--cz-accent); --edge: var(--cz-outline); }
+
+  /* ---------- Cozy Frame: drawn one frame at a time ---------- */
+  /* The kit's transitions and keyframe animations run on the wall clock; inside a frame everything moves from its time. */
+  .cz-frame { position: relative; }
+  [data-cz-motion="frame"] *,
+  [data-cz-motion="frame"] *::before,
+  [data-cz-motion="frame"] *::after { transition: none !important; animation: none !important; }
 
   /* ---------- Progress ---------- */
   .cz-progress {

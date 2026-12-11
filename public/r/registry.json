@@ -222,6 +222,71 @@
       ]
     },
     {
+      "name": "display-text",
+      "type": "registry:ui",
+      "title": "Display Text",
+      "description": "Chunky outlined lettering for titles and game moments.",
+      "dependencies": [
+        "radix-ui",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/display-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cozy-frame",
+      "type": "registry:ui",
+      "title": "Cozy Frame",
+      "description": "Draws the kit one frame at a time, for video and capture: a clock in seconds and no wall-clock motion.",
+      "registryDependencies": [
+        "utils",
+        "Cozy-UI-Framework/cozy-ui/cozy-theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/cozy-frame.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:lib",
+      "title": "Timeline",
+      "description": "Pure easing, progress, pop and keyframe helpers driven by a time in seconds.",
+      "files": [
+        {
+          "path": "src/lib/timeline.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "palette",
+      "type": "registry:lib",
+      "title": "Palette",
+      "description": "The palette colours as plain values for canvas, three.js and SVG code.",
+      "files": [
+        {
+          "path": "src/lib/palette.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/tokens/tokens.json",
+          "type": "registry:file",
+          "target": "tokens/tokens.json"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
