@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // One command from open PRs to a live release:
-//   NPMJS_API_KEY=... pnpm ship <pr> [<pr> ...] [--bump patch|minor|major] [--no-release] [--no-deploy]
+//   NPMJS_API_KEY=... pnpm ship <pr> [<pr> ...] [--bump patch|minor|major] [--skip-ci] [--no-release] [--no-deploy]
 // 1. Merges each PR in order. A PR that no longer merges cleanly (generated files from an earlier PR)
 //    gets main merged into its branch, the generated files rebuilt and pushed; then it waits for CI.
+//    --skip-ci merges without waiting for CI; the pre-commit hook and the release step still run the tests.
 // 2. Opens a release PR that bumps @0xtrou/cozy-ui (--bump, default minor) and @0xtrou/cozy-ui-mcp (patch),
 //    waits for CI and merges it.
 // 3. Deploys the docs (scripts/deploy-docs.mjs) and publishes to npm (scripts/release.mjs).
@@ -32,6 +33,7 @@ if (!flag("--no-release") && !process.env.NPMJS_API_KEY) { console.error("NPMJS_
 if (out("git status --porcelain --untracked-files=no")) { console.error("Working tree is not clean"); process.exit(1); }
 
 async function waitForChecks(sha) {
+  if (flag("--skip-ci")) return log(`skipping CI wait on ${sha.slice(0, 7)} (--skip-ci)`);
   for (let i = 0; i < 120; i++) {
     const runs = gh(`repos/${REPO}/commits/${sha}/check-runs?per_page=100`).check_runs ?? [];
     if (runs.length && runs.every((r) => r.status === "completed")) {
