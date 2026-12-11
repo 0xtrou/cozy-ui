@@ -1952,6 +1952,26 @@
           "target": "spatial/components/spatial-tree.tsx"
         }
       ]
+    },
+    {
+      "name": "spatial-camera-path",
+      "type": "registry:ui",
+      "title": "Spatial Camera Path",
+      "description": "3D Cozy camera path: keyed shots eased in time, a portrait widening and shake impulses, driven by a clock you control.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-camera-path.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-camera-path.tsx"
+        }
+      ]
     }
   ]
 }
