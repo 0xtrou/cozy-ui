@@ -1665,6 +1665,11 @@
           "path": "src/spatial/skeleton-state.ts",
           "type": "registry:file",
           "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/popover-state.ts",
+          "type": "registry:file",
+          "target": "spatial/popover-state.ts"
         }
       ]
     },
@@ -2032,6 +2037,26 @@
           "path": "src/spatial/components/spatial-sheet.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-popover",
+      "type": "registry:ui",
+      "title": "Spatial Popover",
+      "description": "3D Cozy popover: a 300px board of whatever the app puts on it, anchored under its control, closed by Escape or a press outside.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-popover.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-popover.tsx"
         }
       ]
     },

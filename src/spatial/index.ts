@@ -287,6 +287,7 @@ export * from "./components/spatial-status-indicator";
 export * from "./components/spatial-separator";
 export * from "./components/spatial-dialog";
 export * from "./components/spatial-sheet";
+export * from "./components/spatial-popover";
 export * from "./components/spatial-tooltip";
 export * from "./components/spatial-dropdown-menu";
 export * from "./components/spatial-progress";
