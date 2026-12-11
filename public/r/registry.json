@@ -1665,6 +1665,11 @@
           "path": "src/spatial/skeleton-state.ts",
           "type": "registry:file",
           "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/breadcrumb-state.ts",
+          "type": "registry:file",
+          "target": "spatial/breadcrumb-state.ts"
         }
       ]
     },
@@ -2172,6 +2177,26 @@
           "path": "src/spatial/components/spatial-avatar.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-breadcrumb",
+      "type": "registry:ui",
+      "title": "Spatial Breadcrumb",
+      "description": "3D Cozy breadcrumb: the trail of links behind the page at the kit's chevron between neighbours, wrapped whole pieces when its room is narrow; tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-breadcrumb.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-breadcrumb.tsx"
         }
       ]
     },

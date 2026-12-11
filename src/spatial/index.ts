@@ -294,6 +294,7 @@ export * from "./components/spatial-skeleton";
 export * from "./components/spatial-toaster";
 export * from "./components/spatial-badge";
 export * from "./components/spatial-avatar";
+export * from "./components/spatial-breadcrumb";
 export * from "./components/spatial-game-map";
 // spatial:components:end
 
