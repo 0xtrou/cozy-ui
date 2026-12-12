@@ -1,0 +1,1 @@
+import{t as e}from"./item-card-BENAGC-p.js";import{n as t}from"./game-data-D4RkQg-l.js";import{ut as n}from"./index-CxkSiFOn.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full`,cards:t,size:150,ownedIds:[`carp`,`pumpkin`,`lantern`,`sprout`,`hat`]})}export{i as default};
