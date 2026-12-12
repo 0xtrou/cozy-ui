@@ -66,4 +66,50 @@ for (const [name, p] of Object.entries(palettes)) {
   });
   console.log(`\n${name} (economy)\n${rows.join("\n")}`);
 }
+// Paper (src/styles/paper.css and the painter in src/paper/). The pencil leaves paper specks, so a pencilled sheet
+// reads lighter than its token: the sheet is checked at its worst speck. CTA labels get the painter's own solve
+// (labelSafe in src/paper/contrast.ts): move the face in 2% steps until the label reaches base.paper cta-contrast.
+// The targets come from tokens; the math is inline so this script still runs under plain node.
+const cta = Number(base.paper["cta-contrast"].value);
+const labelFloor = Number(base.paper["label-floor"].value); // the 3D floor (src/spatial); read here so both checks share one source
+const WHITE = "#ffffff";
+const SHADE = "#280c18"; // the painter's dark side for negative shade (prototype shade(c, t < 0))
+const toward = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+const luminance = (hex) => lum(hex);
+const labelSafe = (fill, label) => {
+  if (ratio(fill, label) >= cta) return fill;
+  const dark = luminance(label) > luminance(fill);
+  let t = fill;
+  for (let i = 1; i <= 40 && ratio(t, label) < cta; i++) t = dark ? toward(fill, SHADE, i * 0.02) : toward(fill, WHITE, i * 0.02);
+  return t;
+};
+for (const [name, p] of Object.entries(palettes)) {
+  const c = p.colors;
+  const rows = [];
+  // (1) text and text-muted on the pale sheet: surface tinted 42% toward secondary, then the worst speck.
+  const sheet = toward(c.surface, c.secondary, 0.42);
+  const specks = [sheet, toward(sheet, WHITE, 0.1), toward(sheet, "#fff7ee", 0.18)];
+  // dark palettes: paper.css lifts text-muted 65% toward text (the specks lighten a dark sheet)
+  const dark = luminance(c.surface) < 0.2;
+  const paperFg = { text: c.text, "text-muted": dark ? toward(c["text-muted"], c.text, 0.65) : c["text-muted"] };
+  for (const fg of ["text", "text-muted"]) {
+    const [worst, r] = specks.map((f) => [f, ratio(paperFg[fg], f)]).sort((x, y) => x[1] - y[1])[0];
+    if (r < 4.5) bad++;
+    rows.push(`${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  ${fg} on pencilled sheet (worst speck ${worst})`);
+  }
+  // (2) each CTA label on the face the painter makes: the face lightened 6% toward white, then labelSafe.
+  for (const role of ["primary", "success", "danger", "info", "reward", "secondary", "accent"]) {
+    const label = c[`${role}-text`];
+    const fill = labelSafe(toward(c[role], WHITE, 0.06), label);
+    const r = ratio(fill, label);
+    if (r < 4.5) bad++;
+    rows.push(`${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  ${role}-text on pencilled ${role} (target ${cta}, fill ${fill})`);
+  }
+  // (3) text on the tinted panels.
+  for (const tint of ["tint-success", "tint-info", "tint-danger"]) {
+    const r = ratio(c.text, c[tint]); if (r < 4.5) bad++;
+    rows.push(`${r < 4.5 ? "FAIL" : "ok  "} ${r.toFixed(2).padStart(5)}  text on ${tint} (paper panel)`);
+  }
+  console.log(`\n${name} (paper; label floor ${labelFloor})\n${rows.join("\n")}`);
+}
 process.exit(bad ? 1 : 0);
