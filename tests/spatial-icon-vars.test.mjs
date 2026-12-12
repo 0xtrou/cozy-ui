@@ -33,6 +33,6 @@ test("negative: a resolver that answers nothing changes nothing", () => {
 });
 
 test("SpatialIcon resolves the document with the theme's reader before it is rasterised", () => {
-  assert.ok(icon.includes("iconSvg(resolveSvgVars(markup, read), Math.max(1, Math.round(size * k)), ink, Math.max(1, Math.round(tall * k)))"), "the rasteriser is handed the resolved markup");
-  assert.ok(icon.includes("}, [icon, size, tall, k, ink, read]);"), "a change of theme rasterises the icon again");
+  assert.ok(icon.includes("iconSvg(resolveSvgVars(inlineClassPaint(markup, classes ?? {}), read), Math.max(1, Math.round(size * k)), ink, Math.max(1, Math.round(tall * k)))"), "the rasteriser is handed the resolved markup, its classes written in first");
+  assert.ok(icon.includes("}, [icon, size, tall, k, ink, read, classes]);"), "a change of theme or of classes rasterises the icon again");
 });

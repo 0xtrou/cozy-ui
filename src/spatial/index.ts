@@ -346,6 +346,7 @@ export * from "./components/spatial-skill-charge";
 export * from "./components/spatial-victory-banner";
 export * from "./components/spatial-combo-counter";
 export * from "./components/spatial-scoreboard";
+export * from "./components/spatial-character-portrait";
 export * from "./components/spatial-speed-lines";
 export * from "./components/spatial-screen-flash";
 export * from "./components/spatial-currency-bar";

@@ -5,7 +5,8 @@
 // rasterised (once for an icon, a size and an ink), as SpatialImage draws nothing until its image has loaded.
 import * as React from "react";
 import type { CozySpatialMaterial } from "./material";
-import { iconSvg, resolveSvgVars, svgIn } from "./icon-source";
+import { iconSvg, inlineClassPaint, resolveSvgVars, svgIn } from "./icon-source";
+import { withVars, type CssRead } from "./css";
 import { createCanvas } from "./paint";
 import { makeCanvasTexture } from "./texture";
 import { SpatialInkContext, SpatialOrderContext, useSpatialFrame } from "./surface";
@@ -32,6 +33,12 @@ export type SpatialIconProps = {
   renderOrder?: number;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
+  /** The stylesheet's rules for the classes the icon's art is drawn with, by class (the kit's `.cz-portrait__skin`): written into the document, which has no stylesheet. */
+  classes?: Record<string, string>;
+  /** The kit class that wears the icon's art, whose own custom properties (`--portrait-skin` on `.cz-portrait`) the document reads from it. */
+  kit?: string;
+  /** Custom properties the icon's art sets on itself, by name (`--portrait-skin` for a skin given as a prop). */
+  vars?: Record<string, string>;
 };
 
 /** Empty margin around the icon, in design px, so a stroke that overhangs its box is not clipped. */
@@ -44,6 +51,23 @@ export async function iconMarkup(icon: React.ReactNode): Promise<string> {
   const svg = svgIn(renderToStaticMarkup(React.createElement(React.Fragment, null, icon)));
   if (svg === null) throw new Error("Cozy Spatial: SpatialIcon's icon must render an <svg>");
   return svg;
+}
+
+/** A probe that wears a kit class, one per class: the custom properties the class sets on its own element are read from it. */
+const kitProbes = new Map<string, HTMLElement>();
+
+/** What the kit's stylesheet says of a custom property its class sets on its element (.cz-portrait's --portrait-skin); undefined where there is no document. */
+function kitVar(kit: string, name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  let probe = kitProbes.get(kit);
+  if (!probe || !probe.isConnected) {
+    probe = document.createElement("div");
+    probe.className = kit;
+    probe.hidden = true;
+    (document.body ?? document.documentElement).append(probe);
+    kitProbes.set(kit, probe);
+  }
+  return window.getComputedStyle(probe).getPropertyValue(name).trim() || undefined;
 }
 
 /** The icons already rasterised, by the document they were rasterised from. */
@@ -67,9 +91,16 @@ function rasterise(svg: string): Promise<HTMLImageElement | null> {
 }
 
 /** An icon fitted to a box of `size` design px, centred where `at` says on the nearest surface: the 2D `<svg>` of the kit with its currentColor in the ink of the surface. */
-function SpatialIcon({ icon, size, height, color = "auto", rotation = 0, at, lift = 0, material, renderOrder }: SpatialIconProps) {
+function SpatialIcon({ icon, size, height, color = "auto", rotation = 0, at, lift = 0, material, renderOrder, classes, kit, vars }: SpatialIconProps) {
   const theme = useCozySpatialTheme(material);
-  const { colors, px, scale, read } = theme;
+  const { colors, px, scale, read: themeRead } = theme;
+  // The theme's words, and the kit's own custom properties of the art where the art names its class, each overridden by the icon's vars.
+  const read = React.useMemo(() => {
+    const base: CssRead = kit ? (name) => themeRead(name) ?? kitVar(kit, name) : themeRead;
+    base.cqw = themeRead.cqw;
+    base.scheme = themeRead.scheme;
+    return withVars(base, vars ?? {});
+  }, [themeRead, kit, vars]);
   const frame = useSpatialFrame();
   const surfaceInk = React.useContext(SpatialInkContext);
   const order = React.useContext(SpatialOrderContext);
@@ -84,7 +115,7 @@ function SpatialIcon({ icon, size, height, color = "auto", rotation = 0, at, lif
   React.useEffect(() => {
     let live = true;
     iconMarkup(icon)
-      .then((markup) => rasterise(iconSvg(resolveSvgVars(markup, read), Math.max(1, Math.round(size * k)), ink, Math.max(1, Math.round(tall * k)))))
+      .then((markup) => rasterise(iconSvg(resolveSvgVars(inlineClassPaint(markup, classes ?? {}), read), Math.max(1, Math.round(size * k)), ink, Math.max(1, Math.round(tall * k)))))
       .then(
         (image) => {
           if (live) setState({ icon, size, tall, k, ink, image });
@@ -98,7 +129,7 @@ function SpatialIcon({ icon, size, height, color = "auto", rotation = 0, at, lif
     return () => {
       live = false;
     };
-  }, [icon, size, tall, k, ink, read]);
+  }, [icon, size, tall, k, ink, read, classes]);
   const image = state && state.icon === icon && state.size === size && state.tall === tall && state.k === k && state.ink === ink ? state.image : null;
 
   const texture = React.useMemo(() => {

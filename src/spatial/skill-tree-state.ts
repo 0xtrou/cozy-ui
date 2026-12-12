@@ -9,7 +9,7 @@
 export type SkillNodeKind = "small" | "notable" | "keystone";
 
 /** A branch of the tree: its name and its colour (any CSS colour the app gives), keyed by a node's `branch`. */
-export type SkillBranch = { label: string; color?: string };
+export type SkillBranch = { label: string; color?: string; icon?: unknown };
 
 /** A node, as the 2D SkillNode carries it: its grid cell, its prerequisites and its rank rules. The look is the component's. */
 export type SkillNode<T = unknown> = {
@@ -95,6 +95,9 @@ export const SKILL_TREE = {
   zoomRight: 10,
   zoomTop: 10,
   zoomButton: 40,
+  /** .cz-skill__zoom { border: 2.5px solid; border-radius: 14px } */
+  zoomBorder: 2.5,
+  zoomRadius: 14,
   /** .cz-skill__close { width: 40px; height: 40px; right: 10px; top: 10px; border 2px }, .cz-skill__sheet .cz-skill__close { top: 16px } */
   closeSize: 40,
   closeRight: 10,
@@ -112,6 +115,9 @@ export const SKILL_TREE = {
   /** .cz-skill__tile { width: 52px; height: 52px; border 2.5px; radius 14px } */
   tile: 52,
   tileRadius: 14,
+  /** .cz-skill__tile { padding: 7px; border 2.5px } */
+  tilePad: 7,
+  tileBorder: 5,
   /** .cz-skill__pips i { width: 16px; height: 16px; border 2px } */
   pip: 16,
   /** .cz-skill__actions .cz-button { min-height: 44px } */
@@ -125,6 +131,13 @@ export const SKILL_TREE = {
   pointsPadX: 14,
   pointsValue: 22,
   pointsBorder: 2.5,
+} as const;
+
+/** The zoom keys' glyphs, as skill-tree.tsx draws them (a plus, a minus and the four corners of Fit to view), 24 by 24 viewBox. */
+export const SKILL_TREE_ZOOM_GLYPHS = {
+  in: "M12 5v14M5 12h14",
+  out: "M5 12h14",
+  fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
 } as const;
 
 /** The rule's declarations, whole, as components.css writes them (the test holds each to the sheet). */

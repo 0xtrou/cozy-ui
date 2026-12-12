@@ -99,11 +99,17 @@ function surfaceStateOf(phase: string): "pressed" | "hover" | "rest" {
 }
 
 /** One tab of the book: a control of the tablist, the chosen one raised on its outline as the 2D tab is. */
+/** A category tab's icon: 20px, with 6px between it and the label (.cz-craft__tab-icon, gap 6px). */
+const TAB_ICON = 20;
+const TAB_ICON_GAP = 6;
+
 function CraftTab({
-  id, label, x, y, width, chosen, onPress, material,
+  id, label, icon, x, y, width, chosen, onPress, material,
 }: {
   id: string;
   label: string;
+  /** The category's icon (the 2D tab's `icon`), drawn before its label. */
+  icon?: React.ReactNode;
   x: number;
   y: number;
   width: number;
@@ -118,6 +124,10 @@ function CraftTab({
   if (!frame) return null;
   const height = CRAFT.tabHeight;
   const textH = measure(label, "small", width).height;
+  // The tab's icon and label stand together in the middle of it, as .cz-craft__tab lays them out (a 20px icon, 6px apart).
+  const textW = measure(label, "small").width;
+  const group = icon != null ? TAB_ICON + TAB_ICON_GAP + textW : textW;
+  const start = (width - group) / 2;
   return (
     <SpatialSurface
       size={[width * px(1), height * px(1)]}
@@ -132,7 +142,8 @@ function CraftTab({
       position={frame.place({ x, y, width, height }, 0)}
       name={id}
     >
-      <SpatialText variant="small" tone={chosen ? "auto" : "muted"} align="center" box={{ x: 0, y: (height - textH) / 2, width, height: textH }} maxWidth={width}>
+      {icon != null && <SpatialIcon icon={icon} size={TAB_ICON} at={{ x: start + TAB_ICON / 2, y: height / 2 }} />}
+      <SpatialText variant="small" tone={chosen ? "auto" : "muted"} align={icon != null ? "left" : "center"} box={icon != null ? { x: start + TAB_ICON + TAB_ICON_GAP, y: (height - textH) / 2, width: textW, height: textH } : { x: 0, y: (height - textH) / 2, width, height: textH }} maxWidth={width}>
         {label}
       </SpatialText>
     </SpatialSurface>
@@ -513,8 +524,10 @@ function SpatialCrafting<T = unknown, J = unknown>({
   const { columns, bookWidth, benchWidth, gap } = craftColumns(CRAFT.width);
   const width = CRAFT.width;
   const tabsY = search ? CRAFT.search + CRAFT.bookGap : 0;
-  const tabCells = tabs.map((t) => ({ id: t.id, label: t.label, w: measure(t.label, "small").width + 2 * CRAFT.tabPadX }));
-  const placedTabs: { id: string; label: string; x: number; y: number; w: number }[] = [];
+  // A category's icon is the one the app gives it (categories), drawn in its tab.
+  const iconOf = (id: string) => categories?.find((c) => c.id === id)?.icon;
+  const tabCells = tabs.map((t) => ({ id: t.id, label: t.label, icon: iconOf(t.id), w: measure(t.label, "small").width + 2 * CRAFT.tabPadX + (iconOf(t.id) != null ? TAB_ICON + TAB_ICON_GAP : 0) }));
+  const placedTabs: { id: string; label: string; icon?: React.ReactNode; x: number; y: number; w: number }[] = [];
   let tabX = CRAFT.tabsPad;
   let tabY = CRAFT.tabsPad;
   for (const t of tabCells) {
@@ -522,7 +535,7 @@ function SpatialCrafting<T = unknown, J = unknown>({
       tabX = CRAFT.tabsPad;
       tabY += CRAFT.tabHeight + CRAFT.tabsGap;
     }
-    placedTabs.push({ id: t.id, label: t.label, x: tabX, y: tabY, w: t.w });
+    placedTabs.push({ id: t.id, label: t.label, icon: t.icon, x: tabX, y: tabY, w: t.w });
     tabX += t.w + CRAFT.tabsGap;
   }
   const tabsHeight = placedTabs.length ? tabY + CRAFT.tabHeight + CRAFT.tabsPad : 0;
@@ -560,7 +573,7 @@ function SpatialCrafting<T = unknown, J = unknown>({
         {search && <SpatialInput id={`${groupId}-search`} label={L.search} placeholder={L.search} value={query} onValueChange={setQuery} box={{ x: 0, y: 0, width: bookWidth, height: CRAFT.search }} material={material} />}
         <SpatialGroupContext.Provider value={tablist}>
           {placedTabs.map((tab) => (
-            <CraftTab key={tab.id} id={`${groupId}-tab-${tab.id}`} label={tab.label} x={tab.x} y={tabsY + tab.y} width={tab.w} chosen={category === tab.id} onPress={() => setCategory(tab.id)} material={material} />
+            <CraftTab key={tab.id} id={`${groupId}-tab-${tab.id}`} label={tab.label} icon={tab.icon} x={tab.x} y={tabsY + tab.y} width={tab.w} chosen={category === tab.id} onPress={() => setCategory(tab.id)} material={material} />
           ))}
         </SpatialGroupContext.Provider>
         <SpatialGroupContext.Provider value={listbox}>

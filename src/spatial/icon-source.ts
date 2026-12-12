@@ -39,3 +39,20 @@ export function iconSvg(svg: string, px: number, color: string | null, tall: num
 export function resolveSvgVars(svg: string, resolve: (name: string) => string | null | undefined): string {
   return svg.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*?)\s*)?\)/g, (whole, name: string, fallback?: string) => resolve(name) ?? fallback ?? whole);
 }
+
+/**
+ * The classes of a stylesheet written into the document, which has no stylesheet of its own to read them from: an
+ * element that carries one of `classes` gets its declarations as its style, ahead of the style it has (so what it
+ * sets itself still wins, as the cascade has it). `classes` maps a class to its declarations, as the rule writes
+ * them ("fill: var(--portrait-skin); stroke: var(--cz-outline)"); run it before resolveSvgVars, which writes the vars.
+ */
+export function inlineClassPaint(svg: string, classes: Record<string, string>): string {
+  return svg.replace(/<([A-Za-z][\w:-]*)(\s[^<>]*?)?(\/?)>/g, (tag, name: string, attrs: string = "", selfClose: string) => {
+    const names = attrs.match(/\sclass="([^"]*)"/)?.[1]?.split(/\s+/) ?? [];
+    const declared = names.filter((n) => Object.prototype.hasOwnProperty.call(classes, n)).map((n) => classes[n]);
+    if (declared.length === 0) return tag;
+    const own = attrs.match(/\sstyle="([^"]*)"/)?.[1];
+    const rest = own === undefined ? attrs : attrs.replace(/\sstyle="[^"]*"/, "");
+    return `<${name}${rest} style="${[...declared, own ?? ""].filter(Boolean).join("; ")}"${selfClose}>`;
+  });
+}

@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { glass, plastic } from "./kit-css.mjs";
 import {
   SKILL_TREE,
+  SKILL_TREE_ZOOM_GLYPHS,
   SKILL_TREE_GLASS,
   SKILL_TREE_RULE,
   baseScale,
@@ -301,3 +302,23 @@ test("the component names each node on the mirror as the 2D node is, holds navig
   assert.ok(component.includes("zoomAbout(") && component.includes("clampPan("), "the pan and zoom are not the state module's");
   assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(component), false, "the component writes a colour literal");
 });
+
+test("the zoom keys draw the 2D glyphs, the node art is centred on its face, and the branch icon is drawn in the legend", () => {
+  const twoD = source("../src/components/ui/skill-tree.tsx");
+  const component = source("../src/spatial/components/spatial-skill-tree.tsx");
+  for (const d of Object.values(SKILL_TREE_ZOOM_GLYPHS)) assert.ok(twoD.includes(`d="${d}"`), `the 2D tree draws no glyph "${d}"`);
+  assert.equal(SKILL_TREE_ZOOM_GLYPHS.in, "M12 5v14M5 12h14", "Zoom in is a plus");
+  assert.equal(component.includes("at={{ x: 0, y: 0 }}"), false, "a glyph is placed at the face's corner, not its middle");
+  assert.ok(twoD.includes("n.icon != null ? <GameIcon icon={n.icon}"), "the 2D tile draws the node's icon");
+  assert.ok(component.includes("const centreOfFace = { x: inner / 2, y: inner / 2 };"), "the art is centred on the face");
+  assert.ok(component.includes("lift={NAME_LIFT} box={{ x: at.x - labelW / 2"), "a name is not lifted over the lines that run through it");
+  assert.ok(component.includes("branches?.[k]?.icon"), "the legend does not draw the branch's icon");
+  assert.ok(twoD.includes("{b.icon}"), "the 2D legend draws the branch's icon (the test's reference)");
+  assert.ok(component.includes("<ZoomControls") && !component.includes("label={labels.zoomIn} variant=\"outline\""), "the zoom keys are icons, not captioned buttons");
+});
+
+test("negative: a zoom key with no glyph of its own is not a 2D key", () => {
+  assert.equal(SKILL_TREE_ZOOM_GLYPHS.fit.startsWith("M4 9V4h5"), true);
+  assert.notEqual(SKILL_TREE_ZOOM_GLYPHS.in, SKILL_TREE_ZOOM_GLYPHS.out);
+});
+

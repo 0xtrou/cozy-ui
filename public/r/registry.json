@@ -2287,6 +2287,11 @@
           "path": "src/spatial/reward-reveal-state.ts",
           "type": "registry:file",
           "target": "spatial/reward-reveal-state.ts"
+        },
+        {
+          "path": "src/spatial/portrait-state.ts",
+          "type": "registry:file",
+          "target": "spatial/portrait-state.ts"
         }
       ]
     },
@@ -3599,6 +3604,27 @@
           "path": "src/spatial/components/spatial-scoreboard.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-scoreboard.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-character-portrait",
+      "type": "registry:ui",
+      "title": "Spatial Character Portrait",
+      "description": "3D Cozy character portrait: the toy face of a character, with four moods and five toppers, bare or in a round plastic badge.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/character-portrait"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-character-portrait.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-character-portrait.tsx"
         }
       ]
     },

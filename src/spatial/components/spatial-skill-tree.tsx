@@ -18,6 +18,7 @@ import { SpatialGlyph } from "../glyph";
 import { useCozySpatialTheme } from "../theme";
 import {
   SKILL_TREE,
+  SKILL_TREE_ZOOM_GLYPHS,
   baseScale,
   canLearn,
   canPanAxes,
@@ -50,7 +51,7 @@ export type SpatialSkillNode<T = unknown> = Omit<SkillNode<T>, "name" | "icon" |
 export type SpatialSkillTreeChange<T = unknown> = { id: string; from: number; to: number; node: SpatialSkillNode<T> };
 
 /** A branch: a name, and a colour as one of the kit's tones ("primary", "success", "info", "secondary" or "accent"). */
-export type SpatialSkillBranch = Omit<SkillBranch, "color"> & { color?: SpatialTone };
+export type SpatialSkillBranch = Omit<SkillBranch, "color" | "icon"> & { color?: SpatialTone; icon?: React.ReactNode };
 
 /** The labels this tree shows (SkillTreeLabels of the 2D component, the ones the 3D tree draws). */
 export type SpatialSkillTreeLabels = Partial<typeof LABELS>;
@@ -288,7 +289,6 @@ function StageContent({
   const measure = useSpatialMeasure();
   if (!frame) return null;
   const unit = px(1);
-  const size = SKILL_TREE.zoomButton;
   return (
     <>
       {nodes.length === 0 ? (
@@ -345,11 +345,82 @@ function StageContent({
       )}
       {pannable && nodes.length > 0 && (
         <>
-          <SpatialButton id={`${groupId}-zoom-in`} label={labels.zoomIn} variant="outline" size="sm" disabled={!canZoomIn} box={{ x: stageW - SKILL_TREE.zoomRight - size, y: SKILL_TREE.zoomTop, width: size, height: size }} onPress={() => onZoom(SKILL_TREE.zoomInStep)} />
-          <SpatialButton id={`${groupId}-zoom-out`} label={labels.zoomOut} variant="outline" size="sm" disabled={!canZoomOut} box={{ x: stageW - SKILL_TREE.zoomRight - size, y: SKILL_TREE.zoomTop + size + 4, width: size, height: size }} onPress={() => onZoom(SKILL_TREE.zoomOutStep)} />
-          <SpatialButton id={`${groupId}-fit`} label={labels.fit} variant="outline" size="sm" disabled={atFit} box={{ x: stageW - SKILL_TREE.zoomRight - size, y: SKILL_TREE.zoomTop + 2 * (size + 4), width: size, height: size }} onPress={onFit} />
+          <ZoomControls
+            stageW={stageW}
+            keys={[
+              { id: `${groupId}-zoom-in`, key: "in", label: labels.zoomIn, disabled: !canZoomIn, size: 18, onPress: () => onZoom(SKILL_TREE.zoomInStep) },
+              { id: `${groupId}-zoom-out`, key: "out", label: labels.zoomOut, disabled: !canZoomOut, size: 18, onPress: () => onZoom(SKILL_TREE.zoomOutStep) },
+              { id: `${groupId}-fit`, key: "fit", label: labels.fit, disabled: atFit, size: 16, onPress: onFit },
+            ]}
+          />
         </>
       )}
+    </>
+  );
+}
+
+/** One zoom key: a control of the mirror named as the 2D key is; the key is its hit area, the glyph is drawn on the column. */
+function ZoomKey({ id, label, disabled, box, onPress }: { id: string; label: string; disabled: boolean; box: SpatialBox; onPress: () => void }) {
+  const frame = useSpatialFrame();
+  const { px } = useCozySpatialTheme();
+  const { state, pointerHandlers } = useSpatialControl({ id, label, disabled, onPress });
+  if (!frame) return null;
+  const unit = px(1);
+  return (
+    <SpatialSurface
+      size={[box.width * unit, box.height * unit]}
+      tone="surface"
+      state={disabled ? "disabled" : state.phase === "pressed" ? "pressed" : "rest"}
+      finish="plain"
+      relief="flat"
+      depth={0}
+      band={0}
+      border={0}
+      opacity={0}
+      animate={false}
+      focus={state.focused && !disabled}
+      handlers={pointerHandlers}
+      hitPadding={0}
+      position={frame.place(box, 2)}
+      name={id}
+    />
+  );
+}
+
+/** How far a node's name stands off the stage, in design px: over the lines that run through its label, which lie 0.2 px up. */
+const NAME_LIFT = 6;
+
+/** The zoom keys of the stage (.cz-skill__zoom): a column of three 40px keys in a raised block at the top right, each a glyph of the 2D tree. */
+function ZoomControls({ stageW, keys }: { stageW: number; keys: { id: string; key: keyof typeof SKILL_TREE_ZOOM_GLYPHS; label: string; disabled: boolean; size: number; onPress: () => void }[] }) {
+  const frame = useSpatialFrame();
+  const { px, colors } = useCozySpatialTheme();
+  if (!frame) return null;
+  const unit = px(1);
+  const key = SKILL_TREE.zoomButton;
+  const border = SKILL_TREE.zoomBorder;
+  const width = key + 2 * border;
+  const height = keys.length * key + 2 * border;
+  const box = { x: stageW - SKILL_TREE.zoomRight - width, y: SKILL_TREE.zoomTop, width, height };
+  return (
+    <>
+      <SpatialSurface size={[width * unit, height * unit]} tone="surface" finish="button" relief="raised" radius={SKILL_TREE.zoomRadius} border={border} animate={false} hitPadding={0} position={frame.place(box, 1)}>
+        {keys.map((k, i) => (
+          <SpatialIcon
+            key={k.id}
+            icon={
+              <svg viewBox="0 0 24 24" width={k.size} height={k.size} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={SKILL_TREE_ZOOM_GLYPHS[k.key]} />
+              </svg>
+            }
+            size={k.size}
+            at={{ x: border + key / 2, y: border + key / 2 + i * key }}
+            color={k.disabled ? colors.textMuted : "auto"}
+          />
+        ))}
+      </SpatialSurface>
+      {keys.map((k, i) => (
+        <ZoomKey key={k.id} id={k.id} label={k.label} disabled={k.disabled} box={{ x: box.x + border, y: box.y + border + i * key, width: key, height: key }} onPress={k.onPress} />
+      ))}
     </>
   );
 }
@@ -399,6 +470,8 @@ function SkillNodeFace({
   const nameH = measure(name, "label-sm", labelW).height;
   const badgeW = SKILL_TREE.badgeMinWidth;
   const placedFace = frame.place(box, 1);
+  // The art of the face sits in its middle: `at` is measured from the face's top-left corner.
+  const centreOfFace = { x: inner / 2, y: inner / 2 };
   const placedRing = frame.place({ x: at.x - (inner + 2 * SKILL_TREE.ring) / 2, y: at.y - (inner + 2 * SKILL_TREE.ring) / 2, width: inner + 2 * SKILL_TREE.ring, height: inner + 2 * SKILL_TREE.ring }, 0.5);
   return (
     <>
@@ -420,7 +493,7 @@ function SkillNodeFace({
         position={placedFace}
         name={id}
       >
-        {node.icon != null ? <SpatialIcon icon={node.icon} size={iconSize} at={{ x: 0, y: 0 }} /> : <SpatialGlyph glyph="plus" size={iconSize} at={{ x: 0, y: 0 }} />}
+        {node.icon != null ? <SpatialIcon icon={node.icon} size={iconSize} at={centreOfFace} /> : <SpatialGlyph glyph="plus" size={iconSize} at={centreOfFace} />}
       </SpatialSurface>
       {max > 1 && status !== "locked" && (
         <SpatialSurface size={[badgeW * unit, SKILL_TREE.badgeHeight * unit]} tone={status === "maxed" ? "reward" : "surface"} finish="tag" relief="flat" animate={false} hitPadding={0} radius={SKILL_TREE.badgeHeight / 2} position={frame.place({ x: at.x + size / 2 + SKILL_TREE.badgeRight - badgeW, y: at.y + size / 2 + SKILL_TREE.badgeBottom - SKILL_TREE.badgeHeight, width: badgeW, height: SKILL_TREE.badgeHeight }, 1.5)}>
@@ -429,7 +502,7 @@ function SkillNodeFace({
           </SpatialText>
         </SpatialSurface>
       )}
-      <SpatialText variant="label-sm" tone={status === "locked" ? "muted" : "auto"} align="center" box={{ x: at.x - labelW / 2, y: at.y + size / 2 + SKILL_TREE.nameTop, width: labelW, height: nameH }} maxWidth={labelW}>
+      <SpatialText variant="label-sm" tone={status === "locked" ? "muted" : "auto"} align="center" lift={NAME_LIFT} box={{ x: at.x - labelW / 2, y: at.y + size / 2 + SKILL_TREE.nameTop, width: labelW, height: nameH }} maxWidth={labelW}>
         {name}
       </SpatialText>
     </>
@@ -473,13 +546,15 @@ function SkillBar({
   if (legend) {
     branchKeys.forEach((k, i) => {
       const text = branches?.[k]?.label ?? k;
-      const w = measure(text, "label-sm").width + 30;
+      const w = measure(text, "label-sm").width + 36;
       if (x + w > width - resetW) return;
       const tone = branches?.[k]?.color ?? BRANCH_TONES[i % BRANCH_TONES.length];
       items.push(
         <React.Fragment key={k}>
-          <SpatialSurface size={[10 * unit, 10 * unit]} tone={tone} finish="plain" relief="flat" shape="circle" animate={false} hitPadding={0} position={frame.place({ x, y: BAR / 2 - 5, width: 10, height: 10 }, 1)} />
-          <SpatialText variant="label-sm" box={{ x: x + 18, y: BAR / 2 - 8, width: w - 18, height: 16 }} maxWidth={w - 18}>
+          <SpatialSurface size={[18 * unit, 18 * unit]} tone={tone} finish="plain" relief="flat" shape="circle" animate={false} hitPadding={0} position={frame.place({ x, y: BAR / 2 - 9, width: 18, height: 18 }, 1)}>
+            {branches?.[k]?.icon != null && <SpatialIcon icon={branches?.[k]?.icon} size={14} at={{ x: 9, y: 9 }} lift={1} />}
+          </SpatialSurface>
+          <SpatialText variant="label-sm" box={{ x: x + 24, y: BAR / 2 - 8, width: w - 24, height: 16 }} maxWidth={w - 24}>
             {text}
           </SpatialText>
         </React.Fragment>,
@@ -584,7 +659,11 @@ function SkillDetails({
   let y = pad;
   rows.push(
     <SpatialSurface key="tile" size={[SKILL_TREE.tile * unit, SKILL_TREE.tile * unit]} tone={tone} finish="plain" relief="flat" radius={SKILL_TREE.tileRadius} animate={false} hitPadding={0} position={frame.place({ x: pad, y, width: SKILL_TREE.tile, height: SKILL_TREE.tile }, 1)}>
-      <SpatialGlyph glyph="plus" size={SKILL_TREE.tile - 14} at={{ x: 0, y: 0 }} />
+      {node.icon != null ? (
+        <SpatialIcon icon={node.icon} size={SKILL_TREE.tile - 2 * SKILL_TREE.tilePad - SKILL_TREE.tileBorder} at={{ x: SKILL_TREE.tile / 2, y: SKILL_TREE.tile / 2 }} />
+      ) : (
+        <SpatialGlyph glyph="plus" size={SKILL_TREE.tile - 14} at={{ x: SKILL_TREE.tile / 2, y: SKILL_TREE.tile / 2 }} />
+      )}
     </SpatialSurface>,
   );
   rows.push(<SpatialText key="title" variant="heading" box={{ x: pad + SKILL_TREE.tile + 12, y, width: titleW, height: titleH }} maxWidth={titleW}>{node.name}</SpatialText>);

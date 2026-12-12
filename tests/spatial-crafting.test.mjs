@@ -231,3 +231,13 @@ test("the component puts each control on the mirror with the 2D role, and writes
   assert.ok(component.includes("<SpatialScroller"), "the recipes are not in a SpatialScroller");
   assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(component), false, "the component writes a colour literal");
 });
+
+test("a category's tab draws the icon the app gives it, before its label, as the 2D tab does", () => {
+  const component = readFileSync(new URL("../src/spatial/components/spatial-crafting.tsx", import.meta.url), "utf8");
+  const twoD = readFileSync(new URL("../src/components/ui/crafting.tsx", import.meta.url), "utf8");
+  assert.ok(twoD.includes('{"icon" in t && t.icon != null && <span className="cz-craft__tab-icon">'), "the 2D tab draws its icon");
+  assert.ok(component.includes("const iconOf = (id: string) => categories?.find((c) => c.id === id)?.icon;"), "a tab takes the icon of its category");
+  assert.ok(component.includes("<SpatialIcon icon={icon} size={TAB_ICON}"), "the tab draws the icon");
+  assert.ok(component.includes("const TAB_ICON = 20;"), "the 2D icon is 20px (.cz-craft__tab-icon)");
+});
+
