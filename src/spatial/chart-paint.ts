@@ -62,6 +62,8 @@ export const CHART_LOOK = {
 /** The background of .cz-chart, as its rule writes it: painted over the face of the board by paintBackground. */
 export const CHART_PAINT = {
   background: "linear-gradient(180deg, var(--cz-surface-top) 0%, var(--cz-surface) 45%, var(--cz-surface-bottom) 100%)",
+  /** .cz-chart__pill: background var(--cz-surface-top) — the colour alone: the rule puts no satin dome and no rim on the pill. */
+  pillFace: "var(--cz-surface-top)",
 } as const;
 
 /** .cz-chart__pill: 32px tall at least, 10px of side padding, its 10px swatch 6px from the words; --cz-font-size-xs; hovered it rises 1px (translate: 0 -1px). */
@@ -310,6 +312,22 @@ export function paintChartStateBorder(ctx: CanvasRenderingContext2D, k: number, 
   traceRoundedRectPath(path, inset, inset, w - 2 * inset, h - 2 * inset, radius * k);
   ctx.stroke(path);
   ctx.setLineDash([]);
+  return true;
+}
+
+/**
+ * The face of a legend pill (.cz-chart__pill: background var(--cz-surface-top)): the colour alone, on a flat
+ * capsule. The rule puts no satin dome and no rim on the pill, where a button's finish wears both, so in plastic
+ * the surface paints nothing and this paints the face, before its border and its row (w, h in canvas px). A
+ * capsule (--cz-radius-full): its corners are as round as half the face is. False when the colour cannot be read.
+ */
+export function paintChartPillFace(ctx: CanvasRenderingContext2D, w: number, h: number, read: CssRead): boolean {
+  const face = paintColour(read, CHART_PAINT.pillFace);
+  if (!face) return false;
+  const path = new Path2D();
+  traceRoundedRectPath(path, 0, 0, w, h, h / 2);
+  ctx.fillStyle = face;
+  ctx.fill(path);
   return true;
 }
 

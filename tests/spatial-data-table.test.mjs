@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cssPx } from "../src/spatial/css.ts";
+import { cssColor, cssColorString, cssPx } from "../src/spatial/css.ts";
 import {
   DT,
   DT_ANIMATION,
@@ -28,7 +28,7 @@ import {
   togglePage,
   toggleValue,
 } from "../src/spatial/data-table-state.ts";
-import { paintFacetFace, paintSelectBar, paintStateBox } from "../src/spatial/data-table-paint.ts";
+import { paintFacetFace, paintPopItemHover, paintSelectBar, paintStateBox } from "../src/spatial/data-table-paint.ts";
 import { TABLE, columnStarts, tableColumnBox } from "../src/spatial/table-state.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
@@ -312,6 +312,20 @@ test("the facet board, the Columns menu, and the loading and error states are th
   // The facet options default to the column's own values, counted (data-table.tsx: [...counts.keys()]).
   assert.ok(twoDee.includes("[...counts.keys()].map"), "the 2D options come from the faceted counts");
   assert.ok(spatial.includes("facet.options ?? countsOf(index).map"), "the 3D options fall back to the column's own");
+  // A facet option is a label round its checkbox (data-table.tsx: <label className="cz-dt__pop-item">): a pointer
+  // resting anywhere on the row wears the rule's tint on the row's own corners, and a press anywhere on it toggles
+  // the checkbox. The row is no control of its own: the checkbox is the row's one.
+  assert.ok(twoDee.includes('<label key={o.value} className="cz-dt__pop-item">'), "the 2D option is a label round its checkbox");
+  plastic.declares(".cz-dt__pop-item", "border-radius: var(--cz-radius-sm)");
+  assert.equal(DT_PAINT.popItemHover, plastic.declaration(".cz-dt__pop-item:hover", "background"));
+  const row = code(spatial).slice(code(spatial).indexOf("function FacetOptionRow("), code(spatial).indexOf("function footRule("));
+  assert.ok(row.includes("paintPopItemHover(ctx, k, width, DT.popItemHeight, tokens.radius.sm, DT_PAINT.popItemHover, read)"), "the row is painted in .cz-dt__pop-item:hover's tint, on --cz-radius-sm corners");
+  assert.ok(row.includes("paint={hovered ? tint : undefined}"), "only while a pointer rests on it");
+  assert.ok(row.includes("onToggle(option, !on);"), "a press on the row toggles its checkbox, as pressing a label does");
+  assert.ok(!row.includes("useSpatialControl("), "and the row is no control of its own");
+  const hovered = recorder();
+  paintPopItemHover(hovered.ctx, 2, 260, 40, tokens.radius.sm, DT_PAINT.popItemHover, theme);
+  assert.deepEqual(hovered.calls.at(-1), { kind: "fillPath", style: cssColorString(cssColor(DT_PAINT.popItemHover, theme)) }, "in the rule's own colour, read whole");
   // The Columns menu: a label, a separator, a checkbox row per hideable column.
   assert.ok(twoDee.includes("<DropdownMenuLabel>Columns</DropdownMenuLabel>"), "the 2D menu names itself");
   assert.ok(spatial.includes('<SpatialMenuLabel label="Columns" />') && spatial.includes("<SpatialMenuSeparator />"), "the 3D menu does too");

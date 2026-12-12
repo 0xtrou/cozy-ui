@@ -35,6 +35,7 @@ import {
   paintChartBoardBorder,
   paintChartPill,
   paintChartPillBorder,
+  paintChartPillFace,
   paintChartPlot,
   paintChartStateBorder,
   paintChartTooltip,
@@ -114,12 +115,14 @@ type ChartPillSpec = {
 /** A legend pill (.cz-chart__pill): a small key on the board, its 10px swatch, label and value painted on its face. */
 function ChartPill({ id, pill, box, material, selected, onSelect }: { id: string; pill: ChartPillSpec; box: SpatialBox; material: CozySpatialMaterial | undefined; selected: boolean; onSelect: () => void }) {
   const { tokens, px, colors, read } = useCozySpatialTheme(material);
+  const glass = colors.isGlass;
   const { state, pointerHandlers } = useSpatialControl({ id, label: pill.value ? `${pill.label}: ${pill.value}` : pill.label, onPress: onSelect });
   const placed = useSpatialPlacement(box, 0, [0, 0, 0], px(1));
   // .cz-chart__pill:hover and [data-selected="true"] both set border-color: var(--cz-outline); at rest the border is --cz-outline-soft.
   const strong = selected || state.phase === "hovered";
   const paint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
+      paintChartPillFace(ctx, ctx.canvas.width, ctx.canvas.height, read);
       paintChartPillBorder(ctx, k, ctx.canvas.width, ctx.canvas.height, read, strong);
       paintChartPill(ctx, k, ctx.canvas.width, ctx.canvas.height, pill.label, pill.value, pill.tone, read, tokens.font.family);
     },
@@ -133,7 +136,11 @@ function ChartPill({ id, pill, box, material, selected, onSelect }: { id: string
       state={state.phase === "pressed" ? "pressed" : state.phase === "hovered" ? "hover" : "rest"}
       material={material}
       relief="raised"
-      finish="plastic"
+      // .cz-chart__pill: background var(--cz-surface-top), and no box-shadow at rest: the colour alone, with no
+      // satin dome and no rim, which a button's finish wears. In plastic the surface paints nothing and the pill
+      // paints its own face. Under Liquid Glass the capsule is glass, as a toggle's is: glass.css names no
+      // .cz-chart__pill rule, and the kit's pieces are glass there all the same.
+      finish={glass ? "plastic" : "none"}
       band={0}
       wall={colors.outline}
       border={tokens.border.thin}

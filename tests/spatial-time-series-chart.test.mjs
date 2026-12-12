@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cssColor, cssColorString } from "../src/spatial/css.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
-import { CHART_LOOK, CHART_PAINT, CHART_PILL, CHART_STATE, CHART_TOOLTIP, chartLineColor, chartPillSize, chartSeriesPaint, chartTooltipSize, paintChartCursor, paintChartDot, paintChartGrid, paintChartLabel, paintChartPill, paintChartPillBorder, paintChartSeries, paintChartStateBorder, paintChartThresholds, paintChartTooltip } from "../src/spatial/chart-paint.ts";
+import { CHART_LOOK, CHART_PAINT, CHART_PILL, CHART_STATE, CHART_TOOLTIP, chartLineColor, chartPillSize, chartSeriesPaint, chartTooltipSize, paintChartCursor, paintChartDot, paintChartGrid, paintChartLabel, paintChartPill, paintChartPillBorder, paintChartPillFace, paintChartSeries, paintChartStateBorder, paintChartThresholds, paintChartTooltip } from "../src/spatial/chart-paint.ts";
 import { CHART, CHART_PLOT_H, CHART_PLOT_W, chartAreaPath, chartBounds, chartLegendLayout, chartLinePath, chartScrubIndex, chartScrubRatio, chartSvgFit, chartTimes, chartToneOf, chartXOf, chartYOf, chartYTicks, reduceChartScrub } from "../src/spatial/chart-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette } from "../src/spatial/tokens.ts";
 
@@ -397,6 +397,20 @@ test("the legend pill is the key its rule draws: a 1px hover rise in the soft bo
   assert.ok(spatial.includes("feedback={scaledSpatialFeedback(1)}"), "no filter of its own in any state");
   assert.ok(spatial.includes("focus={state.focused}"), "the pill takes the page's :focus-visible ring");
   assert.ok(spatial.includes("paintChartPillBorder(ctx, k, ctx.canvas.width, ctx.canvas.height, read, strong)"), "the border is painted in the rule's colours");
+  // The rule puts no satin dome and no rim on the pill, where a button's finish wears both: its face is
+  // --cz-surface-top alone (.cz-chart__pill: background var(--cz-surface-top); no box-shadow at rest). In plastic
+  // the surface paints nothing and the pill paints its own face. (glass.css names no .cz-chart__pill rule, and
+  // under Liquid Glass the capsule is glass, as the kit's pieces are.)
+  assert.equal(plastic.declaration(".cz-chart__pill", "background"), "var(--cz-surface-top)");
+  assert.equal(plastic.declaration(".cz-chart__pill", "box-shadow"), null, "no rim and no drop at rest");
+  assert.equal(CHART_PAINT.pillFace, plastic.declaration(".cz-chart__pill", "background"));
+  assert.ok(spatial.includes('finish={glass ? "plastic" : "none"}'), "in plastic the surface wears no finish of a button's");
+  assert.ok(spatial.includes("paintChartPillFace(ctx, ctx.canvas.width, ctx.canvas.height, read);"), "the pill paints the face of its own rule first");
+  const faced = recorder();
+  assert.ok(paintChartPillFace(faced.ctx, 100, 32, theme));
+  assert.deepEqual(faced.calls.filter(([call]) => call === "=fillStyle").at(-1), ["=fillStyle", palette.surfaceTop.toLowerCase()], "in --cz-surface-top");
+  const [facePath] = faced.calls.filter(([call]) => call === "fill").map(([, path]) => path.ops);
+  assert.deepEqual(facePath[0], ["moveTo", 32 / 2, 0], "on a capsule: the corner arc starts half the face's height in, whatever --cz-radius-full says");
   // The painter strokes the band in the soft outline at rest and in the outline while hovered or selected.
   const rest = recorder();
   assert.ok(paintChartPillBorder(rest.ctx, 1, 100, 32, theme, false));

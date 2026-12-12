@@ -10,7 +10,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { cssColor, cssColorString, cssOuterShadows } from "../css";
-import { paintFacetFace, paintSelectBar, paintStateBox, type FacetSkin } from "../data-table-paint";
+import { paintFacetFace, paintPopItemHover, paintSelectBar, paintStateBox, type FacetSkin } from "../data-table-paint";
 import {
   DT,
   DT_ANIMATION,
@@ -645,28 +645,85 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
 }
 
 /**
- * One option of a facet board (.cz-dt__pop-item): the option's checkbox on --cz-space-2 of padding, its words
- * beside it, and the count at the right in --cz-text-muted. The checkbox is the row's one control, named by the
- * option. The row is no board of its own: each piece places itself, by the frame of the window the list stands
- * in, at its box of the row's content coordinates.
+ * One option of a facet board (.cz-dt__pop-item: a label round a checkbox): the option's checkbox on --cz-space-2
+ * of padding, its words beside it, and the count at the right in --cz-text-muted. The row is the label, and no
+ * control of its own: the checkbox is the row's one control, named by the option. A pointer resting anywhere on
+ * the row wears the rule's tint (.cz-dt__pop-item:hover), and a press anywhere on it toggles the checkbox, as
+ * pressing a label does. The row's pieces are placed by the row's own frame, in its content coordinates.
  */
 function FacetOptionRow({ option, count, on, onToggle, material }: { option: string; count: number; on: boolean; onToggle: (value: string, on: boolean) => void; material?: CozySpatialMaterial }) {
   const frame = useSpatialFrame();
-  const { px, tokens } = useCozySpatialTheme(material);
+  const spatial = useOptionalSpatialContext();
+  const holdNavigation = spatial?.holdNavigation;
+  const releaseNavigation = spatial?.releaseNavigation;
+  const { px, tokens, read } = useCozySpatialTheme(material);
+  const [hovered, setHovered] = React.useState(false);
+  // The press is the label's while the pointer stays a space of the kit from where it went down; past that it is
+  // a drag of the camera, as a control's press is.
+  const down = React.useRef<{ x: number; y: number; z: number } | null>(null);
+  const width = frame?.width ?? 0;
+  const tint = React.useCallback(
+    (ctx: CanvasRenderingContext2D, k: number) => paintPopItemHover(ctx, k, width, DT.popItemHeight, tokens.radius.sm, DT_PAINT.popItemHover, read),
+    [width, tokens.radius.sm, read],
+  );
   if (!frame) return null;
   return (
-    <>
-      <group position={frame.place({ x: tokens.space["2"], y: (DT.popItemHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox })}>
-        <SpatialCheckbox size={px(1) * TABLE.checkbox} label={option} checked={on} onCheckedChange={(next) => onToggle(option, next)} material={material} />
-      </group>
-      <SpatialText variant="small" box={{ x: tokens.space["2"] + TABLE.checkbox + tokens.space["2"], y: DT.popItemHeight / 2 }}>
-        {option}
-      </SpatialText>
-      {/* .cz-dt__count: --cz-text-muted, tabular-nums in 2D. */}
-      <SpatialText variant="small" tone="muted" align="right" box={{ x: frame.width - tokens.space["2"], y: DT.popItemHeight / 2 }}>
-        {String(count)}
-      </SpatialText>
-    </>
+    <group position={frame.place({ x: 0, y: 0, width, height: DT.popItemHeight })}>
+      <SpatialSurface
+        size={[width * px(1), DT.popItemHeight * px(1)]}
+        material={material}
+        relief="flat"
+        finish="none"
+        border={0}
+        band={0}
+        depth={0}
+        radius={tokens.radius.sm}
+        hitPadding={0}
+        animate={false}
+        paint={hovered ? tint : undefined}
+        handlers={{
+          onPointerOver: (event) => {
+            event.stopPropagation();
+            setHovered(true);
+          },
+          onPointerOut: (event) => {
+            event.stopPropagation();
+            setHovered(false);
+          },
+          onPointerDown: (event) => {
+            event.stopPropagation();
+            down.current = event.point ?? null;
+            if (event.pointerId !== undefined) holdNavigation?.(event.pointerId);
+          },
+          onPointerUp: (event) => {
+            event.stopPropagation();
+            if (event.pointerId !== undefined) releaseNavigation?.(event.pointerId);
+          },
+          onPointerCancel: (event) => {
+            if (event.pointerId !== undefined) releaseNavigation?.(event.pointerId);
+          },
+          onClick: (event) => {
+            event.stopPropagation();
+            const from = down.current;
+            const to = event.point;
+            if (!from || !to || Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) > px(tokens.space["2"])) return;
+            onToggle(option, !on);
+          },
+        }}
+        name={`facet-option-${option}`}
+      >
+        <group position={frame.place({ x: tokens.space["2"], y: (DT.popItemHeight - TABLE.checkbox) / 2, width: TABLE.checkbox, height: TABLE.checkbox })}>
+          <SpatialCheckbox size={px(1) * TABLE.checkbox} label={option} checked={on} onCheckedChange={(next) => onToggle(option, next)} material={material} />
+        </group>
+        <SpatialText variant="small" box={{ x: tokens.space["2"] + TABLE.checkbox + tokens.space["2"], y: DT.popItemHeight / 2 }}>
+          {option}
+        </SpatialText>
+        {/* .cz-dt__count: --cz-text-muted, tabular-nums in 2D. */}
+        <SpatialText variant="small" tone="muted" align="right" box={{ x: frame.width - tokens.space["2"], y: DT.popItemHeight / 2 }}>
+          {String(count)}
+        </SpatialText>
+      </SpatialSurface>
+    </group>
   );
 }
 

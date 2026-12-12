@@ -53,6 +53,18 @@ export function paintSelectBar(ctx: CanvasRenderingContext2D, k: number, width: 
   }
 }
 
+/**
+ * What a facet option rests in (.cz-dt__pop-item:hover: background color-mix(in srgb, var(--cz-secondary) 35%,
+ * transparent)), on the row's own corners (.cz-dt__pop-item: border-radius var(--cz-radius-sm)); w, h in design px.
+ */
+export function paintPopItemHover(ctx: CanvasRenderingContext2D, k: number, width: number, height: number, radius: number, background: string, read: CssRead): void {
+  const tint = cssColor(background, read);
+  if (!tint) return;
+  roundedPath(ctx, width * k, height * k, radius * k);
+  ctx.fillStyle = cssColorString(tint);
+  ctx.fill();
+}
+
 /** What an empty or error state stands in (.cz-dt__state): the dashed thin border of the rule, rounded --cz-radius-md, over nothing. */
 export function paintStateBox(ctx: CanvasRenderingContext2D, k: number, width: number, height: number, radius: number, border: string, read: CssRead): void {
   const line = cssColor(border, read);
