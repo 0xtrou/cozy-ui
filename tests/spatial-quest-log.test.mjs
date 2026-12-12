@@ -79,3 +79,9 @@ test("the abandon confirm and keep buttons carry the quest's id, not one fixed i
   assert.ok(component.includes("id={`${id}-abandon-keep`}"), "the keep id is per quest");
   assert.ok(!component.includes('id="quest-abandon-confirm"'), "no fixed confirm id");
 });
+
+test("the abandon dialog takes the log's distance, as the game menu's and the reward reveal's do", () => {
+  assert.ok(component.includes("distance?: number;"), "SpatialQuestLogProps has distance");
+  assert.ok(/<SpatialDialog[\s\S]*?distance=\{distance\}/.test(component), "AbandonDialog passes distance to SpatialDialog");
+  assert.ok(component.includes("distance={distance}"), "SpatialQuestLog passes distance down to Details");
+});

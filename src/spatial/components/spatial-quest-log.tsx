@@ -75,6 +75,8 @@ export type SpatialQuestLogProps<T = unknown> = {
   box?: SpatialBox;
   /** How far the log stands off the face it is on, in design px, when `box` places it. */
   lift?: number;
+  /** How far in front of the camera the abandon dialog stands, in metres: a longer one shows its buttons whole on a small view. */
+  distance?: number;
 };
 
 /** The log's width in design px, the list's row height and gap, the bars and the reward chips' row: layout choices of the kit's demo. */
@@ -119,7 +121,7 @@ function detailsLayout(q: SpatialQuest<unknown> | undefined, measure: (text: str
 
 /** The details of the quest picked, below the list: its giver, its words, its objectives, its rewards, its time and buttons. */
 function Details<T>({
-  q, labels, currencies, now, layout, onClaim, onTrack, onAbandon, top, material,
+  q, labels, currencies, now, layout, onClaim, onTrack, onAbandon, top, material, distance,
 }: {
   q: SpatialQuest<T> | undefined;
   labels: QuestSpatialLabels;
@@ -131,6 +133,7 @@ function Details<T>({
   onAbandon?: () => void;
   top: number;
   material?: CozySpatialMaterial;
+  distance?: number;
 }) {
   const frame = useSpatialFrame();
   const { px, tokens } = useCozySpatialTheme(material);
@@ -179,7 +182,7 @@ function Details<T>({
         ))}
         {placed}
         {onAbandon && q.status === "active" && (
-          <AbandonDialog id={q.id} title={q.title} labels={labels} onConfirm={onAbandon} x={x} y={layout.buttonsTop} />
+          <AbandonDialog id={q.id} title={q.title} labels={labels} onConfirm={onAbandon} x={x} y={layout.buttonsTop} distance={distance} />
         )}
         <SpatialText variant="tiny" box={{ x: pad, y: layout.height - pad - 18, width: inner, height: 18 }}>{`${summaryText(q, labels)} · ${left}`}</SpatialText>
       </SpatialSurface>
@@ -195,7 +198,7 @@ function RewardRow({ reward, currencies, y }: { id?: string; reward: Reward; cur
 }
 
 /** Abandon: the button that asks, and the dialog that confirms it. The quest is abandoned only by the confirm. */
-function AbandonDialog({ id, title, labels, onConfirm, x, y }: { id: string; title: string; labels: QuestSpatialLabels; onConfirm: () => void; x: number; y: number }) {
+function AbandonDialog({ id, title, labels, onConfirm, x, y, distance }: { id: string; title: string; labels: QuestSpatialLabels; onConfirm: () => void; x: number; y: number; distance?: number }) {
   const [open, setOpen] = React.useState(false);
   return (
     <SpatialDialog
@@ -204,6 +207,7 @@ function AbandonDialog({ id, title, labels, onConfirm, x, y }: { id: string; tit
       description={fill(labels.abandonBody, { quest: title })}
       open={open}
       onOpenChange={setOpen}
+      distance={distance}
     >
       <AbandonButtons id={id} labels={labels} onConfirm={() => { setOpen(false); onConfirm(); }} onCancel={() => setOpen(false)} />
     </SpatialDialog>
@@ -249,6 +253,7 @@ function SpatialQuestLog<T = unknown>({
   scale = 1,
   box,
   lift = 0,
+  distance,
 }: SpatialQuestLogProps<T>) {
   const { px, tokens } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
@@ -306,6 +311,7 @@ function SpatialQuestLog<T = unknown>({
           onAbandon={selected && onAbandon ? () => onAbandon(selected) : undefined}
           top={yDetails}
           material={material}
+          distance={distance}
         />
         {tracked.length > 0 && <TrackerLine text={`${L.tracker}: ${tracked.map((q) => q.title).join(", ")}`} y={total - 16} />}
       </SpatialSurface>

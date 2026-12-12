@@ -153,10 +153,10 @@ function ChoiceRow<T>({ choice, index, label, width, height, y, onPress }: { cho
 }
 
 /** A piece of the board placed by its box, in the board's own frame: its centre is the centre of the box. */
-function Placed({ box, children }: { box: SpatialBox; children: React.ReactNode }) {
+function Placed({ box, lift = 0, children }: { box: SpatialBox; lift?: number; children: React.ReactNode }) {
   const frame = useSpatialFrame();
   if (!frame) return null;
-  return <group position={frame.place(box, 0)}>{children}</group>;
+  return <group position={frame.place(box, lift)}>{children}</group>;
 }
 
 /** The board's face: a control on the mirror (its 2D label), a press on it finishes the line or advances it, as a click does. */
@@ -321,7 +321,7 @@ function SpatialDialogueBox<T = unknown>({
           </Placed>
         )}
         {speaker && plate && plateBox && (
-          <Placed box={plateBox}>
+          <Placed box={plateBox} lift={1}>
           <SpatialSurface
             size={[px(plate.width + 2 * DIALOGUE.namePadX), px(plate.height + 6)]}
             tone={plateTone(speaker.tone)}
@@ -332,7 +332,7 @@ function SpatialDialogueBox<T = unknown>({
             radius={tokens.radius.full}
             border={tokens.border.thick}
           >
-            <SpatialText variant="label" box={{ x: DIALOGUE.namePadX, y: 3, width: plate.width, height: plate.height }}>
+            <SpatialText variant="label" box={{ x: DIALOGUE.namePadX, y: 3, width: plate.width, height: plate.height }} lift={1}>
               {speaker.name}
             </SpatialText>
           </SpatialSurface>

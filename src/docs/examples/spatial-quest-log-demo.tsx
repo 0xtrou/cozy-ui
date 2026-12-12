@@ -26,6 +26,7 @@ export default function SpatialQuestLogDemo() {
       <MeasuredBoard distance={1.5}>
       <SpatialQuestLog
         id="demo-quests"
+        distance={2.2}
         quests={quests}
         currencies={CURRENCIES}
         filter={filter}

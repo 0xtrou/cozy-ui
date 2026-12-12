@@ -40,6 +40,7 @@ import { SpatialProvider, SpatialA11yMirror, SpatialQuestLog } from "@0xtrou/coz
     { name: "onAbandon", type: "(quest) => void", default: "", description: "Called once the player confirms abandoning an active quest. Without it, the button is hidden." },
     { name: "currencies", type: "Record<string, { label, icon?, color? }>", default: "", description: "The currencies for the reward chips, by id." },
     { name: "labels", type: "Partial<QuestLogLabels>", default: "the 2D strings", description: "Overrides any built-in string: log, tabs, empty, pick, objectives, rewards, from, time, claim, track, abandon, the abandon dialog and the tracker." },
+    { name: "distance", type: "number", default: "the dialog's own", description: "How far in front of the camera the abandon dialog stands, in metres. Farther away, more of the view it has to stand in." },
     { name: "id / material", type: "string / \"plastic\" | \"glass\"", default: "auto / inherits", description: "Stable id for SpatialA11yMirror; plastic or Liquid Glass." },
     { name: "position / rotation / scale / box / lift", type: "", default: "", description: "Placement, as every Spatial piece: in metres, or centred on a box of a board in design px." },
   ],
