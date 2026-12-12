@@ -75,6 +75,8 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
   pages have no spatial twin (HANDOFF.md, `COMPONENT_SECTIONS` / `GAME_SECTIONS` in `src/docs/content.ts`). That is a new,
   large goal with its own conviction; it is not part of PR A. Its order against the "paper material" work and against
   the merge of PR A is asked of the owner.
+- 2026-12-12: "làm đủ luôn em nhé, sau đó là merge vào chung 1 pr" (by owner). The whole-kit work is done now, before the
+  paper material, on this branch, and ships in the same PR A. Its conviction: `../spatial-kit-parity/conviction.md`.
 - 2026-12-12: the four `src/` faults the pointer proofs found (facet counts, facet rows stacked, game-map stack overflow
   on pointer move, Tea house blanks the page) are fixed before PR A, as SOW-06..08 (by Opus, within "done means").
 
