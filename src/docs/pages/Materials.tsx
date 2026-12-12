@@ -141,7 +141,7 @@ import { PAPER_BOOT, usePaperPencil } from "@0xtrou/cozy-ui/paper";\n\n// <head>
       <h2 className="doc-h2" id="accessible">Readable by default</h2>
       <ul className="doc-p list-disc pl-5">
         <li>Tinted glass with light text is deepened first, dark palettes dim the glass instead of lightening it, and boards keep 72% of their colour, so every text pair passes WCAG AA in all five palettes, over the page and over the backdrop's colour pools (checked by <code className="doc-inline">pnpm contrast</code>).</li>
-        <li>Paper labels on buttons are solved to a 6:1 contrast target (WCAG AA is 4.5:1), so the pencil's specks do not make text hard to read. In 3D, labels are clamped so that no texel under a label falls below 5:1.</li>
+        <li>Paper button and badge labels are solved to a 6:1 contrast target on the average face (WCAG AA is 4.5:1); body text on cards and sheets is not solved but measured: dark palettes are drawn on a dark sheet so the grain never lights up under pale text, and <code className="doc-inline">pnpm contrast</code> renders the real pixels and fails if the 5th percentile under any text drops below 4.5:1. In 3D, labels are clamped so that no texel under a label falls below 5:1.</li>
         <li>With <code className="doc-inline">prefers-reduced-transparency</code> or <code className="doc-inline">prefers-contrast: more</code>, glass turns solid and the blur is off.</li>
       </ul>
 

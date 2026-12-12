@@ -73,6 +73,8 @@ for (const [name, p] of Object.entries(palettes)) {
 const cta = Number(base.paper["cta-contrast"].value);
 const labelFloor = Number(base.paper["label-floor"].value); // the 3D floor (src/spatial); read here so both checks share one source
 const WHITE = "#ffffff";
+const PAPER = "#fffbf4"; // PAPER in src/paper/color.ts: the cream sheet (bare grain on light palettes)
+const DARK_SHEET = Number(readFileSync(new URL("../src/paper/contrast.ts", import.meta.url), "utf8").match(/DARK_SHEET = ([\d.]+)/)[1]); // read from the painter's source
 const SHADE = "#280c18"; // the painter's dark side for negative shade (prototype shade(c, t < 0))
 const toward = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 const luminance = (hex) => lum(hex);
@@ -86,12 +88,15 @@ const labelSafe = (fill, label) => {
 for (const [name, p] of Object.entries(palettes)) {
   const c = p.colors;
   const rows = [];
-  // (1) text and text-muted on the pale sheet: surface tinted 42% toward secondary, then the worst speck.
+  // (1) text and text-muted on the pale sheet: surface tinted 42% toward secondary, then the speck colours the painter really
+  // makes (src/paper/painter.ts + contrast.ts sheetFor): the bare grain is the sheet's paper (cream PAPER on light palettes; on
+  // dark palettes the face pulled DARK_SHEET toward black). Wax peaks and the rest of the grain are measured on real pixels by
+  // check-paper-pixels.mjs, run below.
   const sheet = toward(c.surface, c.secondary, 0.42);
-  const specks = [sheet, toward(sheet, WHITE, 0.1), toward(sheet, "#fff7ee", 0.18)];
-  // dark palettes: paper.css lifts text-muted 65% toward text (the specks lighten a dark sheet)
   const dark = luminance(c.surface) < 0.2;
-  const paperFg = { text: c.text, "text-muted": dark ? toward(c["text-muted"], c.text, 0.65) : c["text-muted"] };
+  const paperSheet = dark ? toward(sheet, "#000000", DARK_SHEET) : PAPER;
+  const specks = [sheet, paperSheet];
+  const paperFg = { text: c.text, "text-muted": c["text-muted"] };
   for (const fg of ["text", "text-muted"]) {
     const [worst, r] = specks.map((f) => [f, ratio(paperFg[fg], f)]).sort((x, y) => x[1] - y[1])[0];
     if (r < 4.5) bad++;
@@ -112,4 +117,6 @@ for (const [name, p] of Object.entries(palettes)) {
   }
   console.log(`\n${name} (paper; label floor ${labelFloor})\n${rows.join("\n")}`);
 }
+// (4) the real pixels under paper text are checked by `pnpm paper:pixels` (scripts/check-paper-pixels.mjs): it renders
+// a built site in Playwright, so it runs after `pnpm build`, not in the commit hook.
 process.exit(bad ? 1 : 0);

@@ -1,7 +1,7 @@
 // Paper painter: binds the canvas painter to the DOM. Every DOM access stays inside a function, so importing this
 // module on the server is safe (prerender): nothing is painted until initPaperPencil runs in the browser.
 import { clamp, jitterColor, mix, rng, shade, toRGB } from "./color";
-import { CTA_CONTRAST, labelSafe } from "./contrast";
+import { CTA_CONTRAST, labelSafe, sheetFor } from "./contrast";
 import { paintPencil } from "./grain";
 import { detectFeatures, kitMotionScale, resolveMotionMode, resolvePencilShown } from "./modes";
 import { makeMotion, type MotionController, type PaperEl } from "./motion";
@@ -10,6 +10,7 @@ import type { FeatureEnv, PaperFeatures, PaperMotion, PaperOptions, RGB, RGBA } 
 type TargetOptions = {
   lift?: number;
   kind?: "button";
+  label?: boolean;   // the content is a label on a strong fill: solve the label zone like a button (focus pass + labelSafe)
   ink?: number;
   pressure?: number;
   under?: number;
@@ -24,7 +25,7 @@ export const TARGETS: ReadonlyArray<readonly [string, Readonly<TargetOptions>]> 
   [".cz-card, .cz-dialog, .cz-popover, .cz-toast, .cz-iteminfo, .cz-daily, .cz-menu, .cz-sheet, .cz-alert", { lift: 6, pale: true, tint: 0.42, ink: 0.55 }],
   [".cz-craft__recipe, .cz-quests__row, .cz-ach__badge, .cz-daily__tile, .cz-dialogue__choice, .cz-orders__note, .cz-reward__item", { lift: 4, pale: true, tint: 0.2, ink: 0.6 }],
   [".cz-slot, .cz-currency", { lift: 0, pale: true, tint: 0.28, ink: 0.6 }],
-  [".cz-badge, .cz-status--pill, .cz-character__level, .cz-dialogue__name", { lift: 2, ink: 0.7 }],
+  [".cz-badge, .cz-status--pill, .cz-character__level, .cz-dialogue__name", { lift: 2, ink: 0.7, label: true, under: 0.55 }],
   [".cz-timer__fill, .cz-gauge__bar-fill", { lift: 0, pad: 2 }],
 ];
 const ALL = TARGETS.map((t) => t[0]).join(",");
@@ -45,7 +46,8 @@ function resolveVar(el: HTMLElement, name: string, fallback: RGB): RGB {
   const c = getComputedStyle(p).color; p.remove(); const rgb = toRGB(c); return rgb[3] > 0.05 ? rgb3(rgb) : fallback;
 }
 
-function paint(el: PaperEl): void {
+function paint(el: PaperEl, ctx: InitState): void {
+  const motionCtl = ctx.motionCtl;
   const o = optionsFor(el); if (!o) return;
   const r = el.getBoundingClientRect(); const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return;
   el.setAttribute("data-paper-raw", ""); const cs = getComputedStyle(el); const bg = toRGB(cs.backgroundColor); const rr = parseFloat(cs.borderTopLeftRadius) || 12; el.removeAttribute("data-paper-raw");
@@ -72,15 +74,16 @@ function paint(el: PaperEl): void {
   const key = `${w}x${h}|${fill.map((x) => x | 0)}|${o.kind}|${ink}`, size = `${w}x${h}`;
   if (el.dataset.paperKey === key && (el.hasAttribute("data-paper-art") || el.__ppPending)) return;
   // motion: the first time a component shows up it is drawn in front of you; a new colour at the same size is drawn over the old one
-  const mode: "enter" | "redraw" | null = !motionCtl || motionOf(el, cs) === "none" ? null : !el.__ppDrawn ? "enter" : el.__ppSize === size ? "redraw" : null;
+  const mode: "enter" | "redraw" | null = !motionCtl || motionOf(el, cs, ctx.motionDefault) === "none" ? null : !el.__ppDrawn ? "enter" : el.__ppSize === size ? "redraw" : null;
   let focus: { x: number; y: number; w: number; h: number } | null = null;
-  if (o.kind === "button") {   // what the CTA wraps: its label / icon, measured where they actually sit
+  const labelled = o.kind === "button" || !!o.label;
+  if (labelled) {   // what the CTA wraps: its label / icon, measured where they actually sit
     const rg = document.createRange(); rg.selectNodeContents(el); const cr = rg.getBoundingClientRect();
     if (cr.width > 2 && cr.height > 2) focus = { x: (cr.left - r.left) * (w / r.width), y: (cr.top - r.top) * (h / r.height), w: cr.width * (w / r.width), h: cr.height * (h / r.height) };
   }
   // the label's contrast target: the CSS token, or the 6:1 default
   const ctaTarget = parseFloat(cs.getPropertyValue("--cz-paper-cta-contrast")) || CTA_CONTRAST;
-  const { canvas, pad, lift, motion } = paintPencil(w, h, { fill, line, wall, radius: Math.min(rr, h / 2), lift: o.lift ?? 0, pale: !!o.pale, dpr, seed, pad: o.pad ?? 5, hatch, pressure, ink, under: o.under, focus, focusFill: focus ? labelSafe(fill, rgb3(toRGB(cs.color)), ctaTarget) : null, timed: !!mode });
+  const { canvas, pad, lift, motion } = paintPencil(w, h, { fill, line, wall, radius: Math.min(rr, h / 2), lift: o.lift ?? 0, pale: !!o.pale, dpr, seed, pad: o.pad ?? 5, hatch, pressure, ink, under: o.under, paper: sheetFor(fill, surface), focus, focusFill: focus ? labelSafe(fill, rgb3(toRGB(cs.color)), ctaTarget) : null, timed: !!mode });
   const art = `url(${canvas.toDataURL("image/png")})`;
   if (motionCtl) motionCtl.cancel(el);
   el.style.setProperty("--pp-pad", pad + "px"); el.style.setProperty("--pp-lift", lift + "px");
@@ -91,8 +94,9 @@ function paint(el: PaperEl): void {
 }
 
 // ---------------------------------------------------------------- page state and the browser's features
-let motionDefault: PaperMotion = "cartoon", pencilDefault = true;
-let motionCtl: MotionController | null = null;
+/** Everything one initPaperPencil call owns: disposing one init never touches another's controller or defaults. */
+type InitState = { motionCtl: MotionController; motionDefault: PaperMotion; pencilDefault: boolean };
+let activeInits = 0;
 let features: PaperFeatures | null = null;
 
 /** What the browser can play, detected once. A missing feature drops only that piece; the art always paints. */
@@ -114,7 +118,7 @@ function can(): PaperFeatures {
  *  Opt in / out, most specific wins: data-pp-motion on the element or an ancestor > --pp-motion in CSS (inherited)
  *  > initPaperPencil(root, { motion }) (the default for the page).
  *  Always off with prefers-reduced-motion, and off when the kit's own motion is switched off (--cz-motion-base: 0ms). */
-function motionOf(el: Element, cs: CSSStyleDeclaration): PaperMotion {
+function motionOf(el: Element, cs: CSSStyleDeclaration, pageDefault: PaperMotion): PaperMotion {
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   return resolveMotionMode({
     canDraw: can().draw,
@@ -122,16 +126,16 @@ function motionOf(el: Element, cs: CSSStyleDeclaration): PaperMotion {
     kitScale: kitMotionScale(cs.getPropertyValue("--cz-motion-base")),
     attr: el.closest("[data-pp-motion]")?.getAttribute("data-pp-motion"),
     cssVar: cs.getPropertyValue("--pp-motion").trim(),
-    pageDefault: motionDefault,
+    pageDefault,
   });
 }
 /** Show the pencil while it draws (cartoon only)? data-pp-pencil="show | none" on the element or an ancestor > --pp-pencil
  *  in CSS > initPaperPencil(root, { pencil }) (default: shown). Off, the drawing plays exactly the same, without the pencil. */
-function pencilOf(el: Element, cs: CSSStyleDeclaration): boolean {
+function pencilOf(el: Element, cs: CSSStyleDeclaration, pageDefault: boolean): boolean {
   return resolvePencilShown({
     attr: el.closest("[data-pp-pencil]")?.getAttribute("data-pp-pencil"),
     cssVar: cs.getPropertyValue("--pp-pencil").trim(),
-    pageDefault: pencilDefault,
+    pageDefault,
   });
 }
 /** motion true = "cartoon", false = "none", undefined = the default ("cartoon") */
@@ -149,18 +153,23 @@ export function initPaperPencil(root?: Document | Element, options: PaperOptions
   if (typeof document === "undefined") return () => {};
   const r: Document | Element = root ?? document;
   const top: Element = "documentElement" in r ? r.documentElement : r;
-  pencilDefault = options.pencil !== false;
-  motionDefault = normalizeMotion(options.motion);   // per element: data-pp-motion / --pp-motion
+  const state = {} as InitState;
+  state.pencilDefault = options.pencil !== false;
+  state.motionDefault = normalizeMotion(options.motion);   // per element: data-pp-motion / --pp-motion
   const queue = new Set<Element>(); let raf = 0;
+  const watched = new Set<PaperEl>();   // this init's elements (not a flag on the node: a second init must see them again)
   const parentOf = (el: PaperEl): PaperEl | null => { const p = el.parentElement?.closest<PaperEl>(ALL) ?? null; return p && inPaper(p) ? p : null; };
-  if (!motionCtl) motionCtl = makeMotion(parentOf, { motionOf, pencilOf, can });   // always there: a page can default to none and opt elements in
-  if (motionCtl) document.documentElement.classList.add("pp-motion");
+  state.motionCtl = makeMotion(parentOf, { motionOf: (el, cs) => motionOf(el, cs, state.motionDefault), pencilOf: (el, cs) => pencilOf(el, cs, state.pencilDefault), can });   // always there: a page can default to none and opt elements in
+  const motionCtl = state.motionCtl;
+  activeInits++;
+  document.documentElement.classList.add("pp-motion");
   (window as Window & { __ppReady?: boolean }).__ppReady = true;   // see the <head> snippet (PAPER_BOOT)
   const flush = () => {   // a few elements per frame, so the page never freezes while the pencils work
     raf = 0; const t0 = performance.now();
     for (const el of queue) {
       queue.delete(el);
-      if (el.isConnected) { if (inPaper(el)) paint(el as PaperEl); else { el.removeAttribute("data-paper-art"); (el as HTMLElement).style.removeProperty("--pp-art"); } }
+      if (el.isConnected) { if (inPaper(el)) paint(el as PaperEl, state); else { el.removeAttribute("data-paper-art"); (el as HTMLElement).style.removeProperty("--pp-art"); } }
+      else if (watched.delete(el as PaperEl)) ro.unobserve(el);   // gone from the page: let go of it
       if (performance.now() - t0 > 24) break;
     }
     if (queue.size) raf = requestAnimationFrame(flush);
@@ -169,7 +178,7 @@ export function initPaperPencil(root?: Document | Element, options: PaperOptions
   const ro = new ResizeObserver((es) => es.forEach((e) => schedule(e.target)));
   const watch = (node: Element) => {
     const el = node as PaperEl;
-    if (!el.__pp) { el.__pp = true; ro.observe(el); el.__ppSchedule = schedule; if (inPaper(el)) motionCtl?.hold(el); }
+    if (!watched.has(el)) { watched.add(el); el.__ppInit = state; ro.observe(el); el.__ppSchedule = schedule; if (inPaper(el)) motionCtl.hold(el); }
     schedule(el);
   };
   const scan = (n: Node) => {
@@ -193,7 +202,15 @@ export function initPaperPencil(root?: Document | Element, options: PaperOptions
     attributeFilter: ["class", "data-state", "data-selected", "aria-selected", "aria-pressed", "disabled", "data-rarity", "data-material", "data-palette", "data-today", "data-big"],
   });
   document.fonts?.ready.then(() => document.querySelectorAll(ALL).forEach((x) => schedule(x)));
-  return () => { mo.disconnect(); ro.disconnect(); motionCtl?.disconnect(); motionCtl = null; };
+  let disposed = false;
+  return () => {
+    if (disposed) return; disposed = true;
+    mo.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); queue.clear();
+    motionCtl.disconnect();   // painted pieces keep their art; pieces still waiting for their turn are shown
+    for (const el of watched) { delete el.__pp; if (el.__ppSchedule === schedule) delete el.__ppSchedule; if (el.__ppInit === state) delete el.__ppInit; el.removeAttribute("data-pp-wait"); }
+    watched.clear();
+    if (--activeInits <= 0) { activeInits = 0; document.documentElement.classList.remove("pp-motion"); }   // nothing paints any more: .pp-motion would hide what is left unpainted
+  };
 }
 
 /** Draws these components again, in front of the viewer (every painted component under root when no element is given). */
@@ -202,7 +219,7 @@ export function replayPaper(root?: Document | Element): void {
   const r: Document | Element = root ?? document;
   const els: Element[] = "matches" in r && r.matches(ALL) ? [r] : [...r.querySelectorAll(ALL)];
   for (const node of els) {
-    const el = node as PaperEl;
+    const el = node as PaperEl, motionCtl = el.__ppInit?.motionCtl;   // the init that watches it
     motionCtl?.cancel(el);
     el.__ppDrawn = false; delete el.dataset.paperKey; el.removeAttribute("data-paper-art"); el.style.removeProperty("--pp-art");
     motionCtl?.hold(el); el.__ppSchedule?.(el);

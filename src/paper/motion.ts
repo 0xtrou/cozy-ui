@@ -14,6 +14,7 @@ export type PaperEl = HTMLElement & {
   __ppVis?: boolean;
   __ppSchedule?: (el: Element) => void;
   __pp?: boolean;
+  __ppInit?: { motionCtl: { cancel(el: PaperEl): void; hold(el: PaperEl): void } };
 };
 
 /** What the painter hands over for one piece: its canvas motion data plus where it sits. */
@@ -127,6 +128,7 @@ type Running = { h: PaintHandle; t0: number; dur: number; url: string; anims: An
 /** Plays the queued drawings: one start per STAGGER per parent, a child waits until its container is mostly drawn. */
 export function makeMotion(parentOf: (el: PaperEl) => PaperEl | null, ctx: MotionContext) {
   const pending = new Map<PaperEl, PaintHandle>(), running = new Map<PaperEl, Running>();
+  const held = new Set<PaperEl>();   // hidden (data-pp-wait) before they have a drawing: disconnect() must show them again
   const lastStart = new WeakMap<object, number>();
   let raf = 0;
   const motionWanted = (el: Element) => ctx.motionOf(el, getComputedStyle(el)) !== "none";
@@ -139,7 +141,7 @@ export function makeMotion(parentOf: (el: PaperEl) => PaperEl | null, ctx: Motio
     setTimeout(() => URL.revokeObjectURL(a.url), 100);
   };
   const start = (el: PaperEl, h: PaintHandle, now: number) => {
-    pending.delete(el); el.__ppPending = false;
+    pending.delete(el); held.delete(el); el.__ppPending = false;
     const cs = getComputedStyle(el), style = ctx.motionOf(el, cs);
     const speed = (parseFloat(cs.getPropertyValue("--pp-speed")) || 1) * kitMotionScale(cs.getPropertyValue("--cz-motion-base"));   // --pp-speed: 2 = twice as slow (for reviewing motion)
     const old = h.mode === "redraw" ? /url\("?([^")]+)"?\)/.exec(el.style.getPropertyValue("--pp-art")) : null;   // the old drawing stays under the new one
@@ -178,15 +180,16 @@ export function makeMotion(parentOf: (el: PaperEl) => PaperEl | null, ctx: Motio
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   return {
     hold(el: PaperEl) {
-      if (!el.__ppDrawn && !el.hasAttribute("data-paper-art") && motionWanted(el)) { el.setAttribute("data-pp-wait", ""); holdKit(el); }
+      if (!el.__ppDrawn && !el.hasAttribute("data-paper-art") && motionWanted(el)) { el.setAttribute("data-pp-wait", ""); held.add(el); holdKit(el); }
     },
     add(el: PaperEl, h: PaintHandle) {
       pending.set(el, h); el.__ppPending = true;
-      if (h.mode === "enter") { el.setAttribute("data-pp-wait", ""); holdKit(el); }
+      if (h.mode === "enter") { el.setAttribute("data-pp-wait", ""); held.add(el); holdKit(el); }
       if (io) io.observe(el); else el.__ppVis = true;
       kick();
     },
     cancel(el: PaperEl) {
+      held.delete(el);   // the caller paints it now (or adds it again)
       if (pending.delete(el)) { el.__ppPending = false; releaseKit(el); }
       if (running.has(el)) finish(el);
     },
@@ -198,6 +201,8 @@ export function makeMotion(parentOf: (el: PaperEl) => PaperEl | null, ctx: Motio
         el.style.setProperty("--pp-art", h.art); el.setAttribute("data-paper-art", ""); el.removeAttribute("data-pp-wait");
       }
       pending.clear();
+      for (const el of held) { el.removeAttribute("data-pp-wait"); releaseKit(el); }   // held but never painted: show it, as plain paper CSS
+      held.clear();
     },
   };
 }

@@ -89,8 +89,8 @@ test("no animation, and every transition lists only the allowed properties", () 
 
 test("colour: only the --cz-* tokens, the kit's warm shadow tints and the pencil outline hex", () => {
   const colourText = bare
+    .replace(/:where\(\[data-material="paper"\] :is\(\[data-material="plastic"\], \[data-material="glass"\]\)\) \{[^}]*\}/, "")   // nested restore: tokens.css's own values (checked below)
     .replace(/--cz-outline:\s*#[0-9A-Fa-f]{6};/g, "")      // the five static pencil outlines (checked against tokens below)
-    .replace(/--cz-text-muted:\s*#[0-9A-Fa-f]{6};/g, "")   // the dark palettes' lifted muted text (checked against tokens below)
     .replace(/rgb\(255 255 255(?: \/ [\d.]+)?\)/g, "")     // white at any alpha
     .replace(/rgb\(120 (?:40|60) 60 \/ [\d.]+\)/g, "")      // the warm shadow tint of the prototype
     .replace(/url\("[^"]*"\)/g, "");                        // the crayon tiles and the wobble filters
@@ -156,18 +156,29 @@ test("the stylesheet is wired: index.css imports it after glass, the package shi
   assert.match(build, /paper-tex/, "build-tokens.mjs must copy the crayon tiles next to cozy.css");
 });
 
-test("dark palettes: the lifted muted text is text-muted moved 65% toward text", () => {
-  const hexOf = (value) => value.replace("#", "").match(/../g).map((h) => parseInt(h, 16));
-  const lum = (rgb) => { const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const tokens = JSON.parse(readFileSync(new URL("../src/tokens/tokens.json", import.meta.url), "utf8"));
-  const css = readFileSync(new URL("../src/styles/paper.css", import.meta.url), "utf8");
+test("dark palettes: paper does not touch --cz-text-muted (the dark sheet makes a lift unnecessary, and it would leak into nested plastic and glass)", () => {
+  assert.doesNotMatch(bare, /--cz-text-muted\s*:/);
+});
+
+test("nested plastic and glass get the kit's own tokens back (paper's inherit otherwise)", () => {
+  const tokensCss = read("../src/styles/tokens.css").replace(/\/\*[^]*?\*\//g, " ");
+  const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}", tokensCss.indexOf(":root {")));
+  const decl = (text, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(text)?.[1].trim();
+  const nested = /:where\(\[data-material="paper"\] :is\(\[data-material="plastic"\], \[data-material="glass"\]\)\) \{([^}]*)\}/.exec(bare);
+  assert.ok(nested, "paper.css needs the nested plastic/glass restore rule");
+  // every token the paper block sets on the paper element is written again for nested material
+  const paperBlock = /\[data-material="paper"\]:not\(#_\) \{([^}]*)\}/.exec(bare)[1];
+  const set = [...paperBlock.matchAll(/(--cz-(?:depth-lift(?:-hover)?|shadow-\w+|outline)):/g)].map((m) => m[1]);
+  assert.ok(set.includes("--cz-shadow-specular") && set.includes("--cz-depth-lift") && set.includes("--cz-outline"), "the test must see the leaking tokens");
+  for (const name of set) assert.ok(decl(nested[1], name), `${name} leaks from paper into nested plastic/glass and is not restored`);
+  // ... with the values tokens.css gives them
+  for (const name of set.filter((n) => n !== "--cz-outline")) assert.equal(decl(nested[1], name), decl(rootBlock, name), `${name} restore drifted from tokens.css`);
+  // the rule must not outrank an element's own palette/material rule: zero specificity, so it only beats the inherited value
+  assert.ok(bare.includes(":where([data-material=\"paper\"] :is("), "the restore is wrapped in :where");
+  // per-palette outline = tokens.json's own outline
   for (const [name, palette] of Object.entries(tokens.palettes)) {
-    const c = palette.colors;
-    const line = css.split("\n").find((l) => l.includes(`[data-palette="${name}"]`) && l.includes("--cz-text-muted:"));
-    if (lum(hexOf(c.surface)) >= 0.2) { assert.equal(line, undefined, `${name} is light: no muted-text lift expected`); continue; }
-    assert.ok(line, `paper.css has no lifted --cz-text-muted for dark palette "${name}"`);
-    const m = hexOf(c["text-muted"]), t = hexOf(c.text);
-    const expected = "#" + m.map((v, i) => Math.round(v * 0.35 + t[i] * 0.65).toString(16).padStart(2, "0")).join("").toUpperCase();
-    assert.equal(line.match(/--cz-text-muted:\s*(#[0-9A-Fa-f]{6});/)[1].toUpperCase(), expected);
+    const line = bare.split("\n").find((l) => l.startsWith(":where(") && l.includes(`[data-palette="${name}"]`));
+    assert.ok(line, `no nested restore for palette "${name}"`);
+    assert.equal(decl(line, "--cz-outline").toUpperCase(), palette.colors.outline.toUpperCase(), `${name}: nested outline drifted from tokens.json`);
   }
 });
