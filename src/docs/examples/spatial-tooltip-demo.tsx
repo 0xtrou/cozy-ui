@@ -5,7 +5,8 @@ import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 /** Width of the buttons of the demo, in metres, and the row they stand on. */
 const WIDTH = 0.4;
 const ROW = 0.36;
-const COLUMNS = [-0.46, 0, 0.46];
+/** The row stands left of the middle: the tag to the right of the middle button is as wide as the stage leaves past it, and would be slid back over its own trigger from the middle (the layer keeps a board inside the view). */
+const COLUMNS = [-0.6, -0.14, 0.32];
 /** Where the checkbox of the last row stands, in metres. */
 const CHECK = { x: -0.3, y: 0.04, z: 0.02 };
 /** .cz-checkbox: 28px square. */

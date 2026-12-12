@@ -49,7 +49,10 @@ cssGradient("linear-gradient(180deg, var(--cz-surface-top) 0%, …)", read)
 - `withVars(read, { "--rarity": "…", "--kc": "…" })` gives the rule the properties it sets on its own element.
 - `withContainer(read, width)` gives it the width its `cqw` are of.
 - What cannot be read is `null` (or, for a painter, an error that names the text): never a guess.
-- Paint with `paintGradient(ctx, text, read, box, k)` and `paintBackground(ctx, background, read, box, k)`.
+- Paint a rule's `background` with `paintBackground(ctx, background, read, box, k)`: under the other material the
+  same property may be a plain colour or several layers where it is a gradient here. `paintGradient(ctx, text, read, box, k)`
+  is for a text that is one gradient (a sheen, a dome, a catchlight); handed a readable background it paints it as
+  `paintBackground` does, but say which one you mean.
 
 ## 2. What a component may do, and may not
 
@@ -87,6 +90,19 @@ A part is imported from its module, as the built components do: `import { layout
 `import { useSpatialFrame } from "../surface"`. `src/spatial/index.ts` is the entry apps import from: it re-exports
 the components and part of the layout, not every function above.
 
+**Where a piece of a board stands.** `frame.place(box)` returns the centre of `box`, measured from the centre of
+the face of the nearest surface. A piece is placed by one frame, once (`frame.ts`, `tests/spatial-frame.test.mjs`):
+
+- A row laid out from its own top-left corner (a head, a tools row): `<SpatialSurfaceFrameContext.Provider
+  value={innerFrame(frame, box)}>`. Never a `<group position={frame.place(box)}>` round it: placed by the group
+  and by the frame, each piece lands twice as far from the centre as it should.
+- Pieces given in the board's own coordinates inside a group already put at a box: provide
+  `offsetFrame(frame, frame.place(box))`.
+- A piece inside a nested `SpatialSurface` gets that surface's frame: give it the surface's coordinates, or
+  provide the board's frame again with `offsetFrame`.
+- A text or an icon over a painted plane of the same face is `lift={1}` or more, or the plane hides it.
+- A `SpatialCast` that belongs to a piece placed at `position={placed.at}` takes the same position.
+
 ## 4. Lists
 
 Every list is a `SpatialList` in a `SpatialScroller`, from its first row: a menu, a table, a calendar's days, a
@@ -109,6 +125,11 @@ component there (the delay of a hover, the outside press of a popover, the timer
 plain node. The control it hangs on is told for by `useSpatialTrigger()`: wrap the control in
 `<SpatialTriggerContext.Provider value={trigger.context}>` and anchor the layer to the group round the control.
 A new kind of layer is a row in `LAYER_RULE` and `LAYER_LOOK`, held to the rule by `tests/spatial-layer.test.mjs`.
+
+A layer is a world of its own: it is placed in the world wherever it was declared, and no window of the scene
+cuts its board (it may be declared inside a list row, as the inventory's item cards are). Content that is placed
+with a `box` takes the frame of the board's content, from its top-left corner: a component that is a board of
+its own is given that corner (`SpatialItemInfo` takes `box={{ x: 0, y: 0 }}`), never left at the origin.
 
 ## 6. Motion
 
@@ -196,6 +217,15 @@ The pre-commit hook runs the contrast check and the tests; it is never bypassed.
 is checked on its docs page in plastic and under Liquid Glass (the "Liquid Glass" switch of the frame) before it
 is called done; what was not checked is said so in the report.
 
+**How a demo frames what it shows.** A board (a bag, a table, a sheet) is framed by `fitStage(width, height)`
+(`src/docs/spatial/stage-fit.ts`): it fills the stage across or from top to bottom, standing on the console's
+wall, with the camera 1.3 to 2.2 m in front of it. A board is never shrunk and then looked at from far away: on
+the stage its text reads at the size the row allows and no smaller. Loose pieces (a row of buttons, badges,
+knobs) are placed by hand inside x from -1.0 to 1.0 m and y from -0.15 to 0.65 m, none over another, with the
+camera about 1.5 m in front of the wall's centre. The desk stands in front of the wall below -0.21 m: nothing
+that must be seen goes behind it. The stage is 910 x 514 on a desktop and 345 x 374 on a phone: what fits the
+first at the demo's camera fits the second.
+
 ## 12. A component is done when
 
 - Every declaration its look depends on is in a `plastic.declares` / `glass.declares` assertion, and every
@@ -205,7 +235,10 @@ is called done; what was not checked is said so in the report.
   boundary test.
 - Every list in it is a `SpatialList` in a `SpatialScroller`.
 - Its control is on the mirror with the 2D component's role, name and state, and it works by keyboard.
-- Its page, its demo and its notes say what it does and what is still missing.
+- Its page, its demo and its notes say what it does and what is still missing. The description is short: what
+  the component is and what to look at, under 100 words as the first pages are; the rule's numbers stay in the
+  tests and the prop table.
+- Every piece of it is placed by one frame (section 3), and its demo frames it as section 11 says.
 - The gates pass, with and without node_modules.
 
 ## 13. Parallel work

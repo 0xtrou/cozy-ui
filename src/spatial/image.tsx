@@ -7,7 +7,7 @@ import { fitImage, type ImageFit } from "./layout";
 import { SpatialUnlitMaterial } from "./materials";
 import { createCanvas } from "./paint";
 import { makeCanvasTexture } from "./texture";
-import { SPATIAL_PLANE_GAP } from "./surface";
+import { SPATIAL_PLANE_GAP, SpatialOrderContext } from "./surface";
 import { useCozySpatialTheme } from "./theme";
 import { canvasSizeFor } from "./units";
 
@@ -34,7 +34,11 @@ export type SpatialImageProps = {
   unit?: number;
   /** How far the image stands off what it lies on, in metres. */
   z?: number;
-  /** Where it draws among the pieces of a face (the order of the surface it lies on, a step above its face). */
+  /**
+   * Where it draws among the pieces of a face. The default is the order the surface gives what it holds: above
+   * the face the image lies on and under the paint and the text of the same board (a card's art under its name)
+   * — and inside a floating layer, whose face draws at the layer's own order, above that face.
+   */
   renderOrder?: number;
 };
 
@@ -93,8 +97,11 @@ export function useSpatialImage(src: string, onLoad?: () => void, onError?: () =
  * then `fallback` no longer; when the image cannot be loaded, `fallback` stays. A failed load is not thrown at
  * the scene: onError hears of it.
  */
-function SpatialImage({ src, fit = "cover", size, radius = 0, color, filter, fallback, onLoad, onError, unit, z = SPATIAL_PLANE_GAP, renderOrder = 2 }: SpatialImageProps) {
+function SpatialImage({ src, fit = "cover", size, radius = 0, color, filter, fallback, onLoad, onError, unit, z = SPATIAL_PLANE_GAP, renderOrder }: SpatialImageProps) {
   const theme = useCozySpatialTheme();
+  // Not a number of its own: at 2 it stood under the face of every layer (drawn at 100 and more), and the art of a
+  // place was measured in the scene, loaded and whole, under the sheet that was to show it.
+  const order = React.useContext(SpatialOrderContext);
   const each = unit ?? theme.px(1);
   const image = useSpatialImage(src, onLoad, onError);
 
@@ -127,7 +134,7 @@ function SpatialImage({ src, fit = "cover", size, radius = 0, color, filter, fal
   return (
     <>
       {texture ? (
-        <mesh position={[0, 0, z]} renderOrder={renderOrder}>
+        <mesh position={[0, 0, z]} renderOrder={renderOrder ?? order}>
           <planeGeometry args={[size.width * each, size.height * each]} />
           <SpatialUnlitMaterial map={texture} />
         </mesh>

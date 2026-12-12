@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "A keyframed camera as a kit piece. Each key says where the camera stands, what it looks at and how wide it sees at time at; between keys the position, the target and the field of view all ease with the kit's in-out curve. A portrait canvas pulls the camera back 1.55 times and adds 14 degrees of field of view, so a 9:16 render keeps its subject in frame. Shake impulses add a short wobble that falls away over their width. The camera is a function of time alone, so in a video the same frame always draws the same shot. It renders nothing: it assigns the canvas camera on every render, which is why the orbit controls must be off while it is enabled.",
+    "A keyframed camera as a kit piece. Each key says where the camera stands, what it looks at and how wide it sees at time `at`; between keys all three ease with the kit's in-out curve. A portrait canvas pulls the camera back 1.55 times and adds 14 degrees of field of view, and shake impulses add a short wobble. The camera is a function of time alone, so the same frame always draws the same shot. It renders nothing: it assigns the canvas camera on every render, so the orbit controls must be off while it runs.",
   examples: [
     {
       id: "spatial-camera-path-demo",

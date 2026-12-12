@@ -21,13 +21,13 @@ import {
 } from "./material";
 import { SpatialOrderContext, SpatialSurface, spatialBorderPx } from "./surface";
 import { SpatialOverlayContext, SpatialLitMaterial } from "./materials";
-import { SpatialLayerMirrorContext, SpatialLayerStackContext, useOptionalSpatialContext } from "./input";
+import { SpatialLayerMirrorContext, SpatialLayerStackContext, useOptionalSpatialContext, type SpatialLayerRole } from "./input";
 import { useSpatialValue } from "./state";
 import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
 import { createPointerShape, extrudeShape } from "./shapes";
 import { fadeGroup } from "./group-effects";
-import { SpatialScroller } from "./scroller";
+import { SpatialScroller, SpatialWindowContext } from "./scroller";
 
 /** Space between the back of a layer anchored to a trigger and the surface the trigger stands on, in metres. */
 const ANCHOR_GAP = 0.002;
@@ -47,6 +47,17 @@ export type SpatialLayerProps = {
    * by what it holds, and no taller than the view: past that the content scrolls, when its rule scrolls.
    */
   size: { width: number; height: number | "fill" | "auto" };
+  /**
+   * The most a board that grows with its content may grow, in design px: the max-height its 2D rule gives it where
+   * that is not the whole view (.cz-map[data-layout="narrow"] .cz-map__panel: max-height min(50%, 230px)). Past it
+   * the content scrolls, when its rule scrolls.
+   */
+  maxHeight?: number;
+  /**
+   * What the layer is to a screen reader, when the component that opens it is not the rule's own kind: a
+   * select's board is the menu's and reads a listbox, as the 2D content does. Default: the rule's own role.
+   */
+  role?: SpatialLayerRole;
   /** What the layer is attached to. Default "view". */
   anchor?: SpatialLayerAnchor;
   open?: boolean;
@@ -63,6 +74,12 @@ export type SpatialLayerProps = {
   collisionPadding?: number;
   /** Space kept free at every edge of the frame, in design px, when the layer is anchored to the view. */
   margin?: Partial<LayerMargin>;
+  /**
+   * The room the board keeps around its content at every edge, in design px, where its rule pads it otherwise:
+   * for a board of the kit's own that keeps another room than its kind does (.cz-dt__pop keeps --cz-space-2
+   * where .cz-popover keeps --cz-space-4).
+   */
+  padding?: Partial<LayerMargin>;
   /** Whether the rest of the scene is out of reach while the layer is open. The default is what the 2D component does. */
   modal?: boolean;
   /** Whether a press outside closes the layer. The default is what the 2D component does: a tooltip and a toast are not dismissed by one. */
@@ -75,6 +92,15 @@ export type SpatialLayerProps = {
   distance?: number;
   /** The content of the board, in design px from the top-left corner of the room its rule keeps for it (useSpatialFrame), inside the border. */
   children: React.ReactNode;
+  /**
+   * A piece of the board that stands outside its window, in the board's own frame: the sticky head of a menu's
+   * search (the 2D wrap stands outside the overflow). It is drawn over what the window shows, and takes its room
+   * at the head of the board first: the content starts below it, as it does in 2D where a sticky head is in the
+   * flow at the top of the scroll, and it slides under the head once the window scrolls.
+   */
+  unscrolled?: React.ReactNode;
+  /** How much of the room the unscrolled piece takes, in design px, from the top of the room its rule keeps. */
+  unscrolledHeight?: number;
 };
 
 /** The room a floating layer gives its content, in design px: inside its border. Null outside a layer. */
@@ -98,6 +124,7 @@ type Scratch = {
   bounds: THREE.Box3;
   own: THREE.Box3;
   inverse: THREE.Matrix4;
+  matrix: THREE.Matrix4;
   corner: THREE.Vector3;
   position: THREE.Vector3;
   quaternion: THREE.Quaternion;
@@ -110,6 +137,7 @@ const SCRATCH: Scratch = {
   bounds: new THREE.Box3(),
   own: new THREE.Box3(),
   inverse: new THREE.Matrix4(),
+  matrix: new THREE.Matrix4(),
   corner: new THREE.Vector3(),
   position: new THREE.Vector3(),
   quaternion: new THREE.Quaternion(),
@@ -121,19 +149,47 @@ const SCRATCH: Scratch = {
 
 /**
  * What an anchor shows of itself, in world space: its meshes, texts and boards, and not the invisible volumes its
- * controls are pressed by. Null for an object that draws nothing.
+ * controls are pressed by. Nor a layer opened from it, where that is declared inside the anchor (a map's sheet,
+ * inside the map's own group): a layer stands over the scene, and the scrim of one is as large as the frame, so
+ * measured with its anchor it pushed its own board off the stage for good. Null for an object that draws nothing.
  */
 function measureAnchor(object: THREE.Object3D, into: THREE.Box3): THREE.Box3 | null {
   object.updateWorldMatrix(true, true);
   into.makeEmpty();
-  object.traverse((node) => {
+  const walk = (node: THREE.Object3D) => {
+    if (node !== object && node.userData.spatialLayer) return;
     const mesh = node as THREE.Mesh;
-    if (!mesh.isMesh || mesh.userData.spatialHit || !mesh.geometry) return;
-    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    if (!mesh.geometry.boundingBox) return;
-    into.union(SCRATCH.own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
-  });
+    if (mesh.isMesh && !mesh.userData.spatialHit && mesh.geometry) {
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) into.union(SCRATCH.own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
+    }
+    for (const child of node.children) walk(child);
+  };
+  walk(object);
   return into.isEmpty() ? null : into;
+}
+
+/**
+ * For the group a layer's own component holds its trigger in (the menu, the popover, the tooltip and the inventory's
+ * tag): the layer is anchored to that group, and drawn at the scale of the control the group holds.
+ */
+export const SPATIAL_HOLDS_TRIGGER = { spatialHoldsTrigger: true } as const;
+
+/**
+ * The scale an anchor draws at, read from the matrices as measureAnchor left them. A group that holds a trigger
+ * (SPATIAL_HOLDS_TRIGGER) scales nothing itself: the scale is the largest of the controls it holds, so a trigger that
+ * was shrunk opens a board as shrunk, where it stands. Any other anchor is a control's own root and keeps its scale:
+ * what the control swells to inside that root is not read.
+ */
+function drawnScale(object: THREE.Object3D): number {
+  let most = 0;
+  const of = (node: THREE.Object3D) => {
+    SCRATCH.matrix.copy(node.matrixWorld).decompose(SCRATCH.position, SCRATCH.quaternion, SCRATCH.scale);
+    most = Math.max(most, Math.abs(SCRATCH.scale.x), Math.abs(SCRATCH.scale.y), Math.abs(SCRATCH.scale.z));
+  };
+  if (object.userData.spatialHoldsTrigger === true) for (const child of object.children) of(child);
+  else of(object);
+  return most;
 }
 
 /** An rgb(r g b / a) colour of the palette, as three.js writes it: the colour, and the share of it that shows. */
@@ -165,6 +221,23 @@ const VEIL_HITS: THREE.Intersection[] = [];
 const TRIGGER_OF = new WeakMap<THREE.Object3D, THREE.Object3D>();
 
 /**
+ * True while a scrim asks whether the ray meets an object (its trigger, the board of a layer over it). That object
+ * may hold the scrim itself: a map declares its sheet inside the map's own group, and the sheet's anchor is that group.
+ * The scrim's own raycast was then asked again from inside the question, which asked it again, with no end.
+ */
+let asking = false;
+/** Whether the ray meets anything of `object`, its scrims left out of the answer (see `asking`). */
+function meets(raycaster: THREE.Raycaster, object: THREE.Object3D): boolean {
+  asking = true;
+  try {
+    VEIL_HITS.length = 0;
+    return raycaster.intersectObject(object, true, VEIL_HITS).length > 0;
+  } finally {
+    asking = false;
+  }
+}
+
+/**
  * How the scrim of a layer is hit, by a pointer on the screen and by the ray of an XR controller alike (both
  * ask each object what the ray meets and take what is nearest): in front of everything that is not in a layer
  * opened over it, and not at all where the ray meets a board. That is this layer's own board, which the press
@@ -172,19 +245,17 @@ const TRIGGER_OF = new WeakMap<THREE.Object3D, THREE.Object3D>();
  * layer's own trigger: opening and closing is what the trigger does itself.
  */
 function veilRaycast(this: THREE.Mesh, raycaster: THREE.Raycaster, hits: THREE.Intersection[]) {
+  // A scrim met while another one asks what the ray meets is not what is asked (and is full-frame: it would always say yes).
+  if (asking) return;
   const layer = layerMarkOf(this);
   if (!layer || !this.parent?.visible) return;
   const trigger = TRIGGER_OF.get(this);
-  if (trigger) {
-    VEIL_HITS.length = 0;
-    if (raycaster.intersectObject(trigger, true, VEIL_HITS).length > 0) return;
-  }
+  if (trigger && meets(raycaster, trigger)) return;
   for (const other of ON_STAGE) {
     const board = other.userData.spatialBoard as THREE.Object3D | undefined;
     const over = layerMarkOf(other);
     if (!board || !over || over.order < layer.order || !other.visible) continue;
-    VEIL_HITS.length = 0;
-    if (raycaster.intersectObject(board, true, VEIL_HITS).length > 0) return;
+    if (meets(raycaster, board)) return;
   }
   const first = hits.length;
   THREE.Mesh.prototype.raycast.call(this, raycaster, hits);
@@ -219,6 +290,8 @@ function orderPointerHits(put: (events: { filter: FilterFunction }) => void, cur
 function SpatialLayer({
   kind,
   size,
+  maxHeight,
+  role: roleGiven,
   anchor = "view",
   open: controlledOpen,
   defaultOpen = false,
@@ -229,12 +302,15 @@ function SpatialLayer({
   sideOffset,
   collisionPadding = 8,
   margin,
+  padding: paddingGiven,
   modal,
   dismissible,
   tone,
   material,
   distance = SPATIAL_LAYER_DISTANCE,
   children,
+  unscrolled,
+  unscrolledHeight = 0,
 }: SpatialLayerProps) {
   const id = `${kind}-${React.useId()}`;
   const theme = useCozySpatialTheme(material);
@@ -257,7 +333,7 @@ function SpatialLayer({
   const look = LAYER_LOOK[kind];
   const toView = anchor === "view";
   const sideWanted: SpatialLayerView = side ?? rule.side;
-  const role = rule.role;
+  const role = roleGiven ?? rule.role;
   const isModal = modal ?? rule.modal;
   const canDismiss = dismissible ?? rule.dismissible;
   const thickness = (look.depth === "frame" ? tokens.border.frame : look.depth) * px(1);
@@ -265,10 +341,12 @@ function SpatialLayer({
   const shade = look.shade ? resolveSpatialShade(colors, look.shade) : undefined;
   const scrim = rgbaColour(colors.overlay);
 
-  // The content is kept inside the border of the board, in the room its rule pads around it.
+  // The content is kept inside the border of the board, in the room its rule pads around it — or in the room the
+  // board is given instead.
   const border = spatialBorderPx(look.finish, glass, tokens);
-  /** How tall the board is with no content in it: its border and the room the rule keeps around the content. */
-  const empty = 2 * border + rule.padding.top + rule.padding.bottom;
+  const pad: LayerMargin = { ...rule.padding, ...paddingGiven };
+  /** How tall the board is with no content in it: its border, the room the rule keeps around the content, and what stands outside the window. */
+  const empty = 2 * border + pad.top + pad.bottom + unscrolledHeight;
   /** How tall the board is once it has grown with its content (size.height "auto"); null until the content has been measured. */
   const [grown, setGrown] = React.useState<number | null>(null);
   const grownRef = React.useRef(grown);
@@ -329,6 +407,10 @@ function SpatialLayer({
   // so does the whole scrim of a modal layer.
   const scrimMark = React.useMemo<LayerMark>(() => ({ order, solid: isModal }), [order, isModal]);
   const boardMark = React.useMemo<LayerMark>(() => ({ order, solid: true }), [order]);
+  // The root and its board carry their marks from the frame they are first drawn, before the frame loop below has
+  // marked them: a layer declared inside its own anchor is left out of what the anchor shows from its first frame.
+  const rootData = React.useMemo(() => ({ spatialLayer: scrimMark }), [scrimMark]);
+  const boardData = React.useMemo(() => ({ spatialLayer: boardMark }), [boardMark]);
 
   const close = React.useCallback(() => setOpen(false), [setOpen]);
 
@@ -397,11 +479,16 @@ function SpatialLayer({
     // An anchor that shows nothing, or stands behind the camera, takes its layer out of sight until it is back.
     let hidden = false;
     const near = eye.near + 0.01;
+    // Out of sight, and said to be placed: the board is not left standing where it was declared, empty.
+    const hide = () => {
+      if (rootRef.current) rootRef.current.visible = false;
+      spaceReady();
+    };
     if (!toView && object) {
       const bounds = measureAnchor(object, SCRATCH.bounds);
       hidden = !bounds;
       if (!bounds) {
-        spaceReady();
+        hide();
         return;
       }
       let back = 0;
@@ -414,12 +501,11 @@ function SpatialLayer({
         if (!hidden) back = Math.max(back, depths[i]);
       }
       if (hidden) {
-        spaceReady();
+        hide();
         return;
       }
-      object.getWorldScale(SCRATCH.scale);
       // A layer is drawn at the scale of what it is anchored to, so it keeps its size next to a trigger that shrinks.
-      scale = Math.max(SCRATCH.scale.x, SCRATCH.scale.y, SCRATCH.scale.z, 1e-3);
+      scale = Math.max(drawnScale(object), 1e-3);
       // Just in front of the surface the anchor stands on: the layer grows out of the same place as its trigger.
       depth = Math.max(near, back - thickness * scale - ANCHOR_GAP);
       let minX = Infinity;
@@ -439,8 +525,9 @@ function SpatialLayer({
     // The frame at that depth, in design px, its origin at the bottom left.
     const frameUnit = unit * scale;
     const frame: LayerRect = { x: 0, y: 0, width: (2 * depth) / projection[0] / frameUnit, height: (2 * depth) / projection[5] / frameUnit };
-    // A board that grows with its content takes what the content measured, and no more than the frame leaves.
-    const auto = Math.min(grownRef.current ?? empty, Math.max(0, frame.height - 2 * collisionPadding));
+    // A board that grows with its content takes what the content measured, and no more than its rule lets it or
+    // the frame leaves.
+    const auto = Math.min(grownRef.current ?? empty, maxHeight ?? Infinity, Math.max(0, frame.height - 2 * collisionPadding));
     const wanted = { width: size.width, height: size.height === "fill" ? frame.height : size.height === "auto" ? auto : size.height };
     let box: LayerRect;
     let side: SpatialLayerSide = sideWanted === "center" ? "bottom" : sideWanted;
@@ -579,7 +666,7 @@ function SpatialLayer({
   const w = space.width * px(1);
   const h = space.height * px(1);
   return (
-    <group ref={rootRef} matrixAutoUpdate={false} matrixWorldAutoUpdate={false} name={id}>
+    <group ref={rootRef} matrixAutoUpdate={false} matrixWorldAutoUpdate={false} name={id} userData={rootData}>
       <mesh
         ref={veilRef}
         raycast={veilRaycast}
@@ -599,7 +686,7 @@ function SpatialLayer({
         {/* The one material a layer makes itself: it stands outside the board, and is never tested against depth. */}
         <meshBasicMaterial ref={veilMaterial} color={scrim.color} transparent opacity={0} depthTest={false} depthWrite={false} toneMapped={false} />
       </mesh>
-      <group ref={poseRef}>
+      <group ref={poseRef} userData={boardData}>
         <SpatialOverlayContext.Provider value={order}>
           <SpatialOrderContext.Provider value={order}>
             <SpatialLayerMirrorContext.Provider value={id}>
@@ -618,19 +705,27 @@ function SpatialLayer({
                     handlers={HOLD}
                     name={`${id}-board`}
                   >
-                    {/* What the board holds: cut to the board, inside its border, and scrolling when the rule of the board scrolls. */}
+                    {/* What the board holds: cut to the board, inside its border, and scrolling when the rule of the board scrolls.
+                        The board is placed in the world wherever the layer was declared, so it is a world of its own for windows
+                        too: what it holds is cut by the windows the board declares, never by the one the layer was opened in. */}
+                    <SpatialWindowContext.Provider value={null}>
                     <SpatialScroller
                       width={room.width}
                       height={room.height}
-                      padding={rule.padding}
+                      // The window is the whole room, the scrollbar beside the head too; the content starts below what
+                      // stands outside the window, as a 2D row starts below a sticky head, and scrolls up under it.
+                      padding={{ ...pad, top: pad.top + unscrolledHeight }}
                       scrollable={rule.scrolls}
                       onMeasure={(content) => {
-                        const total = content.height + rule.padding.top + rule.padding.bottom + 2 * border;
+                        const total = content.height + pad.top + pad.bottom + 2 * border + unscrolledHeight;
                         if (grown !== total) setGrown(total);
                       }}
                     >
                       {children}
                     </SpatialScroller>
+                    </SpatialWindowContext.Provider>
+                    {/* What stands outside the window, over what it shows (the sticky head of a menu's search). */}
+                    {unscrolled}
                   </SpatialSurface>
                 </SpatialLayerSpaceContext.Provider>
               </SpatialLayerStackContext.Provider>

@@ -52,8 +52,10 @@ function SpatialCast({ size, radius = 0, shape = "rect", shadow, position = [0, 
 
   if (!texture) return null;
   // Drawn after the face it falls on and before the piece's own, which covers all of it but what lies outside.
+  // The plane is room all round the piece it shadows: a window does not count it as how far its content
+  // reaches (userData.spatialShadow), as a box-shadow never makes a page scroll.
   return (
-    <mesh position={position} renderOrder={order + 1}>
+    <mesh position={position} renderOrder={order + 1} userData={{ spatialShadow: true }}>
       <planeGeometry args={plane} />
       <SpatialUnlitMaterial map={texture} />
     </mesh>

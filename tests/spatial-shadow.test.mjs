@@ -2,7 +2,7 @@
 // band from the padding edge as a browser draws it, and each piece wears what its 2D rule lists. Run: pnpm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { GLASS_INSET, INSET_BLUR_START, castLayout, glassInset, parseInsetShadows, parseOuterShadows, paintInsetShadows, paintOuterShadows, plasticRecipe, premultipliedStops } from "../src/spatial/shadows.ts";
 import { parseLinearGradient } from "../src/spatial/units.ts";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
@@ -26,7 +26,7 @@ function declares(text, selector, ...declarations) {
   for (const declaration of declarations) assert.ok(body.includes(declaration), `${selector} no longer says "${declaration}". It says:${body}`);
 }
 
-/** A canvas context that only records, with every gradient and the stops put on it. */
+/** A canvas context that only records, with every gradient and the stops put on it. It cannot blur or round. */
 function recorder() {
   const calls = [];
   const ctx = {
@@ -37,6 +37,7 @@ function recorder() {
       calls.push(gradient);
       return gradient;
     },
+    ...tracing(calls),
     fillRect(...args) {
       calls.push({ type: "fillRect", args });
     },
@@ -48,6 +49,20 @@ function recorder() {
   return { ctx, bands };
 }
 
+/** What a context is asked to do about a clip: a path traced, clipped to, inside a save and a restore. */
+function tracing(calls) {
+  return {
+    save: () => calls.push({ type: "save" }),
+    restore: () => calls.push({ type: "restore" }),
+    beginPath: () => calls.push({ type: "beginPath" }),
+    moveTo: (...args) => calls.push({ type: "moveTo", args }),
+    lineTo: (...args) => calls.push({ type: "lineTo", args }),
+    arcTo: (...args) => calls.push({ type: "arcTo", args }),
+    closePath: () => calls.push({ type: "closePath" }),
+    clip: () => calls.push({ type: "clip" }),
+  };
+}
+
 /** A context that blurs what it draws, as a browser's does, recording what it is asked to draw. */
 function blurring() {
   const calls = [];
@@ -55,14 +70,53 @@ function blurring() {
     calls,
     filter: "",
     fillStyle: "",
-    save: () => calls.push({ type: "save" }),
-    restore: () => calls.push({ type: "restore" }),
-    beginPath: () => calls.push({ type: "beginPath" }),
+    ...tracing(calls),
     rect: (...args) => calls.push({ type: "rect", args }),
     roundRect: (...args) => calls.push({ type: "roundRect", args }),
     fill: (how) => calls.push({ type: "fill", how, filter: ctx.filter, fillStyle: ctx.fillStyle }),
   };
   return { ctx, calls };
+}
+
+/**
+ * The farthest a recorded path reaches down and to the right: the far edge of a rectangle it names, and the last
+ * point its lines and corners go to.
+ */
+const reaches = (calls) => {
+  let right = -Infinity;
+  let down = -Infinity;
+  for (const call of calls) {
+    if (call.type === "rect" || call.type === "roundRect") {
+      right = Math.max(right, call.args[0] + call.args[2]);
+      down = Math.max(down, call.args[1] + call.args[3]);
+      continue;
+    }
+    for (let i = 0; i + 1 < (call.args ?? []).length; i += 2) {
+      if (typeof call.args[i] === "number" && typeof call.args[i + 1] === "number") {
+        right = Math.max(right, call.args[i]);
+        down = Math.max(down, call.args[i + 1]);
+      }
+    }
+  }
+  return { right, down };
+};
+
+/**
+ * That a painter kept what it drew inside `box`, whose corners are `radius` round: after a save, the box's own
+ * path is traced and clipped to before the first of `paint` (the calls that put colour down), the clip is still
+ * in force for the last of them, and it is undone after.
+ */
+function assertClippedTo(calls, paint, box, radius) {
+  const clip = calls.findIndex((call) => call.type === "clip");
+  assert.ok(clip > 1, "a path is traced, and clipped to");
+  assert.equal(calls[0].type, "save", "the clip is taken inside a save");
+  assert.ok(calls.slice(1, clip).every((call) => ["beginPath", "moveTo", "lineTo", "arcTo", "closePath"].includes(call.type)), "one path, and nothing painted before it is clipped to");
+  assert.deepEqual(calls[1], { type: "beginPath" });
+  assert.deepEqual(calls[2], { type: "moveTo", args: [box.x + radius, box.y] }, "the box's own rounded path");
+  assert.deepEqual(reaches(calls.slice(1, clip)), { right: box.x + box.w, down: box.y + box.h }, "reaching the box's edges, and no further");
+  assert.ok(clip < calls.indexOf(paint[0]), "in force before the first of them");
+  assert.ok(calls.lastIndexOf(paint.at(-1)) < calls.length - 1, "and still for the last");
+  assert.equal(calls.at(-1).type, "restore", "and undone after");
 }
 
 /** The alpha of an rgba() colour a stop names. */
@@ -141,7 +195,8 @@ test("where a context rounds its rectangles, a shadow without blur is the box's 
   // A spread alone is a frame: not this painter's (paintInsetFrame draws the kit's), and never was.
   calls.length = 0;
   paintInsetShadows(ctx, [{ x: 0, y: 0, blur: 0, spread: 4, color: "rgb(0 0 0 / 1)", alpha: 1 }], { x: 0, y: 0, w: 96, h: 42 }, 1, 9);
-  assert.equal(calls.length, 0);
+  assert.equal(calls.some((call) => call.type === "fill"), false, "nothing is painted");
+  assert.equal(calls.some((call) => call.type === "roundRect"), false, "no shape is traced for it");
 });
 
 test("a shadow from below runs up from the bottom edge, and one with no offset paints no band", () => {
@@ -184,6 +239,54 @@ test("where a context blurs what it draws, a blurred shadow is the browser's own
   // The hole: grown 8px (a spread of -4 at scale 2) on every side, moved 12px down, its corners the rounder by what was added.
   assert.deepEqual(calls.find((call) => call.type === "roundRect").args, [-2, 10, 96, 36, 24]);
   assert.equal(calls.some((call) => call.type === "gradient"), false, "no ramp where the blur itself can be drawn");
+});
+
+test("an inset shadow is clipped to the box it is given, as a browser clips one to the padding box: nothing of it shows past the edge the offset points away from", () => {
+  // The bug this holds: a solid shadow is the box less the same moved by the offset, filled as one path, evenodd.
+  // What the moved box covers outside the first was filled with it — under .cz-iteminfo's "inset 0 4px 0" a
+  // 4px band along the card's bottom edge, with square corners past its rounded ones, where the rule draws a
+  // band along the top alone. A rim written "inset 1px 0 0 …, inset -1px 0 0 …" (the glass rim) came out along
+  // both sides from either entry. And a blurred one is a field with the moved box cut out of it: the field
+  // covers everything outside the box.
+  const box = { x: 0, y: 0, w: 96, h: 42 };
+  const solid = { x: 0, y: 4, blur: 0, spread: 0, color: "rgb(0 0 0 / 1)", alpha: 1 };
+  const { ctx, calls } = blurring();
+  paintInsetShadows(ctx, [solid], box, 1, 13);
+  const fills = calls.filter((call) => call.type === "fill");
+  assert.deepEqual(
+    calls.filter((call) => call.type === "roundRect").map((call) => call.args),
+    [
+      [0, 0, 96, 42, 13],
+      [0, 4, 96, 42, 13],
+    ],
+  );
+  // The path that is filled stands 4px below the box: without the clip it would paint there.
+  assert.equal(reaches(calls.filter((call) => call.type === "roundRect")).down, box.y + box.h + 4);
+  assert.equal(fills.length, 1);
+  assertClippedTo(calls, fills, box, 13);
+  // A box that is not at the origin, and a blurred shadow: the same clip, on the same box.
+  const moved = { x: 6, y: 6, w: 80, h: 20 };
+  const soft = blurring();
+  paintInsetShadows(soft.ctx, [{ x: 0, y: 8, blur: 14, spread: -4, color: "rgb(0 0 0 / 0.15)", alpha: 0.15 }], moved, 2, 10);
+  assertClippedTo(soft.calls, soft.calls.filter((call) => call.type === "fill"), moved, 10);
+  // A rim along the left edge alone, as --cz-glass-rim writes one ("inset 1px 0 0"): the moved box reaches 1px
+  // past the right edge, and none of it is shown there.
+  const rim = blurring();
+  paintInsetShadows(rim.ctx, [{ x: 1, y: 0, blur: 0, spread: 0, color: "rgb(255 255 255 / 0.35)", alpha: 0.35 }], box, 1, 13);
+  assert.equal(reaches(rim.calls.filter((call) => call.type === "roundRect")).right, box.x + box.w + 1);
+  assertClippedTo(rim.calls, rim.calls.filter((call) => call.type === "fill"), box, 13);
+  // Where a context can neither blur nor round, the band it draws by hand is clipped the same way.
+  const plain = recorder();
+  paintInsetShadows(plain.ctx, [solid], box, 2, 13);
+  const hand = plain.ctx.calls;
+  assert.equal(hand.filter((call) => call.type === "fillRect").length, 1);
+  assertClippedTo(hand, hand.filter((call) => call.type === "gradient" || call.type === "fillStyle" || call.type === "fillRect"), box, 13);
+  // Nothing to paint, or no box to paint in: nothing is asked of the context at all.
+  for (const [shadows, given] of [[[solid], { x: 0, y: 0, w: 0, h: 42 }], [[], box]]) {
+    const none = blurring();
+    paintInsetShadows(none.ctx, shadows, given, 1, 13);
+    assert.deepEqual(none.calls, []);
+  }
 });
 
 /* ------------------------------------------------------------------ what each piece wears */
@@ -293,8 +396,8 @@ test("a surface paints its inset shadows from the padding edge with the face's c
   const lip = surface.indexOf("ctx.fillRect(padding.x, padding.y + padding.h - depth, padding.w, depth);");
   assert.ok(lip > painted, "the lip is an inset shadow of its own: inside the border, after the tokens");
   assert.match(surface, /const padding = paddingBox\(face, anatomy\.border\);/);
-  assert.match(surface, /const x = padding\.x \+ GLINT\.left \* k;/, ".cz-button::before is placed from the padding edge");
-  assert.match(surface, /const y = padding\.y \+ GLINT\.top \* k;/);
+  assert.match(surface, /const x = padding\.x \+ glint\.left \* k;/, ".cz-button::before is placed from the padding edge");
+  assert.match(surface, /const y = padding\.y \+ glint\.top \* k;/);
 });
 
 test("a gradient token is handed to a canvas the way CSS interpolates it, in premultiplied space: the dome's white into black, the glint's white into transparent", () => {
@@ -357,4 +460,62 @@ test("a gradient token is handed to a canvas the way CSS interpolates it, in pre
   // The rest are of one colour each (a glow, a jewel's catchlight, a mask): nothing to interpolate but the alpha.
   // The pending ring's mask is four of them: its texture is made in texture.ts, apart from the painters.
   assert.deepEqual([[...paint.matchAll(/addColorStop\(/g)].length, [...source("../src/spatial/texture.ts").matchAll(/addColorStop\(/g)].length], [8, 4]);
+});
+
+/* ------------------------------------------------------------------ what each piece hands the painter */
+
+/** The arguments of one call, from the text after its opening parenthesis: split where the parentheses, braces and brackets around them are balanced. */
+function callArgs(text) {
+  const args = [];
+  let depth = 1;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "(" || ch === "{" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "}" || ch === "]") {
+      depth -= 1;
+      if (depth === 0) {
+        args.push(text.slice(start, i).trim());
+        break;
+      }
+    } else if (ch === "," && depth === 1) {
+      args.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  return args;
+}
+
+/** A length a rule gives in design px: the tokens, a layout, a piece's box in design px. On a canvas it has to be multiplied by k. */
+const inDesignPx = (length) => /\b(tokens|metrics|layout|box|artBox)\./.test(length) && !/\bk\b/.test(length);
+
+test("every piece hands paintInsetShadows and paintBackground their box in canvas px, the only kind they take", () => {
+  // The bug this holds: a painter's canvas has k px to a design px, and pieces gave these two painters design px.
+  // To the shadows: a box a kth of the piece's size (the gallery's card and its track, the item card's art: a
+  // light along a kth of the top edge, at the left), and corners a kth as round as the piece's in twelve more
+  // (the crescents of a band, the corners of a well). To paintBackground: the item card's head and body, whose
+  // backgrounds were painted into a kth of the panel at its corner, so that the head showed its drop and the
+  // body the card's own colour, where the rule gives both a face of --cz-surface.
+  const files = readdirSync(new URL("../src/spatial", import.meta.url), { recursive: true }).filter((path) => /\.tsx?$/.test(path));
+  const sites = [];
+  for (const path of files) {
+    const text = readFileSync(new URL(`../src/spatial/${path}`, import.meta.url), "utf8");
+    for (const painter of ["paintInsetShadows", "paintBackground"]) {
+      for (const found of text.matchAll(new RegExp(`${painter}\\(`, "g"))) sites.push({ painter, where: `${path}:${text.slice(0, found.index).split("\n").length}`, args: callArgs(text.slice(found.index + painter.length + 1)) });
+    }
+  }
+  assert.ok(sites.length >= 60, `the painters' call sites are found (${sites.length})`);
+  for (const { painter, where, args } of sites) {
+    // paintInsetShadows(ctx, shadows, box, scale, corners?); paintBackground(ctx, background, read, box, scale?).
+    const [box, radius] = painter === "paintInsetShadows" ? [args[2], args[4]] : [args[3], undefined];
+    assert.ok(box, `${where}: a box`);
+    if (box.startsWith("{")) {
+      for (const [, side, length] of box.slice(1, -1).matchAll(/([xywh]):\s*([^,}]+)/g)) {
+        assert.ok(length.trim() !== "" && !inDesignPx(length), `${where}: the box's ${side} is in canvas px, not "${length.trim()}"`);
+      }
+    }
+    if (radius != null) assert.ok(radius === "0" || !inDesignPx(radius), `${where}: the corners are in canvas px, not "${radius}"`);
+  }
+  // A glass card wears the rim of Liquid Glass, as its rule says, not the plastic card's light.
+  assert.ok(readFileSync(new URL("../src/spatial/components/spatial-gallery.tsx", import.meta.url), "utf8").includes("isLocked ? GALLERY_CARD_LOCKED.boxShadow : glass ? GALLERY_CARD_GLASS.boxShadow : GALLERY_CARD.boxShadow"));
 });

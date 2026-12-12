@@ -1,0 +1,41 @@
+diff --git a/src/spatial/tooltip-state.ts b/src/spatial/tooltip-state.ts
+index 295c504..c3d8743 100644
+--- a/src/spatial/tooltip-state.ts
++++ b/src/spatial/tooltip-state.ts
+@@ -47,3 +47,36 @@ export function reduceTooltip(state: TooltipState, event: TooltipEvent, delayMs:
+       return TOOLTIP_CLOSED;
+   }
+ }
++
++/** A piece of a line of a tag with several lines: its text, the type it is set in (a rule's own: size, weight, line) and how strong it is drawn (opacity 0.85 on a meta line). */
++export type TipPart = { text: string; style: { size: number; weight: number; lineHeight: number }; dim?: number };
++/** A line of a tag: parts side by side with `gap` between them (the head: name, count, tag), or one text that may wrap. */
++export type TipRow = { parts: TipPart[]; gap?: number };
++export type TipMeasure = (text: string, style: TipPart["style"], maxWidth?: number) => { width: number; height: number };
++export type TipPlaced = { text: string; style: TipPart["style"]; dim: number; x: number; y: number; width: number; height: number };
++
++/**
++ * The lines of a rich tag laid out in design px from the top-left of its content: each row's parts in a line with
++ * their gap, a row of one part wrapped at `room`, the rows `rowGap` apart. The tag is as wide as its widest row (never
++ * wider than `room`) and as tall as the rows stacked. `measure` is the component's own text measure, so the same
++ * numbers are tested without a canvas.
++ */
++export function layoutTip(rows: TipRow[], measure: TipMeasure, room: number, rowGap: number): { width: number; height: number; placed: TipPlaced[] } {
++  let y = 0;
++  let wide = 0;
++  const placed: TipPlaced[] = [];
++  rows.forEach((row, at) => {
++    let x = 0;
++    let tall = 0;
++    const single = row.parts.length === 1;
++    for (const part of row.parts) {
++      const block = measure(part.text, part.style, single ? room : undefined);
++      placed.push({ text: part.text, style: part.style, dim: part.dim ?? 1, x, y, width: block.width, height: block.height });
++      x += block.width + (row.gap ?? 0);
++      tall = Math.max(tall, block.height);
++    }
++    wide = Math.max(wide, x - (row.gap ?? 0));
++    y += tall + (at < rows.length - 1 ? rowGap : 0);
++  });
++  return { width: Math.min(wide, room), height: y, placed };
++}

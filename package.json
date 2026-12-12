@@ -38,6 +38,7 @@
     "registry:validate": "shadcn registry validate ./registry.json",
     "spatial:collect": "node --import ./tests/resolve-ts.mjs scripts/spatial-collect.mjs && pnpm exec shadcn build",
     "spatial:check": "node --import ./tests/resolve-ts.mjs scripts/spatial-collect.mjs --check",
+    "spatial:pointer": "node scripts/spatial-pointer-proof.mjs",
     "typecheck": "tsc -b",
     "build": "node scripts/build-tokens.mjs && pnpm spatial:check && shadcn build && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:single": "node scripts/build-tokens.mjs && vite build --mode single && node scripts/inline-single.mjs",

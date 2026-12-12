@@ -220,13 +220,17 @@ function fillGradient(ctx: CanvasRenderingContext2D, gradient: CssGradient, box:
 
 /**
  * Fills `box` with a gradient as its rule writes it ("linear-gradient(180deg, var(--cz-surface-top) 0%, …)"), at
- * `k` canvas px to a design px. Throws where the text cannot be read, as paintBackground does.
+ * `k` canvas px to a design px. A text that is not one gradient but reads as a background is painted as
+ * paintBackground paints it: a rule's `background` is a gradient under one material and a plain colour under the
+ * other, or layers of both, and a page must not go blank for it. Throws where the text cannot be read at all,
+ * as paintBackground does.
  */
 export function paintGradient(ctx: CanvasRenderingContext2D, text: string, read: CssRead, box: PaintBox, k = 1): void {
   if (!(box.w > 0) || !(box.h > 0)) return;
   const gradient = cssGradient(text, read);
-  if (!gradient) throw new Error(`Cozy Spatial: "${text}" cannot be read as a gradient`);
-  fillGradient(ctx, gradient, box, k);
+  if (gradient) fillGradient(ctx, gradient, box, k);
+  else if (cssBackground(text, read)) paintBackground(ctx, text, read, box, k);
+  else throw new Error(`Cozy Spatial: "${text}" cannot be read as a gradient`);
 }
 
 /** Where one layer of a background stands and how large it is, in canvas px: what its rule says, in the box it is painted in. */

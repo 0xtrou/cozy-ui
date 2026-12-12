@@ -1,0 +1,14 @@
+PASS select-single: status "Crop: rice. ..." -> "Crop: corn."; Crop trigger aria-expanded true -> false; Corn aria-selected false before the press
+PASS select-multiple: Toppings aria-expanded false -> true; status -> "Toppings: eggs, mushrooms." -> "Toppings: eggs, mushrooms, cheese."; board still open; Mushrooms aria-selected true
+PASS menu-trigger: trigger press: "The menu is closed." (5 -> 0 rows), again: "The menu is open." (5 rows)
+PASS menu-plain-row: disabled row: no change; Decorate: menu open (5 rows) -> "The menu is closed." (0 rows)
+PASS menu-checkbox-row: Music aria-checked true -> false (read after reopening the menu)
+PASS menu-radio-row: Fast aria-checked false -> true, Normal true -> false (read after reopening)
+FAIL data-table-facet: the facet board offers [P-001, P-002, P-003, P-004, P-005, P-006, ...] where Ripe, Growing, Wilted and Empty are expected
+PASS scroller-thumb-drag: thumb y 328 -> 424; first row "Plot 3, Luffa gourd," -> "Plot 6, Corn, Growin"; camera delta 0
+PASS scroller-camera-control: drag on empty space moved the camera by 2.421
+FAIL game-map-no-errors: 6 uncaught errors while the pointer moved over the map, first: Maximum call stack size exceeded
+PASS game-map-pin: status "3 of 5 regions named" -> "Morning market"; pin aria-pressed -> true
+FAIL game-map-pin-no-subtitle: status after pressing the Tea house pin is "(no status line: the page is blank, the app crashed)", expected "Tea house"
+PASS game-map-waypoint: status "Lantern festival" -> "Lantern festival · waypoint set"; toggle aria-pressed false -> true; Waypoint flag in the mirror 0 -> 1
+10 of 13 proofs passed. Screenshots: /tmp/claude-0/s/298453023789/scratchpad/shots4

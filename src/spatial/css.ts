@@ -10,9 +10,10 @@ import { SPATIAL_TOKEN_ENTRIES, type SpatialPalette, type SpatialTokenKind, type
 /**
  * Reads a custom property by its name, as its value is written: "--cz-outline" is a colour, "--cz-space-2" is
  * "8px", "--cz-shadow-well" is a box-shadow. Nothing (undefined) when no rule defines it. `cqw` is the width, in
- * design px, that one cqw is a hundredth of; without it a cqw cannot be read.
+ * design px, that one cqw is a hundredth of; without it a cqw cannot be read. `scheme` is the colour scheme in
+ * effect, which decides what a light-dark() stands for; without it its light colour is read.
  */
-export type CssRead = { (name: string): string | undefined; cqw?: number };
+export type CssRead = { (name: string): string | undefined; cqw?: number; scheme?: "light" | "dark" };
 
 /** A colour as [red, green, blue, alpha]: channels 0..255, alpha 0..1. Transparent is black at no alpha, as CSS reads it. */
 export type CssColor = [number, number, number, number];
@@ -165,8 +166,9 @@ function mixColours(parts: string[], read: CssRead, depth: number): CssColor | n
 
 /**
  * A colour of the kit, read: "#fff", "#fff8", "rgb(255 255 255 / 0.55)", "rgba(0, 0, 0, 0.12)", "transparent",
- * "var(--cz-surface-top)" (with its fallback: "var(--rarity, transparent)") and "color-mix(in srgb, …)" of any
- * of these. Null for what the kit's painters do not read: currentColor, light-dark(), a colour space but srgb.
+ * "var(--cz-surface-top)" (with its fallback: "var(--rarity, transparent)"), "color-mix(in srgb, …)" of any of
+ * these, and "light-dark(a, b)" as the scheme in effect picks it (glass.css's --cz-glass-fill). Null for what the
+ * kit's painters do not read: currentColor, a colour space but srgb.
  */
 export function cssColor(text: string, read: CssRead, depth = 0): CssColor | null {
   const said = text.trim();
@@ -181,6 +183,11 @@ export function cssColor(text: string, read: CssRead, depth = 0): CssColor | nul
       case "color-mix": {
         const args = splitTop(call[2]);
         return /^in\s+srgb$/i.test(args[0] ?? "") ? mixColours(args.slice(1), read, depth) : null;
+      }
+      case "light-dark": {
+        // The first colour in a light scheme, the second in a dark one.
+        const args = splitTop(call[2]);
+        return args.length === 2 ? cssColor(args[read.scheme === "dark" ? 1 : 0], read, depth + 1) : null;
       }
       case "rgb":
       case "rgba": {
@@ -693,6 +700,7 @@ export function cssReadFrom(
 export function withVars(read: CssRead, vars: Record<string, string>): CssRead {
   const next: CssRead = (name) => (owns(vars, name) ? vars[name] : read(name));
   next.cqw = read.cqw;
+  next.scheme = read.scheme;
   return next;
 }
 
@@ -700,5 +708,14 @@ export function withVars(read: CssRead, vars: Record<string, string>): CssRead {
 export function withContainer(read: CssRead, width: number): CssRead {
   const next: CssRead = (name) => read(name);
   next.cqw = width;
+  next.scheme = read.scheme;
+  return next;
+}
+
+/** The same reading, in a colour scheme: what a light-dark() of the kit stands for in it. */
+export function withScheme(read: CssRead, scheme: "light" | "dark"): CssRead {
+  const next: CssRead = (name) => read(name);
+  next.cqw = read.cqw;
+  next.scheme = scheme;
   return next;
 }

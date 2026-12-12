@@ -29,3 +29,13 @@ export function iconSvg(svg: string, px: number, color: string | null): string {
     .replace(/\sxmlns="[^"]*"/, "");
   return `${kept} xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${viewBox}"${color ? ` color="${color}"` : ""}>${svg.slice(root.length)}`;
 }
+
+/**
+ * The same document with every `var(--name)` of it written out: the kit's own art draws with the palette's roles
+ * (`stroke="var(--cz-outline)"`), which a browser reads in a page but not in an image made from a document of its own,
+ * where a stroke it cannot read is no stroke. `resolve` answers for a property name; `var(--name, fallback)` keeps its
+ * fallback where `resolve` has none, and a property neither can give is left as written.
+ */
+export function resolveSvgVars(svg: string, resolve: (name: string) => string | null | undefined): string {
+  return svg.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*?)\s*)?\)/g, (whole, name: string, fallback?: string) => resolve(name) ?? fallback ?? whole);
+}

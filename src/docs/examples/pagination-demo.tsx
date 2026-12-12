@@ -7,6 +7,10 @@ export default function PaginationDemo() {
   const [page, setPage] = useState(2);
   const go = (p: number) => (e: React.MouseEvent) => { e.preventDefault(); setPage(Math.min(10, Math.max(1, p))); };
   const shown = [page - 1, page, page + 1].filter((p) => p >= 1 && p <= 10);
+  // An ellipsis stands where more than one page is hidden: where the first or the last page is the only one
+  // outside the window, it shows itself.
+  if (shown[0] === 2) shown.unshift(1);
+  if (shown[shown.length - 1] === 9) shown.push(10);
   return (
     <Pagination>
       <PaginationContent>

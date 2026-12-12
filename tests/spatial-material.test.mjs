@@ -114,6 +114,49 @@ test("brightnessInLinearLight: what a material multiplies its colour by to read 
   );
 });
 
+test("a raised block's wall stands on its outline band, and a surface's hit volume ends a border past its face", () => {
+  const surface = read("../src/spatial/surface.tsx");
+  // The bug this holds: the wall's back face and the band's back face lay on one plane, in two colours — the
+  // wall's and --cz-outline — and seen from behind the board they fought over depth, in a dark and tan checker.
+  // The band covers the whole footprint under the wall (.cz-button: 0 3px var(--cz-outline)), so the wall stands
+  // on it, and only the band's back is seen from behind.
+  assert.ok(surface.includes("position={[0, 0, wallBack(frontM)]} scale={[1, 1, wallDepth(frontM)]}"), "the wall begins where the band ends");
+  assert.ok(surface.includes("wallRef.current.scale.set(1, 1, wallDepth(front));") && surface.includes("wallRef.current.position.z = wallBack(front);"), "and goes on doing so as the block lifts and sinks");
+  // …unless the face leaves it no room: a block with no depth — a legend pill at rest — has its face on the ground,
+  // and the wall standing on the band stood in front of that face and covered it, a dark slab where the pill's words were.
+  const rule = (name) => surface.match(new RegExp(`const ${name} = \\(front(?:: number)?\\) => (.+);`))?.[1].replace(/: number/g, "");
+  const depthRule = rule("wallDepth");
+  const backRule = rule("wallBack");
+  assert.ok(depthRule && backRule, "the wall's depth and the place of its back are each one rule");
+  const MIN_WALL = 1e-4;
+  const capM = 0.0075;
+  const footM = 0.0075;
+  const wallDepth = new Function("MIN_WALL", "capM", "footM", `return (front) => ${depthRule};`)(MIN_WALL, capM, footM);
+  const wallBack = new Function("MIN_WALL", "capM", "footM", "wallDepth", `return (front) => ${backRule};`)(MIN_WALL, capM, footM, wallDepth);
+  assert.ok(wallBack(0) + wallDepth(0) <= 0, `a block with no depth keeps its wall behind its face (its front end: ${wallBack(0) + wallDepth(0)})`);
+  assert.equal(wallBack(0.03), footM, "a lifted block's wall stands on the band");
+  assert.ok(Math.abs(wallBack(0.03) + wallDepth(0.03) - (0.03 - capM)) < 1e-12, "and ends under its cap");
+  // The band itself stood over that face too: it covers the whole footprint and is --cz-depth-press thick, and a
+  // block with no depth has its face a hair in front of the ground. It is never thicker than the block is deep.
+  const bandRule = rule("bandDepth");
+  assert.ok(bandRule, "the band's depth is one rule");
+  const bandDepth = new Function("MIN_WALL", "footM", `return (front) => ${bandRule};`)(MIN_WALL, footM);
+  const gap = Number(surface.match(/export const SPATIAL_PLANE_GAP = ([\d.]+);/)[1]);
+  assert.ok(bandDepth(0) * footM < gap, `a block with no depth keeps its band behind its face (its front: ${bandDepth(0) * footM} m, the face: ${gap} m)`);
+  assert.equal(bandDepth(footM), 1, "a block a pixel deep has its band whole");
+  assert.equal(bandDepth(0.03), 1, "and so has a lifted one");
+  assert.ok(surface.includes("footRef.current.scale.set(1, 1, bandDepth(front));") && surface.includes("scale={[1, 1, bandDepth(frontM)]}"), "and it goes on doing so as the block lifts and sinks");
+  // The other bugs this holds: every surface's hit volume stood --cz-space-6 off the ground, far in front of its
+  // face. A row of a table lies on one face with the scrollbar beside it, and seen a little from the side the
+  // row's deep volume stood in front of the scrollbar's and took the presses meant for its thumb: the thumb could
+  // not be dragged at all. And the board of a menu or a toast, which has handlers of its own, stood over the flat
+  // rows and faces it holds, which no pointer could reach. A volume ends a border's width past the face now:
+  // whatever lies on a face begins at the face, and is never behind the volume of what it lies on.
+  assert.ok(surface.includes("const hitM = frontM + thickM;"), "the hit volume runs from the ground to --cz-border-thick past the face");
+  assert.ok(!surface.includes("px(raised ? tokens.space"), "and no longer --cz-space-6 in front of it");
+  assert.equal(t.border.thick, 3);
+});
+
 test("resolveSpatialFeedback: plastic sinks and squashes, glass swells and has no wall", () => {
   const base = { saturate: 1, scaleX: 1, scaleY: 1 };
   assert.deepEqual(resolveSpatialFeedback("plastic", "rest"), { ...base, brightness: 1, lift: 7 });
@@ -371,4 +414,19 @@ test("the numbers the surfaces and the dial restate are still the 2D kit's", () 
   ]) {
     assert.ok(gauge.includes(text), `gauge.tsx no longer contains: ${text}`);
   }
+});
+
+test("paint and ink discard what cannot be seen, so that it writes no depth", () => {
+  // The bug this holds: three.js draws the transparent pass by each mesh's origin, not by the depth of what
+  // overlaps, so with a camera that is not straight on a face is drawn after one it stands in front of. Where
+  // that one was transparent and wrote depth anyway — the corners round a level chip's painted pill, a progress
+  // fill a window had clipped — the face behind was left out: a dark square round the chip, a band cut from the
+  // portrait under the bar.
+  const materials = read("../src/spatial/materials.tsx");
+  assert.ok(materials.includes("hiddenAlpha: 1 / 255,"), "one step of 8-bit alpha: less than it cannot change an 8-bit framebuffer");
+  assert.ok(materials.includes("alphaTest={SPATIAL_MATERIAL.hiddenAlpha}"), "every unlit material discards below it");
+  // A window clips through an alpha map on the material itself, which multiplies into the same alpha before the
+  // test: what it clips is discarded with the rest, and writes no depth.
+  const window = read("../src/spatial/window.tsx");
+  assert.ok(window.includes("material.alphaMap = clone;") && window.includes("material.transparent = true;"), "a window clips by the material's alpha");
 });

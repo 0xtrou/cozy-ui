@@ -367,7 +367,11 @@ test("each layer is placed, sized and dismissed as its 2D component is", () => {
   const { tooltip: tip, popover: pop, menu, dialog: dlg, sheet, toast } = LAYER_RULE;
   assert.deepEqual([tip.side, tip.offset, tip.width, tip.arrow], ["top", 6, 260, [14, 7]]);
   assert.deepEqual([pop.side, pop.align, pop.offset, pop.width, pop.arrow], ["bottom", "center", 8, 300, [16, 8]]);
-  assert.deepEqual([menu.side, menu.align, menu.width, menu.arrow], ["bottom", "start", 200, null]);
+  assert.deepEqual([menu.side, menu.align, menu.offset, menu.width, menu.arrow], ["bottom", "start", 6, 200, null]);
+  // DropdownMenuContent's own default stands the 2D board 6px off its trigger; the select's content stands the same.
+  const dropdownSource = source("../src/components/ui/dropdown-menu.tsx");
+  const selectSource = source("../src/components/ui/select.tsx");
+  assert.ok(dropdownSource.includes("function DropdownMenuContent({ className, sideOffset = 6,") && selectSource.includes('position = "popper", sideOffset = 6,'), "6px, as the 2D contents stand");
   assert.deepEqual([dlg.view, dlg.side, dlg.width, dlg.modal, dlg.margin], [true, "center", 440, true, { top: 24, right: 16, bottom: 24, left: 16 }], "32px in from the sides and 48px from the top and bottom");
   assert.deepEqual([sheet.view, sheet.side, sheet.width, sheet.stretch, sheet.modal, sheet.margin.right], [true, "right", 400, true, true, 8]);
   assert.deepEqual([toast.view, toast.side, toast.align, toast.width, toast.dismissible, toast.margin.left], [true, "bottom", "end", 360, false, 16]);
@@ -398,4 +402,135 @@ test("under Liquid Glass the boards lose their borders, the tooltip becomes a ca
 test("a layer scales and turns from the edge that faces its anchor, as the Radix content's transform-origin does", () => {
   declares(css, ".cz-popover, .cz-menu", "transform-origin: var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, top)));");
   assert.deepEqual(LAYER_ORIGIN, { top: { x: 0.5, y: 0 }, bottom: { x: 0.5, y: 1 }, left: { x: 1, y: 0.5 }, right: { x: 0, y: 0.5 } });
+});
+
+test("a layer is drawn at the scale of its trigger, so a trigger that was shrunk opens a board as shrunk", () => {
+  const layer = source("../src/spatial/layer.tsx");
+  // Run the rule as it is written, on objects that say what a matrix would: each stands at a scale of its own.
+  const written = layer.match(/function drawnScale\([^)]*\): number \{[^]*?\n\}/);
+  assert.ok(written, "drawnScale is the layer's own");
+  const node = (scale, children = [], userData = {}) => ({ userData, children, matrixWorld: { scale } });
+  const drawnScale = new Function(
+    "SCRATCH",
+    written[0].replace(/: THREE\.Object3D/g, "").replace(/\): number \{/, ") {") + "; return drawnScale;",
+  )({
+    position: {},
+    quaternion: {},
+    scale: {},
+    matrix: { copy: (matrix) => ({ decompose: (_position, _quaternion, scale) => Object.assign(scale, { x: matrix.scale, y: matrix.scale, z: matrix.scale }) }) },
+  });
+  // A trigger at its own size.
+  assert.equal(drawnScale(node(1)), 1);
+  // A trigger that is a control's own root (a select's, a button's by its ref), shrunk to 0.65: the board is too,
+  // and the 1.03 a pressed control swells to inside its root is not read.
+  assert.equal(drawnScale(node(0.65, [node(0.65 * 1.03), node(0.65)])), 0.65);
+  // A trigger held in the group its layer's component made (the menu, the popover, the tooltip): that group scales
+  // nothing itself, and the board takes the scale of the control it holds.
+  assert.equal(drawnScale(node(1, [node(0.65)], { spatialHoldsTrigger: true })), 0.65);
+  assert.equal(drawnScale(node(1, [node(0.65), node(0.8)], { spatialHoldsTrigger: true })), 0.8, "the largest of what it holds");
+  // A group that holds nothing of the kind keeps its own scale.
+  assert.equal(drawnScale(node(1, [node(0.65)])), 1);
+  assert.ok(layer.includes("export const SPATIAL_HOLDS_TRIGGER = { spatialHoldsTrigger: true } as const;") && layer.includes("scale = Math.max(drawnScale(object), 1e-3);"), "and that is the scale the layer is placed at");
+  // Every component that holds its trigger in a group of its own says so.
+  for (const [file, ref] of [
+    ["spatial-dropdown-menu.tsx", "triggerAnchor"],
+    ["spatial-popover.tsx", "anchor"],
+    ["spatial-tooltip.tsx", "control"],
+    ["spatial-inventory.tsx", "control"],
+  ]) {
+    const component = source(`../src/spatial/components/${file}`);
+    assert.ok(component.includes(`<group ref={${ref}} userData={SPATIAL_HOLDS_TRIGGER}>`), `${file} holds its trigger in a group that says so`);
+  }
+});
+
+test("what an anchor shows of itself is not a layer opened from it, nor the volumes its controls are pressed by", () => {
+  // A map's sheet is declared inside the map's own group, the group it is anchored to. Measured with its anchor,
+  // the sheet's scrim (a plane as large as the frame) was taken for the map: read in the scene, the anchor's box
+  // grew from 1.55 m by 0.92 m to 28.4 m by 15.6 m, and the sheet was pushed off the stage and hidden for good.
+  const layer = source("../src/spatial/layer.tsx");
+  const written = layer.match(/function measureAnchor\([^)]*\)[^{]*\{[^]*?\n\}/);
+  assert.ok(written, "measureAnchor is the layer's own");
+  // Run the rule as it is written, on objects that say what a mesh would: each names its box, and the anchor
+  // ends with the names of the boxes it took.
+  const mesh = (name, userData = {}) => ({ isMesh: true, userData, children: [], geometry: { computeBoundingBox() {}, boundingBox: { name } } });
+  const group = (children, userData = {}) => ({ isMesh: false, userData, children, updateWorldMatrix() {} });
+  const taken = [];
+  const into = {
+    makeEmpty() {
+      taken.length = 0;
+    },
+    union(box) {
+      taken.push(box.name);
+      return this;
+    },
+    isEmpty() {
+      return taken.length === 0;
+    },
+  };
+  const measureAnchor = new Function(
+    "SCRATCH",
+    written[0].replace(/: THREE\.Object3D/g, "").replace(/ as THREE\.Mesh/g, "").replace(/into: THREE\.Box3\): THREE\.Box3 \| null \{/, "into) {") + "; return measureAnchor;",
+  )({ own: { copy: (box) => ({ applyMatrix4: () => box }) } });
+  const names = (anchor) => {
+    const box = measureAnchor(anchor, into);
+    return box ? taken.join(",") : null;
+  };
+  const map = () => group([mesh("map face", { spatialHit: true }), group([mesh("map face")]), group([mesh("Village")])]);
+  assert.equal(names(map()), "map face,Village", "the face and a name of the map, and not the volume its press is felt by");
+  // The sheet the map opens, declared inside the map's group as the map's component declares it: its scrim and
+  // its board are not what the map shows of itself.
+  const sheet = () => group([mesh("scrim")], { spatialLayer: { order: 100, solid: false } });
+  assert.equal(names(group([mesh("map face"), group([mesh("sheet face")], { spatialLayer: { order: 100, solid: true } }), mesh("Village"), sheet()])), "map face,Village");
+  assert.equal(names(group([map(), sheet()])), "map face,Village");
+  // A row of a sheet that opens a menu of its own is still measured, and so is a board whose root is marked: the
+  // mark on the anchor itself is not a reason to pass it by. Only a layer the anchor holds is.
+  const marked = { spatialLayer: { order: 100, solid: true } };
+  const row = () => group([mesh("row")]);
+  assert.equal(names(row()), "row");
+  assert.equal(names(group([row()], marked)), "row", "the anchor's own mark does not hide what it holds");
+  assert.equal(names(group([row(), sheet()], marked)), "row", "and a layer the anchor holds is still passed by");
+  // An anchor that holds nothing but its own layer shows nothing: its layer is out of sight, as for any anchor
+  // that draws nothing.
+  assert.equal(names(group([sheet()])), null);
+  // The root and the board are marked as layers from the frame they are first drawn, before the frame loop has
+  // marked them, so the sheet is left out of its anchor's box from its first frame and not from the second.
+  assert.ok(layer.includes("const rootData = React.useMemo(() => ({ spatialLayer: scrimMark }), [scrimMark]);"), "the root's data holds the scrim's mark");
+  assert.ok(layer.includes("const boardData = React.useMemo(() => ({ spatialLayer: boardMark }), [boardMark]);"), "the board's data holds the board's mark");
+  assert.ok(layer.includes('matrixAutoUpdate={false} matrixWorldAutoUpdate={false} name={id} userData={rootData}>'), "the root is given its data where it is declared");
+  assert.ok(layer.includes('<group ref={poseRef} userData={boardData}>'), "and the board where it is declared");
+});
+
+test("a board that grows with its content stops where its rule says, past the frame's own room", () => {
+  // .cz-map[data-layout="narrow"] .cz-map__panel: max-height min(50%, 230px). Grown with its content alone, the map's
+  // sheet was as tall as the frame and covered the board it was opened from.
+  const layer = source("../src/spatial/layer.tsx");
+  declares(css, '.cz-map[data-layout="narrow"] .cz-map__panel', "max-height: min(50%, 230px)");
+  assert.ok(layer.includes("maxHeight?: number;"), "the layer takes the most it may grow");
+  assert.ok(
+    layer.includes("const auto = Math.min(grownRef.current ?? empty, maxHeight ?? Infinity, Math.max(0, frame.height - 2 * collisionPadding));"),
+    "and grows to the least of its content, that most, and the frame's room",
+  );
+});
+
+test("an anchor that cannot be placed takes its layer out of sight, and never leaves a board where it was declared", () => {
+  // A board whose anchor shows nothing, or stands behind the camera, is not left standing at the origin, empty:
+  // the layer hides until the anchor is back. (A menu whose radio set was taken for its trigger anchored its board
+  // to an empty group, and showed a board with no row in it.)
+  const layer = source("../src/spatial/layer.tsx");
+  assert.ok(layer.includes("if (rootRef.current) rootRef.current.visible = false;"), "the layer hides its root");
+  for (const gone of ["if (!bounds) {", "if (hidden) {"]) {
+    const at = layer.indexOf(gone, layer.indexOf("const hide = () => {"));
+    assert.ok(at > 0 && layer.slice(at, at + 80).match(/\{\s*hide\(\);\s*return;/), `${gone} hides the layer and places nothing`);
+  }
+});
+
+test("a scrim's raycast does not ask itself: a layer declared inside its own anchor (a map's sheet) is not an endless question", () => {
+  const layer = source("../src/spatial/layer.tsx");
+  // veilRaycast asks the ray about its trigger and about the boards of the layers over it through one function, which
+  // sets `asking`, and a scrim met while it is set answers nothing: the trigger of the map's sheet holds the sheet's own scrim.
+  assert.ok(layer.includes("let asking = false;") && layer.includes("function meets(raycaster: THREE.Raycaster, object: THREE.Object3D): boolean {"), "the question is one function with a flag");
+  assert.ok(/function veilRaycast[^]*?\{\s*\/\/[^\n]*\n\s*if \(asking\) return;/.test(layer), "a scrim met inside the question returns at once");
+  assert.ok(layer.includes("if (trigger && meets(raycaster, trigger)) return;") && layer.includes("if (meets(raycaster, board)) return;"), "the trigger and the boards are asked through it");
+  assert.ok(!layer.includes("raycaster.intersectObject(trigger, true, VEIL_HITS)") && !layer.includes("raycaster.intersectObject(board, true, VEIL_HITS)"), "nothing asks the ray about them outside it");
+  assert.ok(/finally \{\s*asking = false;/.test(layer), "the flag is let go however the question ends");
 });
