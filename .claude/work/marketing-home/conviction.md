@@ -42,6 +42,7 @@ The home has grown by accretion: a hero, a community quest, a spatial spotlight 
 
 ## Decisions
 - 2026-12-12: rebuild the home around materials and uses (owner). Order: marketing home first, then plan the full Paper material with the workflow (owner: "sau khi xong thì bắt đầu plan full paper (đi theo workflow nhé)"); the XR emulator waits.
+- 2026-12-12: order of work: marketing home and the XR emulator (planned in parallel), then the full Paper material (owner: "phần emulator lên trước phần paper luôn em nhé").
 - 2026-12-12: Paper prototype saved on branch `feat/paper-material` (`prototypes/paper/`), not wired into the kit (owner approved the push).
 
 ## Outcome
