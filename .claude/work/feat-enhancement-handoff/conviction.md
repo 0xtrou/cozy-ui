@@ -94,5 +94,10 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
   xong" (by owner). The planner specifies from reading the code (not run), and splits all remaining work into four
   parallel streams (A–D), one Haiku each, own worktree, disjoint files; Opus integrates and runs the final gates.
 
+- 2026-12-12: "sau khi ready thì merge và deploy và publish luôn em nhé (check env vars để lấy tokens)" (by owner). After PR #38
+  is ready: merge it into main, publish with `pnpm release` (NPMJS_API_KEY from the environment, never printed;
+  @0xtrou/cozy-ui 0.11.0 -> 0.12.0, a minor for the new components; @0xtrou/cozy-ui-mcp 0.1.14 -> 0.1.15 for its
+  data), push the tag, and dispatch the docs deploy (`pages.yml`), then `npm run deploy:check`.
+
 ## Outcome
 _pending_
