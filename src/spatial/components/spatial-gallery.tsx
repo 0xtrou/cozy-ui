@@ -356,7 +356,7 @@ function SpatialGallery({
       paintBackground(ctx, GALLERY_BOARD.background, read, face, k);
       const light = cssInsetShadows(GALLERY_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "${GALLERY_BOARD.boxShadow}" cannot be read as the light of the gallery board`);
-      paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);
+      paintInsetShadows(ctx, light, face, k, (tokens.radius.lg - tokens.border.thick) * k);
     },
     [glass, read, boardWidth, board.height, tokens.radius.lg, tokens.border.thick],
   );
@@ -505,7 +505,7 @@ function GalleryCard({
   const look = {
     background: isLocked ? GALLERY_CARD_LOCKED.background : glass ? GALLERY_CARD_GLASS.background : GALLERY_CARD.background,
     border: isLocked || !glass ? borderInk(GALLERY_CARD.border) : GALLERY_CARD_GLASS.border,
-    boxShadow: isLocked ? GALLERY_CARD_LOCKED.boxShadow : GALLERY_CARD.boxShadow,
+    boxShadow: isLocked ? GALLERY_CARD_LOCKED.boxShadow : glass ? GALLERY_CARD_GLASS.boxShadow : GALLERY_CARD.boxShadow,
   };
   const cast = glass && !isLocked ? castOf(GALLERY_CARD_GLASS.boxShadow, reads) : null;
   const paint = React.useCallback(
@@ -517,12 +517,13 @@ function GalleryCard({
       ctx.clip();
       paintBackground(ctx, look.background, reads, { x: 0, y: 0, w: wide, h: tall }, k);
       ctx.restore();
-      // The light along the top edge, or the locked card's well — the rule's own box-shadows.
+      // The light along the top edge, or the locked card's well — the rule's own box-shadows, laid on the padding
+      // box from its edge and clipped there, as a browser lays an inset one (the card's border is --cz-border-thick).
+      const line = tokens.border.thick * k;
       const insets = cssInsetShadows(look.boxShadow, reads);
       if (!insets) throw new Error(`Cozy Spatial: "${look.boxShadow}" cannot be read as the light of a gallery card`);
-      paintInsetShadows(ctx, insets, { x: 0, y: 0, w: box.width, h: box.height }, k, radius);
+      paintInsetShadows(ctx, insets, { x: line, y: line, w: wide - 2 * line, h: tall - 2 * line }, k, (radius - tokens.border.thick) * k);
       // The rarity-tinted edge (--cz-border-thick), the same word under glass where the rule says nothing new.
-      const line = tokens.border.thick * k;
       ctx.lineWidth = line;
       ctx.strokeStyle = inkOf(look.border, reads, "the border of a gallery card");
       drawRoundedRect(ctx, line / 2, line / 2, wide - line, tall - line, (radius - tokens.border.thick / 2) * k);
@@ -711,7 +712,7 @@ function ProgressTrack({
       drawRoundedRect(ctx, line / 2, line / 2, wide - line, tall - line, (tall - line) / 2);
       ctx.stroke();
       const insets = cssInsetShadows(look.boxShadow, read);
-      if (insets) paintInsetShadows(ctx, insets, { x: 0, y: 0, w: box.width, h: box.height }, k, box.height / 2);
+      if (insets) paintInsetShadows(ctx, insets, { x: line, y: line, w: wide - 2 * line, h: tall - 2 * line }, k, (tall - 2 * line) / 2);
     },
     [box.width, box.height, glass, read, fill, tokens.border.thin, look],
   );

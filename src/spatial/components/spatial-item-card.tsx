@@ -509,7 +509,7 @@ function CardMesh({
       paintBackground(ctx, artLook.background, readsPointer, { x: artBox.x * k, y: artBox.y * k, w: artBox.width * k, h: artBox.height * k }, k);
       const artInner = cssInsetShadows(artLook.boxShadow, readsPointer);
       if (!artInner) throw new Error(`Cozy Spatial: the art's inner light of the item card cannot be read`);
-      paintInsetShadows(ctx, artInner, { x: artBox.x, y: artBox.y, w: artBox.width, h: artBox.height }, k, metrics.artRadius - artBorder);
+      paintInsetShadows(ctx, artInner, { x: artBox.x * k, y: artBox.y * k, w: artBox.width * k, h: artBox.height * k }, k, (metrics.artRadius - artBorder) * k);
       ctx.lineWidth = artBorder * k;
       ctx.strokeStyle = inkOf(borderInk(artLook.border), readsPointer, "the border of the art of the item card");
       drawRoundedRect(ctx, (artBox.x + artBorder / 2) * k, (artBox.y + artBorder / 2) * k, (artBox.width - artBorder) * k, (artBox.height - artBorder) * k, (metrics.artRadius - artBorder) * k);

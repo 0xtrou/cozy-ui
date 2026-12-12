@@ -277,13 +277,13 @@ function EquipTile({
             ctx.save();
             drawRoundedRect(ctx, 0, 0, wide, wide, radius * k);
             ctx.clip();
-            paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, radius);
+            paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, radius * k);
             ctx.restore();
           } else if (rim) {
             ctx.save();
             drawRoundedRect(ctx, 0, 0, wide, wide, radius * k);
             ctx.clip();
-            paintInsetShadows(ctx, rim, { x: 0, y: 0, w: wide, h: wide }, k, radius);
+            paintInsetShadows(ctx, rim, { x: 0, y: 0, w: wide, h: wide }, k, radius * k);
             ctx.restore();
           }
           // The rarity-tinted edge (--cz-border-thick), dashed nowhere: the 2D locked cursor is a DOM style.
@@ -422,7 +422,7 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
                 ctx.save();
                 drawRoundedRect(ctx, 0, 0, side, side, r);
                 ctx.clip();
-                paintInsetShadows(ctx, rim, { x: 0, y: 0, w: side, h: side }, k, tokens.radius.lg);
+                paintInsetShadows(ctx, rim, { x: 0, y: 0, w: side, h: side }, k, r);
                 ctx.restore();
               }
             }}
@@ -741,7 +741,7 @@ function SpatialCharacterInfo({
       paintBackground(ctx, CHARACTER_BOARD.background, read, face, k);
       const light = cssInsetShadows(CHARACTER_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "CHARACTER_BOARD.boxShadow" cannot be read as the light of the character board`);
-      paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);
+      paintInsetShadows(ctx, light, face, k, (tokens.radius.lg - tokens.border.thick) * k);
     },
     [glass, read, boardWidth, layout.height, tokens.radius.lg, tokens.border.thick],
   );

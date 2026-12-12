@@ -247,7 +247,7 @@ function paintSlotFace(
     ctx.save();
     drawRoundedRect(ctx, 0, 0, wide, wide, radius * k);
     ctx.clip();
-    paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, radius);
+    paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, radius * k);
     ctx.restore();
   } else {
     const rim = cssInsetShadows(look.boxShadow, reads);
@@ -255,7 +255,7 @@ function paintSlotFace(
     ctx.save();
     drawRoundedRect(ctx, 0, 0, wide, wide, radius * k);
     ctx.clip();
-    paintInsetShadows(ctx, rim, { x: 0, y: 0, w: wide, h: wide }, k, radius);
+    paintInsetShadows(ctx, rim, { x: 0, y: 0, w: wide, h: wide }, k, radius * k);
     ctx.restore();
   }
   // The rarity-tinted edge (--cz-border-thick), the reward's while the tile is chosen and the primary's while
@@ -665,7 +665,7 @@ function SpatialInventory({
       paintBackground(ctx, INVENTORY_BOARD.background, read, face, k);
       const light = cssInsetShadows(INVENTORY_BOARD.boxShadow, read);
       if (!light) throw new Error(`Cozy Spatial: "${INVENTORY_BOARD.boxShadow}" cannot be read as the light of the inventory board`);
-      paintInsetShadows(ctx, light, face, k, tokens.radius.lg - tokens.border.thick);
+      paintInsetShadows(ctx, light, face, k, (tokens.radius.lg - tokens.border.thick) * k);
     },
     [glass, read, boardWidth, boardHeight, tokens.radius.lg, tokens.border.thick],
   );

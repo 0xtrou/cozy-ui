@@ -161,7 +161,7 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
               ctx.clip();
               const well = cssInsetShadows(ITEMINFO_ICON.boxShadow, read);
               if (!well) throw new Error(`Cozy Spatial: "${ITEMINFO_ICON.boxShadow}" cannot be read as the well of the icon tile`);
-              paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, tokens.radius.md);
+              paintInsetShadows(ctx, well, { x: 0, y: 0, w: wide, h: wide }, k, tokens.radius.md * k);
               ctx.restore();
               const line = tokens.border.thin * k;
               ctx.lineWidth = line;
@@ -399,13 +399,13 @@ function SpatialItemInfo({
       };
       if (glass) {
         if (variant !== "compact") return;
-        paintInsetShadows(ctx, insetsOf(ITEMINFO_GLASS.compactBoxShadow, "the band of rarity the glass rule gives"), { x: 0, y: 0, w: boardWidth * k, h: layout.height * k }, k, tokens.radius.lg);
+        paintInsetShadows(ctx, insetsOf(ITEMINFO_GLASS.compactBoxShadow, "the band of rarity the glass rule gives"), { x: 0, y: 0, w: boardWidth * k, h: layout.height * k }, k, tokens.radius.lg * k);
         return;
       }
       const line = tokens.border.thick * k;
       const face = { x: line, y: line, w: boardWidth * k - 2 * line, h: layout.height * k - 2 * line };
       paintBackground(ctx, ITEMINFO_LOOK.background, reads, face, k);
-      paintInsetShadows(ctx, insetsOf(ITEMINFO_LOOK.boxShadow, "the board's band of rarity and drop"), face, k, tokens.radius.lg - tokens.border.thick);
+      paintInsetShadows(ctx, insetsOf(ITEMINFO_LOOK.boxShadow, "the board's band of rarity and drop"), face, k, (tokens.radius.lg - tokens.border.thick) * k);
     },
     [glass, variant, reads, boardWidth, layout.height, tokens.radius.lg, tokens.border.thick],
   );

@@ -1,5 +1,6 @@
 // The inset shadows of Cozy Spatial: how the kit's --cz-shadow-* tokens are read and painted, and which pieces
-// wear which. A pure module (nothing imported at runtime), so its numbers are tested under node: pnpm test.
+// wear which. A pure module (nothing imported but paths), so its numbers are tested under node: pnpm test.
+import { traceRoundedRect } from "./geometry";
 import type { SpatialSurfaceFinish, SpatialSurfaceRelief } from "./surface";
 import type { SpatialSurfaceState } from "./material";
 import type { GradientStop } from "./units";
@@ -88,7 +89,7 @@ const blurs = (ctx: CanvasRenderingContext2D): ctx is Blurring =>
  * by the spread and moved by the offset. With neither, that is a band as deep as the offset along the edge it
  * points to, and, because the two rounded corners there no longer lie one on the other, a crescent down each
  * side of the box that thins out where the corner's curve meets its straight edge (.cz-button's rim light,
- * 0 2px 0, is such a band with two crescents). The caller's clip keeps it inside the padding edge.
+ * 0 2px 0, is such a band with two crescents). paintInsetShadows keeps it inside the padding edge.
  */
 function paintSolidInset(ctx: Blurring, shadow: InsetShadow, box: { x: number; y: number; w: number; h: number }, scale: number, radius: number) {
   const spread = shadow.spread * scale;
@@ -104,7 +105,7 @@ function paintSolidInset(ctx: Blurring, shadow: InsetShadow, box: { x: number; y
 /**
  * A blurred inset shadow the way the browser draws one: the box's shape, shrunk by the spread and moved by the
  * offset, is cut out of a field of the shadow's colour, and what is left is blurred. A box-shadow blur radius is
- * a Gaussian whose deviation is half of it, which is what a canvas blur of that half draws. The caller's clip
+ * a Gaussian whose deviation is half of it, which is what a canvas blur of that half draws. paintInsetShadows
  * keeps the shade inside the padding edge; so it thins out at the corners, and runs a little way down the sides
  * of a shadow with a negative spread (the rim's soft light, the bevel's, the well's), as Chromium's does.
  */
@@ -127,13 +128,16 @@ function paintBlurredInset(ctx: Blurring, shadow: InsetShadow, box: { x: number;
 }
 
 /**
- * Paints inset box shadows into the current clip the way they read in 2D: a light or shade from the edge of
- * `box`, whose corners are `radius` round. A shadow without blur is the box's own shape less the same shape
- * moved by the offset (paintSolidInset): a band along the edge the offset points to, and at each rounded corner
- * the crescent the moved curve uncovers. One with blur is the browser's own (paintBlurredInset) where the
- * context can blur; elsewhere a ramp from INSET_BLUR_START of its alpha to nothing over offset + blur / 2, the
- * depth Chromium's runs out in, and a shadow without blur a plain band as deep as its offset. The box is the
- * padding box: an inset shadow begins inside the border, and is clipped there by the caller.
+ * Paints inset box shadows the way they read in 2D: a light or shade from the edge of `box`, whose corners are
+ * `radius` round — both in canvas px. The box is the padding box: an inset shadow begins inside the border, and
+ * is clipped there, as a browser clips one, by this function itself. The shape a shadow is made of runs past the
+ * edge the offset points away from (the moved shape stands below a box whose shadow points down), and none of
+ * that is shown: a band along the opposite edge is not the rule's. A shadow without blur is the box's own shape
+ * less the same shape moved by the offset (paintSolidInset): a band along the edge the offset points to, and at
+ * each rounded corner the crescent the moved curve uncovers. One with blur is the browser's own
+ * (paintBlurredInset) where the context can blur; elsewhere a ramp from INSET_BLUR_START of its alpha to nothing
+ * over offset + blur / 2, the depth Chromium's runs out in, and a shadow without blur a plain band as deep as
+ * its offset.
  */
 export function paintInsetShadows(
   ctx: CanvasRenderingContext2D,
@@ -142,6 +146,10 @@ export function paintInsetShadows(
   scale: number,
   radius = 0,
 ) {
+  if (!shadows.length || box.w <= 0 || box.h <= 0) return;
+  ctx.save();
+  traceRoundedRect(ctx, box.x, box.y, box.w, box.h, radius);
+  ctx.clip();
   for (const shadow of shadows) {
     if (shadow.y === 0 && shadow.x === 0) continue;
     if (!(shadow.blur > 0) && blurs(ctx)) {
@@ -166,6 +174,7 @@ export function paintInsetShadows(
     ctx.fillStyle = gradient;
     ctx.fillRect(box.x, Math.min(edge, far), box.w, Math.abs(far - edge));
   }
+  ctx.restore();
 }
 
 /**

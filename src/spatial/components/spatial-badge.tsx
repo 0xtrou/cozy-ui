@@ -91,7 +91,7 @@ function SpatialBadge({
       drawRoundedRect(ctx, 0, 0, width * k, height * k, radius * k);
       ctx.clip();
       paintBackground(ctx, variant === "outline" ? BADGE_OUTLINE.background : BADGE_PLASTIC.background, reads, pad, k);
-      paintInsetShadows(ctx, parseInsetShadows(variant === "outline" ? BADGE_OUTLINE.boxShadow : BADGE_PLASTIC.boxShadow), pad, k, Math.max(0, radius - border));
+      paintInsetShadows(ctx, parseInsetShadows(variant === "outline" ? BADGE_OUTLINE.boxShadow : BADGE_PLASTIC.boxShadow), pad, k, Math.max(0, radius - border) * k);
       ctx.restore();
     },
     [glass, border, width, height, variant, reads, radius],
