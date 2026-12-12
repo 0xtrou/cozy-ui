@@ -80,5 +80,10 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
 - 2026-12-12: the four `src/` faults the pointer proofs found (facet counts, facet rows stacked, game-map stack overflow
   on pointer move, Tea house blanks the page) are fixed before PR A, as SOW-06..08 (by Opus, within "done means").
 
+- 2026-12-12: "qúa nhiều plan, anh muốn 1 planner, 1 reviewer, và rất nhiều haiku implemneter em nhé" (by owner). One
+  architect (the parity planner) and one reviewer serve both tracks for the rest of the session; the pointer-proof
+  architect and the first reviewer were stopped. Haiku implementers run in parallel, each in its own worktree.
+  Workflow updated in solo-engineer-hq PR #4.
+
 ## Outcome
 _pending_
