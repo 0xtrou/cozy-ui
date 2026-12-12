@@ -120,7 +120,7 @@ test("the held, hovered and disabled states are the button's own, in plastic and
   // Under Liquid Glass the button is a capsule, hovered it brightens instead of rising, pressed it swells.
   glass.declares(".cz-tabs__indicator", "border-radius: var(--cz-radius-full)");
   glass.says(
-    ".cz-button:hover:not(:disabled), .cz-button[data-force=\"hover\"] { translate: 0 0; filter: brightness(var(--cz-glass-hover-brightness)) saturate(var(--cz-glass-hover-saturate)); }",
+    ".cz-button:hover:not(:disabled), .cz-button[data-force=\"hover\"] { translate: 0 0; filter: brightness(var(--cz-glass-hover-brightness)) saturate(var(--cz-glass-hover-saturate)); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }",
   );
   glass.says(".cz-button:active:not(:disabled), .cz-button[data-force=\"active\"] {");
   // A step held sinks as the button sinks: the surface's pressed state is the button's anatomy.
