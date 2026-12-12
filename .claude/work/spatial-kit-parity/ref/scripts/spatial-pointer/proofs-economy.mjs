@@ -1,7 +1,7 @@
 import { check, mirror, press, status } from "./harness.mjs";
 
 /** The wallet's mirror nodes, as the demo draws them: a button for each chip (the demo gives onCurrencySelect), and the + buttons. */
-const chips = (page) => mirror(page, '[data-spatial-mirror^="demo-wallet-"]');
+const chips = (page) => mirror(page, 'button[data-spatial-mirror^="demo-wallet-"]');
 const chip = async (page, prefix) => (await chips(page)).find((node) => node.text?.startsWith(prefix));
 
 export const proofs = [

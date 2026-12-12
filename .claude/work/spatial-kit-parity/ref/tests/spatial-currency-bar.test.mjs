@@ -89,7 +89,7 @@ test("every length of a chip is the rule's, in plastic and under Liquid Glass", 
   plastic.declares("button.cz-currency__main:hover", `background: ${r.hoverWash}`);
   plastic.declares("button.cz-currency__main:active", `background: ${r.pressWash}`);
   plastic.declares(".cz-currency__add:hover", `box-shadow: 0 ${r.addDropHover}px 0 var(--cz-outline)`);
-  plastic.declares(".cz-currency__add:active", `box-shadow: 0 ${r.addDropPress}px 0 var(--cz-outline)`);
+  plastic.declares(".cz-currency__add:active", `box-shadow: 0 ${r.addDropPress || "0"}${r.addDropPress ? "px" : ""} 0 var(--cz-outline)`);
   assert.ok(plastic.declaration(".cz-currency", "box-shadow").startsWith(r.wellShadow), "the chip's face is the well, then the drop");
   assert.ok(plastic.declaration(".cz-currency[data-alert]", "box-shadow").startsWith(r.alertShadow), "an alert chip's is the bevel, then the drop");
   assert.deepEqual([r.hoverWash, r.pressWash], ["color-mix(in srgb, var(--cz-text) 7%, transparent)", "color-mix(in srgb, var(--cz-text) 12%, transparent)"]);
