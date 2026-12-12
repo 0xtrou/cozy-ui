@@ -101,6 +101,15 @@ test("every length of a chip is the rule's, in plastic and under Liquid Glass", 
     "box-shadow: var(--cz-glass-rim), var(--cz-glass-float)",
   );
   const r = CURRENCY_RULE;
+  // The words the component paints with and the drops it uses are the rule's own (the sheet is the source).
+  plastic.declares("button.cz-currency__main:hover", `background: ${r.hoverWash}`);
+  plastic.declares("button.cz-currency__main:active", `background: ${r.pressWash}`);
+  plastic.declares(".cz-currency__add:hover", `box-shadow: 0 ${r.addDropHover}px 0 var(--cz-outline)`);
+  plastic.declares(".cz-currency__add:active", `box-shadow: 0 ${r.addDropPress || "0"}${r.addDropPress ? "px" : ""} 0 var(--cz-outline)`);
+  assert.ok(plastic.declaration(".cz-currency", "box-shadow").startsWith(r.wellShadow), "the chip's face is the well, then the drop");
+  assert.ok(plastic.declaration(".cz-currency[data-alert]", "box-shadow").startsWith(r.alertShadow), "an alert chip's is the bevel, then the drop");
+  assert.deepEqual([r.hoverWash, r.pressWash], ["color-mix(in srgb, var(--cz-text) 7%, transparent)", "color-mix(in srgb, var(--cz-text) 12%, transparent)"]);
+  assert.deepEqual([r.addDropHover, r.addDropPress, r.alertShadow, r.wellShadow], [3, 0, "var(--cz-shadow-bevel)", "var(--cz-shadow-well)"]);
   assert.deepEqual([r.minHeightEm.md, r.minHeightEm.sm, r.minHeightEm.lg, r.addGap, r.drop, r.padRightEm], [2.75, 2.5, 2.75, 2, 3, 0.4]);
   assert.deepEqual([r.mainGapEm, r.mainPadYEm, r.mainPadLeftEm, r.mainPadRightEm, r.iconEm, r.textGapEm, r.minChars, r.lineGapEm, r.maxEm, r.lineHeight], [0.45, 0.25, 0.3, 0.4, 1.7, 0.2, 3, 0.3, 0.82, 1.2]);
   assert.deepEqual([r.valueWeight, r.maxWeight, r.capHeightEm, r.capMinEm, r.capBorder], [800, 700, 0.4, 5, 1.5]);
@@ -214,10 +223,11 @@ test("negative: a chip that forgot its cap row would be a different height, and 
 });
 ```
 
-Known traps: (a) `plastic.declaration(selector, "animation")` returns the LAST rule's value, and the sheet's reduced-motion rules say `animation: none` after it: the test reads each animation with `plastic.declares(...)` for that reason; keep it. (b) `bar.includes(...)` reads the 2D component's text: if the 2D file is reformatted these literals must be re-read, never loosened. (c) The final 3-chip column is 165 tall (see SOW 04).
+Known traps: (0) the rule's `:hover` lift of the + (1px up) and `:active` sink (2px down) are not carried, only its drop (named in the page's notes); the test does not claim them. (a) `plastic.declaration(selector, "animation")` returns the LAST rule's value, and the sheet's reduced-motion rules say `animation: none` after it: the test reads each animation with `plastic.declares(...)` for that reason; keep it. (b) `bar.includes(...)` reads the 2D component's text: if the 2D file is reformatted these literals must be re-read, never loosened. (c) The final 3-chip column is 165 tall (see SOW 04).
 
 ## Acceptance checks
 - [ ] `node --import ./tests/resolve-ts.mjs --test tests/spatial-currency-bar.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)"` prints `# tests 10`, `# pass 10`, `# fail 0` (observed).
+- [ ] The rule's washes, drops and shadows are held too (review finding): each of these edits to `currency-bar-state.ts`, made alone, makes the test print `# fail 1` (observed): `7%` to `9%` in `hoverWash`, `addDropHover: 3` to `4`, `addDropPress: 0` to `1`, `alertShadow` to `"var(--cz-shadow-well)"`. Put each back.
 - [ ] Negative: change `iconEm: 1.7,` to `iconEm: 1.8,` in `currency-bar-state.ts`: `not ok 2 - every length of a chip is the rule's, in plastic and under Liquid Glass` and `not ok 7 - a chip is the rule's min-height tall, and its pieces stand where the flex row puts them`, `# pass 8`, `# fail 2` (observed). Put it back.
 - [ ] Full suite, check-only collect: `# fail 0`.
 

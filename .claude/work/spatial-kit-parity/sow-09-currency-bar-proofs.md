@@ -1,27 +1,43 @@
-# SOW 09: the wallet bar's pointer proofs (after the handoff's `pnpm spatial:pointer` exists)
+# SOW 09: the pointer-proof entry loads `proofs-*.mjs` by glob, and the wallet bar's proofs
 
-_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 08, and the handoff track's SOW 01 (`scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/harness.mjs`) merged into the base · Parallel-safe: no: it edits the harness's entry file, which every proof SOW edits; run it alone, after the other twins' proof modules, or let SOW 10 wire the entry_
+_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 08, and the handoff track's SOW 01 (`scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/harness.mjs`) merged into the base · Parallel-safe: no: it OWNS `scripts/spatial-pointer-proof.mjs` for the whole programme (SOW 01b of the handoff owns `harness.mjs`, the handoff's SOW 02 to 04 own their own `proofs-*.mjs`); run it before any other twin's proof SOW_
 _Status: todo · Assignee: implementer_
 
 ## Goal
-The conviction's "each interactive twin has a pointer proof in `pnpm spatial:pointer`": real mouse presses through R3F's own raycaster on the demo's canvas, read back from the page. Three proofs: the + button adds and the amount and the announcement follow; a press on a chip is its `onCurrencySelect`; and only the addable currencies carry a +, the capped chip reads "35 of 60".
+Two things. (1) The entry stops naming the proof modules: it loads every `scripts/spatial-pointer/proofs-*.mjs` by file name, so a twin's proof SOW only adds a file and no proof SOW ever edits the entry again (Decision 2 of the conviction). The handoff's five modules (`proofs-select`, `-menu`, `-facet`, `-scroller`, `-map`) keep loading, and a module that is not a `proofs` array, or a name used twice, fails the run at once with a message. (2) The conviction's "each interactive twin has a pointer proof": real mouse presses through R3F's own raycaster on the demo's canvas, three proofs for the wallet.
 
 ## Files
 | Action | Path | What goes in it |
 |---|---|---|
+| modify | `scripts/spatial-pointer-proof.mjs` | replace the five `import` lines of proof modules and the `const all = [...]` line by the block below, and the two imports at its head |
 | create | `scripts/spatial-pointer/proofs-economy.mjs` | below, verbatim |
-| modify | `scripts/spatial-pointer-proof.mjs` | two lines (import, and the array) |
-
-## API (exact)
-A proof module exports `proofs = [{ name, page, run }]` (see the handoff plan's "Public API"). `press(page, { label }, { nth })`, `mirror`, `status`, `check` come from `./harness.mjs`.
 
 ## Steps
-1. Create `scripts/spatial-pointer/proofs-economy.mjs` with exactly:
+1. In `scripts/spatial-pointer-proof.mjs`: change `import { mkdirSync, mkdtempSync } from "node:fs";` to `import { mkdirSync, mkdtempSync, readdirSync } from "node:fs";`; after the `import { join, resolve } from "node:path";` line add `import { fileURLToPath } from "node:url";`; delete the five lines `import { proofs as selectProofs } ...` to `import { proofs as mapProofs } ...` and the line `const all = [...selectProofs, ...menuProofs, ...facetProofs, ...scrollerProofs, ...mapProofs];`, and put this where the deleted lines were (after the `harness.mjs` import):
+```js
+const modules = readdirSync(fileURLToPath(new URL("./spatial-pointer/", import.meta.url)))
+  .filter((file) => /^proofs-[a-z0-9-]+\.mjs$/.test(file))
+  .sort();
+/** Every proof of every `scripts/spatial-pointer/proofs-*.mjs`, in the order of the file names: a module is added by adding a file, and nothing here is edited. */
+const all = [];
+for (const file of modules) {
+  const { proofs } = await import(`./spatial-pointer/${file}`);
+  if (!Array.isArray(proofs)) throw new Error(`${file} does not export \`proofs\` as an array`);
+  all.push(...proofs);
+}
+const seen = new Set();
+for (const proof of all) {
+  if (seen.has(proof.name)) throw new Error(`two proofs are named "${proof.name}"`);
+  seen.add(proof.name);
+}
+```
+   The whole file after the change is `ref/scripts/spatial-pointer-proof.mjs` (compare with `diff`).
+2. Create `scripts/spatial-pointer/proofs-economy.mjs` with exactly:
 ```js
 import { check, mirror, press, status } from "./harness.mjs";
 
 /** The wallet's mirror nodes, as the demo draws them: a button for each chip (the demo gives onCurrencySelect), and the + buttons. */
-const chips = (page) => mirror(page, '[data-spatial-mirror^="demo-wallet-"]');
+const chips = (page) => mirror(page, 'button[data-spatial-mirror^="demo-wallet-"]');
 const chip = async (page, prefix) => (await chips(page)).find((node) => node.text?.startsWith(prefix));
 
 export const proofs = [
@@ -36,9 +52,13 @@ export const proofs = [
       check(said === "Added to Coins", `status after the + is "${said}", expected "Added to Coins"`);
       const after = await chip(page, "Coins:");
       check(after?.text === "Coins: 1,350", `the coin chip should read "Coins: 1,350" after the + (100 coins), it reads "${after?.text}"`);
-      const live = (await mirror(page, '[role="status"]')).map((node) => node.text).filter((text) => text?.includes("up 100"));
-      check(live.length === 1 && live[0] === "Coins up 100, now 1,350", `the settled change should be announced once, got ${JSON.stringify(live)}`);
-      return `"${before.text}" -> "${after.text}"; status "${said}"; announced "${live[0]}"`;
+      // The announcement comes once the changes have settled (500 ms in the component): wait for it, as a slow machine makes it late.
+      const heard = await page
+        .waitForFunction(() => [...document.querySelectorAll('[role="status"]')].map((node) => node.textContent).find((text) => text?.includes("up 100")), null, { timeout: 15000 })
+        .then((handle) => handle.jsonValue())
+        .catch(() => null);
+      check(heard === "Coins up 100, now 1,350", `the settled change should be announced once as "Coins up 100, now 1,350", got ${JSON.stringify(heard)}`);
+      return `"${before.text}" -> "${after.text}"; status "${said}"; announced "${heard}"`;
     },
   },
   {
@@ -65,27 +85,28 @@ export const proofs = [
   },
 ];
 ```
-2. In `scripts/spatial-pointer-proof.mjs`: after the last `import { proofs as ... } from "./spatial-pointer/proofs-....mjs";` line add `import { proofs as economyProofs } from "./spatial-pointer/proofs-economy.mjs";`, and add `, ...economyProofs` before the closing `]` of the `const all = [...]` array.
 
-Known traps: (a) `Gems: 40` matches TWO objects: the chip's own hit volume and the + button inside it, which carries the chip's label in its subtree. The walk meets the + first, so the chip is `nth: 1`; a bare `press(page, { label: "Gems: 40" })` fails with `matched 2 objects; expected exactly 1`, and `nth: 0` presses the + (status `Added to Gems`): both observed. (b) The chip's label includes the amount: `Coins: 1,250` becomes `Coins: 1,350` after the +, so read it by prefix. (c) The press must not land under the demo's toolbar: `openDemo` scrolls the canvas to the middle first.
+Known traps: (a) The modules load in the order of their file names (`proofs-economy`, `-facet`, `-map`, `-menu`, `-scroller`, `-select`), not in the order the handoff listed them; the run prints the same lines, in that order. (b) `Gems: 40` matches TWO objects: the chip's own hit volume and the + button inside it. The walk meets the + first, so the chip is `nth: 1`; a bare `press(page, { label: "Gems: 40" })` fails with `matched 2 objects; expected exactly 1`, and `nth: 0` presses the + (status `Added to Gems`). (c) The chip's label includes the amount (`Coins: 1,250` becomes `Coins: 1,350`): read it by prefix. (d) The wallet's mirror now has a group node `demo-wallet-group` (batch 2): the proofs select `button[data-spatial-mirror^="demo-wallet-"]` so the group's text is not read as a button. (e) The announcement comes 500 ms after the change settles: the proof waits for it (15 s), it does not read once (a slow machine made a single read fail).
 
 ## Acceptance checks
-- [ ] With your server of SOW 08 on 4191: `SPATIAL_POINTER_URL=http://localhost:4191/cozy-ui/ SPATIAL_POINTER_ONLY=currency-bar-add,currency-bar-select,currency-bar-capped-has-no-plus node scripts/spatial-pointer-proof.mjs /tmp/cb-proof` prints these three lines and exits 0 (observed on the architect's run):
+- [ ] With your server of SOW 08 on 4191: `SPATIAL_POINTER_URL=http://localhost:4191/cozy-ui/ SPATIAL_POINTER_ONLY=currency-bar-add,currency-bar-select,currency-bar-capped-has-no-plus,select-single node scripts/spatial-pointer-proof.mjs /tmp/cb-proof` prints these four lines (observed) and `4 of 4 proofs passed.`, exit 0:
   `PASS currency-bar-add: "Coins: 1,250" -> "Coins: 1,350"; status "Added to Coins"; announced "Coins up 100, now 1,350"`
   `PASS currency-bar-select: status "Opened the shop on Gems"`
   `PASS currency-bar-capped-has-no-plus: + buttons: Get more Coins, Get more Gems; capped chip "Energy: 35 of 60"`
-  then `3 of 3 proofs passed.`
-- [ ] Negative: in `spatial-currency-bar.tsx` change `onPress: () => onSelect?.(id) }` to `onPress: () => undefined }` and rerun with `SPATIAL_POINTER_ONLY=currency-bar-select`: `FAIL currency-bar-select: status after pressing the gem chip is "Press a chip, a +, or a button below"` and exit 1 (observed). Put it back.
+  `PASS select-single: status "Crop: rice. ..." -> "Crop: corn."; Crop trigger aria-expanded true -> false; Corn aria-selected false before the press` (a handoff proof, loaded by the glob).
+- [ ] An unknown name still warns: adding `,nope` to `SPATIAL_POINTER_ONLY` prints `WARN unknown proof name in SPATIAL_POINTER_ONLY: nope` (observed).
+- [ ] Negative 1 (the glob checks its modules): `cp scripts/spatial-pointer/proofs-economy.mjs scripts/spatial-pointer/proofs-zz.mjs`, run the entry: it throws `Error: two proofs are named "currency-bar-add"` (observed); then `echo 'export const proofs = 5;' > scripts/spatial-pointer/proofs-zz.mjs`: `Error: proofs-zz.mjs does not export `proofs` as an array` (observed). Delete `proofs-zz.mjs`.
+- [ ] Negative 2 (the proof can fail): in `spatial-currency-bar.tsx` change `onPress: () => onSelect?.(id) }` to `onPress: () => undefined }` and rerun with `SPATIAL_POINTER_ONLY=currency-bar-select`: `FAIL currency-bar-select: status after pressing the gem chip is "Press a chip, a +, or a button below"` and exit 1 (observed). Put it back.
 - [ ] Read `/tmp/cb-proof/currency-bar-add.png`: the coin chip reads 1,350.
 
 ## Do not touch
-Any other proof module, `harness.mjs`, `browser-hook.mjs`, `src/`.
+`harness.mjs`, `browser-hook.mjs`, the handoff's proof modules, `src/` (except the temporary edit of Negative 2).
 
 ## Commit
 Leave uncommitted.
 
 ## Amendments
-_none_
+2026-12-12: the entry change replaces the hand-edit of two lines (review of batch 1, finding 1); the add proof polls for the announcement (finding 3).
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.

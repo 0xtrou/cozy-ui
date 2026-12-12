@@ -221,9 +221,10 @@ test("the copy answers as the 2D function does, in both styles, over every lengt
   }
 });
 
-test("negative: a copy that rounds down instead of up would be caught", () => {
-  const floored = (ms) => formatDuration(Math.floor(ms / 1000) * 1000 - (ms % 1000 ? 0 : 0));
-  assert.notEqual(floored(1500), twoDee(1500), "1.5 s reads 0:02 in 2D and 0:01 when floored");
+test("negative: a copy that rounds down instead of up would read 1.5 s as 0:01, where the 2D clock says 0:02", () => {
+  assert.equal(formatDuration(1500), "0:02");
+  assert.equal(formatDuration(1500, "short"), "2s");
+  assert.equal(twoDee(1500), "0:02");
 });
 ```
 
@@ -234,7 +235,7 @@ Known traps: (a) `stripTypeScriptTypes` is `node:module`'s and needs Node 22.13 
 - [ ] `node --import ./tests/resolve-ts.mjs --test tests/spatial-economy.test.mjs tests/spatial-game-time.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)"` prints `# tests 7`, `# pass 7`, `# fail 0` (observed).
 - [ ] `npx tsc -b` prints nothing.
 - [ ] Negative 1: in `economy-state.ts` change `need[p.currency] = (need[p.currency] ?? 0) + p.amount` to `need[p.currency] = p.amount`; the economy test prints `not ok 3 - the price tests, canAfford and spend agree for every kind of price and wallet`, `# fail 1` (observed). Put it back.
-- [ ] Negative 2: in `game-time.ts` change `Math.ceil(ms / 1000)` to `Math.floor(ms / 1000)`; the game-time test prints `not ok 2 - the copy answers as the 2D function does, in both styles, over every length the rule branches on` (observed). Put it back.
+- [ ] Negative 2: in `game-time.ts` change `Math.ceil(ms / 1000)` to `Math.floor(ms / 1000)`; the game-time test prints `not ok 6 - the copy answers as the 2D function does, in both styles, over every length the rule branches on` (observed: the combined command numbers the economy test's 4 tests first). Put it back.
 - [ ] Full suite, check-only collect: `# fail 0` (collect adds `economy-state.ts` and `game-time.ts` to the registry's foundation list; you discard that).
 
 ## Do not touch

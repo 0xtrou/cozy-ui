@@ -4,7 +4,7 @@ _Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 01 to 09 merg
 _Status: todo · Assignee: implementer_
 
 ## Goal
-The one place the generated files are written for the batch. It runs `pnpm -s spatial:collect` on the merged tree, runs every gate, fixes anything that does not line up (it changes no design), and reports. It serves "`pnpm -s spatial:collect` leaves no diff" and "all gates pass" for the batch.
+The one place the generated files are written for the batch. It runs `pnpm -s spatial:collect` on the merged tree, runs every gate and reports. It fixes nothing: a line that does not line up is reported to Opus, who sends it back to the SOW that owns the file. It serves "`pnpm -s spatial:collect` leaves no diff" and "all gates pass" for the batch.
 
 ## Files
 | Action | Path | What goes in it |
@@ -16,7 +16,7 @@ This SOW is the one exception to protocol steps 2 and 3: it writes and keeps the
 1. Merge the SOW worktrees into one worktree of the base (disjoint files: copy each SOW's listed files, or `git apply` a `git diff` of each), in the order 01, 02, 03, 04, 05, 06, 07, 08, 09.
 2. `pnpm -s spatial:collect`, then `node --import ./tests/resolve-ts.mjs scripts/spatial-collect.mjs --check` (exit 0, "everything is in step").
 3. `npx tsc -b`; `node --import ./tests/resolve-ts.mjs --test tests/*.test.mjs`; `pnpm -s contrast`.
-4. The suite as the PR workflow sees it: `git worktree add --detach /tmp/cozy-ui-clean HEAD` after committing, then in it `node --import ./tests/resolve-ts.mjs --test tests/*.test.mjs` (no `node_modules`; PLAYBOOK section 9), then `git worktree remove --force /tmp/cozy-ui-clean`.
+4. The suite as the PR workflow sees it: Opus commits the merged tree first; then `git worktree add --detach /tmp/cozy-ui-clean HEAD`, and in it `node --import ./tests/resolve-ts.mjs --test tests/*.test.mjs` (no `node_modules`; PLAYBOOK section 9), then `git worktree remove --force /tmp/cozy-ui-clean`. (Expected, observed by the reviewer: `# tests 623`, `# pass 618`, `# fail 0`, `# skipped 5`.)
 5. `pnpm build` (it also rebuilds `packages/cozy-ui-mcp/data.json`: commit it).
 6. With a dev server on the merged tree, run `pnpm spatial:pointer` (all proofs, the handoff's and the wallet's): every line PASS.
 
@@ -28,7 +28,7 @@ This SOW is the one exception to protocol steps 2 and 3: it writes and keeps the
 - [ ] The wallet's page, looked at in the four views of SOW 08, still reads as there described.
 
 ## Do not touch
-Anything a SOW owns, beyond a fix of a line that does not line up (say which and why in the amendment).
+Anything a SOW owns: report, do not fix.
 
 ## Commit
 Opus commits per batch with the DEC-010 identity and the trailers: foundation first, then the component, then the page, then the generated files with the proof.
