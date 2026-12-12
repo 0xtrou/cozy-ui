@@ -179,6 +179,37 @@ function ChartSpinner({ box, material }: { box: SpatialBox; material: CozySpatia
   );
 }
 
+/**
+ * The 2D svg, standing in the well's own frame where its fit puts it (chartSvgFit). It is the well's frame and not
+ * the board's: read in the board's, the frame of the surface that holds the well, the plot stood where the board's
+ * own top left would put it, a quarter of the well too high, its top tick over the head.
+ */
+function PlotSvg({ box, paint, unit }: { box: SpatialBox; paint: (ctx: CanvasRenderingContext2D, k: number) => void; unit: number }) {
+  const frame = useSpatialFrame();
+  if (!frame) return null;
+  return (
+    <group position={frame.place(box)}>
+      <SpatialPaint size={{ width: box.width, height: box.height }} paint={paint} unit={unit} />
+    </group>
+  );
+}
+
+/**
+ * The scrub tooltip (.cz-chart__tooltip: absolute, a --cz-space-2 from the top and the right of the well's padding
+ * box): the tag face of the kit, its rows painted on it, in the well's own frame. It takes no pointer, as
+ * pointer-events: none does.
+ */
+function PlotTooltip({ box, material, paint }: { box: SpatialBox; material: CozySpatialMaterial | undefined; paint: (ctx: CanvasRenderingContext2D, k: number) => void }) {
+  const frame = useSpatialFrame();
+  const { tokens, px } = useCozySpatialTheme(material);
+  if (!frame) return null;
+  return (
+    <group position={frame.place(box)}>
+      <SpatialSurface size={[box.width * px(1), box.height * px(1)]} tone="surface" finish="tag" material={material} radius={tokens.radius.sm} depth={4} animate={false} paint={paint} />
+    </group>
+  );
+}
+
 /** The board's content, laid out in the board face's own frame: the head, the pills, the plot well and the states. */
 function BoardFace({
   chartId,
@@ -208,6 +239,7 @@ function BoardFace({
   stateText,
   stateError,
   paintState,
+  family,
 }: {
   chartId: string;
   title: string;
@@ -236,15 +268,17 @@ function BoardFace({
   stateText: string | null;
   stateError: boolean;
   paintState: (ctx: CanvasRenderingContext2D, k: number) => void;
+  /** The family the tooltip's rows are written in: the kit's own, once its face has loaded. */
+  family: string;
 }) {
   const frame = useSpatialFrame();
-  const { tokens, px, read } = useCozySpatialTheme(material);
+  const { read } = useCozySpatialTheme(material);
   const paintTooltip = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
       if (!tooltip) return;
-      paintChartTooltip(ctx, k, ctx.canvas.width, ctx.canvas.height, tooltip.time, tooltip.rows, read, tokens.font.family);
+      paintChartTooltip(ctx, k, ctx.canvas.width, ctx.canvas.height, tooltip.time, tooltip.rows, read, family);
     },
-    [tooltip, read, tokens.font.family],
+    [tooltip, read, family],
   );
   if (!frame) return null;
   return (
@@ -287,24 +321,10 @@ function BoardFace({
             handlers={plotHandlers}
             hitPadding={plotPad}
           >
-            <group position={frame.place(svgBox)}>
-              <SpatialPaint size={{ width: svgBox.width, height: svgBox.height }} paint={plot} unit={unit} />
-            </group>
-            {tooltip && (
-              <group position={frame.place({ x: frame.width - plotBorder - plotPad - tooltip.size.width, y: plotBorder + plotPad, width: tooltip.size.width, height: tooltip.size.height })}>
-                {/* .cz-chart__tooltip: the tag face of the kit, its rows painted on it; it takes no pointer, as pointer-events: none is. */}
-                <SpatialSurface
-                  size={[tooltip.size.width * px(1), tooltip.size.height * px(1)]}
-                  tone="surface"
-                  finish="tag"
-                  material={material}
-                  radius={tokens.radius.sm}
-                  depth={4}
-                  animate={false}
-                  paint={paintTooltip}
-                />
-              </group>
-            )}
+            {/* Both stand in the well's own frame. Placed by the board's, as they were, the plot stood a quarter of the
+                well too high (the board is taller than the well): its top tick hung over the head. */}
+            <PlotSvg box={svgBox} paint={plot} unit={unit} />
+            {tooltip && <PlotTooltip box={{ x: plotBox.width - plotBorder - plotPad - tooltip.size.width, y: plotBorder + plotPad, width: tooltip.size.width, height: tooltip.size.height }} material={material} paint={paintTooltip} />}
           </SpatialSurface>
         </group>
       )}
@@ -639,6 +659,7 @@ function SpatialTimeSeriesChart({
           stateText={stateText}
           stateError={hasError}
           paintState={paintState}
+          family={family}
         />
       </SpatialSurface>
     </group>

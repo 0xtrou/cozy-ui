@@ -476,3 +476,28 @@ test("to assistive technology the plot is an img with its arrow keys, and the pi
   assert.ok(twoDee.includes('aria-label={typeof title === "string" ? `${title} time series chart` : "Time series chart"}'), "the 2D plot's aria-label has moved");
   assert.ok(spatial.includes("`${title} time series chart` : \"Time series chart\""), "the 3D plot is named as the 2D one is");
 });
+
+test("the plot's svg and its tooltip stand in the well's own frame, where the fit and the rule put them", () => {
+  // .cz-chart__svg fills the plot's padding box and keeps its 560 x 200 viewBox in it (xMidYMid meet): the fit is
+  // chartSvgFit's. The tooltip is absolute in the plot, a --cz-space-2 from its top and right, inside its border.
+  plastic.declares(".cz-chart__svg", "width: 100%", "height: 100%");
+  plastic.declares(".cz-chart__tooltip", "position: absolute", "top: var(--cz-space-2)", "right: var(--cz-space-2)");
+  assert.ok(twoDee.includes('preserveAspectRatio="xMidYMid meet"'), "the 2D svg fits its viewBox into the plot, whole");
+  // Both are drawn on the well, so both are placed in the well's frame. Placed by the board's — the frame of the
+  // surface that holds the well — the plot stood a quarter of the well too high: its top tick hung over the head,
+  // and half the well lay empty under it.
+  const part = (name) => {
+    const at = spatial.indexOf(`function ${name}(`);
+    assert.ok(at >= 0, `${name} is a part of its own`);
+    return spatial.slice(at, spatial.indexOf("\n}\n", at) + 3);
+  };
+  for (const name of ["PlotSvg", "PlotTooltip"]) {
+    const body = part(name);
+    assert.ok(body.includes("useSpatialFrame()") && body.includes("<group position={frame.place(box)}>"), `${name} is placed in the frame of the surface it is drawn on`);
+  }
+  assert.ok(spatial.includes("<PlotSvg box={svgBox} paint={plot} unit={unit} />"), "the svg, where its fit stands in the plot box");
+  assert.ok(spatial.includes("x: plotBox.width - plotBorder - plotPad - tooltip.size.width, y: plotBorder + plotPad"), "the tooltip a --cz-space-2 in from the well's top and right");
+  // The board's own face places the well, and nothing in it.
+  const board = part("BoardFace");
+  assert.ok(board.includes("position={frame.place(plotBox)}") && !board.includes("frame.place(svgBox)") && !board.includes("SpatialPaint size={{ width: svgBox.width"), "the board's face places the well, and not the svg in it");
+});
