@@ -4,6 +4,7 @@
 @import "./components.css";
 @import "./glass.css";
 @import "./docs.css";
+@import "./home.css";
 
 /* Tailwind utilities for the palette roles: bg-surface, text-text-muted, border-outline, … */
 @theme inline {
