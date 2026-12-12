@@ -69,7 +69,7 @@ import { SpatialItemInfo, type SpatialItemInfoStat } from "./spatial-item-info";
 import { SpatialInput } from "./spatial-input";
 import { GLASS_INSET } from "../shadows";
 import { reduceTooltip } from "../tooltip-state";
-import { SpatialLayer } from "../layer";
+import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup, useSpatialTrigger } from "../input";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
@@ -1467,7 +1467,7 @@ function InventoryTileTip({
   );
   return (
     <>
-      <group ref={control}>
+      <group ref={control} userData={SPATIAL_HOLDS_TRIGGER}>
         <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
       </group>
       {/* The tag of the kind's own rule comes in beside the tile; the card is what it holds. The 2D tag has no

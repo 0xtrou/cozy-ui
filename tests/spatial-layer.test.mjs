@@ -403,3 +403,54 @@ test("a layer scales and turns from the edge that faces its anchor, as the Radix
   declares(css, ".cz-popover, .cz-menu", "transform-origin: var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, top)));");
   assert.deepEqual(LAYER_ORIGIN, { top: { x: 0.5, y: 0 }, bottom: { x: 0.5, y: 1 }, left: { x: 1, y: 0.5 }, right: { x: 0, y: 0.5 } });
 });
+
+test("a layer is drawn at the scale of its trigger, so a trigger that was shrunk opens a board as shrunk", () => {
+  const layer = source("../src/spatial/layer.tsx");
+  // Run the rule as it is written, on objects that say what a matrix would: each stands at a scale of its own.
+  const written = layer.match(/function drawnScale\([^)]*\): number \{[^]*?\n\}/);
+  assert.ok(written, "drawnScale is the layer's own");
+  const node = (scale, children = [], userData = {}) => ({ userData, children, matrixWorld: { scale } });
+  const drawnScale = new Function(
+    "SCRATCH",
+    written[0].replace(/: THREE\.Object3D/g, "").replace(/\): number \{/, ") {") + "; return drawnScale;",
+  )({
+    position: {},
+    quaternion: {},
+    scale: {},
+    matrix: { copy: (matrix) => ({ decompose: (_position, _quaternion, scale) => Object.assign(scale, { x: matrix.scale, y: matrix.scale, z: matrix.scale }) }) },
+  });
+  // A trigger at its own size.
+  assert.equal(drawnScale(node(1)), 1);
+  // A trigger that is a control's own root (a select's, a button's by its ref), shrunk to 0.65: the board is too,
+  // and the 1.03 a pressed control swells to inside its root is not read.
+  assert.equal(drawnScale(node(0.65, [node(0.65 * 1.03), node(0.65)])), 0.65);
+  // A trigger held in the group its layer's component made (the menu, the popover, the tooltip): that group scales
+  // nothing itself, and the board takes the scale of the control it holds.
+  assert.equal(drawnScale(node(1, [node(0.65)], { spatialHoldsTrigger: true })), 0.65);
+  assert.equal(drawnScale(node(1, [node(0.65), node(0.8)], { spatialHoldsTrigger: true })), 0.8, "the largest of what it holds");
+  // A group that holds nothing of the kind keeps its own scale.
+  assert.equal(drawnScale(node(1, [node(0.65)])), 1);
+  assert.ok(layer.includes("export const SPATIAL_HOLDS_TRIGGER = { spatialHoldsTrigger: true } as const;") && layer.includes("scale = Math.max(drawnScale(object), 1e-3);"), "and that is the scale the layer is placed at");
+  // Every component that holds its trigger in a group of its own says so.
+  for (const [file, ref] of [
+    ["spatial-dropdown-menu.tsx", "triggerAnchor"],
+    ["spatial-popover.tsx", "anchor"],
+    ["spatial-tooltip.tsx", "control"],
+    ["spatial-inventory.tsx", "control"],
+  ]) {
+    const component = source(`../src/spatial/components/${file}`);
+    assert.ok(component.includes(`<group ref={${ref}} userData={SPATIAL_HOLDS_TRIGGER}>`), `${file} holds its trigger in a group that says so`);
+  }
+});
+
+test("an anchor that cannot be placed takes its layer out of sight, and never leaves a board where it was declared", () => {
+  // A board whose anchor shows nothing, or stands behind the camera, is not left standing at the origin, empty:
+  // the layer hides until the anchor is back. (A menu whose radio set was taken for its trigger anchored its board
+  // to an empty group, and showed a board with no row in it.)
+  const layer = source("../src/spatial/layer.tsx");
+  assert.ok(layer.includes("if (rootRef.current) rootRef.current.visible = false;"), "the layer hides its root");
+  for (const gone of ["if (!bounds) {", "if (hidden) {"]) {
+    const at = layer.indexOf(gone, layer.indexOf("const hide = () => {"));
+    assert.ok(at > 0 && layer.slice(at, at + 80).match(/\{\s*hide\(\);\s*return;/), `${gone} hides the layer and places nothing`);
+  }
+});

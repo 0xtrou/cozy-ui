@@ -19,7 +19,7 @@ import { paintBackground, paintGradient } from "../gradient";
 import { useSpatialField } from "../field";
 import { SpatialTextEntry } from "../text-entry";
 import { SpatialGlyph } from "../glyph";
-import { SpatialLayer, useSpatialLayerSpace } from "../layer";
+import { SPATIAL_HOLDS_TRIGGER, SpatialLayer, useSpatialLayerSpace } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialList } from "../list";
 import { MENU, MENU_ANIMATION, MENU_BOARD_BACKGROUND, MENU_CLOSED, MENU_PAINT, MENU_SEARCH, menuMatches, reduceMenuOpen, type MenuState } from "../menu-state";
@@ -248,13 +248,31 @@ export type SpatialMenuRadioGroupProps = {
   onValueChange?: (value: string) => void;
   /** The SpatialMenuRadioItem rows of the set. */
   children: React.ReactNode;
+  /** Where the set stands on its board: one row as long as its rows, each of them given its place in it. */
+  box?: SpatialMenuRowBox;
+  material?: CozySpatialMaterial;
 };
 
-/** A set of radio rows, as DropdownMenuRadioGroup is: one of them marked at a time. The rows stand where they are declared. */
-function SpatialMenuRadioGroup({ value, defaultValue = "", onValueChange, children }: SpatialMenuRadioGroupProps) {
+/**
+ * A set of radio rows, as DropdownMenuRadioGroup is: one of them marked at a time. On a board the set is one of
+ * its rows, as long as its own rows are, and stands each of them in it where they are declared; the board's list
+ * hands the set its place, as it hands any row its own.
+ */
+function SpatialMenuRadioGroup({ value, defaultValue = "", onValueChange, box, material, children }: SpatialMenuRadioGroupProps) {
   const [selected, select] = useSpatialValue(value, defaultValue, onValueChange);
   const group = React.useMemo<MenuRadioGroup>(() => ({ selected, select }), [selected, select]);
-  return <MenuRadioContext.Provider value={group}>{children}</MenuRadioContext.Provider>;
+  let top = box?.y ?? 0;
+  return (
+    <MenuRadioContext.Provider value={group}>
+      {React.Children.map(children, (child) => {
+        if (!React.isValidElement<SpatialMenuRadioItemProps>(child)) return child;
+        const at = top;
+        top += MENU.itemHeight;
+        // .cz-menu__radio-item is a row of the rule's own min-height (.cz-menu__item), one under the other in the set.
+        return React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });
+      })}
+    </MenuRadioContext.Provider>
+  );
 }
 
 export type SpatialMenuRadioItemProps = {
@@ -427,11 +445,12 @@ function SpatialMenuSearch({ placeholder = "Search…", label, value, defaultVal
   const glass = colors.isGlass;
   const border = spatialBorderPx("popover", glass, tokens);
   // .cz-menu__search-wrap: over the rule's padding, from the border's inside edge, a --cz-space-2 pad around the
-  // field and a 2px rule at its foot, reaching a --cz-space-1 past the room on both sides.
+  // field and a 2px rule at its foot. Its side margins take the rule's padding back, so it is as wide as the room
+  // inside the border, and no wider: it never covers the border.
   const wrap: SpatialBox = {
     x: border,
     y: border,
-    width: room.width + 2 * tokens.space["1"],
+    width: room.width,
     height: tokens.space["2"] + MENU_SEARCH.fieldHeight + tokens.space["2"] + MENU_SEARCH.wrapBorder,
   };
   // .cz-menu__search: the field the wrap pads by --cz-space-2.
@@ -531,6 +550,9 @@ function isMenuRow(child: React.ReactElement): boolean {
     child.type === SpatialMenuItem ||
     child.type === SpatialMenuCheckboxItem ||
     child.type === SpatialMenuRadioItem ||
+    // A radio set is a row part too. Taken for anything else, it was taken for the trigger: the real trigger was
+    // never drawn, and the board, anchored to the empty group, could not be placed and showed no row.
+    child.type === SpatialMenuRadioGroup ||
     child.type === SpatialMenuLabel ||
     child.type === SpatialMenuSeparator ||
     child.type === SpatialMenuSub
@@ -571,6 +593,8 @@ function MenuBoard({ rows, material }: { rows: MenuRowElement[]; material?: Cozy
       return tokens.space["2"] + tokens.space["1"] + measure(row.props.label ?? "", "tiny").height;
     }
     if (row.type === SpatialMenuSeparator) return 2 * tokens.space["1"] + MENU.separatorHeight;
+    // A radio set stands as long as its own rows are.
+    if (row.type === SpatialMenuRadioGroup) return MENU.itemHeight * React.Children.count(row.props.children);
     return MENU.itemHeight;
   };
   return (
@@ -738,7 +762,7 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
   return (
     <MenuBoardContext.Provider value={board}>
       {triggerChild && (
-        <group ref={triggerAnchor}>
+        <group ref={triggerAnchor} userData={SPATIAL_HOLDS_TRIGGER}>
           <SpatialTriggerContext.Provider value={trigger.context}>{triggerChild}</SpatialTriggerContext.Provider>
         </group>
       )}

@@ -250,7 +250,9 @@ function SpatialSelect({
 
   const placed = useSpatialPlacement(box, lift, position, px(1));
   const at = placed.at;
-  const size: [number, number] = placed.size ?? [width * px(1), height * px(1)];
+  // `width` and `height` are metres, as a button's are: turning them from design px here made a trigger 0.46 m wide
+  // a speck 1.7 mm across, with a board that had nothing to stand under.
+  const size: [number, number] = placed.size ?? [width, height];
   // The trigger's own size, in design px: what its face paints on, and what the board is as wide as.
   const faceWidth = size[0] / px(1);
   const faceHeight = size[1] / px(1);

@@ -11,6 +11,8 @@ import { glass, plastic } from "./kit-css.mjs";
 import { SELECT, SELECT_CLOSED, reduceSelectOpen, selectToggledValue, selectValueLabel } from "../src/spatial/select-state.ts";
 import { SELECT_DASH } from "../src/spatial/select-paint.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
+import { SPATIAL_METERS_PER_PX } from "../src/spatial/units.ts";
+import { SPATIAL_TOKEN_DEFAULTS } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const twoD = source("../src/components/ui/select.tsx");
@@ -103,6 +105,14 @@ test("the board is the menu's (.cz-menu--select is .cz-menu), as wide as the tri
   assert.ok(spatial.includes("<SpatialLayer"), "the board is the floating layer's");
   assert.ok(spatial.includes('kind="menu"'), "of the menu kind, for its rule is the menu's");
   assert.ok(spatial.includes('size={{ width: Math.max(faceWidth, SELECT.listMinWidth), height: "auto" }}'), "as wide as the trigger and never narrower than 180px, as tall as its rows");
+  // The trigger is as big as its width and height say, in metres as a SpatialButton's are, and its default height is
+  // --cz-size-control-md. Turned from design px once more, a 0.46 m trigger was a speck 1.7 mm across, and its board
+  // had nothing to stand under.
+  assert.ok(spatial.includes("const size: [number, number] = placed.size ?? [width, height];"), "the trigger's size is its width and height, in metres");
+  assert.ok(spatial.includes("width = 0.42,") && spatial.includes("height = 0.18,"), "112 x 48 design px by default");
+  assert.equal(SPATIAL_TOKEN_DEFAULTS.size.controlMd, 48);
+  assert.equal(SPATIAL_TOKEN_DEFAULTS.size.controlMd * SPATIAL_METERS_PER_PX, 0.18, "the default height is --cz-size-control-md, in metres");
+  assert.equal(Math.round(0.46 / SPATIAL_METERS_PER_PX), 123, "the demo's 0.46 m trigger is 123 design px wide, and its board as wide");
   assert.ok(spatial.includes("sideOffset={6}"), "standing 6px off, as the 2D content stands");
   assert.ok(LAYER_RULE.menu.role === "menu" && LAYER_RULE.menu.dismissible, "Escape and a press outside close the board, as the 2D one does");
   // The rows are the menu package's, laid out by the menu's own board: no row of its own.

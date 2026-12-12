@@ -11,7 +11,7 @@ import * as React from "react";
 import * as THREE from "three";
 import type { CozySpatialMaterial } from "../material";
 import { SpatialTriggerContext, useSpatialTrigger } from "../input";
-import { SpatialLayer } from "../layer";
+import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import type { SpatialLayerAlign, SpatialLayerSide, LayerMargin } from "../layer-layout";
 import { POPOVER_CLOSED, reducePopoverOpen, type PopoverState } from "../popover-state";
@@ -101,7 +101,7 @@ function SpatialPopover({
 
   return (
     <>
-      <group ref={anchor}>
+      <group ref={anchor} userData={SPATIAL_HOLDS_TRIGGER}>
         <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
       </group>
       {/* The board: its look, its place under the trigger, its pop in and its fade out, its arrow, and the

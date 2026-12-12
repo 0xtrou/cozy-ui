@@ -83,10 +83,12 @@ export type SpatialLayerProps = {
   children: React.ReactNode;
   /**
    * A piece of the board that stands outside its window, in the board's own frame: the sticky head of a menu's
-   * search (the 2D wrap stands outside the overflow). It is drawn over what the window shows.
+   * search (the 2D wrap stands outside the overflow). It is drawn over what the window shows, and takes its room
+   * at the head of the board first: the content starts below it, as it does in 2D where a sticky head is in the
+   * flow at the top of the scroll, and it slides under the head once the window scrolls.
    */
   unscrolled?: React.ReactNode;
-  /** How much of the room the unscrolled piece takes, in design px: the window gives the rest to the content. */
+  /** How much of the room the unscrolled piece takes, in design px, from the top of the room its rule keeps. */
   unscrolledHeight?: number;
 };
 
@@ -111,6 +113,7 @@ type Scratch = {
   bounds: THREE.Box3;
   own: THREE.Box3;
   inverse: THREE.Matrix4;
+  matrix: THREE.Matrix4;
   corner: THREE.Vector3;
   position: THREE.Vector3;
   quaternion: THREE.Quaternion;
@@ -123,6 +126,7 @@ const SCRATCH: Scratch = {
   bounds: new THREE.Box3(),
   own: new THREE.Box3(),
   inverse: new THREE.Matrix4(),
+  matrix: new THREE.Matrix4(),
   corner: new THREE.Vector3(),
   position: new THREE.Vector3(),
   quaternion: new THREE.Quaternion(),
@@ -147,6 +151,29 @@ function measureAnchor(object: THREE.Object3D, into: THREE.Box3): THREE.Box3 | n
     into.union(SCRATCH.own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
   });
   return into.isEmpty() ? null : into;
+}
+
+/**
+ * For the group a layer's own component holds its trigger in (the menu, the popover, the tooltip and the inventory's
+ * tag): the layer is anchored to that group, and drawn at the scale of the control the group holds.
+ */
+export const SPATIAL_HOLDS_TRIGGER = { spatialHoldsTrigger: true } as const;
+
+/**
+ * The scale an anchor draws at, read from the matrices as measureAnchor left them. A group that holds a trigger
+ * (SPATIAL_HOLDS_TRIGGER) scales nothing itself: the scale is the largest of the controls it holds, so a trigger that
+ * was shrunk opens a board as shrunk, where it stands. Any other anchor is a control's own root and keeps its scale:
+ * what the control swells to inside that root is not read.
+ */
+function drawnScale(object: THREE.Object3D): number {
+  let most = 0;
+  const of = (node: THREE.Object3D) => {
+    SCRATCH.matrix.copy(node.matrixWorld).decompose(SCRATCH.position, SCRATCH.quaternion, SCRATCH.scale);
+    most = Math.max(most, Math.abs(SCRATCH.scale.x), Math.abs(SCRATCH.scale.y), Math.abs(SCRATCH.scale.z));
+  };
+  if (object.userData.spatialHoldsTrigger === true) for (const child of object.children) of(child);
+  else of(object);
+  return most;
 }
 
 /** An rgb(r g b / a) colour of the palette, as three.js writes it: the colour, and the share of it that shows. */
@@ -415,11 +442,16 @@ function SpatialLayer({
     // An anchor that shows nothing, or stands behind the camera, takes its layer out of sight until it is back.
     let hidden = false;
     const near = eye.near + 0.01;
+    // Out of sight, and said to be placed: the board is not left standing where it was declared, empty.
+    const hide = () => {
+      if (rootRef.current) rootRef.current.visible = false;
+      spaceReady();
+    };
     if (!toView && object) {
       const bounds = measureAnchor(object, SCRATCH.bounds);
       hidden = !bounds;
       if (!bounds) {
-        spaceReady();
+        hide();
         return;
       }
       let back = 0;
@@ -432,12 +464,11 @@ function SpatialLayer({
         if (!hidden) back = Math.max(back, depths[i]);
       }
       if (hidden) {
-        spaceReady();
+        hide();
         return;
       }
-      object.getWorldScale(SCRATCH.scale);
       // A layer is drawn at the scale of what it is anchored to, so it keeps its size next to a trigger that shrinks.
-      scale = Math.max(SCRATCH.scale.x, SCRATCH.scale.y, SCRATCH.scale.z, 1e-3);
+      scale = Math.max(drawnScale(object), 1e-3);
       // Just in front of the surface the anchor stands on: the layer grows out of the same place as its trigger.
       depth = Math.max(near, back - thickness * scale - ANCHOR_GAP);
       let minX = Infinity;
@@ -642,8 +673,10 @@ function SpatialLayer({
                     <SpatialWindowContext.Provider value={null}>
                     <SpatialScroller
                       width={room.width}
-                      height={Math.max(0, room.height - unscrolledHeight)}
-                      padding={pad}
+                      height={room.height}
+                      // The window is the whole room, the scrollbar beside the head too; the content starts below what
+                      // stands outside the window, as a 2D row starts below a sticky head, and scrolls up under it.
+                      padding={{ ...pad, top: pad.top + unscrolledHeight }}
                       scrollable={rule.scrolls}
                       onMeasure={(content) => {
                         const total = content.height + pad.top + pad.bottom + 2 * border + unscrolledHeight;

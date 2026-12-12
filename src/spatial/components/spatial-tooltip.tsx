@@ -8,7 +8,7 @@ import * as React from "react";
 import * as THREE from "three";
 import type { CozySpatialMaterial } from "../material";
 import { SpatialTriggerContext, useSpatialTrigger } from "../input";
-import { SpatialLayer } from "../layer";
+import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import type { SpatialLayerSide } from "../layer-layout";
 import { spatialBorderPx } from "../surface";
@@ -99,7 +99,7 @@ function SpatialTooltip({ children, content, side = "top", open: controlledOpen,
 
   return (
     <>
-      <group ref={control}>
+      <group ref={control} userData={SPATIAL_HOLDS_TRIGGER}>
         <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
       </group>
       {/* The tag: its look, its place beside the control, its swing in and its fade out are the layer's, from the rule. */}

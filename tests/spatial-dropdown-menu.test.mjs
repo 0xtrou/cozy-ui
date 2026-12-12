@@ -214,7 +214,13 @@ test("the search row is the 2D one's field and wrap, cut from their rules, in pl
 test("the search row stands outside the board's window, and the query filters the rows", () => {
   // The 2D wrap is sticky, so it stands outside the overflow: the layer holds a piece outside its window.
   assert.ok(layer.includes("unscrolledHeight = 0") && layer.includes("{unscrolled}"), "the layer takes a piece outside its window");
-  assert.ok(layer.includes("Math.max(0, room.height - unscrolledHeight)"), "the window gives the rows the rest of the room");
+  // In 2D the wrap is in the flow at the top of the scroll, over the rule's padding (its top margin takes that
+  // padding back): a row starts 62px from the border's inside edge, the wrap's 58px and its 4px bottom margin, and
+  // slides under it. So the window is the whole room, and the content starts below the piece that stands outside it.
+  plastic.declares(".cz-menu", "padding: var(--cz-space-1)");
+  assert.equal(tokens.space["2"] + MENU_SEARCH.fieldHeight + tokens.space["2"] + MENU_SEARCH.wrapBorder, 58, "the wrap is 58px tall");
+  assert.equal(58 + tokens.space["1"], 62, "and a row starts a --cz-space-1 below it");
+  assert.ok(layer.includes("height={room.height}") && layer.includes("padding={{ ...pad, top: pad.top + unscrolledHeight }}"), "the content starts below the piece outside the window, in a window as tall as the room");
   assert.ok(layer.includes("+ unscrolledHeight"), "the board grows with what stands outside the window too");
   assert.ok(spatial.includes("unscrolled={search ? React.cloneElement(search, { onValueChange: setQuery }) : null}"), "the search row is the layer's, and its field reports to the board's state");
   // The matching is the 2D search's: every word of the query, folded, in the label and the keywords.
@@ -238,4 +244,27 @@ test("the search row stands outside the board's window, and the query filters th
   assert.ok(spatial.includes("<MenuEmpty"), "the board says what the query left");
   assert.ok(spatial.includes("spatial?.announce(searchProps.emptyText"), "on the mirror's live region");
   assert.ok(spatial.includes("keywords?: string[]"), "the rows carry the keywords the search matches");
+});
+
+test("a radio set is one row part, as tall as its own rows, and lays them out where each stands", () => {
+  // The 2D demo declares its radio set among the rows, after the label of "Game speed"; its three items are
+  // .cz-menu__item rows, one under the other.
+  const demo2D = source("../src/docs/examples/dropdown-menu-demo.tsx");
+  assert.ok(demo2D.includes("<DropdownMenuRadioGroup value={speed} onValueChange={setSpeed}>") && demo2D.includes("<DropdownMenuRadioItem value=\"normal\">Normal</DropdownMenuRadioItem>"), "the 2D demo has a radio set among its rows");
+  // Every row part is known to the board as one. A radio set taken for anything else was taken for the trigger (the one
+  // child that is no row): the real trigger was never drawn, the board was anchored to an empty group, and it showed
+  // its search row and no other.
+  const isRow = spatial.match(/function isMenuRow\(child: React\.ReactElement\): boolean \{[^]*?\n  \}/);
+  assert.ok(isRow, "the board knows its row parts by a rule of its own");
+  for (const part of ["SpatialMenuItem", "SpatialMenuCheckboxItem", "SpatialMenuRadioItem", "SpatialMenuRadioGroup", "SpatialMenuLabel", "SpatialMenuSeparator", "SpatialMenuSub"]) {
+    assert.ok(isRow[0].includes(`child.type === ${part}`), `${part} is a row part`);
+  }
+  // It is as tall as its own rows, each .cz-menu__item's 40px, and it lays them out itself: each in the box the set
+  // is given, one under the other, as a 2D group holds its items.
+  assert.ok(spatial.includes("if (row.type === SpatialMenuRadioGroup) return MENU.itemHeight * React.Children.count(row.props.children);"), "as tall as its rows are");
+  assert.ok(spatial.includes("top += MENU.itemHeight;"), "its rows stand one under the other, 40px apart");
+  assert.ok(spatial.includes("return React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });"), "each in the box the set lays out for it");
+  // The demo's rows, with its trigger among them, as the 2D demo's.
+  const demo = source("../src/docs/examples/spatial-dropdown-menu-demo.tsx");
+  assert.ok(demo.includes("<SpatialMenuRadioGroup value={speed} onValueChange={chooseSpeed}>") && demo.includes("<SpatialButton id=\"demo-menu-trigger\""), "the demo declares a radio set among its rows, and a trigger");
 });
