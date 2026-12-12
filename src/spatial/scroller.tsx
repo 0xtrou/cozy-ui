@@ -18,7 +18,7 @@ import {
   dragScroll,
   scrollbarOf,
   scrollAtThumb,
-  scrollRange,
+  scrollMoves,
   scrollToShow,
   thumbAt,
   wheelScroll,
@@ -192,12 +192,32 @@ function chainIn(ancestor: THREE.Object3D, node: THREE.Object3D, into: THREE.Mat
   return into;
 }
 
-/** The box of what a node shows, or null for what shows nothing: not a mesh, a hit volume, or a mesh hidden. */
+/** One box per step of a walk, for a cap shrunk back to its block's box. */
+const BEVEL = new THREE.Box3();
+
+/**
+ * The box of what a node shows, or null for what shows nothing: not a mesh, a hit volume, or a mesh hidden — nor
+ * the shadow a piece stands on (userData.spatialShadow: its ring, band and wall, a cast's plane). The rounded
+ * edge of a block's cap stands a bevel past the block's own box (userData.spatialBevel): the content reaches as
+ * far as the box. The bug this holds: a grid whose rows ended at its window's foot showed a scrollbar for the
+ * 1.6px the rounded edges of its cards stood past them, and the bar covered the end of every row. A 2D box-shadow
+ * never makes a page scroll.
+ */
 function shownBox(node: THREE.Object3D): THREE.Box3 | null {
   const mesh = node as THREE.Mesh;
-  if (!mesh.isMesh || !mesh.geometry || mesh.userData.spatialHit || !mesh.visible) return null;
+  if (!mesh.isMesh || !mesh.geometry || mesh.userData.spatialHit || mesh.userData.spatialShadow || !mesh.visible) return null;
   // The box of a geometry is worked out when something asks for it; here something does.
-  return mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox);
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const bounds = mesh.geometry.boundingBox;
+  if (!bounds) return null;
+  const bevel = mesh.userData.spatialBevel;
+  if (typeof bevel !== "number" || !(bevel > 0)) return bounds;
+  BEVEL.copy(bounds);
+  BEVEL.min.x += bevel;
+  BEVEL.max.x -= bevel;
+  BEVEL.min.y += bevel;
+  BEVEL.max.y -= bevel;
+  return BEVEL;
 }
 
 /** Where something stands in the content, in metres from its top-left corner: x runs right, y runs down, as the content is laid out. */
@@ -413,7 +433,9 @@ function SpatialScroller({
   const alongX = axis === "x";
   const view = alongX ? innerWidth : innerHeight;
   const content = alongX ? extent.width : extent.height;
-  const moves = scrollable && scrollRange(view, content) > 0;
+  // A content that reaches less than the measure's step past the window is one the window holds (scrollMoves):
+  // the grid of a gallery laid out to be as tall as its window drew a scrollbar for its own rounding.
+  const moves = scrollable && scrollMoves(view, content);
   const thick = tokens.border.thick;
   const bar = moves && scrollbar === "auto" ? scrollbarOf(view, content, alongX ? innerWidth : innerHeight, BAR_TRACK - 2 * thick) : null;
   // What the scrollbar takes from the content, as a 2D scrollbar takes it from the padding box.

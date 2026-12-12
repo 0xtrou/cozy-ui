@@ -743,6 +743,9 @@ function SpatialSurface({
   // A glass slab is exactly `depth` thick, so its front is always the face: a thin one gets a thinner rounded
   // edge, where a full one would be two bevels deep and close over the face and everything on it.
   const glassBevelM = Math.min(bevelM, bodyM / 2);
+  // How far the rounded edge stands past the block's own box, in metres: the cap's in plastic, the slab's under glass.
+  const bevelSize = bevelM * SPATIAL_MATERIAL.bevelSize;
+  const glassBevelSize = glassBevelM * SPATIAL_MATERIAL.bevelSize;
 
   const geometry = React.useMemo(() => {
     const faceShape = createFaceShape(shape, width, height, px(radiusPx));
@@ -750,7 +753,6 @@ function SpatialSurface({
     // A field wears no ring when it has the focus: its rim changes instead (.cz-input:focus has outline: none).
     const ring = focus && finish !== "field" ? FOCUS_RING : selected || invalid ? SELECTED_RING : null;
     const ringShape = ring && createRingShape(shape, width, height, px(radiusPx), ring.from * thickM, ring.to * thickM);
-    const bevelSize = bevelM * SPATIAL_MATERIAL.bevelSize;
     const curveSegments = FACE_CURVE_SEGMENTS[shape];
     const cap = new THREE.ExtrudeGeometry(faceShape, { depth: 0, bevelEnabled: true, bevelThickness: bevelM, bevelSize, bevelSegments: 4, curveSegments });
     cap.translate(0, 0, bevelM);
@@ -758,7 +760,7 @@ function SpatialSurface({
       depth: Math.max(0, bodyM - 2 * glassBevelM),
       bevelEnabled: true,
       bevelThickness: glassBevelM,
-      bevelSize: glassBevelM * SPATIAL_MATERIAL.bevelSize,
+      bevelSize: glassBevelSize,
       bevelSegments: 5,
       curveSegments,
     });
@@ -771,7 +773,7 @@ function SpatialSurface({
       ring: ringShape && new THREE.ExtrudeGeometry(ringShape, { depth: 4 * SPATIAL_PLANE_GAP, bevelEnabled: false, curveSegments }),
       plane: new THREE.PlaneGeometry(width, height),
     };
-  }, [shape, width, height, px, radiusPx, bandM, bevelM, glassBevelM, bodyM, footM, thickM, focus, selected, invalid, finish]);
+  }, [shape, width, height, px, radiusPx, bandM, bevelM, bevelSize, glassBevelM, glassBevelSize, bodyM, footM, thickM, focus, selected, invalid, finish]);
   React.useEffect(() => () => disposeGpu(...Object.values(geometry)), [geometry]);
 
   const faceWall = wall ?? look.wall ?? colors.surfaceWall;
@@ -911,9 +913,13 @@ function SpatialSurface({
       <group ref={ref} position={position} rotation={rotation} scale={scale} name={name} userData={userData}>
         {/* Every solid part carries the order of the surface it belongs to (the face is two steps on, the content two more): */}
         {/* inside a floating layer nothing is tested against depth, so this order alone decides what covers what. */}
+        {/* The ring, the band and the wall are what a 2D rule draws as box-shadow and outline, standing round the face: */}
+        {/* a window does not count them as how far its content reaches (userData.spatialShadow), as a box-shadow never */}
+        {/* makes a page scroll. The cap, and the glass slab, are the block itself, drawn a rounded edge past its box: */}
+        {/* a window counts them to the box (userData.spatialBevel). */}
         {/* The focus or selection ring in --cz-ring, a flat band on the ground the block stands on. */}
         {geometry.ring && (
-          <mesh geometry={geometry.ring} position={[0, 0, SPATIAL_PLANE_GAP]} renderOrder={order}>
+          <mesh geometry={geometry.ring} position={[0, 0, SPATIAL_PLANE_GAP]} renderOrder={order} userData={{ spatialShadow: true }}>
             {invalid ? <SpatialUnlitMaterial color={colors.danger} opacity={invalidAlpha} /> : <SpatialUnlitMaterial color={colors.ring} depthWrite={false} />}
           </mesh>
         )}
@@ -921,7 +927,7 @@ function SpatialSurface({
           {/* The outline band under the wall (.cz-button box-shadow), or the frosted collar a glass capsule floats on: */}
           {/* it is part of the block, and scales and slides with it as a CSS transform takes the whole element. */}
           {raised && (
-            <mesh ref={footRef} geometry={geometry.foot} scale={[1, 1, bandDepth(frontM)]} renderOrder={order + 0.1} castShadow={!glass} receiveShadow>
+            <mesh ref={footRef} geometry={geometry.foot} scale={[1, 1, bandDepth(frontM)]} renderOrder={order + 0.1} castShadow={!glass} receiveShadow userData={{ spatialShadow: true }}>
               {glass ? (
                 <SpatialGlassMaterial
                   opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.collar.opacity.dark : SPATIAL_MATERIAL.collar.opacity.light}
@@ -937,11 +943,11 @@ function SpatialSurface({
               seen from behind. With no depth to stand in, it stays under the face (wallBack). */}
           {raised &&
             (glass ? (
-              <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow />
+              <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow userData={{ spatialBevel: glassBevelSize }} />
             ) : (
               <>
-                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, wallBack(frontM)]} scale={[1, 1, wallDepth(frontM)]} renderOrder={order + 0.2} castShadow receiveShadow />
-                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow />
+                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, wallBack(frontM)]} scale={[1, 1, wallDepth(frontM)]} renderOrder={order + 0.2} castShadow receiveShadow userData={{ spatialShadow: true }} />
+                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow userData={{ spatialBevel: bevelSize }} />
               </>
             ))}
           <group ref={contentRef} position={[0, 0, faceZ]}>

@@ -11,11 +11,13 @@ import {
   dragScroll,
   scrollbarOf,
   scrollAtThumb,
+  scrollMoves,
   scrollRange,
   scrollToShow,
   thumbAt,
   wheelScroll,
   SCROLL_WHEEL_LINE_PX,
+  SPATIAL_MEASURE_STEP,
   SPATIAL_SCROLLBAR_PX,
   SPATIAL_SCROLL_SLOP,
 } from "../src/spatial/scroll-state.ts";
@@ -326,6 +328,50 @@ test("a window never scrolls by a number that is not one, however its content ca
   const cut = scroller.slice(scroller.indexOf("function cutToWindow("), scroller.indexOf("function cutToWindow(") + 1200);
   assert.ok(scroller.includes("function cutToWindow("), "the window cuts and measures its content in one walk");
   assert.ok(cut.includes("if (to.elements.some(Number.isNaN)) return false;"), "a piece whose place is not a number is walked no further, and reaches nothing");
+});
+
+test("a window counts its content to the boxes it was laid out in: not the shadows round them, not a block's rounded edge", () => {
+  // The bug this holds: the gallery's grid, its rows ending exactly at its window's foot, showed a scrollbar for
+  // the 1.6px the rounded edges of its cards stood past them, and the bar covered the end of every row. A 2D
+  // box-shadow never makes a page scroll; a border is drawn inside the box it belongs to.
+  assert.equal(scrollbarOf(338, 338, 60, 24), null, "rows that end at the window's foot leave nothing to scroll");
+  const edge = scrollbarOf(338, 338 + 1.6, 60, 24);
+  assert.ok(edge && edge.length > 58 && edge.travel < 2, "counting the rounded edge, a bar is drawn for a scroll of under 2px");
+  const scroller = source("../src/spatial/scroller.tsx");
+  const shown = scroller.slice(scroller.indexOf("function shownBox("), scroller.indexOf("function shownBox(") + 1100);
+  assert.ok(shown.includes("mesh.userData.spatialShadow"), "the window leaves what is marked as a shadow out of its measure");
+  assert.ok(shown.includes("BEVEL.min.x += bevel;") && shown.includes("BEVEL.max.y -= bevel;"), "and takes a cap back to its block's box");
+  // The surface marks its ring, its band and its wall; its cap and its glass slab carry their bevel; its face carries nothing.
+  const surface = source("../src/spatial/surface.tsx");
+  const mesh = (part) => surface.split("\n").find((text) => text.includes("<mesh") && text.includes(`geometry={${part}}`));
+  for (const part of ["geometry.ring", "geometry.foot", "geometry.wall"]) {
+    assert.ok(mesh(part)?.includes("userData={{ spatialShadow: true }}"), `${part}: the shadow the block stands on is marked`);
+  }
+  assert.ok(mesh("geometry.cap")?.includes("userData={{ spatialBevel: bevelSize }}"), "the cap: the block itself, a rounded edge past its box");
+  assert.ok(mesh("geometry.body")?.includes("userData={{ spatialBevel: glassBevelSize }}"), "the glass slab: the same");
+  for (const part of ["geometry.plane"]) {
+    const line = mesh(part);
+    assert.ok(line && !line.includes("spatialShadow") && !line.includes("spatialBevel"), `${part}: the face is measured as it is`);
+  }
+  // A cast's plane is room all round the piece it shadows: marked as a shadow.
+  const cast = source("../src/spatial/cast.tsx");
+  assert.ok(cast.includes("<mesh position={position} renderOrder={order + 1} userData={{ spatialShadow: true }}>"), "a cast does not make its window scroll");
+  // The measure reads how far the content reaches to half a px: a window whose rows end within that of its foot
+  // (337.92px of rows in a 337.92px window, read as 338) holds all of them.
+  assert.equal(SPATIAL_MEASURE_STEP, 2);
+  for (const [view, content, moves] of [
+    [338, 338, false],
+    [337.92, 338, false],
+    [338, 338.5, false],
+    [338, 338.51, true],
+    [338, 400, true],
+    [0, 400, false],
+    [Number.NaN, 400, false],
+    [338, Number.NaN, false],
+  ]) {
+    assert.equal(scrollMoves(view, content), moves, `${view} x ${content}: ${moves ? "the content moves" : "the window holds it"}`);
+  }
+  assert.ok(scroller.includes("const moves = scrollable && scrollMoves(view, content);"), "and the window moves for what reaches past its foot by more than the measure's step");
 });
 
 test("a pointer that drags a window's content or its scrollbar holds the camera, and lets it go when the drag ends", () => {

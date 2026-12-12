@@ -15,6 +15,19 @@ export function scrollRange(view: number, content: number): number {
   return Math.max(0, content - view);
 }
 
+/** The step a window reads how far its content reaches to, in design px (to half a px): nothing can stand between. */
+export const SPATIAL_MEASURE_STEP = 2;
+
+/**
+ * Whether the content of a window moves at all: it reaches more than one step of the measure past the window.
+ * A window whose rows end within half a px of its foot (a grid laid out to be as tall as the window it was
+ * given) holds all of them: the fraction is the measure's own rounding, and a scrollbar for it covered the end
+ * of every row. As overflow: auto shows none for a content that fits.
+ */
+export function scrollMoves(view: number, content: number): boolean {
+  return view > 0 && scrollRange(view + 1 / SPATIAL_MEASURE_STEP, content) > 0;
+}
+
 /**
  * Where a scroll may stand: from nothing to the range. A scroll that is not a number is no scroll: the window
  * shows its content from the start. (A window that once measured NaN scrolled NaN, and its list showed no rows
