@@ -740,12 +740,6 @@ function SpatialSurface({
   const bevelM = px(glass ? tokens.border.thick : tokens.border.thin);
   const capM = glass ? 0 : 2 * bevelM;
   const bodyM = glass ? px(depth ?? tokens.depth.lift) : 0;
-  // How far the hit volume stands off the face. A raised block keeps the generous one, --cz-space-6, so that a ray
-  // meets it from the side. A flat or sunken piece keeps a thin one, a border's width: it lies on one face with its
-  // neighbours (a row beside a scrollbar, a thumb over its track, a day under a day), and seen from the side a deep
-  // volume stands in front of the neighbour and takes the presses meant for it.
-  const hitM = px(raised ? tokens.space["6"] : tokens.border.thick);
-  const hitPadM = px(hitPadding ?? tokens.space["2"]);
   // A glass slab is exactly `depth` thick, so its front is always the face: a thin one gets a thinner rounded
   // edge, where a full one would be two bevels deep and close over the face and everything on it.
   const glassBevelM = Math.min(bevelM, bodyM / 2);
@@ -851,6 +845,12 @@ function SpatialSurface({
   const depthM = px(depthPx);
   // Where the face is: plastic stands `depth` off the wall, glass is a slab of its own thickness, flat relief is a decal.
   const frontM = raised ? (glass ? bodyM : depthM) : 0;
+  // The hit volume runs from the ground the surface stands on to a border's width past its face, and no further.
+  // What lies on a face begins at the face — a row beside a scrollbar, a thumb over its track, the rows a board
+  // holds — and seen a little from the side, as every board is short of its middle, a volume reaching further in
+  // front stands over its neighbour or over what the surface holds, and takes the presses meant for it.
+  const hitM = frontM + thickM;
+  const hitPadM = px(hitPadding ?? tokens.space["2"]);
   const faceZ = frontM + SPATIAL_PLANE_GAP;
 
   useFrame(() => {
@@ -937,9 +937,9 @@ function SpatialSurface({
             </SpatialInkContext.Provider>
           </group>
         </group>
-        {/* The invisible hit volume for mouse, touch and controller rays: the face and its padding, standing hitM off the face
-            (the anatomy above says how far). It is not part of what the surface shows: a layer measuring its anchor skips it
-            (userData.spatialHit). */}
+        {/* The invisible hit volume for mouse, touch and controller rays: the face and its padding, from the ground the
+            surface stands on to a border's width past the face (the anatomy above says why no further). It is not part
+            of what the surface shows: a layer measuring its anchor skips it (userData.spatialHit). */}
         {handlers && (
           <mesh position={[0, 0, hitM / 2]} {...handlers} userData={{ spatialHit: true }}>
             <boxGeometry args={[width + 2 * hitPadM, height + 2 * hitPadM, hitM]} />

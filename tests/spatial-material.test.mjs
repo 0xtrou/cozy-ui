@@ -114,7 +114,7 @@ test("brightnessInLinearLight: what a material multiplies its colour by to read 
   );
 });
 
-test("a raised block's wall stands on its outline band, and a flat piece's hit volume is a border's width deep", () => {
+test("a raised block's wall stands on its outline band, and a surface's hit volume ends a border past its face", () => {
   const surface = read("../src/spatial/surface.tsx");
   // The bug this holds: the wall's back face and the band's back face lay on one plane, in two colours — the
   // wall's and --cz-outline — and seen from behind the board they fought over depth, in a dark and tan checker.
@@ -122,12 +122,15 @@ test("a raised block's wall stands on its outline band, and a flat piece's hit v
   // on it, and only the band's back is seen from behind.
   assert.ok(surface.includes("position={[0, 0, footM]} scale={[1, 1, Math.max(MIN_WALL, frontM - capM - footM)]}"), "the wall begins where the band ends");
   assert.ok(surface.includes("wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM - footM));"), "and goes on doing so as the block lifts and sinks");
-  // The other bug this holds: every piece's hit volume stood --cz-space-6 off its face. A row of a table lies on
-  // one face with the scrollbar beside it, and seen a little from the side — as every board is, short of its
-  // middle — the row's deep volume stood in front of the scrollbar's and took the presses meant for its thumb.
-  // A raised block keeps the generous volume; a flat or sunken piece keeps one a border's width deep.
-  assert.ok(surface.includes('const hitM = px(raised ? tokens.space["6"] : tokens.border.thick);'), "the hit volume stands --cz-space-6 off a raised face and --cz-border-thick off a flat or sunken one");
-  assert.deepEqual([t.space["6"], t.border.thick], [24, 3]);
+  // The other bugs this holds: every surface's hit volume stood --cz-space-6 off the ground, far in front of its
+  // face. A row of a table lies on one face with the scrollbar beside it, and seen a little from the side the
+  // row's deep volume stood in front of the scrollbar's and took the presses meant for its thumb: the thumb could
+  // not be dragged at all. And the board of a menu or a toast, which has handlers of its own, stood over the flat
+  // rows and faces it holds, which no pointer could reach. A volume ends a border's width past the face now:
+  // whatever lies on a face begins at the face, and is never behind the volume of what it lies on.
+  assert.ok(surface.includes("const hitM = frontM + thickM;"), "the hit volume runs from the ground to --cz-border-thick past the face");
+  assert.ok(!surface.includes("px(raised ? tokens.space"), "and no longer --cz-space-6 in front of it");
+  assert.equal(t.border.thick, 3);
 });
 
 test("resolveSpatialFeedback: plastic sinks and squashes, glass swells and has no wall", () => {
