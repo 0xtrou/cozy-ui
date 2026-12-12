@@ -57,5 +57,7 @@ Cozy Spatial promises "renders in WebGL, VR and AR" (src/spatial/PLAYBOOK.md). T
 
 - 2026-12-12: the planning commits of draft PR #37 shipped in main through PR #38 ("merge vào chung 1 pr", owner); #37 was closed as superseded. The handoff is done (PR #38 merged 60addfa, 0.12.0 published), so the build starts now, on branch `feat/xr-emulator` from main 60addfa, with the updated workflow (solo-engineer-hq PR #4, DEC-012: one planner, parallel Haiku briefs, one Sonnet review at the end). The 10 SOWs were written against the pre-#38 tree; the planner re-checks them against main and re-cuts them into parallel briefs (by Opus).
 
+- 2026-12-12: "phần emulator lên trước phần paper luôn em nhé (lấy code em đã làm trong artifact và mở rộng, hoặc dùng thư viện OSS có sẵn, nhiều stars)" (owner). The emulator ships before the Paper material. Build on what was already proven in this conversation (the IWER Quest 3 harness, `prototypes/paper/demo-src/xr.jsx` on branch feat/paper-material) and on a well-used open-source runtime rather than our own: IWER (`iwer`, Meta's Immersive Web Emulation Runtime, MIT, ~193k npm downloads/week, last published 2026-12-01; GitHub stars not read: the session cannot reach that repo's API). Planned in parallel with the marketing home (by Opus).
+
 ## Outcome
 _pending_
