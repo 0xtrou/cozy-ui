@@ -46,7 +46,6 @@ Harness exports (all in `harness.mjs`): `check(cond, msg)`, `startServer()`, `la
 
 ### `scripts/spatial-pointer/browser-hook.mjs`
 ```js
-// FILE: spatial-pointer/browser-hook.mjs
 // Runs INSIDE the page (Playwright serialises it with toString): it may not use anything from this module.
 // Installs a minimal React DevTools hook before the app loads, so every committed React root is remembered, and
 // defines the lookups the proofs call: window.__rootCount, __where, __thumbWhere, __camera.
@@ -158,7 +157,6 @@ export function installHook() {
 
 ### `scripts/spatial-pointer/harness.mjs`
 ```js
-// FILE: spatial-pointer/harness.mjs
 // Shared by every proof: the dev server, the browser, opening a demo page, pressing a 3D control with the real
 // mouse, and reading what the page shows. Uses the pre-installed Playwright (never `playwright install`).
 import { createRequire } from "node:module";
@@ -224,10 +222,14 @@ export async function waitWhere(page, spec, nth = 0, ms = 20000) {
   }
 }
 
-/** A real press: the mouse moves there first (so pointerover fires), goes down, up, and the page settles. Fails if nothing is there to press. */
-export async function press(page, spec, { nth = 0, settle = 1200, wait = 20000 } = {}) {
-  const at = await waitWhere(page, spec, nth, wait);
-  check(at, `nothing pressable found for ${JSON.stringify(spec)} (nth ${nth}) after ${wait} ms`);
+/**
+ * A real press: the mouse moves there first (so pointerover fires), goes down, up, and the page settles. Fails if
+ * nothing is there to press, or if the lookup is not exactly one object (when `nth` is given: if there are not more than `nth`).
+ */
+export async function press(page, spec, { nth, settle = 1200, wait = 20000 } = {}) {
+  const at = await waitWhere(page, spec, nth ?? 0, wait);
+  check(at, `nothing pressable found for ${JSON.stringify(spec)} (nth ${nth ?? 0}) after ${wait} ms`);
+  check(nth === undefined ? at.count === 1 : at.count > nth, `${JSON.stringify(spec)} matched ${at.count} objects; expected ${nth === undefined ? "exactly 1" : `more than ${nth}`}`);
   await page.mouse.move(at.x, at.y);
   await page.waitForTimeout(200);
   await page.mouse.down();
@@ -273,7 +275,6 @@ export const poseDelta = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]
 
 ### `scripts/spatial-pointer/proofs-select.mjs`
 ```js
-// FILE: spatial-pointer/proofs-select.mjs
 import { check, mirror, mirrorNode, press, status } from "./harness.mjs";
 
 export const proofs = [
@@ -326,7 +327,6 @@ export const proofs = [
 
 ### `scripts/spatial-pointer-proof.mjs`
 ```js
-// FILE: spatial-pointer-proof.mjs
 // Pointer proofs of the Spatial components: real mouse presses on the real canvas of the docs pages, read back from
 // the page. Usage: pnpm spatial:pointer [outDir]. Prints PASS/FAIL per proof, writes a screenshot per proof into
 // outDir (default: a new temp directory), exits 1 if any proof fails.
@@ -346,6 +346,9 @@ const only = process.env.SPATIAL_POINTER_ONLY ? process.env.SPATIAL_POINTER_ONLY
 const out = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), "spatial-pointer-"));
 mkdirSync(out, { recursive: true });
 
+const known = new Set(all.map((proof) => proof.name));
+for (const name of only ?? []) if (!known.has(name)) console.log(`WARN unknown proof name in SPATIAL_POINTER_ONLY: ${name}`);
+
 let failed = 0;
 let ran = 0;
 const server = await startServer();
@@ -354,16 +357,21 @@ try {
   for (const proof of all) {
     if (only && !only.includes(proof.name)) continue;
     ran += 1;
-    const { page, errors } = await openDemo(browser, server.base, proof.page);
+    let page = null;
     try {
-      const evidence = await proof.run({ page, errors });
+      const opened = await openDemo(browser, server.base, proof.page);
+      page = opened.page;
+      const evidence = await proof.run({ page, errors: opened.errors });
       console.log(`PASS ${proof.name}: ${evidence}`);
     } catch (error) {
       failed += 1;
-      console.log(`FAIL ${proof.name}: ${error.message}`);
+      console.log(`FAIL ${proof.name}: ${error.message.split("\n")[0]}`);
+    } finally {
+      if (page) {
+        await page.screenshot({ path: join(out, `${proof.name}.png`) }).catch(() => {});
+        await page.close().catch(() => {});
+      }
     }
-    await page.screenshot({ path: join(out, `${proof.name}.png`) }).catch(() => {});
-    await page.close();
   }
 } finally {
   await browser.close();
@@ -385,6 +393,8 @@ PASS select-multiple: Toppings aria-expanded false -> true; status -> "Toppings:
 ```
 - [ ] `ls /tmp/sp-shots`: lists `select-multiple.png` and `select-single.png`. Open `select-single.png` (Read it): the Crop board is closed and the Toppings trigger is visible.
 - [ ] Negative check (see below): in `proofs-select.mjs` change the first `{ label: "Corn" }` to `{ label: "Cornn" }`; `SPATIAL_POINTER_ONLY=select-single pnpm spatial:pointer /tmp/sp-shots` prints `FAIL select-single: nothing pressable found for {"label":"Cornn"} (nth 0) after 20000 ms` and the process exits 1 (`echo $?` prints 1). Restore the file.
+- [ ] Negative check for the lookup count (F2): `cp scripts/spatial-pointer/proofs-select.mjs /tmp/proofs-select.bak`; `sed -i '0,/{ label: "Corn" }/s//{ label: "Crop" }/' scripts/spatial-pointer/proofs-select.mjs`; `SPATIAL_POINTER_ONLY=select-single pnpm spatial:pointer /tmp/sp-shots` prints `FAIL select-single: {"label":"Crop"} matched 10 objects; expected exactly 1` and exits 1. Restore from the backup; `diff` prints nothing.
+- [ ] Negative check for a page that cannot open (F1): `sed -i '0,/page: "spatial-select"/s//page: "spatial-selectx"/' scripts/spatial-pointer/proofs-select.mjs`; `SPATIAL_POINTER_ONLY=select-single,select-multiple,typo pnpm spatial:pointer /tmp/sp-shots` prints, in this order, `WARN unknown proof name in SPATIAL_POINTER_ONLY: typo`, `FAIL select-single: page.waitForSelector: Timeout 20000ms exceeded.`, a `PASS select-multiple: ...` line and `1 of 2 proofs passed. ...`, and exits 1 (no stack trace, the run reaches its summary). Restore from the backup; `diff` prints nothing.
 - [ ] `git status --short`: only `package.json`, `scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/` (and `.claude/`) are listed.
 
 ### How to run a negative check
@@ -404,4 +414,4 @@ cp /tmp/proofs-select.bak scripts/spatial-pointer/proofs-select.mjs && diff /tmp
 Leave uncommitted. Opus commits (author `trou <109982124+0xtrou@users.noreply.github.com>`, Conventional Commits, trailers).
 
 ## Amendments
-_none_
+- Review follow-up (architect): the entry now opens each page inside the per-proof `try` and closes it in `finally` (a page that cannot open is one FAIL line, the run goes on); `press` asserts the lookup count (exactly 1, or more than `nth` when `nth` is given); `SPATIAL_POINTER_ONLY` warns on unknown names; the `// FILE:` header lines are gone from the code blocks (the code blocks are now the files, byte for byte); the double blank line in `proofs-menu.mjs` is gone. Two negative checks added.

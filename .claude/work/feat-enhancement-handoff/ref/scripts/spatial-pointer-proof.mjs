@@ -17,6 +17,9 @@ const only = process.env.SPATIAL_POINTER_ONLY ? process.env.SPATIAL_POINTER_ONLY
 const out = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), "spatial-pointer-"));
 mkdirSync(out, { recursive: true });
 
+const known = new Set(all.map((proof) => proof.name));
+for (const name of only ?? []) if (!known.has(name)) console.log(`WARN unknown proof name in SPATIAL_POINTER_ONLY: ${name}`);
+
 let failed = 0;
 let ran = 0;
 const server = await startServer();
@@ -25,16 +28,21 @@ try {
   for (const proof of all) {
     if (only && !only.includes(proof.name)) continue;
     ran += 1;
-    const { page, errors } = await openDemo(browser, server.base, proof.page);
+    let page = null;
     try {
-      const evidence = await proof.run({ page, errors });
+      const opened = await openDemo(browser, server.base, proof.page);
+      page = opened.page;
+      const evidence = await proof.run({ page, errors: opened.errors });
       console.log(`PASS ${proof.name}: ${evidence}`);
     } catch (error) {
       failed += 1;
-      console.log(`FAIL ${proof.name}: ${error.message}`);
+      console.log(`FAIL ${proof.name}: ${error.message.split("\n")[0]}`);
+    } finally {
+      if (page) {
+        await page.screenshot({ path: join(out, `${proof.name}.png`) }).catch(() => {});
+        await page.close().catch(() => {});
+      }
     }
-    await page.screenshot({ path: join(out, `${proof.name}.png`) }).catch(() => {});
-    await page.close();
   }
 } finally {
   await browser.close();

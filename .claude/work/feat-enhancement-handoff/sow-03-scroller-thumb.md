@@ -35,7 +35,6 @@ Prove that dragging a scroller's thumb scrolls the window and leaves the orbit c
 
 ### `scripts/spatial-pointer/proofs-scroller.mjs`
 ```js
-// FILE: spatial-pointer/proofs-scroller.mjs
 import { check, mirror, poseDelta, VIEWPORT } from "./harness.mjs";
 
 /** The first body row the mirror holds: "Plot 3, Luffa gourd, Growing, 640 coins". */
@@ -119,4 +118,4 @@ PASS scroller-camera-control: drag on empty space moved the camera by 2.432
 Leave uncommitted.
 
 ## Amendments
-_none_
+- Review follow-up (architect): `press` now fails when a lookup matches other than exactly one object (or not more than `nth`); the code in this SOW is unchanged and was re-run with it (see the expected lines). The code block is now the file byte for byte (no `// FILE:` header).

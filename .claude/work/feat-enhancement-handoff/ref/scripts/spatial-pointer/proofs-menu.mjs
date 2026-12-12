@@ -3,7 +3,6 @@ import { check, mirror, mirrorNode, press, status } from "./harness.mjs";
 const ITEMS = '[role="menuitem"]';
 const OPEN = "Type to search, press a row, or step with the arrows";
 
-
 export const proofs = [
   {
     name: "menu-trigger",

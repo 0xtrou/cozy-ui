@@ -1,10 +1,10 @@
 # SOW 05: integration run and report
 
-_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: 01, 02, 03, 04 · Parallel-safe: no (runs last, needs all files)_
+_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: 01, 02, 03, 04 and, for 13 of 13, 06, 07, 08 · Parallel-safe: no (runs last, needs all files)_
 _Status: todo · Assignee: implementer_
 
 ## Goal
-Run the whole proof on the assembled script, confirm it prints exactly what the plan expects on today's source, and confirm nothing outside the allowed files changed. Serves "exits non-zero if any fails" and the rule that the repo stays clean.
+Run the whole proof on the assembled script, confirm it prints exactly what the plan expects, and confirm nothing outside the allowed files changed. Serves "exits non-zero if any fails" and the rule that the repo stays clean.
 
 ## Rules for this SOW (read first)
 - Write the file contents below **exactly as given**. Do not rename, reorder, "improve", add comments, or change a number or a string. If something looks wrong, stop and report it; do not fix it.
@@ -26,13 +26,15 @@ Run the whole proof on the assembled script, confirm it prints exactly what the 
 2. Compare `/tmp/sp-all.txt` with `.claude/work/feat-enhancement-handoff/ref/expected-run-on-head.txt` line by line.
 
 ## Acceptance checks
-- [ ] The run prints 13 `PASS`/`FAIL` lines and the summary `10 of 13 proofs passed. Screenshots: /tmp/sp-all`, and `exit 1`.
-- [ ] The three FAIL lines are exactly `data-table-facet`, `game-map-no-errors`, `game-map-pin-no-subtitle`, with the messages in `ref/expected-run-on-head.txt`. Every other line is PASS. (Opus may have fixed the source defects before this SOW runs; then the expected result is `13 of 13 proofs passed` and `exit 0`. If the result is neither, report the differing lines verbatim and stop.)
+- [ ] Run this SOW after SOWs 06, 07 and 08 (the source fixes). Expected: 13 `PASS` lines, the summary `13 of 13 proofs passed. Screenshots: /tmp/sp-all`, and `exit 0`. Compare with `.claude/work/feat-enhancement-handoff/ref/expected-run-all-fixed.txt`: identical apart from the screenshot path and the camera number of `scroller-camera-control` (anything above 0.5).
+- [ ] If SOWs 06 to 08 were not applied (only 01 to 04): expected `10 of 13 proofs passed`, `exit 1`, and the three FAIL lines `data-table-facet`, `game-map-no-errors`, `game-map-pin-no-subtitle` exactly as in `ref/expected-run-on-head.txt`.
+- [ ] Any other result: report the differing lines verbatim and stop.
 - [ ] `ls /tmp/sp-all/*.png | wc -l`: prints 13.
-- [ ] `git status --short`: lists only `package.json` (modified), `scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/` (new) and `.claude/` (untracked). No file in the repository root is new.
+- [ ] `git status --short`: lists `package.json` (modified), `scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/` (new), `.claude/` (untracked) and, if SOWs 06 to 08 were applied, their files (`public/r/spatial-core.json`, `public/r/spatial-data-table.json`, `public/r/spatial-game-map.json`, the three `src/spatial` files and three `tests` files). No file in the repository root is new.
 - [ ] `git diff package.json`: exactly one added line, `+    "spatial:pointer": "node scripts/spatial-pointer-proof.mjs",`.
 - [ ] `git grep -nI "DBG\|__dbg" -- src scripts tests`: prints nothing.
-- [ ] `pnpm test 2>&1 | tail -9`: shows `# fail 0` (observed: tests 597, pass 596, fail 0, skipped 1).
+- [ ] `pnpm test 2>&1 | tail -9`: shows `# fail 0` (observed: 597 tests; before SOWs 06 to 08 pass 596, skipped 1; after them pass 596 or 597 as the SOWs' Observed lines say).
+- [ ] `pnpm -s spatial:collect && git status --short | wc -l`: the same number as before it ran (idempotent), and `pnpm -s typecheck` exits 0.
 - [ ] `curl -s -o /dev/null -w "%{http_code}" http://localhost:4185/`: prints `000` (the script closed its server), and the owner's server on 4184 still answers: `curl -s -o /dev/null -w "%{http_code}" http://localhost:4184/cozy-ui/` prints 200.
 - [ ] Report back: the full text of `/tmp/sp-all.txt`, and the list of screenshots.
 
@@ -43,4 +45,4 @@ Run the whole proof on the assembled script, confirm it prints exactly what the 
 Leave uncommitted.
 
 ## Amendments
-_none_
+- After the source-fix SOWs 06 to 08 were added: the expected result is 13 of 13 (see above); the 10 of 13 result remains the expected one only if SOWs 06 to 08 are not applied. Because of the F1 amendment of SOW 01, a page that crashes during a run now gives one FAIL line instead of a stack trace.

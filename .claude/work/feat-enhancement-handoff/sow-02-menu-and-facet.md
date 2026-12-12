@@ -35,12 +35,10 @@ Each file exports `proofs` as in SOW 01. Names: `menu-trigger`, `menu-plain-row`
 
 ### `scripts/spatial-pointer/proofs-menu.mjs`
 ```js
-// FILE: spatial-pointer/proofs-menu.mjs
 import { check, mirror, mirrorNode, press, status } from "./harness.mjs";
 
 const ITEMS = '[role="menuitem"]';
 const OPEN = "Type to search, press a row, or step with the arrows";
-
 
 export const proofs = [
   {
@@ -113,7 +111,6 @@ export const proofs = [
 
 ### `scripts/spatial-pointer/proofs-facet.mjs`
 ```js
-// FILE: spatial-pointer/proofs-facet.mjs
 import { check, mirror, press, waitWhere } from "./harness.mjs";
 
 const STATUSES = ["Ripe", "Growing", "Wilted", "Empty"];
@@ -174,4 +171,4 @@ PASS menu-radio-row: Fast aria-checked false -> true, Normal true -> false (read
 Leave uncommitted.
 
 ## Amendments
-_none_
+- Review follow-up (architect): `press` now fails when a lookup matches other than exactly one object (or not more than `nth`); the code in this SOW is unchanged and was re-run with it (see the expected lines). The code block is now the file byte for byte (no `// FILE:` header).

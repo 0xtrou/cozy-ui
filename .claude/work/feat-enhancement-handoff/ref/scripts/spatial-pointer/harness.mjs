@@ -63,10 +63,14 @@ export async function waitWhere(page, spec, nth = 0, ms = 20000) {
   }
 }
 
-/** A real press: the mouse moves there first (so pointerover fires), goes down, up, and the page settles. Fails if nothing is there to press. */
-export async function press(page, spec, { nth = 0, settle = 1200, wait = 20000 } = {}) {
-  const at = await waitWhere(page, spec, nth, wait);
-  check(at, `nothing pressable found for ${JSON.stringify(spec)} (nth ${nth}) after ${wait} ms`);
+/**
+ * A real press: the mouse moves there first (so pointerover fires), goes down, up, and the page settles. Fails if
+ * nothing is there to press, or if the lookup is not exactly one object (when `nth` is given: if there are not more than `nth`).
+ */
+export async function press(page, spec, { nth, settle = 1200, wait = 20000 } = {}) {
+  const at = await waitWhere(page, spec, nth ?? 0, wait);
+  check(at, `nothing pressable found for ${JSON.stringify(spec)} (nth ${nth ?? 0}) after ${wait} ms`);
+  check(nth === undefined ? at.count === 1 : at.count > nth, `${JSON.stringify(spec)} matched ${at.count} objects; expected ${nth === undefined ? "exactly 1" : `more than ${nth}`}`);
   await page.mouse.move(at.x, at.y);
   await page.waitForTimeout(200);
   await page.mouse.down();

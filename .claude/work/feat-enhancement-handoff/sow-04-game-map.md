@@ -35,7 +35,6 @@ Prove the game map by pointer: a real press on a pin selects it, the Waypoint to
 
 ### `scripts/spatial-pointer/proofs-map.mjs`
 ```js
-// FILE: spatial-pointer/proofs-map.mjs
 import { check, mirror, press, status } from "./harness.mjs";
 
 export const proofs = [
@@ -128,4 +127,4 @@ PASS game-map-waypoint: status "Lantern festival" -> "Lantern festival · waypoi
 Leave uncommitted.
 
 ## Amendments
-_none_
+- Review follow-up (architect): `press` now fails when a lookup matches other than exactly one object (or not more than `nth`); the code in this SOW is unchanged and was re-run with it (see the expected lines). The code block is now the file byte for byte (no `// FILE:` header).
