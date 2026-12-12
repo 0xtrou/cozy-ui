@@ -1,6 +1,6 @@
-# SOW 08: the wallet bar's pointer proofs (after the handoff's `pnpm spatial:pointer` exists)
+# SOW 09: the wallet bar's pointer proofs (after the handoff's `pnpm spatial:pointer` exists)
 
-_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 07, and the handoff track's SOW 01 (`scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/harness.mjs`) merged into the base · Parallel-safe: no: it edits the harness's entry file, which every proof SOW edits; run it alone, after the other twins' proof modules, or let SOW 09 wire the entry_
+_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 08, and the handoff track's SOW 01 (`scripts/spatial-pointer-proof.mjs`, `scripts/spatial-pointer/harness.mjs`) merged into the base · Parallel-safe: no: it edits the harness's entry file, which every proof SOW edits; run it alone, after the other twins' proof modules, or let SOW 10 wire the entry_
 _Status: todo · Assignee: implementer_
 
 ## Goal
@@ -70,7 +70,7 @@ export const proofs = [
 Known traps: (a) `Gems: 40` matches TWO objects: the chip's own hit volume and the + button inside it, which carries the chip's label in its subtree. The walk meets the + first, so the chip is `nth: 1`; a bare `press(page, { label: "Gems: 40" })` fails with `matched 2 objects; expected exactly 1`, and `nth: 0` presses the + (status `Added to Gems`): both observed. (b) The chip's label includes the amount: `Coins: 1,250` becomes `Coins: 1,350` after the +, so read it by prefix. (c) The press must not land under the demo's toolbar: `openDemo` scrolls the canvas to the middle first.
 
 ## Acceptance checks
-- [ ] With your server of SOW 07 on 4191: `SPATIAL_POINTER_URL=http://localhost:4191/cozy-ui/ SPATIAL_POINTER_ONLY=currency-bar-add,currency-bar-select,currency-bar-capped-has-no-plus node scripts/spatial-pointer-proof.mjs /tmp/cb-proof` prints these three lines and exits 0 (observed on the architect's run):
+- [ ] With your server of SOW 08 on 4191: `SPATIAL_POINTER_URL=http://localhost:4191/cozy-ui/ SPATIAL_POINTER_ONLY=currency-bar-add,currency-bar-select,currency-bar-capped-has-no-plus node scripts/spatial-pointer-proof.mjs /tmp/cb-proof` prints these three lines and exits 0 (observed on the architect's run):
   `PASS currency-bar-add: "Coins: 1,250" -> "Coins: 1,350"; status "Added to Coins"; announced "Coins up 100, now 1,350"`
   `PASS currency-bar-select: status "Opened the shop on Gems"`
   `PASS currency-bar-capped-has-no-plus: + buttons: Get more Coins, Get more Gems; capped chip "Energy: 35 of 60"`
@@ -89,6 +89,6 @@ _none_
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.
-2. Touch only the files this SOW lists. Never edit or commit a generated file: `src/spatial/index.ts` (its component block), `registry.json`, `public/r/*`, `README.md`, `packages/cozy-ui/README.md`. Opus regenerates them once per batch (SOW 09).
+2. Touch only the files this SOW lists. Never edit or commit a generated file: `src/spatial/index.ts` (its component block), `registry.json`, `public/r/*`, `README.md`, `packages/cozy-ui/README.md`. Opus regenerates them once per batch (SOW 10).
 3. Where a check below says "full suite", do it as **check-only collect**: run `pnpm -s spatial:collect`, run the suite, then undo what collect wrote: `git checkout -- README.md packages/cozy-ui/README.md public/r registry.json src/spatial/index.ts && git clean -fdq public/r`. (A new foundation file makes `tests/spatial-boundary.test.mjs` and `tests/spatial-collect.test.mjs` fail until collect has run; that is expected before step 3 and is not a fault of your files.) `pnpm` may print an "installing dependencies ... not a real directory" error in a worktree whose `node_modules` is a symlink; the script after it still runs: judge by the script's own output.
 4. Leave your files uncommitted. Report `git status --short` and each check's output.

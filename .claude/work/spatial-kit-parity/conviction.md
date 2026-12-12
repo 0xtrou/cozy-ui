@@ -60,5 +60,17 @@ or asks the owner.
 ## Decisions
 - 2026-12-12: do the whole kit now, before the paper material, and ship it in the same PR as the handoff work (by owner).
 
+- 2026-12-12 (by Opus, within "Done means"; none needs the owner):
+  1. Pieces with no obvious meaning in depth are carried as the architect recommends: screen-flash and speed-lines on a
+     view-anchored moment layer, game-shell as `SpatialGameShell`, cozy-frame as a docs page over `SpatialClock`,
+     game-moments as the moment layer plus the scrubbed combo demo, and `.cz-card--interactive` as a batch-2 SOW.
+  2. The pointer-proof entry script loads `proofs-*.mjs` by glob; parity SOW-09 owns that change (the handoff SOWs only
+     fill their own proof files).
+  3. display-text and cozy-frame get a new "Motion & video" section in `SPATIAL_SECTION_ORDER`, as in the 2D sidebar.
+  4. Skill-tree pan and zoom is carried (pointer-drag pan and zoom controls, as the 2D one has): "đủ" means the whole piece.
+  5. The 2D `role="group"` "Wallet" (and every such group) is carried before PR A, through the batch-2 mirror foundation;
+     currency-bar's page names the gap until then.
+  6. SOW-01's icon-outline fix changes existing twins visibly; the reviewer checks those pages before and after.
+
 ## Outcome
 _pending_

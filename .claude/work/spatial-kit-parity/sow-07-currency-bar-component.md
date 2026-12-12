@@ -1,6 +1,6 @@
-# SOW 06: `SpatialCurrencyBar`, the component
+# SOW 07: `SpatialCurrencyBar`, the component
 
-_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 01, 02, 04, 05 (the icon's outline, the text spec, the state and the parts) · Parallel-safe: no: SOW 07 needs it_
+_Plan: ./plan.md · Conviction: ./conviction.md · Depends on: SOW 01 to 06 (the icon's outline, the text spec, the economy, the state, its test and the parts) · Parallel-safe: no: SOW 08 needs it_
 _Status: todo · Assignee: implementer_
 
 ## Goal
@@ -10,7 +10,7 @@ The kit's wallet drawn in depth: one sunken pill chip on a 3px drop for each cur
 | Action | Path | What goes in it |
 |---|---|---|
 | create | `src/spatial/components/spatial-currency-bar.tsx` | below, verbatim |
-| modify | `tests/spatial-currency-bar.test.mjs` | append the block below at the end of the file |
+| modify | `tests/spatial-currency-bar.test.mjs` | append the block below at the end of the file (SOW 05 created it) |
 
 ## API (exact)
 ```ts
@@ -40,45 +40,30 @@ Mirror: a chip without `onCurrencySelect` registers `{ kind: "status", id: `${ba
 // amount (a button, when it can be pressed), the "+" a button, and what changed is said once it has settled.
 import * as React from "react";
 import { DEFAULT_CURRENCIES, type Currency } from "@/components/ui/economy-core";
-import { cssColorText, cssInsetShadows, withVars } from "../css";
 import {
-  CURRENCY_ANIMATION,
   CURRENCY_FONT,
   CURRENCY_GAP_TOKEN,
   CURRENCY_LABELS,
   CURRENCY_RULE,
   CURRENCY_TIMING,
   announcement,
-  capFraction,
   chipText,
-  fillLabel,
   layoutChip,
   layoutCurrencyBar,
   pushDelta,
-  type ChipLayout,
   type CurrencyBarLabels,
   type CurrencyBarOrientation,
   type CurrencyBarSize,
   type CurrencyDelta,
 } from "../currency-bar-state";
-import { GLASS_FLOAT } from "../character-state";
-import { paintCap } from "../currency-bar-paint";
+import { ChipBody, useCount, type ChipProps } from "../currency-bar-parts";
 import { formatAmount } from "../economy-state";
-import { AddButton, At, DeltaPill, useCount } from "../currency-bar-parts";
-import { SpatialIcon } from "../icon";
-import { SpatialImage } from "../image";
-import { SpatialCast } from "../cast";
 import { useOptionalSpatialContext, useSpatialControl } from "../input";
 import { prefersReducedMotion, type CozySpatialMaterial } from "../material";
-import { drawRoundedRect } from "../paint";
-import { SpatialPaint } from "../paint-plane";
-import { SpatialPoseGroup } from "../pose-group";
-import { paintInsetShadows } from "../shadows";
-import { SpatialSurface, useSpatialPlacement, type SpatialBox } from "../surface";
-import { SpatialText, useSpatialMeasure } from "../text";
-import { useCozySpatialTheme } from "../theme";
-import { useKitAnimation, useSpatialPose } from "../use-motion";
+import { useSpatialPlacement, type SpatialBox } from "../surface";
+import { useSpatialMeasure } from "../text";
 import type { SpatialTextStyle } from "../text-style";
+import { useCozySpatialTheme } from "../theme";
 
 export type SpatialCurrencyBarProps = {
   /** Stable id for SpatialA11yMirror: automatic when omitted. Every chip takes `${id}-${currencyId}`. */
@@ -119,137 +104,6 @@ export type SpatialCurrencyBarProps = {
   /** How far the bar stands off the face it is on, in design px, when `box` places it. */
   lift?: number;
 };
-
-type ChipProps = {
-  barId: string;
-  id: string;
-  currency: Currency;
-  value: number;
-  cap?: number;
-  compact: boolean;
-  size: CurrencyBarSize;
-  alert: number | null;
-  canAdd: boolean;
-  onAdd?: (id: string) => void;
-  onSelect?: (id: string) => void;
-  labels: CurrencyBarLabels;
-  layout: ChipLayout;
-  /** Where the chip's centre stands in the bar, in metres. */
-  at: [number, number, number];
-  material?: CozySpatialMaterial;
-};
-
-/** The face and what stands on it, for a chip that is a button or not (its controls are the callers'). */
-function ChipBody(props: ChipProps & { shown: number; deltas: CurrencyDelta[]; handlers?: React.ComponentProps<typeof SpatialSurface>["handlers"]; phase?: "rest" | "hovered" | "pressed"; focused?: boolean }) {
-  const { barId, id, currency, cap, compact, size, alert, canAdd, onAdd, labels, layout, at, material, shown, deltas, handlers, phase = "rest", focused = false } = props;
-  const { tokens, px, colors, read } = useCozySpatialTheme(material);
-  const r = CURRENCY_RULE;
-  const u = CURRENCY_FONT[size];
-  const glass = colors.isGlass && alert === null;
-  const border = tokens.border.thin;
-  const each = px(1);
-  const radius = tokens.radius.full;
-  const valueStyle: SpatialTextStyle = { size: u, weight: tokens.font.weightHeavy, lineHeight: r.lineHeight };
-  const maxStyle: SpatialTextStyle = { size: u * r.maxEm, weight: tokens.font.weightStrong, lineHeight: r.lineHeight };
-  const chipId = `${barId}-${id}`;
-  const text = chipText(labels, currency.label, props.value, cap);
-
-  // The chip's face besides the surface's own: the well (a danger chip has the bevel in its place) and the wash of a pressed main part.
-  const face = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => {
-      if (glass) return;
-      const pad = { x: border * k, y: border * k, w: (layout.width - 2 * border) * k, h: (layout.height - 2 * border) * k };
-      const shadows = cssInsetShadows(alert === null ? r.wellShadow : r.alertShadow, read);
-      if (!shadows) throw new Error(`Cozy Spatial: "${alert === null ? r.wellShadow : r.alertShadow}" cannot be read as the shadow of a chip`);
-      paintInsetShadows(ctx, shadows, pad, k, Math.max(0, radius - border) * k);
-    },
-    [glass, alert, border, layout.width, layout.height, radius, read, r.wellShadow, r.alertShadow],
-  );
-  const wash = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => {
-      const words = phase === "pressed" ? r.pressWash : r.hoverWash;
-      const fill = cssColorText(words, read);
-      if (!fill) throw new Error(`Cozy Spatial: "${words}" cannot be read as the wash of a chip`);
-      drawRoundedRect(ctx, 0, 0, (layout.width - 2 * border) * k, (layout.height - 2 * border) * k, (radius - border) * k);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    },
-    [phase, read, layout.width, layout.height, border, radius, r.pressWash, r.hoverWash],
-  );
-
-  const capColours = React.useMemo(() => {
-    const fillWords = cap != null && props.value >= cap ? "var(--cz-success-bright)" : (currency.color ?? "var(--cz-reward)");
-    const reads = withVars(read, {});
-    return { outline: colors.outline, track: colors.surface, fill: cssColorText(fillWords, reads) ?? colors.reward };
-  }, [cap, props.value, currency.color, read, colors]);
-  const paintCapBar = React.useCallback(
-    (ctx: CanvasRenderingContext2D, k: number) => {
-      if (layout.cap && cap != null) paintCap(ctx, k, layout.cap, r.capBorder, capFraction(shown, cap), capColours);
-    },
-    [layout.cap, cap, shown, capColours, r.capBorder],
-  );
-
-  const shake = useSpatialPose(useKitAnimation(CURRENCY_ANIMATION.shake[alert ?? 0]), alert, alert !== null);
-  const at2 = (box: { x: number; y: number; width: number; height: number }) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
-
-  return (
-    <group position={at} name={chipId} userData={{ spatialLabel: text }}>
-      <SpatialPoseGroup pose={shake} unit={each}>
-        {/* glass.css: box-shadow var(--cz-glass-rim), var(--cz-glass-float): the rim is the surface's own, the float falls behind the capsule. */}
-        {glass && <SpatialCast size={[layout.width * each, layout.height * each]} radius={radius} shadow={GLASS_FLOAT} />}
-        <SpatialSurface
-          size={[layout.width * each, layout.height * each]}
-          tone={alert !== null ? "danger" : glass ? "surface" : "sunken"}
-          material={material}
-          finish="plain"
-          relief={glass ? "flat" : "raised"}
-          // .cz-currency: 0 3px 0 var(--cz-outline) under the well; the drop is the outline, as on every block whose wall it names.
-          depth={r.drop}
-          wall={colors.outline}
-          band={0}
-          border={glass ? 0 : border}
-          radius={radius}
-          animate={false}
-          focus={focused}
-          paint={face}
-          handlers={handlers}
-          hitPadding={0}
-        >
-          {/* button.cz-currency__main:hover and :active: a wash of the ink over the chip */}
-          {(phase === "hovered" || phase === "pressed") && handlers && (
-            <SpatialPaint size={{ width: layout.width - 2 * border, height: layout.height - 2 * border }} radius={radius - border} paint={wash} unit={each} />
-          )}
-          {typeof currency.icon === "string" ? (
-            <At box={layout.icon}>
-              <SpatialImage src={currency.icon} fit="contain" size={layout.icon} unit={each} />
-            </At>
-          ) : currency.icon != null ? (
-            <SpatialIcon icon={currency.icon} size={layout.icon.width} at={at2(layout.icon)} lift={1} />
-          ) : null}
-          <SpatialText variant={valueStyle} box={layout.value}>
-            {formatAmount(shown, compact)}
-          </SpatialText>
-          {layout.max && cap != null && (
-            <SpatialText variant={maxStyle} tone={alert !== null ? "auto" : "muted"} box={layout.max}>
-              {`/ ${formatAmount(cap, compact)}`}
-            </SpatialText>
-          )}
-          {layout.cap && (
-            <At box={layout.cap}>
-              <SpatialPaint size={layout.cap} radius={layout.cap.height / 2} paint={paintCapBar} unit={each} />
-            </At>
-          )}
-          {canAdd && layout.add && (
-            <AddButton id={`${chipId}-add`} label={fillLabel(labels.add, { currency: currency.label })} box={layout.add} onPress={() => onAdd?.(id)} size={size} material={material} />
-          )}
-        </SpatialSurface>
-        {deltas.map((delta) => (
-          <DeltaPill key={delta.key} delta={delta} compact={compact} size={size} chipHeight={layout.height} material={material} />
-        ))}
-      </SpatialPoseGroup>
-    </group>
-  );
-}
 
 /** A chip: counts, floats its deltas, announces what settled; given a control when it is a button. */
 function Chip(props: ChipProps) {
@@ -439,18 +293,18 @@ test("the Spatial component is the 2D component's props, on the kit's parts, and
   assert.ok(!spatial.includes("SpatialList"), "the bar is a row of a handful of chips, not a list the length of a bag");
   assert.ok(spatial.includes("useSpatialControl") && parts.includes("useSpatialControl"), "the chip button and the + are controls on the mirror");
   assert.ok(spatial.includes('kind: "status"'), "a chip that is no button is read as a status on the mirror");
-  assert.ok(spatial.includes("SpatialIcon"), "the currency's icon is drawn by SpatialIcon");
-  assert.ok(parts.includes("CURRENCY_ANIMATION.rise") && spatial.includes("CURRENCY_ANIMATION.shake"), "the deltas and the alert play the rules' animations");
-  assert.ok(spatial.includes("shadow={GLASS_FLOAT}"), "a glass chip casts the float of glass.css, the one the portrait's rule names too");
+  assert.ok(parts.includes("SpatialIcon"), "the currency's icon is drawn by SpatialIcon");
+  assert.ok(parts.includes("CURRENCY_ANIMATION.rise") && parts.includes("CURRENCY_ANIMATION.shake"), "the deltas and the alert play the rules' animations");
+  assert.ok(parts.includes("shadow={GLASS_FLOAT}"), "a glass chip casts the float of glass.css, the one the portrait's rule names too");
 });
 
 test("negative: a component that put its own colour in a chip would fail the boundary test's patterns", () => {
-  assert.equal(/"#[0-9a-fA-F]{3,8}"|\brgba?\(/.test(spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")), false, "no colour literal in the component");
+  assert.equal(/"#[0-9a-fA-F]{3,8}"|\brgba?\(/.test((spatial + parts).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")), false, "no colour literal in the component or its parts");
   assert.equal(/rgba?\(/.test('shadow="0 6px 18px -8px rgb(0 0 0 / 0.35)"'), true, "and the pattern does catch one");
 });
 ```
 
-Known traps: (a) `SelectableChip` takes the prop `label` (the pointer proof finds the chip by it) and must NOT forward it to `ChipBody` (a second component with the same `label` makes a proof's lookup match twice). (b) A hook may not run conditionally: the chip's two kinds are two components (`ChipBody` is presentational; `SelectableChip` owns `useSpatialControl`), not an `if` round a hook. (c) The glass shadow is `GLASS_FLOAT` of `character-state.ts` (the rule's own `--cz-glass-float`): do not write a shadow with an `rgb(` in the component, `tests/spatial-boundary.test.mjs` fails it. (d) In plastic the face is `tone="sunken"` on a raised block of `depth={3}` with `wall={colors.outline}`, `band={0}`: the rule is a well plus a 3px outline drop, which is how `SpatialBadge` builds the same. (e) A glass chip that is in alert is NOT glass: the rule's glass selector is `.cz-currency:where(:not([data-alert]))`.
+Known traps: (a) `SelectableChip` takes the prop `label` (the pointer proof finds the chip by it) and must NOT forward it to `ChipBody` (a second component with the same `label` makes a proof's lookup match twice). (b) A hook may not run conditionally: the chip's two kinds are two components (`ChipBody` is presentational; `SelectableChip` owns `useSpatialControl`), not an `if` round a hook. (c) The component file holds no look: the face, the glass float (`GLASS_FLOAT` of `character-state.ts`, the rule's own `--cz-glass-float`), the well and the cap are in `ChipBody` (SOW 06), so `tests/spatial-boundary.test.mjs` finds no `rgb(` or canvas in the component. (d) The count runs on the frame loop and sets React state only when the shown integer changes. (e) The bar lays every chip out for its final amount; a vertical bar lays out twice (natural, then stretched to the widest).
 
 ## Acceptance checks
 - [ ] `npx tsc -b` prints nothing.
@@ -470,6 +324,6 @@ _none_
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.
-2. Touch only the files this SOW lists. Never edit or commit a generated file: `src/spatial/index.ts` (its component block), `registry.json`, `public/r/*`, `README.md`, `packages/cozy-ui/README.md`. Opus regenerates them once per batch (SOW 09).
+2. Touch only the files this SOW lists. Never edit or commit a generated file: `src/spatial/index.ts` (its component block), `registry.json`, `public/r/*`, `README.md`, `packages/cozy-ui/README.md`. Opus regenerates them once per batch (SOW 10).
 3. Where a check below says "full suite", do it as **check-only collect**: run `pnpm -s spatial:collect`, run the suite, then undo what collect wrote: `git checkout -- README.md packages/cozy-ui/README.md public/r registry.json src/spatial/index.ts && git clean -fdq public/r`. (A new foundation file makes `tests/spatial-boundary.test.mjs` and `tests/spatial-collect.test.mjs` fail until collect has run; that is expected before step 3 and is not a fault of your files.) `pnpm` may print an "installing dependencies ... not a real directory" error in a worktree whose `node_modules` is a symlink; the script after it still runs: judge by the script's own output.
 4. Leave your files uncommitted. Report `git status --short` and each check's output.
