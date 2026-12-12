@@ -776,7 +776,8 @@ function PlaceSheetBoard({
   const iconCentre = { x: headBox.x + panel.iconSide / 2, y: headBox.y + panel.iconSide / 2 };
   const titleBox = { x: headBox.x + panel.iconSide + panel.headGap, y: headBox.y };
   const subBox = rows[hasImage ? 2 : 1];
-  const descBox = rows[hasImage ? 3 : 2];
+  // The description follows the second line when the place has one, and the head when it has none: the rows are only the blocks that exist.
+  const descBox = rows[(hasImage ? 3 : 2) - (line ? 0 : 1)];
   // In the frame of the content, which starts inside the sheet's padding and ends before its scrollbar: 10px in from the edge the padding keeps, at the rule's top.
   const closeBox = { x: innerW - panel.closeRight - panel.closeSide, y: panel.closeTop - pad.top, width: panel.closeSide, height: panel.closeSide };
   const discPaint = React.useCallback(

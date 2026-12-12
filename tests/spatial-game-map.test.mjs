@@ -923,6 +923,11 @@ test("the sheet's own lines are the rule's: chip, title, small, second line, des
   assert.equal(plastic.declaration(".cz-map__panel", "background"), PANEL_LOOK.panelBackground);
   assert.equal(plastic.declaration(".cz-map__panel-desc", "border-top"), `2px dashed ${PANEL_LOOK.descDivider}`);
   assert.equal(mapPanelDivider(theme), cssColorString(cssColor("color-mix(in srgb, var(--cz-outline) 25%, transparent)", theme)));
+  // The panel's blocks are the ones that exist (game-map.tsx: `selected.subtitle != null && ...`, `selected.description != null && ...`): a place with a
+  // description and no second line has its description in the row after the head, and a row that is not there is not read.
+  const sheet = source("../src/spatial/components/spatial-game-map.tsx");
+  assert.ok(sheet.includes("const descBox = rows[(hasImage ? 3 : 2) - (line ? 0 : 1)];"), "the description's row follows the second line only when there is one");
+  assert.ok(map.includes("selected.subtitle != null &&") && map.includes("selected.description != null &&"), "the 2D panel draws each block only when the marker has it");
 });
 
 test("the sheet opens as a layer of the kind the rule matches, and closes as the 2D panel closes", () => {
