@@ -59,6 +59,11 @@ export type SpatialCurrencyBarProps = {
   size?: CurrencyBarSize;
   /** Chips in a row or in a column. Default "horizontal". */
   orientation?: CurrencyBarOrientation;
+  /**
+   * The widest a row of chips may be, in design px, as the 2D bar's `max-width: 100%`: a chip that would pass it begins
+   * a new line, as `flex-wrap: wrap` does. On a board (`box` given) it is the box's width. Default: one line.
+   */
+  maxWidth?: number;
   /** Makes each chip a button (e.g. to open the shop on that currency). Gets the currency id. */
   onCurrencySelect?: (currencyId: string) => void;
   /** Overrides any built-in string (for translation). */
@@ -156,6 +161,7 @@ function SpatialCurrencyBar({
   compact = false,
   size = "md",
   orientation = "horizontal",
+  maxWidth,
   onCurrencySelect,
   labels: labelsProp,
   material,
@@ -212,7 +218,7 @@ function SpatialCurrencyBar({
   });
   const gap = tokens.space[CURRENCY_GAP_TOKEN[size]];
   const natural = inputs.map((input) => layoutChip(input));
-  const flow = layoutCurrencyBar(natural, orientation, gap);
+  const flow = layoutCurrencyBar(natural, orientation, gap, placed.size ? placed.size[0] / each : maxWidth);
   const layouts = orientation === "vertical" ? inputs.map((input) => layoutChip({ ...input, stretch: flow.width })) : natural;
 
   return (

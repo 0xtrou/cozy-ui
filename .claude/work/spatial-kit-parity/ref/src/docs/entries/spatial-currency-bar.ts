@@ -9,7 +9,7 @@ export const doc: ComponentDoc = {
   short: "3D Cozy wallet bar: a sunken pill chip per currency with its icon and a heavy amount that counts to its new value, optional caps, a + button, rising deltas and a not-enough shake.",
   card: {
     what: "The kit's wallet in depth: sunken pill chips on a 3px drop, the amount counting up while a delta pill rises off the chip.",
-    props: "wallet, currencies, caps, onAdd, onCurrencySelect, highlight, compact, size, orientation",
+    props: "wallet, currencies, caps, onAdd, onCurrencySelect, highlight, compact, size, orientation, maxWidth",
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
@@ -39,6 +39,7 @@ import { SpatialProvider, SpatialA11yMirror, SpatialCurrencyBar } from "@0xtrou/
     { name: "compact", type: "boolean", default: "false", description: "Short amounts: 12500 shows as 12.5K." },
     { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "The bar's font size (--cb-fs 14, 16 or 20px); every length of a chip is in em of it." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Chips in a row, or in a column stretched to the widest." },
+    { name: "maxWidth", type: "number", default: "one line", description: "The widest a row of chips may be, in design px (the 2D bar's max-width: 100%): a chip that would pass it begins a new line. On a board (`box`) it is the box's width." },
     { name: "onCurrencySelect", type: "(id) => void", default: "", description: "Makes each chip a button (to open the shop on that currency)." },
     { name: "labels", type: "Partial<CurrencyBarLabels>", default: "the 2D strings", description: "Overrides any built-in string: label, add, amount, amountOfMax, gained, lost." },
     { name: "id", type: "string", default: "auto", description: "Stable id for SpatialA11yMirror; every chip takes `${id}-${currencyId}`." },
@@ -51,7 +52,8 @@ import { SpatialProvider, SpatialA11yMirror, SpatialCurrencyBar } from "@0xtrou/
     "A chip is as wide as its final amount: the count runs inside it, so the bar does not shift while a number counts (the 2D chip grows with its digits). Under `prefers-reduced-motion` the amount is simply the new one.",
     "Each animation is the rule's own shorthand read by `kitAnimation`: `cz-currency-rise` for the delta pill, `cz-currency-shake-a` and `-b` for the alert.",
     "On the SpatialA11yMirror a chip is a status that says its amount and, once the changes have settled, what changed (\"Coins up 50, now 1,300\"); a chip with onCurrencySelect is a button, the + a button named \"Get more Coins\". The 2D bar's role=\"group\" name \"Wallet\" is not carried yet: the mirror's groups hold controls only.",
-    "Chips do not wrap: where the 2D bar wraps onto a second line (`flex-wrap`), this one is a single row or column, so many currencies need a wider board (or `orientation=\"vertical\"`). Chips stand on the bar's top edge, where the 2D bar centres them (a capped chip at size sm is 0.6px taller than its neighbours).",
+    "Chips wrap and centre as the 2D bar's do: a horizontal row that would pass `maxWidth` (or the width of the `box` it stands in) begins a new line, the chips of a line are centred on it, and a vertical bar stacks them. With neither `maxWidth` nor `box` the row is one line.",
+    "The wallet is a bar of a few chips, not a `SpatialList` in a `SpatialScroller` (PLAYBOOK section 4): it is not a list a player scrolls, and a wallet holds a handful of currencies. A game with a long list of currencies shows them in a list of its own.",
     "The + button carries the rule's drop (3px hovered, none pressed) but not its 1px lift and 2px sink.",
     "A chip whose icon is an image URL draws it with SpatialImage; an icon that is a React node must render one <svg>.",
   ],

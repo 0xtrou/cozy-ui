@@ -1,0 +1,133 @@
+--- a/src/spatial/components/spatial-currency-bar.tsx
++++ b/src/spatial/components/spatial-currency-bar.tsx
+@@ -27,7 +27,7 @@
+ } from "../currency-bar-state";
+ import { ChipBody, useCount, type ChipProps } from "../currency-bar-parts";
+ import { formatAmount } from "../economy-state";
+-import { useOptionalSpatialContext, useSpatialControl } from "../input";
++import { SpatialGroupContext, useSpatialControl, useSpatialGroup, useSpatialNote } from "../input";
+ import { prefersReducedMotion, type CozySpatialMaterial } from "../material";
+ import { useSpatialPlacement, type SpatialBox } from "../surface";
+ import { useSpatialMeasure } from "../text";
+@@ -79,12 +79,15 @@
+   lift?: number;
+ };
+ 
++/** The status a chip says, as a note of the bar's group. */
++function ChipNote({ id, text }: { id: string; text: string }) {
++  useSpatialNote(id, "status", text);
++  return null;
++}
++
+ /** A chip: counts, floats its deltas, announces what settled; given a control when it is a button. */
+ function Chip(props: ChipProps) {
+   const { barId, id, currency, value, cap, labels, onSelect } = props;
+-  const spatial = useOptionalSpatialContext();
+-  const registerMirror = spatial?.registerMirror;
+-  const unregisterMirror = spatial?.unregisterMirror;
+   const shown = useCount(value);
+   const [deltas, setDeltas] = React.useState<CurrencyDelta[]>([]);
+   const [said, setSaid] = React.useState("");
+@@ -119,21 +122,16 @@
+   );
+ 
+   const text = chipText(labels, currency.label, value, cap);
+-  const statusId = `${barId}-${id}-status`;
+-  // A chip that is no button is read as a status that says its amount, and what just changed once it has settled; a button's
+-  // change is a status of its own.
+-  React.useEffect(() => {
+-    if (!registerMirror || !unregisterMirror) return;
+-    if (onSelect && !said) {
+-      unregisterMirror(statusId);
+-      return;
+-    }
+-    registerMirror({ id: statusId, kind: "status", label: onSelect ? said : said || text });
+-    return () => unregisterMirror(statusId);
+-  }, [statusId, text, said, onSelect, registerMirror, unregisterMirror]);
++  // A chip that is no button is read as a status that says its amount, and what just changed once it has settled; a
++  // button's change is a status of its own.
++  const note = !onSelect || said ? <ChipNote id={`${barId}-${id}-status`} text={onSelect ? said : said || text} /> : null;
+ 
+-  if (!onSelect) return <ChipBody {...props} shown={shown} deltas={deltas} />;
+-  return <SelectableChip {...props} shown={shown} deltas={deltas} label={text} />;
++  return (
++    <>
++      {onSelect ? <SelectableChip {...props} shown={shown} deltas={deltas} label={text} /> : <ChipBody {...props} shown={shown} deltas={deltas} />}
++      {note}
++    </>
++  );
+ }
+ 
+ function SelectableChip(props: ChipProps & { shown: number; deltas: CurrencyDelta[]; label: string }) {
+@@ -172,9 +170,11 @@
+   lift = 0,
+ }: SpatialCurrencyBarProps) {
+   const barId = id ?? `spatial-currency-bar-${React.useId()}`;
++  const labels = React.useMemo(() => ({ ...CURRENCY_LABELS, ...labelsProp }), [labelsProp]);
++  // .cz-currency-bar: role="group" aria-label="Wallet": the chips are read inside it.
++  const group = useSpatialGroup(`${barId}-group`, labels.label, "group");
+   const { tokens, px } = useCozySpatialTheme(material);
+   const measure = useSpatialMeasure();
+-  const labels = React.useMemo(() => ({ ...CURRENCY_LABELS, ...labelsProp }), [labelsProp]);
+   const r = CURRENCY_RULE;
+   const u = CURRENCY_FONT[size];
+   const each = px(1);
+@@ -223,31 +223,33 @@
+ 
+   return (
+     <group position={placed.at} rotation={rotation} scale={scale} name={barId}>
+-      {ids.map((key, i) => {
+-        const cell = flow.at[i];
+-        // The bar's top-left corner is at (-width / 2, height / 2): a chip's centre is half its size in from there.
+-        const at: [number, number, number] = [(-flow.width / 2 + cell.x + cell.width / 2) * each, (flow.height / 2 - cell.y - cell.height / 2) * each, 0];
+-        return (
+-          <Chip
+-            key={key}
+-            barId={barId}
+-            id={key}
+-            currency={currencies[key] ?? { label: key }}
+-            value={wallet[key] ?? 0}
+-            cap={caps?.[key]}
+-            compact={compact}
+-            size={size}
+-            alert={alert?.id === key ? alert.n : null}
+-            canAdd={inputs[i].add}
+-            onAdd={onAdd}
+-            onSelect={onCurrencySelect}
+-            labels={labels}
+-            layout={layouts[i]}
+-            at={at}
+-            material={material}
+-          />
+-        );
+-      })}
++      <SpatialGroupContext.Provider value={group}>
++        {ids.map((key, i) => {
++          const cell = flow.at[i];
++          // The bar's top-left corner is at (-width / 2, height / 2): a chip's centre is half its size in from there.
++          const at: [number, number, number] = [(-flow.width / 2 + cell.x + cell.width / 2) * each, (flow.height / 2 - cell.y - cell.height / 2) * each, 0];
++          return (
++            <Chip
++              key={key}
++              barId={barId}
++              id={key}
++              currency={currencies[key] ?? { label: key }}
++              value={wallet[key] ?? 0}
++              cap={caps?.[key]}
++              compact={compact}
++              size={size}
++              alert={alert?.id === key ? alert.n : null}
++              canAdd={inputs[i].add}
++              onAdd={onAdd}
++              onSelect={onCurrencySelect}
++              labels={labels}
++              layout={layouts[i]}
++              at={at}
++              material={material}
++            />
++          );
++        })}
++      </SpatialGroupContext.Provider>
+     </group>
+   );
+ }
