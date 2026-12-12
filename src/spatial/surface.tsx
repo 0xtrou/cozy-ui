@@ -835,6 +835,7 @@ function SpatialSurface({
   const beating = useSpatialLoop(kitAnimation("cz-pulse-soft 1.1s ease-in-out infinite", { tokens }), undefined, pulse);
 
   const movingRef = React.useRef<THREE.Group>(null);
+  const footRef = React.useRef<THREE.Mesh>(null);
   const wallRef = React.useRef<THREE.Mesh>(null);
   const capRef = React.useRef<THREE.Mesh>(null);
   const contentRef = React.useRef<THREE.Group>(null);
@@ -852,6 +853,22 @@ function SpatialSurface({
   const hitM = frontM + thickM;
   const hitPadM = px(hitPadding ?? tokens.space["2"]);
   const faceZ = frontM + SPATIAL_PLANE_GAP;
+  /** How deep the wall of a raised block is, its front end under the cap: never less than a hair, that the mesh still draws. */
+  const wallDepth = (front: number) => Math.max(MIN_WALL, front - capM - footM);
+  /**
+   * Where the wall's back stands: on the band, as long as the face leaves it room. A block with no depth — a legend
+   * pill at rest — has its face on the ground, and a wall standing on the band would stand in front of that face and
+   * cover it (the pill showed as a dark slab, its words under its own wall): the wall then ends a hair under the cap,
+   * behind the face.
+   */
+  const wallBack = (front: number) => Math.min(footM, front - capM - wallDepth(front));
+  /**
+   * How thick the band is, as a share of the --cz-depth-press it is cut with: never more than the block is deep, that
+   * its front stays behind the face. The band covers the whole footprint, and a block with no depth has its face on
+   * the ground, a hair in front of it: a band a pixel thick stood over that face and covered it (the legend pill at
+   * rest showed as a dark slab, its words under its own band).
+   */
+  const bandDepth = (front: number) => (footM > 0 ? Math.max(MIN_WALL / footM, Math.min(1, front / footM)) : 1);
 
   useFrame(() => {
     const front = raised ? (glass ? bodyM : animate ? lift.current : depthM) : 0;
@@ -861,8 +878,13 @@ function SpatialSurface({
     movingRef.current?.position.set(carried.x * px(1), -carried.y * px(1), 0);
     movingRef.current?.rotation.set(0, 0, (-carried.turn * Math.PI) / 180);
     if (capRef.current) capRef.current.position.z = front - capM;
-    // The wall stands on the band, not on the ground with it: two back faces on one plane fight over depth.
-    if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM - footM));
+    // The wall stands on the band, not on the ground with it: two back faces on one plane fight over depth — and
+    // never in front of the face (wallBack); nor is the band thicker than the block is deep (bandDepth).
+    if (footRef.current) footRef.current.scale.set(1, 1, bandDepth(front));
+    if (wallRef.current) {
+      wallRef.current.scale.set(1, 1, wallDepth(front));
+      wallRef.current.position.z = wallBack(front);
+    }
     if (contentRef.current) contentRef.current.position.z = front + SPATIAL_PLANE_GAP;
     const b = brightnessInLinearLight(brightness.current);
     faceMaterial.current?.color.setScalar(b);
@@ -899,7 +921,7 @@ function SpatialSurface({
           {/* The outline band under the wall (.cz-button box-shadow), or the frosted collar a glass capsule floats on: */}
           {/* it is part of the block, and scales and slides with it as a CSS transform takes the whole element. */}
           {raised && (
-            <mesh geometry={geometry.foot} renderOrder={order + 0.1} castShadow={!glass} receiveShadow>
+            <mesh ref={footRef} geometry={geometry.foot} scale={[1, 1, bandDepth(frontM)]} renderOrder={order + 0.1} castShadow={!glass} receiveShadow>
               {glass ? (
                 <SpatialGlassMaterial
                   opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.collar.opacity.dark : SPATIAL_MATERIAL.collar.opacity.light}
@@ -912,13 +934,13 @@ function SpatialSurface({
           )}
           {/* The wall stands on the band: the band covers the whole footprint under it (.cz-button box-shadow's 0 3px var(--cz-outline)), and
               two back faces on one plane — the band's in --cz-outline, the wall's in the wall colour — fight over depth when the block is
-              seen from behind. */}
+              seen from behind. With no depth to stand in, it stays under the face (wallBack). */}
           {raised &&
             (glass ? (
               <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow />
             ) : (
               <>
-                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, footM]} scale={[1, 1, Math.max(MIN_WALL, frontM - capM - footM)]} renderOrder={order + 0.2} castShadow receiveShadow />
+                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, wallBack(frontM)]} scale={[1, 1, wallDepth(frontM)]} renderOrder={order + 0.2} castShadow receiveShadow />
                 <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow />
               </>
             ))}
