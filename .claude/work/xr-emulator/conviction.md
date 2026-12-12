@@ -1,6 +1,6 @@
 # Conviction: a VR/AR emulator that proves Cozy Spatial works in WebXR
 
-_Slug: xr-emulator · Opened: 2026-12-12 · Owner confirmed: pending (plan first, 2026-12-12)_
+_Slug: xr-emulator · Opened: 2026-12-12 · Owner confirmed: yes, 2026-12-12 (answers below); build waits until the feat/enhancement handoff is finished_
 
 ## Goal
 - In the owner's words: "đưa giả lập này vào trong repo (sắp tới luôn em nhé)", then "plan trước luôn nhé. và đưa giả lập vr/ar vào luôn em nhé".
@@ -38,9 +38,9 @@ Cozy Spatial promises "renders in WebGL, VR and AR" (src/spatial/PLAYBOOK.md). T
 ## Out of scope
 - Paper material (it lives outside this repo for now).
 - Real headset testing, performance budgets, multiview.
-- Changing how the docs stage behaves for real users.
 
 ## Open questions
+(answered 2026-12-12, see Decisions)
 1. Run it in CI on every PR (slower, ~1–2 min, SwiftShader on the runner) or locally only (`pnpm xr`, plus the husky pre-push)? Opus's pick: CI on PRs that touch `src/spatial/**`, plus the local command.
 2. Should apps get the emulator too, through an `emulate` option on `useCozyXR` (public API, a release), or should the emulator stay test-only (injected by the script, no API change)? Opus's pick: test-only now; the API option later as its own PR.
 3. Same PR as the plugin settings (#37) or a separate PR? Opus's pick: the same draft PR, as the owner asked ("đưa ... vào luôn").
@@ -48,6 +48,12 @@ Cozy Spatial promises "renders in WebGL, VR and AR" (src/spatial/PLAYBOOK.md). T
 ## Decisions
 - 2026-12-12: plan before building (by owner).
 - 2026-12-12: work on branch `chore/conviction-workflow-plugin` / draft PR #37 (by owner: "đưa giả lập vr/ar vào luôn").
+- 2026-12-12, owner's answers to the plan's open questions (verbatim, then meaning):
+  1. "làm Ci nhưng không phụ thuộc CI em nhé, test pass trên container là được": add the CI workflow, but nothing depends on it (not a required check, the PR is not blocked by it); done is proven by the check passing in the container.
+  2. "giả lập trong test và cả trên app luôn, package giả lập nên để riêng, tránh ảnh hưởng logic": the emulator is for tests AND for apps, shipped as its own package, separate from `@0xtrou/cozy-ui`, so the kit's logic (e.g. `useCozyXR`) is not changed by it. Supersedes Opus's pick "test-only".
+  3. "theo đề xuất của em": `pnpm xr` does not build `dist/` by itself; it says "run pnpm build" when `dist/` is missing.
+  4. "để chung em nhé": fix in this same PR that the kit's scene is not in front of the user at the start of a VR/AR session (found by the architect: at the emulated headset's default pose only the controllers are in view).
+- 2026-12-12: "sau khi handoff xong mới tới lượt": implementation starts only after the cloud session finishing `feat/enhancement`'s HANDOFF.md reports done. Until then: plan only.
 
 ## Outcome
 _pending_
