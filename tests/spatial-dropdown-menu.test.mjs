@@ -89,7 +89,7 @@ test("the rows are parts the board lays out where each stands, and the select re
   // The board that lays the rows out is exported too, for the select, which is the same board on the same rows.
   assert.ok(spatial.includes("export { MenuBoard };"), "MenuBoard is exported for the select");
   // The board lays each row out in the box the list gives it, as a toggle group lays out its segments.
-  assert.ok(spatial.includes("React.cloneElement(row, { box, material })"), "each row stands where its box says");
+  assert.ok(spatial.includes("React.cloneElement(row, group ? { box, material, mirrorSet: place } : { box, material })"), "each row stands where its box says, and a radio group is handed its place in the set");
   // The 2D select is the same board on the same rows (.cz-menu--select is .cz-menu): it will import these parts.
   assert.ok(select2D.includes('cn("cz-menu", position === "popper" && "cz-menu--select", className)'), "the 2D select is built on the menu");
   assert.match(entry, /The row parts are exported for the select/);
@@ -161,7 +161,7 @@ test("a sub-menu is a board of the same parts standing beside its row, out of it
   assert.ok(spatial.includes('side="right"'), "beside its row, as the 2D sub-menu content stands");
   assert.ok(spatial.includes("<MenuBoard rows={sub.rows}"), "built on the same rows");
   assert.ok(spatial.includes("board?.openSub(id)"), "opened when the row is chosen");
-  assert.ok(spatial.includes("board?.anchorSub(id, anchor.current)"), "anchored to the row it opened from");
+  assert.ok(spatial.includes("boardNow.current?.anchorSub(id, anchor.current)") && spatial.includes("}, [id]);"), "anchored to the row it opened from, once: the board object changes as a sub-menu opens, and the anchor is not dropped with it");
   assert.ok(spatial.includes("const at = chain.indexOf(id)"), "closed with the boards under it when its row is gone");
   // The chevron that marks the row is the kit's glyph, where a shortcut would stand.
   assert.ok(spatial.includes('glyph="chevron"'), "the kit's chevron marks the row");
@@ -181,11 +181,14 @@ test("the component decides no look of its own", () => {
 test("the page says what the board is and what it is still missing", () => {
   assert.match(entry, /section: "Overlays"/);
   assert.match(entry, /role=\\"menu\\"/);
-  // The board opens from the trigger by key as by pointer: the page says so, and no longer names it a gap.
-  assert.ok(entry.includes("(Enter or Space on the trigger), as the 2D trigger's click opens it"), "the page says the board opens by key");
-  for (const gap of ["DropdownMenuGroup", "ArrowRight", "ArrowDown on the trigger", "takes no focus when the board opens", "ArrowDown and Enter in it do not step into the rows yet"]) {
+  // The board opens from the trigger by key as by pointer, with the focus on its first row: the page says so, and no
+  // longer names the arrows of the trigger and of a sub-menu a gap.
+  assert.ok(entry.includes("The trigger opens its board on ArrowDown, Enter and Space, with the focus on the first row"), "the page says the board opens by key");
+  assert.ok(entry.includes("ArrowRight (Enter and Space too), with ArrowLeft closing it back to its row"), "the page says the sub-menu opens and closes by key");
+  for (const gap of ["DropdownMenuGroup", "takes no focus when the board opens", "ArrowDown and Enter in it do not step into the rows yet"]) {
     assert.ok(entry.includes(gap), `the page names what it does not carry: ${gap}`);
   }
+  assert.ok(!entry.includes("ArrowDown on the trigger, which the 2D one opens the board with"), "the arrows of the trigger are no gap");
 });
 
 test("the search row is the 2D one's field and wrap, cut from their rules, in plastic and under Liquid Glass", () => {
@@ -266,7 +269,7 @@ test("a radio set is one row part, as tall as its own rows, and lays them out wh
   // is given, one under the other, as a 2D group holds its items.
   assert.ok(spatial.includes("if (row.type === SpatialMenuRadioGroup) return MENU.itemHeight * React.Children.count(row.props.children);"), "as tall as its rows are");
   assert.ok(spatial.includes("top += MENU.itemHeight;"), "its rows stand one under the other, 40px apart");
-  assert.ok(spatial.includes("return React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });"), "each in the box the set lays out for it");
+  assert.ok(spatial.includes("const item = React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });") && spatial.includes("<SpatialSetMember set={place}>{item}</SpatialSetMember>"), "each in the box the set lays out for it, and in its own place in the menu's set");
   // The demo's rows, with its trigger among them, as the 2D demo's.
   const demo = source("../src/docs/examples/spatial-dropdown-menu-demo.tsx");
   assert.ok(demo.includes("<SpatialMenuRadioGroup value={speed} onValueChange={chooseSpeed}>") && demo.includes("<SpatialButton id=\"demo-menu-trigger\""), "the demo declares a radio set among its rows, and a trigger");

@@ -90,6 +90,8 @@ export type SpatialLayerProps = {
   material?: CozySpatialMaterial;
   /** How far in front of the camera a layer anchored to the view stands, in metres. */
   distance?: number;
+  /** The layer's id: a trigger that opens it names it (aria-controls on the mirror). Default: the kind and a generated id. */
+  id?: string;
   /** The content of the board, in design px from the top-left corner of the room its rule keeps for it (useSpatialFrame), inside the border. */
   children: React.ReactNode;
   /**
@@ -289,6 +291,7 @@ function orderPointerHits(put: (events: { filter: FilterFunction }) => void, cur
  */
 function SpatialLayer({
   kind,
+  id: idGiven,
   size,
   maxHeight,
   role: roleGiven,
@@ -312,7 +315,8 @@ function SpatialLayer({
   unscrolled,
   unscrolledHeight = 0,
 }: SpatialLayerProps) {
-  const id = `${kind}-${React.useId()}`;
+  const generated = `${kind}-${React.useId()}`;
+  const id = idGiven ?? generated;
   const theme = useCozySpatialTheme(material);
   const { colors, tokens, px } = theme;
   const glass = colors.isGlass;

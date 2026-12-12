@@ -117,7 +117,9 @@ function StepFace({ label, back, material }: { label: string; back: boolean; mat
   return (
     <>
       <SpatialGlyph glyph="chevron" size={glyph} rotation={back ? 180 : 0} at={{ x: glyphAt, y: frame.height / 2 }} material={material} />
-      <SpatialText variant="small" box={{ x: textX, y: frame.height / 2, width: text.width, height: text.height }} material={material}>
+      {/* With x and y only, the label stands on the chevron's line: its left edge at textX, its vertical centre at the face's middle
+          (a width and a height would centre the text inside that box, and the label would hang half a line low). */}
+      <SpatialText variant="small" box={{ x: textX, y: frame.height / 2 }} material={material}>
         {label}
       </SpatialText>
     </>
@@ -152,7 +154,7 @@ function SpatialPagination({
   const { px, tokens } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
   // The pager reads as one set under its name (the 2D nav's aria-label).
-  const group = useSpatialGroup(pagerId, label, "group");
+  const group = useSpatialGroup(pagerId, label, "navigation");
   const windowOf = paginationPages(page, pageCount);
 
   // The row, laid out on the --cz-space-2 gap of .cz-pagination__list: the step back, the ellipses and the

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { SpatialBreadcrumb } from "@/spatial";
+import { SpatialBreadcrumb, useCozySpatialTheme } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 
 /** The trail the demo walks, root last when the user walks back up it. */
@@ -14,6 +14,8 @@ const TRAIL = [
 /** The two trails of the demo, inside the scene. The second one is wrapped to a narrow room, 150px wide,
  * as the 2D trail wraps in a narrow container. */
 function Trails({ onWalk }: { onWalk: (where: string) => void }) {
+  // The narrow trail keeps the inset the other demos keep from the wall's edge (tabs and sheet: space 4), not the wall's own edge.
+  const { tokens } = useCozySpatialTheme();
   const [page, setPage] = React.useState("Rice paddies");
   const walk = (to: string) => {
     setPage(to);
@@ -32,7 +34,7 @@ function Trails({ onWalk }: { onWalk: (where: string) => void }) {
         crumbs={behind.map((step) => ({ label: step.label, onPress: () => walk(step.label) }))}
         page={page}
         position={[-0.52, 0.42, 0.02]}
-        box={{ x: 0, y: 0, width: 150, height: 90 }}
+        box={{ x: tokens.space["4"], y: 0, width: 150, height: 90 }}
       />
     </>
   );

@@ -90,7 +90,7 @@ test("the 2D trail is a nav of links, a page and chevrons; the 3D one reads the 
   }
   // The trail is one group under the 2D nav's name; its links are controls; the page is a control nothing can
   // activate, marked as the page the user is on.
-  assert.ok(spatial.includes('useSpatialGroup(trailId, label, "group")'), "the trail reads as one group");
+  assert.ok(spatial.includes('useSpatialGroup(trailId, label, "navigation")'), "the trail is a navigation landmark");
   assert.ok(spatial.includes("useSpatialControl({ id, label, onPress })"), "a link is a control of the mirror");
   assert.ok(spatial.includes("useSpatialControl({ id, label, disabled: true, current: true })"), "the page is a control nothing can activate, and says it is the page the user is on");
   assert.ok(spatial.includes('glyph="chevron"'), "the separators are the kit's chevron");

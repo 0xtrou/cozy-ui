@@ -132,9 +132,9 @@ test("the control tells the tooltip what it is doing without knowing what wraps 
 test("the docs page says what the tag is and what it is still missing", () => {
   assert.match(entry, /section: "Overlays"/);
   assert.match(entry, /role=\\"tooltip\\"/);
-  // Said plainly: the mirror does not yet give the control aria-describedby, as the 2D trigger does.
-  assert.ok(entry.includes("The control is not yet given `aria-describedby` on the mirror"), "the gap is written down");
-  assert.ok(!input.includes("describedby"), "…and it is still a gap");
+  // The control names the tag in aria-describedby while it is open, as the 2D trigger does (SpatialTriggerDescribedContext).
+  assert.ok(entry.includes("While the tag is open the control names it in `aria-describedby` on the mirror, as the 2D trigger does."), "the tag is named while open");
+  assert.ok(input.includes("export const SpatialTriggerDescribedContext"), "the mirror carries the description of a tooltip's control");
 });
 
 import { layoutTip } from "../src/spatial/tooltip-state.ts";

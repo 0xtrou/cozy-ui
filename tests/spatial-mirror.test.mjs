@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { gridRows, inReadingOrder, insideLayer, mirrorMarks } from "../src/spatial/mirror-state.ts";
+import { SUB_BOARD_SUFFIX, gridRows, inReadingOrder, insideLayer, listSetOf, menuKeyAction, mirrorLayerDom, mirrorMarks, setPlace, subTriggerOf } from "../src/spatial/mirror-state.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { MENU_CLOSED, reduceMenuOpen } from "../src/spatial/menu-state.ts";
 import { POPOVER_CLOSED, reducePopoverOpen } from "../src/spatial/popover-state.ts";
@@ -68,14 +68,115 @@ test("the select's trigger is a combobox and says whether its listbox is open bo
 test("a trigger says what it opens, and the others say whether it is open while it is", () => {
   // Radix: the trigger of a menu aria-haspopup="menu" (DropdownMenuTrigger), of a popover "dialog", and the
   // row that opens a sub-menu a menuitem with aria-haspopup="menu" again.
-  assert.deepEqual(mirrorMarks({ kind: "button", haspopup: "menu", expanded: false }), { "aria-haspopup": "menu" });
+  assert.deepEqual(mirrorMarks({ kind: "button", haspopup: "menu", expanded: false }), { "aria-haspopup": "menu", "aria-expanded": "false" }, "a trigger of a layer says aria-expanded both ways, as Radix's writes it");
   assert.deepEqual(mirrorMarks({ kind: "button", haspopup: "menu", expanded: true }), { "aria-haspopup": "menu", "aria-expanded": "true" });
   assert.deepEqual(mirrorMarks({ kind: "button", haspopup: "dialog", expanded: true }), { "aria-haspopup": "dialog", "aria-expanded": "true" });
   assert.deepEqual(mirrorMarks({ kind: "menuitem", haspopup: "menu", expanded: true }), { "aria-haspopup": "menu", "aria-expanded": "true" });
-  assert.deepEqual(mirrorMarks({ kind: "menuitem", haspopup: "menu", expanded: false }), { "aria-haspopup": "menu" });
+  assert.deepEqual(mirrorMarks({ kind: "menuitem", haspopup: "menu", expanded: false }), { "aria-haspopup": "menu", "aria-expanded": "false" });
   // An accordion trigger or a disclosure opens no layer of a kind: it says only whether it is open.
   assert.deepEqual(mirrorMarks({ kind: "button", expanded: false }), {});
   assert.deepEqual(mirrorMarks({ kind: "button", expanded: true }), { "aria-expanded": "true" });
+});
+
+test("a menu's options and items count in the set, a label and a separator do not, and a radio group counts its items one by one", () => {
+  // A list of: a label, two items, a separator, one item (weights 0, 1, 1, 0, 1): the items are 1, 2 and 3 of 3.
+  const weights = [0, 1, 1, 0, 1];
+  assert.deepEqual([1, 2, 4].map((index) => setPlace(weights, index)), [{ row: 0, count: 3 }, { row: 1, count: 3 }, { row: 2, count: 3 }]);
+  // The list itself has five rows: the set the screen reader reads is three.
+  assert.equal(weights.length, 5, "the list's own count is five");
+  // A radio group of three after an item and before one: the group's items are 2, 3 and 4 of 5 (one before, one after).
+  const radios = [1, 3, 1];
+  assert.deepEqual(setPlace(radios, 1), { row: 1, count: 5 }, "the group starts after one item");
+  assert.deepEqual(setPlace(radios, 2), { row: 4, count: 5 }, "the item after it is 5 of 5");
+  assert.deepEqual(listSetOf({ list: "m", row: 4, count: 9, set: { row: 1, count: 5 } }), { row: 1, count: 5 }, "a set the list gives is the one read");
+  assert.deepEqual(listSetOf({ list: "m", row: 4, count: 9 }), { row: 4, count: 9 }, "a list with no set counts its rows");
+});
+
+test("the keys of a trigger and of a sub-menu do what the installed Radix does, and nothing else", () => {
+  // DropdownMenuTrigger (react-dropdown-menu 2.2.2): Enter and Space toggle, ArrowDown opens; there is no ArrowUp.
+  for (const key of ["Enter", " ", "ArrowDown"]) assert.equal(menuKeyAction(key, "button", "menu", false), "open-first", `menu trigger ${key}`);
+  assert.equal(menuKeyAction("ArrowUp", "button", "menu", false), null, "the menu trigger takes no ArrowUp");
+  assert.equal(menuKeyAction("ArrowRight", "button", "menu", false), null);
+  // SelectTrigger (react-select 2.4.2, OPEN_KEYS): ArrowUp opens it on the last option, the others on the first.
+  assert.equal(menuKeyAction("ArrowUp", "combobox", undefined, false), "open-last");
+  for (const key of ["Enter", " ", "ArrowDown"]) assert.equal(menuKeyAction(key, "combobox", undefined, false), "open-first", `select ${key}`);
+  assert.equal(menuKeyAction("ArrowLeft", "combobox", undefined, false), null);
+  // SubTrigger (react-menu 2.2.2, SUB_OPEN_KEYS): ArrowRight, Enter and Space open the sub-menu on its first row.
+  for (const key of ["ArrowRight", "Enter", " "]) assert.equal(menuKeyAction(key, "menuitem", "menu", false), "open-sub-first", `sub-trigger ${key}`);
+  assert.equal(menuKeyAction("ArrowDown", "menuitem", "menu", false), null, "a sub-trigger does not open on ArrowDown");
+  // A plain row of a menu opens nothing.
+  assert.equal(menuKeyAction("ArrowRight", "menuitem", undefined, false), null);
+  // SUB_CLOSE_KEYS: ArrowLeft in a menu's board is the close of a sub-menu (the caller says which boards are sub-menus).
+  assert.equal(menuKeyAction("ArrowLeft", "menu", undefined, true), "close-sub");
+  assert.equal(menuKeyAction("ArrowRight", "menu", undefined, true), null);
+  // An open trigger, or a listbox or dialog, takes none of these keys here.
+  for (const key of ["Enter", " ", "ArrowDown", "ArrowUp", "ArrowRight"]) {
+    assert.equal(menuKeyAction(key, "button", "menu", true), null, `open menu trigger ${key}`);
+    assert.equal(menuKeyAction(key, "combobox", undefined, true), null, `open select ${key}`);
+  }
+  assert.equal(menuKeyAction("ArrowLeft", "dialog", undefined, true), null);
+});
+
+test("the sub-menu's board and its trigger row never share a mirror id, and the board is named by its row", () => {
+  assert.equal(subTriggerOf("spatial-menu-sub-10-board"), "spatial-menu-sub-10", "the board names its row");
+  assert.equal(subTriggerOf("spatial-menu-board-_r_0_"), null, "a menu's own board is no sub-menu");
+  assert.equal(subTriggerOf("spatial-menu-sub-10"), null, "a row is not a board");
+  assert.notEqual(`spatial-menu-sub-10${SUB_BOARD_SUFFIX}`, "spatial-menu-sub-10");
+});
+
+test("a navigation group is a nav landmark, and a select's group is a group named by its label", () => {
+  // The 2D pager and breadcrumb are <nav aria-label>; the mirror draws the landmark as that element (no role to repeat).
+  assert.ok(input.includes('export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid" | "list" | "listitem" | "region" | "timer" | "navigation";'), "the landmark is a group role");
+  assert.ok(input.includes('const Node = m.role === "navigation" ? "nav" : "div";'), "a landmark is drawn as nav");
+  assert.ok(input.includes('role={m.role === "navigation" ? undefined : m.role}'), "and carries no role of its own");
+  assert.ok(input.includes('"timer", "navigation"].includes(role)'), "its arrows are not stepped: the 2D pager is Tab only");
+  const pager = source("../src/spatial/components/spatial-pagination.tsx");
+  const trail = source("../src/spatial/components/spatial-breadcrumb.tsx");
+  assert.ok(pager.includes('useSpatialGroup(pagerId, label, "navigation")') && trail.includes('useSpatialGroup(trailId, label, "navigation")'));
+  assert.ok(source("../src/components/ui/pagination.tsx").includes("<nav"), "the 2D pager is a nav");
+  // A select's options are one group, named by its label (the 2D SelectGroup), and the label row is no option.
+  const selectPart = source("../src/spatial/components/spatial-select.tsx");
+  assert.ok(selectPart.includes("function SelectGroupNode({ id, label }: { id: string; label: string }) {") && selectPart.includes('useSpatialGroup(id, label, "group");'), "a group node named by its label");
+  assert.ok(selectPart.includes("group = `${controlId}-group-${groups.length}`;"), "a label opens a group of the options after it");
+  assert.ok(selectPart.includes("React.cloneElement(child as React.ReactElement<any>, { mirrorGroup: group })"), "the options carry their group");
+});
+
+test("a control names the tag of its tooltip in aria-describedby while the tag is open, and nothing while it is shut", () => {
+  // Radix's Tooltip trigger: aria-describedby = open ? contentId : undefined (react-tooltip 1.4.2, concatAriaDescribedby).
+  const tag = mirrorLayerDom("tooltip-_r_0_");
+  assert.deepEqual(mirrorMarks({ kind: "button", describedby: tag }), { "aria-describedby": tag });
+  assert.deepEqual(mirrorMarks({ kind: "button", describedby: undefined }), {}, "shut: nothing is named");
+  // The tag's own node is the one the id names: the layer's node of a tooltip gets the id.
+  assert.ok(input.includes("id={mirrorLayerDom(item.id)} data-spatial-mirror={item.id} role=\"tooltip\""), "the tooltip's node carries the id the trigger names");
+  assert.ok(input.includes("describedby: described,"), "the control hands the mirror what the tooltip around it names");
+  assert.ok(input.includes("export const SpatialTriggerDescribedContext = React.createContext<string | undefined>(undefined);"), "a context of its own, as the tooltip's trigger context is");
+  assert.ok(input.includes("const described = React.useContext(SpatialTriggerDescribedContext);"), "useSpatialControl reads it");
+});
+
+test("the inventory's named group holds its slots, and each slot is one of the visible slots in its set", () => {
+  // The 2D grid is a role=group named by the inventory, holding its slots; the tabs and the search stand outside it.
+  const inventory = source("../src/spatial/components/spatial-inventory.tsx");
+  assert.ok(inventory.includes('const board = useSpatialGroup(groupId, name, "group");'), "the board's group is the one the slots are held by");
+  assert.ok(inventory.includes("<SpatialGroupContext.Provider value={board}>") && inventory.includes("</SpatialScroller>\n            </SpatialGroupContext.Provider>"), "the grid's scroller is the group's");
+  assert.ok(inventory.includes("<SpatialSetMember set={{ row: place, count: visible.length }}>"), "a slot's place is among the visible slots, not its row's");
+  // The member is shared by the menu and the inventory (list-set.tsx): one place, one rule for the set a control is read in.
+  assert.ok(source("../src/spatial/list-set.tsx").includes("const value = React.useMemo(() => (tag ? { ...tag, set: { row: set.row, count: set.count } } : null), [tag, set.row, set.count]);"), "the member gives its control its set, and keeps the rest of its row");
+});
+
+test("negative: a menu that counted its labels and separators would read a different position and size", () => {
+  const withLabels = [0, 1, 1, 0, 1];
+  const counted = withLabels.length;
+  assert.notEqual(setPlace(withLabels, 4).count, counted, "3 of 5 is not what the list says");
+  assert.notEqual(setPlace(withLabels, 4).row + 1, 5, "the last item is not the fifth row");
+});
+
+test("a trigger names the board it opens in aria-controls while that board is open, and names nothing while it is shut", () => {
+  // Radix: aria-controls = open ? contentId : undefined (react-select 2.4.2, react-popover 1.3.2, react-menu 2.2.2).
+  const board = mirrorLayerDom("popover-_r_0_");
+  assert.equal(board, "mirror-layer-popover-_r_0_", "the layer's node takes the id the trigger names");
+  assert.deepEqual(mirrorMarks({ kind: "combobox", expanded: true, controls: board }), { "aria-expanded": "true", "aria-controls": board });
+  assert.deepEqual(mirrorMarks({ kind: "combobox", expanded: false, controls: undefined }), { "aria-expanded": "false" }, "a shut board is named by nothing");
+  assert.deepEqual(mirrorMarks({ kind: "button", haspopup: "dialog", expanded: false, controls: undefined }), { "aria-haspopup": "dialog", "aria-expanded": "false" });
 });
 
 test("the page the user is on says aria-current=\"page\"", () => {
@@ -104,7 +205,7 @@ test("the 2D kit still says what the mirror is held to", () => {
 
 test("the mirror wears what mirrorMarks says on every node it draws a button for", () => {
   assert.ok(input.includes("{...mirrorMarks(m)}"), "the marks are spread on the node");
-  assert.ok(input.includes('import { gridRows, insideLayer, membersOf, mirrorMarks, noteView, rowOf, type MirrorNoteRole } from "./mirror-state";'));
+  assert.ok(input.includes('import { gridRows, insideLayer, listSetOf, membersOf, menuKeyAction, mirrorLayerDom, mirrorMarks, noteView, rowOf, subTriggerOf, type MirrorNoteRole } from "./mirror-state";'));
   // Nothing of it is written twice in the mirror: the attributes come from the one place, or not at all.
   for (const attribute of ["aria-checked", "aria-selected", "aria-pressed", "aria-haspopup", "aria-expanded", "aria-current"]) {
     assert.ok(!code(input).includes(`${attribute}=`), `the mirror writes no ${attribute} of its own`);
@@ -120,13 +221,13 @@ test("a control hands the mirror its state, and what the component wrapping it s
   for (const line of [
     "const opens = React.useContext(SpatialTriggerOpensContext);",
     // The whole run of state the control hands on, on the lines it is written: take one out and its node stops saying it.
-    "expanded: expanded ?? opens?.expanded,\n      haspopup: haspopup ?? opens?.haspopup,\n      current,\n      group: group ?? scope?.id,",
-    "}, [id, label, role, checked, expanded, haspopup, current, opens, scope, group, disabled, pending, sound, playSfx, tellActivated, registerMirror, dispatch, layer, row, rowControl]);",
-    "export const SpatialTriggerOpensContext = React.createContext<{ haspopup?: SpatialHaspopup; expanded?: boolean; onActivate?: () => void } | null>(null);",
+    "expanded: expanded ?? opens?.expanded,\n      haspopup: haspopup ?? opens?.haspopup,\n      controls: controls ?? opens?.controls,\n      describedby: described,\n      current,\n      group: group ?? scope?.id,",
+    "}, [id, label, role, checked, expanded, haspopup, controls, described, current, opens, scope, group, disabled, pending, sound, playSfx, tellActivated, registerMirror, dispatch, layer, row, rowControl]);",
+    "export const SpatialTriggerOpensContext = React.createContext<{ haspopup?: SpatialHaspopup; expanded?: boolean; controls?: string; onActivate?: () => void } | null>(null);",
   ]) {
     assert.ok(input.includes(line), `input.tsx no longer says "${line}"`);
   }
-  assert.ok(input.includes("  haspopup?: SpatialHaspopup;\n  /** The page the user is on"), "the options of a control take haspopup and current");
+  assert.ok(input.includes("  controls?: string;\n  /** The page the user is on"), "the options of a control take haspopup, controls and current");
 });
 
 test("a layer is read as its rule's role, or as the role the component that opens it gives", () => {
@@ -135,7 +236,7 @@ test("a layer is read as its rule's role, or as the role the component that open
     assert.ok(layer.includes(line), `the layer no longer says "${line}"`);
   }
   // The select's board is the menu's to look at and a listbox to be read as, with options for rows.
-  assert.ok(select.includes('kind="menu"\n        role="listbox"'), "the board is read as a listbox");
+  assert.ok(select.includes('kind="menu"\n        id={boardId}\n        role="listbox"'), "the board is read as a listbox, under the id its trigger names");
   assert.ok(select.includes('<SpatialMenuCheckboxItem\n      role="option"'), "an option is an option, not a checkbox row");
   assert.ok(select.includes("checked={select ? select.isSelected(value) : false}"), "chosen or not, from the select's own value");
   assert.ok(select.includes('role: "combobox"') && select.includes("expanded: open"), "the trigger is a combobox that says whether the board is open");
@@ -147,17 +248,17 @@ test("the menu's rows and its trigger say what they are", () => {
   // sub-trigger, a menuitem that says what it opens and whether it is open.
   assert.ok(
     menu.includes(
-      "useSpatialControl({ id, label, disabled, role, checked, onPress, haspopup: chevron ? \"menu\" : undefined, expanded: chevron ? open : undefined });",
+      "useSpatialControl({ id, label, group, disabled, role, checked, onPress, haspopup: chevron ? \"menu\" : undefined, expanded: chevron ? open : undefined, controls: chevron && open ? mirrorLayerDom(`${id}${SUB_BOARD_SUFFIX}`) : undefined });",
     ),
     "the row registers with its role, its state and what it opens",
   );
   assert.ok(menu.includes("onPress, role = \"menuitem\", checked, indicator, chevron = false, open = false }: MenuRowProps)"), "a row is a menuitem by default");
-  assert.ok(menu.includes("shortcut, box, material, role = \"menuitemcheckbox\" }: SpatialMenuCheckboxItemProps)"), "a checkbox row by default");
+  assert.ok(menu.includes("shortcut, box, material, role = \"menuitemcheckbox\", mirrorGroup }: SpatialMenuCheckboxItemProps & { mirrorGroup?: string })"), "a checkbox row by default, in its select's group");
   assert.ok(menu.includes("shortcut={shortcut}\n      role={role}\n      checked={on}"), "the checkbox row is marked while on, or an option while chosen");
   assert.ok(menu.includes("shortcut={shortcut}\n      role=\"menuitemradio\"\n      checked={group?.selected === value}"), "the radio row is marked while it is the chosen one of its set");
   // The trigger: what it opens and whether it is open, and the board opens by key as by pointer.
   for (const line of [
-    '() => ({ haspopup: "menu" as const, expanded: open, onActivate: () => setWanted((state) => reduceMenuOpen(state, { type: "trigger" })) }),',
+    '() => ({ haspopup: "menu" as const, expanded: open, controls: open ? mirrorLayerDom(boardId) : undefined, onActivate: () => setWanted((state) => reduceMenuOpen(state, { type: "trigger" })) }),',
     "<SpatialTriggerOpensContext.Provider value={opens}>",
   ]) {
     assert.ok(menu.includes(line), `the menu no longer says "${line}"`);
@@ -167,7 +268,7 @@ test("the menu's rows and its trigger say what they are", () => {
 
 test("the popover's and the dialog's triggers say what they open, and open their boards by key", () => {
   for (const line of [
-    '() => ({ haspopup: "dialog" as const, expanded: open, onActivate: () => setWanted((state) => reducePopoverOpen(state, { type: "trigger" })) }),',
+    '() => ({ haspopup: "dialog" as const, expanded: open, controls: open ? mirrorLayerDom(layerId) : undefined, onActivate: () => setWanted((state) => reducePopoverOpen(state, { type: "trigger" })) }),',
     "<SpatialTriggerOpensContext.Provider value={opens}>",
   ]) {
     assert.ok(popover.includes(line), `the popover no longer says "${line}"`);
@@ -285,8 +386,8 @@ test("a grid's set is read in rows: a row of the list together, a member of no r
   assert.ok(input.includes("gridRows(options).map((row, at) => (") && input.includes('<div key={at} role="row" aria-rowindex={row.index}>'), "a grid's node holds rows");
   // A member of one of those rows says no place in a set — the row says its own — where any other member of a
   // list still says where its row stands in the whole of it.
-  assert.ok(input.includes("{row.items.map((item) => option(item, 0, false))}"), "a member of a grid's row is not placed in a set");
-  assert.ok(input.includes("aria-posinset={placed && m.list ? m.list.row + 1 : undefined}") && input.includes("aria-setsize={placed && m.list ? m.list.count : undefined}"), "the others are");
+  assert.ok(input.includes('<div key={item.id} role="gridcell">') && input.includes("{option(item, 0, false)}"), "a member of a grid's row is a gridcell of it, and is not placed in a set");
+  assert.ok(input.includes("aria-posinset={placed && m.list ? listSetOf(m.list).row + 1 : undefined}") && input.includes("aria-setsize={placed && m.list ? listSetOf(m.list).count : undefined}"), "the others are, and a set the list gives counts its members only");
 });
 
 test("a layer gives the focus back to what had it when it closes, in development too", () => {

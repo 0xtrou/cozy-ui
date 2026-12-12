@@ -41,7 +41,7 @@ test("the mirror draws a group's members and no longer draws a held item beside 
   assert.ok(input.includes("const parent = React.useContext(SpatialGroupContext)?.id;"), "a group made inside another is held by it");
   assert.ok(input.includes('if ("group" in m && m.group !== undefined) return null;'), "a held item is not drawn at the top");
   assert.ok(input.includes("membersOf(mirrors"), "a group draws what it holds");
-  assert.ok(input.includes('["tablist", "grid", "group", "dialog", "list", "listitem", "region", "timer"].includes(role)'), "no arrow stepping in a list or a timer");
+  assert.ok(input.includes('["tablist", "grid", "group", "dialog", "list", "listitem", "region", "timer", "navigation"].includes(role)'), "no arrow stepping in a list, a timer or a landmark");
 });
 
 test("negative: a member of another group is not read as this group's", () => {

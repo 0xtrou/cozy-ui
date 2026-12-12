@@ -71,7 +71,7 @@ import { GLASS_INSET } from "../shadows";
 import { reduceTooltip } from "../tooltip-state";
 import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
-import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup, useSpatialTrigger } from "../input";
+import { SpatialGroupContext, SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup, useSpatialTrigger } from "../input";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { paintInsetShadows } from "../shadows";
@@ -79,6 +79,7 @@ import { innerFrame, SPATIAL_PLANE_GAP, SpatialSurface, SpatialSurfaceFrameConte
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialList } from "../list";
+import { SpatialSetMember } from "../list-set";
 import { SpatialScroller } from "../scroller";
 
 /** The item a slot holds, as the 2D ItemSlot reads it off its GameItem. */
@@ -540,7 +541,7 @@ function SpatialInventory({
   const name = label ?? "Inventory";
 
   // The board is the grid's name for a screen reader, as the 2D one labels its role="group".
-  useSpatialGroup(groupId, name, "group");
+  const board = useSpatialGroup(groupId, name, "group");
 
   // What is in the bag: the slots given — or, uncontrolled, what the bag was given to start with and what its
   // moves have made of it since — padded with empties, as the 2D component lays them out.
@@ -908,6 +909,9 @@ function SpatialInventory({
               {emptyText}
             </SpatialText>
           ) : (
+            // The slots are the members of the board's group on the mirror, as the 2D grid is the role=group's (the tabs
+            // and the search stand outside it).
+            <SpatialGroupContext.Provider value={board}>
             <SpatialScroller box={layout.window} material={material} onScrollChange={onScrollChange}>
               <SpatialList
                 items={rows}
@@ -924,7 +928,9 @@ function SpatialInventory({
                       const item = entry.item;
                       const flags = inventorySlotFlags(index, item, lockedFrom ?? null, selected);
                       const box = inventorySlotBox(place, layout.columns, layout.cell, INVENTORY.gridGap);
+                      // The slot's place is among the visible slots (the 2D grid's), not the row's (SpatialSetMember).
                       const tile = (
+                        <SpatialSetMember set={{ row: place, count: visible.length }}>
                         <InventoryTile
                           id={`${groupId}-slot-${index}`}
                           index={index}
@@ -944,6 +950,7 @@ function SpatialInventory({
                           onPressDown={pressDown}
                           onPressCancelled={pressCancelled}
                         />
+                        </SpatialSetMember>
                       );
                       // The item's own card beside its tile, as the 2D ItemTooltip wraps the slot — never while
                       // the pointer carries an item, as the 2D tooltip is not.
@@ -964,6 +971,7 @@ function SpatialInventory({
                 )}
               </SpatialList>
             </SpatialScroller>
+            </SpatialGroupContext.Provider>
           )}
           {/* The head: the title at its own size, the used/capacity chip beside it (.cz-inventory__head). */}
           {layout.head && head && title != null && (

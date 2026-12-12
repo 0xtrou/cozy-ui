@@ -126,7 +126,7 @@ function SpatialBreadcrumb({
   const { px } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
   // The trail reads as one set under its name (the 2D nav's aria-label).
-  const group = useSpatialGroup(trailId, label, "group");
+  const group = useSpatialGroup(trailId, label, "navigation");
 
   // The boxes: links at their label plus the rule's padding, the separators 14px square, laid out as
   // flex-wrap: wrap lays them, wrapped whole pieces when a box narrows the trail.

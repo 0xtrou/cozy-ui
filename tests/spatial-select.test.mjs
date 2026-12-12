@@ -178,7 +178,7 @@ test("the trigger and the board are on the mirror with the 2D component's role a
   // The board reads as the 2D content does — a listbox, its rows options — while it looks the menu's and is
   // built on the menu's rows. What each reads as on the mirror is held by tests/spatial-mirror.test.mjs.
   assert.ok(LAYER_RULE.menu.role === "menu", "the rule's own role is the menu's");
-  assert.ok(spatial.includes('kind="menu"\n        role="listbox"'), "the select reads its board as a listbox");
+  assert.ok(spatial.includes('kind="menu"\n        id={boardId}\n        role="listbox"'), "the select reads its board as a listbox, under the id its trigger names");
   assert.ok(spatial.includes('<SpatialMenuCheckboxItem\n      role="option"'), "and its rows as options");
   assert.ok(entry.includes('role=\\"listbox\\"') && entry.includes('role=\\"option\\"'), "the page says what the board and its rows read as");
   // The rows sit in a SpatialList (the menu's board), so the keyboard steps through them row by row, whatever

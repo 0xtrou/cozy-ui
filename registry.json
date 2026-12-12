@@ -2252,6 +2252,41 @@
           "path": "src/spatial/skill-tree-state.ts",
           "type": "registry:file",
           "target": "spatial/skill-tree-state.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-parts.tsx",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-parts.tsx"
+        },
+        {
+          "path": "src/spatial/daily-reward-state.ts",
+          "type": "registry:file",
+          "target": "spatial/daily-reward-state.ts"
+        },
+        {
+          "path": "src/spatial/list-set.tsx",
+          "type": "registry:file",
+          "target": "spatial/list-set.tsx"
+        },
+        {
+          "path": "src/spatial/order-board-state.ts",
+          "type": "registry:file",
+          "target": "spatial/order-board-state.ts"
+        },
+        {
+          "path": "src/spatial/panel-interactive-state.ts",
+          "type": "registry:file",
+          "target": "spatial/panel-interactive-state.ts"
+        },
+        {
+          "path": "src/spatial/purchase-dialog-state.ts",
+          "type": "registry:file",
+          "target": "spatial/purchase-dialog-state.ts"
+        },
+        {
+          "path": "src/spatial/reward-reveal-state.ts",
+          "type": "registry:file",
+          "target": "spatial/reward-reveal-state.ts"
         }
       ]
     },
@@ -3242,6 +3277,28 @@
       ]
     },
     {
+      "name": "spatial-daily-reward",
+      "type": "registry:ui",
+      "title": "Spatial Daily Reward",
+      "description": "3D Cozy daily reward calendar: a row of days, each claimed, today, missed or upcoming, with a streak and a countdown to the next reward.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-daily-reward.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-daily-reward.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-plot-grid",
       "type": "registry:ui",
       "title": "Spatial Plot Grid",
@@ -3366,6 +3423,28 @@
           "path": "src/spatial/components/spatial-dialogue-box.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-dialogue-box.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-reward-reveal",
+      "type": "registry:ui",
+      "title": "Spatial Reward Reveal",
+      "description": "3D Cozy reward reveal: a celebration with a chest, a level badge or a star, then the rewards pop in one by one and the player claims them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-reward-reveal.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-reward-reveal.tsx"
         }
       ]
     },
@@ -3564,6 +3643,27 @@
       ]
     },
     {
+      "name": "spatial-currency-bar",
+      "type": "registry:ui",
+      "title": "Spatial Currency Bar",
+      "description": "3D Cozy wallet bar: a sunken pill chip per currency with its icon and a heavy amount that counts to its new value, optional caps, a + button, rising deltas and a not-enough shake.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-currency-bar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-currency-bar.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-shop",
       "type": "registry:ui",
       "title": "Spatial Shop",
@@ -3587,6 +3687,29 @@
       ]
     },
     {
+      "name": "spatial-purchase-dialog",
+      "type": "registry:ui",
+      "title": "Spatial Purchase Dialog",
+      "description": "3D Cozy purchase dialog: the confirm step of a purchase, with a quantity stepper, the total, the balance before and after, and what is missing.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-purchase-dialog.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-purchase-dialog.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-crafting",
       "type": "registry:ui",
       "title": "Spatial Crafting",
@@ -3606,6 +3729,28 @@
           "path": "src/spatial/components/spatial-crafting.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-crafting.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-order-board",
+      "type": "registry:ui",
+      "title": "Spatial Order Board",
+      "description": "3D Cozy order board: delivery orders pinned like paper notes, each with its customer, its clock, what it needs and what it pays, and a Deliver button that is on only when the stock covers it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-order-board.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-order-board.tsx"
         }
       ]
     },

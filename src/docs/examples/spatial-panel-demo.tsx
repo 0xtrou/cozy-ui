@@ -11,6 +11,7 @@ function PanelScene({
   metrics,
   onRunTest,
   onClose,
+  onMarket,
 }: {
   open: boolean;
   facing: "fixed" | "camera";
@@ -18,6 +19,7 @@ function PanelScene({
   metrics: SpatialPanelMetric[];
   onRunTest: () => void;
   onClose: () => void;
+  onMarket: () => void;
 }) {
   const colors = useCozySpatialColors();
   return (
@@ -60,6 +62,18 @@ function PanelScene({
           onPress={onRunTest}
         />
       </SpatialPanel>
+      {/* An interactive card: a press on it (or Enter on its node of the mirror) is a button's press; it rises under the pointer. */}
+      <SpatialPanel
+        id="demo-market-card"
+        label="Market card"
+        title="Market"
+        subtitle="Sell your harvest"
+        position={[0.92, 0.2, 0.1]}
+        size={[0.5, 0.34]}
+        facing={facing}
+        interactive
+        onPress={onMarket}
+      />
     </>
   );
 }
@@ -70,6 +84,7 @@ export default function SpatialPanelDemo() {
   const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
   const [testing, setTesting] = React.useState(false);
   const [pressure, setPressure] = React.useState(5.6);
+  const [market, setMarket] = React.useState(0);
 
   const runTest = () => {
     if (testing) return;
@@ -101,12 +116,12 @@ export default function SpatialPanelDemo() {
           </Button>
         </>
       }
-      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}`}
+      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}${market ? ` · Market card pressed ${market} ${market === 1 ? "time" : "times"}` : ""}`}
       camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}
       target={[0, 0.48, 0]}
       orbit={{ minDistance: 1.5, maxDistance: 4.8 }}
     >
-      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} />
+      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} onMarket={() => setMarket((n) => n + 1)} />
     </SpatialDemoFrame>
   );
 }

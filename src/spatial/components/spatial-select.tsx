@@ -18,7 +18,8 @@ import { useFrame } from "@react-three/fiber";
 import { fitText } from "../layout";
 import { SpatialGlyph } from "../glyph";
 import { SpatialLayer } from "../layer";
-import { useSpatialControl } from "../input";
+import { useSpatialControl, useSpatialGroup } from "../input";
+import { mirrorLayerDom } from "../mirror-state";
 import { MenuBoard, SpatialMenuCheckboxItem, SpatialMenuLabel, SpatialMenuSeparator } from "./spatial-dropdown-menu";
 import { SPATIAL_REST, type CozySpatialMaterial, type SpatialFeedback, type SpatialPose, type SpatialSurfaceState } from "../material";
 import { paintSelectTriggerFace } from "../select-paint";
@@ -55,11 +56,12 @@ export type SpatialSelectOptionProps = {
  * reader read it as an option of the board's listbox that is chosen or not (role="option", aria-selected), as
  * the 2D one is. It writes no row of its own.
  */
-function SpatialSelectOption({ value, label, disabled = false, material, box }: SpatialSelectOptionProps) {
+function SpatialSelectOption({ value, label, disabled = false, material, box, mirrorGroup }: SpatialSelectOptionProps & { mirrorGroup?: string }) {
   const select = React.useContext(SelectControlContext);
   return (
     <SpatialMenuCheckboxItem
       role="option"
+      mirrorGroup={mirrorGroup}
       label={label}
       checked={select ? select.isSelected(value) : false}
       disabled={disabled}
@@ -192,21 +194,30 @@ function SpatialSelect({
   // ---- the value, and what the trigger says
 
   const [current, setCurrent] = useSpatialValue<string | readonly string[]>(value, defaultValue ?? (multiple ? EMPTY_SET : ""), onValueChange);
+  // The groups of the 2D one: a label names the options after it, up to the next label or separator (SelectGroup,
+  // SelectLabel). Each group is a group of the DOM mirror, named by its label, and holds its options there.
   const rows = React.useMemo(() => {
     const rows: SelectRowElement[] = [];
     const options: SelectOptionRow[] = [];
+    const groups: { id: string; label: string }[] = [];
+    let group: string | undefined;
     React.Children.forEach(children, (child) => {
       if (!React.isValidElement(child)) return;
       if (child.type === SpatialSelectOption) {
         const props = child.props as SpatialSelectOptionProps;
-        rows.push(child);
+        rows.push(group ? React.cloneElement(child as React.ReactElement<any>, { mirrorGroup: group }) : child);
         options.push({ value: props.value, label: props.label });
-      } else if (child.type === SpatialMenuLabel || child.type === SpatialMenuSeparator) {
+      } else if (child.type === SpatialMenuLabel) {
+        group = `${controlId}-group-${groups.length}`;
+        groups.push({ id: group, label: (child.props as { label?: string }).label ?? "" });
+        rows.push(child);
+      } else if (child.type === SpatialMenuSeparator) {
+        group = undefined;
         rows.push(child);
       }
     });
-    return { rows, options };
-  }, [children]);
+    return { rows, options, groups };
+  }, [children, controlId]);
   const display = selectValueLabel(rows.options, current, placeholder);
 
   // ---- when the board opens (select-state.ts)
@@ -229,12 +240,14 @@ function SpatialSelect({
   // ---- the trigger: a raised block that presses in while the board is open
 
   const anchor = React.useRef<THREE.Group>(null);
+  const boardId = `select-${React.useId()}`;
   const { state, pointerHandlers } = useSpatialControl({
     id: controlId,
     label,
     disabled,
     role: "combobox",
     expanded: open,
+    controls: open ? mirrorLayerDom(boardId) : undefined,
     onPress: () => setWanted((now) => reduceSelectOpen(now, { type: "trigger" })),
   });
 
@@ -316,6 +329,7 @@ function SpatialSelect({
           screen reader it is what the 2D content is, a listbox (role="listbox"), not a menu. */}
       <SpatialLayer
         kind="menu"
+        id={boardId}
         role="listbox"
         size={{ width: Math.max(faceWidth, SELECT.listMinWidth), height: "auto" }}
         anchor={anchor}
@@ -325,10 +339,19 @@ function SpatialSelect({
         label={label}
         material={material}
       >
+        {rows.groups.map((group) => (
+          <SelectGroupNode key={group.id} id={group.id} label={group.label} />
+        ))}
         <MenuBoard rows={rows.rows} material={material} />
       </SpatialLayer>
     </SelectControlContext.Provider>
   );
+}
+
+/** A group of the select's board on the DOM mirror: role group, named by its label (the 2D label row is no option). Draws nothing. */
+function SelectGroupNode({ id, label }: { id: string; label: string }) {
+  useSpatialGroup(id, label, "group");
+  return null;
 }
 
 export { SpatialSelect, SpatialSelectOption };

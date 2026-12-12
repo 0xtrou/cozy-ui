@@ -7,7 +7,8 @@
 import * as React from "react";
 import * as THREE from "three";
 import type { CozySpatialMaterial } from "../material";
-import { SpatialTriggerContext, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, SpatialTriggerDescribedContext, useSpatialTrigger } from "../input";
+import { mirrorLayerDom } from "../mirror-state";
 import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import type { SpatialLayerSide } from "../layer-layout";
@@ -82,6 +83,8 @@ function SpatialTooltip({ children, content, maxWidth = TOOLTIP.maxWidth, side =
   }, [hovered, delay]);
 
   const open = controlledOpen ?? wanted.open;
+  // The tag's layer has an id of its own, which the control names in aria-describedby while the tag is open (Radix's Tooltip).
+  const layerId = `tooltip-${React.useId()}`;
 
   // ---- how wide the tag is
 
@@ -102,11 +105,14 @@ function SpatialTooltip({ children, content, maxWidth = TOOLTIP.maxWidth, side =
   return (
     <>
       <group ref={control} userData={SPATIAL_HOLDS_TRIGGER}>
-        <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
+        <SpatialTriggerDescribedContext.Provider value={open ? mirrorLayerDom(layerId) : undefined}>
+          <SpatialTriggerContext.Provider value={trigger.context}>{children}</SpatialTriggerContext.Provider>
+        </SpatialTriggerDescribedContext.Provider>
       </group>
       {/* The tag: its look, its place beside the control, its swing in and its fade out are the layer's, from the rule. */}
       <SpatialLayer
         kind="tooltip"
+        id={layerId}
         size={{ width, height: "auto" }}
         anchor={control}
         side={side}

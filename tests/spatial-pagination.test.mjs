@@ -102,7 +102,7 @@ test("the 3D pager is the kit's button and the glyphs, laid out on the rule's ga
   assert.ok(!ellipsis.includes("useSpatialControl"), "the ellipsis takes no place on the mirror");
   // The pager reads as one group under the 2D nav's name, and the page the user is on says so on the mirror,
   // as the 2D link does (tests/spatial-mirror.test.mjs holds the attribute).
-  assert.ok(spatial.includes('useSpatialGroup(pagerId, label, "group")'), "the pager reads as one group");
+  assert.ok(spatial.includes('useSpatialGroup(pagerId, label, "navigation")'), "the pager is a navigation landmark");
   assert.ok(spatial.includes("current={piece.page === page}"), "the page the user is on is the one marked aria-current");
   // The page says where the pager stands among the pages of its section, as the 2D sidebar does.
   const entry = source("../src/docs/entries/spatial-pagination.ts");
@@ -128,4 +128,10 @@ test("the held, hovered and disabled states are the button's own, in plastic and
   assert.ok(spatial.includes('"disabled"'), "a held-at-the-end step is the button disabled");
   // The ellipsis reads muted, as the rule colours it.
   assert.ok(spatial.includes('tone="muted"'), "the dots are --cz-text-muted");
+});
+
+test("the label's box gives x and y only, so the label and the chevron share one centre line", () => {
+  const pager = source("../src/spatial/components/spatial-pagination.tsx");
+  assert.ok(pager.includes("box={{ x: textX, y: frame.height / 2 }}"), "the label is placed by its left edge and vertical centre");
+  assert.ok(!pager.includes("box={{ x: textX, y: frame.height / 2, width: text.width, height: text.height }}"), "a box with a height centres the text inside it, and the label hangs low");
 });

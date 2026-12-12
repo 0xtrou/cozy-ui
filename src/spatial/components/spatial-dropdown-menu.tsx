@@ -31,6 +31,8 @@ import { SpatialText, useSpatialMeasure } from "../text";
 import { resolveTextStyle } from "../text-style";
 import { useCozySpatialTheme, type CozySpatialMaterial } from "../theme";
 import { SpatialTriggerContext, SpatialTriggerOpensContext, useOptionalSpatialContext, useSpatialControl, useSpatialTrigger } from "../input";
+import { SUB_BOARD_SUFFIX, mirrorLayerDom, setPlace } from "../mirror-state";
+import { SpatialSetMember } from "../list-set";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
 import { useOpenState } from "../use-open";
 
@@ -50,6 +52,8 @@ type MenuRowProps = {
   /** Stable id for the mirror. */
   id: string;
   label: string;
+  /** The group of the mirror the row is an option of, when a select's group holds it (useSpatialGroup). */
+  group?: string;
   box?: SpatialMenuRowBox;
   material?: CozySpatialMaterial;
   disabled?: boolean;
@@ -89,11 +93,12 @@ const indicatorCentre = (box: SpatialMenuRowBox, px: (value: number) => number):
  * --cz-secondary under the kit's satin dome (MENU_PAINT.dome), lifted 2px on a 3px drop of --cz-outline. Under
  * Liquid Glass the highlight is the clear hover veil on a capsule with the glass rim, as glass.css writes it.
  */
-function MenuRow({ id, label, box, material, disabled = false, danger = false, shortcut, onPress, role = "menuitem", checked, indicator, chevron = false, open = false }: MenuRowProps) {
+function MenuRow({ id, label, group, box, material, disabled = false, danger = false, shortcut, onPress, role = "menuitem", checked, indicator, chevron = false, open = false }: MenuRowProps) {
   const { tokens, px, colors, read } = useCozySpatialTheme(material);
   const frame = useSpatialFrame();
   // A row that opens a sub-menu is Radix's sub-trigger: a menuitem that says what it opens and whether it is open.
-  const { state, pointerHandlers } = useSpatialControl({ id, label, disabled, role, checked, onPress, haspopup: chevron ? "menu" : undefined, expanded: chevron ? open : undefined });
+  // A sub-menu row names the board it opens (its id is the board's), as Radix's sub-trigger names its content while open.
+  const { state, pointerHandlers } = useSpatialControl({ id, label, group, disabled, role, checked, onPress, haspopup: chevron ? "menu" : undefined, expanded: chevron ? open : undefined, controls: chevron && open ? mirrorLayerDom(`${id}${SUB_BOARD_SUFFIX}`) : undefined });
   const highlighted = !disabled && (open || state.focused || state.phase === "hovered" || state.phase === "pressed");
 
   // .cz-menu__item: transition translate var(--cz-motion-fast) var(--cz-motion-ease-bounce) — the highlight lifts the row 2px.
@@ -228,7 +233,7 @@ export type SpatialMenuCheckboxItemProps = {
  * A row that is marked or not, as .cz-menu__indicator draws it: while marked, the kit's check in the square at
  * the left, stamped in (cz-stamp, the animation of the indicator's svg).
  */
-function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, onCheckedChange, disabled = false, shortcut, box, material, role = "menuitemcheckbox" }: SpatialMenuCheckboxItemProps) {
+function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, onCheckedChange, disabled = false, shortcut, box, material, role = "menuitemcheckbox", mirrorGroup }: SpatialMenuCheckboxItemProps & { mirrorGroup?: string }) {
   const board = React.useContext(MenuBoardContext);
   const rowId = id ?? `spatial-menu-check-${React.useId()}`;
   const [on, setOn] = useSpatialValue(checked, defaultChecked, onCheckedChange);
@@ -237,6 +242,7 @@ function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, o
     <MenuRow
       id={rowId}
       label={label}
+      group={mirrorGroup}
       box={box}
       material={material}
       disabled={disabled}
@@ -274,10 +280,11 @@ export type SpatialMenuRadioGroupProps = {
  * its rows, as long as its own rows are, and stands each of them in it where they are declared; the board's list
  * hands the set its place, as it hands any row its own.
  */
-function SpatialMenuRadioGroup({ value, defaultValue = "", onValueChange, box, material, children }: SpatialMenuRadioGroupProps) {
+function SpatialMenuRadioGroup({ value, defaultValue = "", onValueChange, box, material, children, mirrorSet }: SpatialMenuRadioGroupProps & { mirrorSet?: { row: number; count: number } }) {
   const [selected, select] = useSpatialValue(value, defaultValue, onValueChange);
   const group = React.useMemo<MenuRadioGroup>(() => ({ selected, select }), [selected, select]);
   let top = box?.y ?? 0;
+  let k = 0;
   return (
     <MenuRadioContext.Provider value={group}>
       {React.Children.map(children, (child) => {
@@ -285,7 +292,11 @@ function SpatialMenuRadioGroup({ value, defaultValue = "", onValueChange, box, m
         const at = top;
         top += MENU.itemHeight;
         // .cz-menu__radio-item is a row of the rule's own min-height (.cz-menu__item), one under the other in the set.
-        return React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });
+        const item = React.cloneElement(child, { box: box ? { ...box, y: at, height: MENU.itemHeight } : undefined, material });
+        // Each radio is a member of the menu's set in its own place: the group's place, and then one on after another.
+        if (!mirrorSet) return item;
+        const place = { row: mirrorSet.row + k++, count: mirrorSet.count };
+        return <SpatialSetMember set={place}>{item}</SpatialSetMember>;
       })}
     </MenuRadioContext.Provider>
   );
@@ -410,10 +421,14 @@ function SpatialMenuSub({ label, disabled = false, box, material, rowId }: Spati
   const board = React.useContext(MenuBoardContext);
   const anchor = React.useRef<THREE.Group>(null);
   const id = rowId ?? label;
+  // The row registers its anchor once, for as long as it is in its board. The board object changes whenever the chain of
+  // open sub-menus does, and a row that re-ran this effect on each change would take its own sub-menu away as it opened it.
+  const boardNow = React.useRef(board);
+  boardNow.current = board;
   React.useEffect(() => {
-    board?.anchorSub(id, anchor.current);
-    return () => board?.anchorSub(id, null);
-  }, [board, id]);
+    boardNow.current?.anchorSub(id, anchor.current);
+    return () => boardNow.current?.anchorSub(id, null);
+  }, [id]);
   return (
     <group ref={anchor}>
       <MenuRow
@@ -604,6 +619,8 @@ function MenuBoard({ rows, material }: { rows: MenuRowElement[]; material?: Cozy
   const frame = useSpatialFrame();
   const { tokens } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
+  // The members of the set each row holds: the options and items (1), the items of a radio group, and none for a label or a separator.
+  const weights = rows.map((row) => (row.type === SpatialMenuLabel || row.type === SpatialMenuSeparator ? 0 : row.type === SpatialMenuRadioGroup ? React.Children.count(row.props.children) : 1));
   if (!frame || rows.length === 0) return null;
   const heightOf = (row: MenuRowElement) => {
     if (row.type === SpatialMenuLabel) {
@@ -622,7 +639,12 @@ function MenuBoard({ rows, material }: { rows: MenuRowElement[]; material?: Cozy
       itemAcross={frame.width}
       isDisabled={(row) => row.type === SpatialMenuLabel || row.type === SpatialMenuSeparator || row.props.disabled === true}
     >
-      {(row, _index, box) => React.cloneElement(row, { box, material })}
+      {(row, index, box) => {
+        const place = setPlace(weights, index);
+        // A radio group's items are members of the set one by one, so the group is handed its place (SpatialMenuRadioGroup).
+        const group = row.type === SpatialMenuRadioGroup;
+        return <SpatialSetMember set={place}>{React.cloneElement(row, group ? { box, material, mirrorSet: place } : { box, material })}</SpatialSetMember>;
+      }}
     </SpatialList>
   );
 }
@@ -694,9 +716,10 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
   const open = controlledOpen ?? wanted.open;
   // The trigger says what it opens and whether it is open, as Radix's DropdownMenuTrigger does, and the board
   // is told when Enter or Space on the trigger's own node activates it: it opens and closes as by the pointer.
+  const boardId = `spatial-menu-board-${React.useId()}`;
   const opens = React.useMemo(
-    () => ({ haspopup: "menu" as const, expanded: open, onActivate: () => setWanted((state) => reduceMenuOpen(state, { type: "trigger" })) }),
-    [open],
+    () => ({ haspopup: "menu" as const, expanded: open, controls: open ? mirrorLayerDom(boardId) : undefined, onActivate: () => setWanted((state) => reduceMenuOpen(state, { type: "trigger" })) }),
+    [open, boardId],
   );
 
   // ---- the rows, the trigger among the children, the search row, and the sub-boards under them
@@ -787,6 +810,7 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
           The search row stands outside its window (the 2D wrap is sticky), and the window gives the rows the rest of the room. */}
       <SpatialLayer
         kind="menu"
+        id={boardId}
         size={{ width, height: "auto" }}
         anchor={triggerChild ? triggerAnchor : "view"}
         open={open}
@@ -805,6 +829,7 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
         return (
           <SpatialLayer
             key={subId}
+            id={`spatial-menu-sub-${subId}${SUB_BOARD_SUFFIX}`}
             kind="menu"
             size={{ width, height: "auto" }}
             anchor={anchors.current.get(subId) ?? "view"}

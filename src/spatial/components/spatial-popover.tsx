@@ -11,6 +11,7 @@ import * as React from "react";
 import * as THREE from "three";
 import type { CozySpatialMaterial } from "../material";
 import { SpatialTriggerContext, SpatialTriggerOpensContext, useSpatialTrigger } from "../input";
+import { mirrorLayerDom } from "../mirror-state";
 import { useOpenState } from "../use-open";
 import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
@@ -93,9 +94,10 @@ function SpatialPopover({
   // The trigger says what it opens and whether it is open, as Radix's PopoverTrigger does (aria-haspopup="dialog"),
   // and the board is told when Enter or Space on the trigger's own node activates it: it opens and closes as by
   // the pointer.
+  const layerId = `popover-${React.useId()}`;
   const opens = React.useMemo(
-    () => ({ haspopup: "dialog" as const, expanded: open, onActivate: () => setWanted((state) => reducePopoverOpen(state, { type: "trigger" })) }),
-    [open],
+    () => ({ haspopup: "dialog" as const, expanded: open, controls: open ? mirrorLayerDom(layerId) : undefined, onActivate: () => setWanted((state) => reducePopoverOpen(state, { type: "trigger" })) }),
+    [open, layerId],
   );
 
   return (
@@ -109,6 +111,7 @@ function SpatialPopover({
           outside press and Escape that close it are the layer's, from the rule (LAYER_RULE.popover, dismissible). */}
       <SpatialLayer
         kind="popover"
+        id={layerId}
         size={{ width, height: "auto" }}
         anchor={anchor}
         padding={padding}

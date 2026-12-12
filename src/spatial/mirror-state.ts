@@ -17,6 +17,10 @@ export type MirrorMarked = {
   haspopup?: SpatialHaspopup;
   /** The page the user is on. */
   current?: boolean;
+  /** The DOM id of the layer the control opens, while it is open (mirrorLayerDom): what Radix's trigger names in aria-controls. */
+  controls?: string;
+  /** The DOM ids of the nodes that describe the control, while a tooltip of it is open: aria-describedby. */
+  describedby?: string;
 };
 
 /** The state attributes of one mirror node; the ones it does not wear are left out. */
@@ -27,7 +31,46 @@ export type MirrorMarks = {
   "aria-expanded"?: "true" | "false";
   "aria-haspopup"?: SpatialHaspopup;
   "aria-current"?: "page";
+  "aria-controls"?: string;
+  "aria-describedby"?: string;
 };
+
+/** The DOM id of a layer's mirror node: what a trigger names in aria-controls (Radix writes it on the trigger while the content is open). */
+export const mirrorLayerDom = (layer: string): string => `mirror-layer-${layer}`;
+
+/** The id of a sub-menu's board: its trigger row's id with this suffix, so that the two are never one mirror node. */
+export const SUB_BOARD_SUFFIX = "-board";
+
+/** The trigger row of a sub-menu's board (its id without the suffix), or null when the layer is no sub-menu's board. */
+export function subTriggerOf(layer: string): string | null {
+  return layer.startsWith("spatial-menu-sub-") && layer.endsWith(SUB_BOARD_SUFFIX) ? layer.slice(0, -SUB_BOARD_SUFFIX.length) : null;
+}
+
+/** What a key does on a trigger or in a menu, as the installed Radix does it. */
+export type MirrorKeyAction = "open-first" | "open-last" | "open-sub-first" | "close-sub" | null;
+
+/**
+ * The action of a key on a node of the mirror, from its role, what it opens and whether that is open.
+ * - A menu's trigger (DropdownMenuTrigger, react-dropdown-menu 2.2.2): Enter and Space toggle it, ArrowDown opens it
+ *   (the focus goes to the first row). It has no ArrowUp.
+ * - A select's trigger (SelectTrigger, react-select 2.4.2, OPEN_KEYS): Enter, Space, ArrowDown open it on its first
+ *   option; ArrowUp opens it on the last.
+  * - A sub-menu's row (SubTrigger, react-menu 2.2.2, SUB_OPEN_KEYS): ArrowRight, Enter and Space open the sub-menu on its first row.
+ * - A sub-menu's board (SUB_CLOSE_KEYS): ArrowLeft closes it, and the focus goes back to its trigger row.
+ * Enter and Space on a closed trigger are the button's own click, which opens it; the action only says where the focus goes.
+ */
+export function menuKeyAction(key: string, role: string, haspopup: SpatialHaspopup | undefined, open: boolean): MirrorKeyAction {
+  if (role === "menu") return key === "ArrowLeft" ? "close-sub" : null;
+  if (open) return null;
+  if (role === "combobox") {
+    if (key === "ArrowUp") return "open-last";
+    return key === "ArrowDown" || key === "Enter" || key === " " ? "open-first" : null;
+  }
+  if (haspopup !== "menu") return null;
+  // SUB_OPEN_KEYS: the selection keys and ArrowRight open a sub-menu's row (Enter and Space are its click).
+  if (role === "menuitem") return key === "ArrowRight" || key === "Enter" || key === " " ? "open-sub-first" : null;
+  return key === "ArrowDown" || key === "Enter" || key === " " ? "open-first" : null;
+}
 
 /** Marked with aria-checked: the choice controls, and a checkbox or radio row of a menu (menuitemcheckbox, menuitemradio). */
 const CHECKED = new Set(["checkbox", "switch", "radio", "menuitemcheckbox", "menuitemradio"]);
@@ -45,6 +88,10 @@ const SELECTED = new Set(["tab", "option"]);
  * aria-expanded while what they open is open. An option says aria-selected while it is the chosen one — Radix
  * writes it on the chosen option only while that one is highlighted, which tells a screen reader nothing about
  * the options it is not on. The page of a pager and of a breadcrumb trail says aria-current="page".
+ *
+ * A trigger that opens a layer of its own (haspopup) says aria-expanded both ways: Radix's Popover, Menu and Select
+ * triggers write `aria-expanded={open}`, false while shut. Radix writes aria-controls on them only while open
+ * (`controls`, the id of the layer, mirrorLayerDom).
  */
 export function mirrorMarks(item: MirrorMarked): MirrorMarks {
   const on = item.checked ? "true" : "false";
@@ -52,10 +99,33 @@ export function mirrorMarks(item: MirrorMarked): MirrorMarks {
     ...(CHECKED.has(item.kind) ? { "aria-checked": on } : {}),
     ...(SELECTED.has(item.kind) ? { "aria-selected": on } : {}),
     ...(item.kind === "toggle" ? { "aria-pressed": on } : {}),
-    ...(item.expanded !== undefined && (item.kind === "combobox" || item.expanded) ? { "aria-expanded": item.expanded ? "true" : "false" } : {}),
+    ...(item.expanded !== undefined && (item.kind === "combobox" || item.haspopup || item.expanded) ? { "aria-expanded": item.expanded ? "true" : "false" } : {}),
     ...(item.haspopup ? { "aria-haspopup": item.haspopup } : {}),
     ...(item.current ? { "aria-current": "page" } : {}),
+    ...(item.controls ? { "aria-controls": item.controls } : {}),
+    ...(item.describedby ? { "aria-describedby": item.describedby } : {}),
   };
+}
+
+/**
+ * The place of a row in the set it is read in. `weights` says how many members of the set each row of the list holds:
+ * 1 for an option or a menu item, the number of items for a radio group (its items are read one by one), 0 for a
+ * label or a separator, which no screen reader counts (aria-posinset, aria-setsize). The place is the members
+ * before `index`, the set's size all of them.
+ */
+export function setPlace(weights: readonly number[], index: number): { row: number; count: number } {
+  let row = 0;
+  let count = 0;
+  weights.forEach((weight, at) => {
+    if (at < index) row += weight;
+    count += weight;
+  });
+  return { row, count };
+}
+
+/** The set a list row is read in: the set the list gives it, or the list's own rows (SpatialListRow.set). */
+export function listSetOf(list: { row: number; count: number; set?: { row: number; count: number } }): { row: number; count: number } {
+  return list.set ?? { row: list.row, count: list.count };
 }
 
 /** What the mirror needs to know of an item to place it: what it is, the layer it sits in, the row of a list it is. */
