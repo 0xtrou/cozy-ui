@@ -472,7 +472,9 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
               ctx.stroke();
             }}
           />
-          <SpatialText variant="tiny" box={{ x: layout.rarity.x, y: layout.rarity.y, width: layout.rarity.width, height: layout.rarity.height }} align="center">
+          {/* Centred on the chip, the group's own origin, and lifted over the chip's own plane: given a box as well,
+              the sheet's frame set it a second time, and under the plane it was hidden (PLAYBOOK section 3). */}
+          <SpatialText variant="tiny" align="center" lift={1}>
             {rarityLabelText}
           </SpatialText>
         </group>

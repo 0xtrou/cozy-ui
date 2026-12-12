@@ -481,6 +481,17 @@ test("the gallery is the rule composed: the bag's board, the bag's tools, a list
   assert.ok(!spatial.includes("SpatialBoardClose") && !spatial.includes("SpatialLayer"), "the board and its close control are the dialog package's, not the gallery's");
   assert.ok(spatial.includes("SpatialButton"), "the nav's buttons are the kit's own");
   assert.ok(spatial.includes('useKitAnimation(GALLERY_STAGE.animation)'), "the stage's art plays the rule's own pop");
+  // How far the viewer stands is the app's to say, as a dialog's is: at the dialog's own 1.2 m the view is 220px
+  // tall, and a viewer's board — a 220px stage over its rows — is cut short and scrolls inside.
+  assert.ok(spatial.includes("viewerDistance?: number;") && spatial.includes("distance={viewerDistance}") && spatial.includes("distance={distance}"), "the gallery passes the viewer's distance to its dialog");
+  // Every piece of the board is placed once (PLAYBOOK section 3). Each was placed by a group at its box and by
+  // the board's frame both: the head stood above the board, the tools with it, and the art a face off its stage.
+  const head = spatial.slice(spatial.indexOf("function GalleryHeadRow("), spatial.indexOf("function ProgressTrack("));
+  assert.ok(head.includes("<SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>") && !head.includes("frame.place("), "the head's title and progress are placed by the frame of the head's box");
+  const tools = spatial.slice(spatial.indexOf("function ToolsRow("), spatial.indexOf("const VIEWER_WIDTH"));
+  assert.ok(tools.includes("value={innerFrame(frame, box)}") && !tools.includes("position={frame.place("), "and the tools by the frame of their row's box");
+  assert.ok(spatial.includes("const inStage = centredFrame(layout.stage.width, layout.stage.height, frame.px);"), "the art is placed by a frame centred on the stage's group");
+  assert.ok(spatial.includes("at={{ x: art.x + art.width / 2, y: art.y + art.height / 2 }}"), "an icon at the art's centre, where it pops in");
   // To assistive technology: the board a named set, each card a button that says what it shows.
   assert.ok(spatial.includes('"grid"'), "the grid is the mirror's own set for a stepped grid");
   assert.ok(spatial.includes('role: "button"'), "a card is a button on the mirror");

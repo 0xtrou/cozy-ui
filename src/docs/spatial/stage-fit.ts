@@ -45,6 +45,17 @@ export type StageFit = {
 const frame = (distance: number) => ({ height: 2 * HALF_VIEW * distance, width: 2 * HALF_VIEW * FRAMED_ASPECT * distance });
 
 /**
+ * How far a camera with the stage's field of view stands from a board `width` x `height` design px for it to fill
+ * the stage as the rule fills it, with no near or far limit of its own. It is where the rule stands for a board
+ * before it comes nearer or stops, and where a board the camera carries — a floating one, set in front of it at a
+ * distance of its own — stands to be seen whole.
+ */
+export function stageDistance(width: number, height: number): number {
+  const metres = { width: Math.max(1, width) * SPATIAL_METERS_PER_PX, height: Math.max(1, height) * SPATIAL_METERS_PER_PX };
+  return Math.max(metres.height / (FILL * 2 * HALF_VIEW), metres.width / (FILL * 2 * HALF_VIEW * FRAMED_ASPECT));
+}
+
+/**
  * Frames a board `width` x `height` design px: the scale it is shown at, where its centre stands (`centre`, the
  * console's wall by default), and the camera, its target and how far it may orbit. `yaw` and `pitch` turn the
  * camera aside from straight on, in degrees. `distance` is how far the camera already stands, for a board that is
@@ -58,7 +69,7 @@ export function fitStage(
 ): StageFit {
   const metres = { width: Math.max(1, width) * SPATIAL_METERS_PER_PX, height: Math.max(1, height) * SPATIAL_METERS_PER_PX };
   // How far back the camera stands for the board to fill the stage at its own size, then as far as it may.
-  const own = Math.max(metres.height / (FILL * 2 * HALF_VIEW), metres.width / (FILL * 2 * HALF_VIEW * FRAMED_ASPECT));
+  const own = stageDistance(width, height);
   const distance = given ?? Math.min(FAR, Math.max(NEAR, own));
   const room = frame(distance);
   const scale = Math.min(1, (FILL * room.height) / metres.height, (FILL * room.width) / metres.width);

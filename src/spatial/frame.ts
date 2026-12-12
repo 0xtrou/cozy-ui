@@ -42,3 +42,18 @@ export function innerFrame(frame: SpatialSurfaceFrame, box: SpatialBox): Spatial
     place: (inner, lift = 0) => frame.place({ x: box.x + inner.x, y: box.y + inner.y, width: inner.width, height: inner.height }, lift),
   };
 }
+
+/**
+ * A face `width` x `height` design px with no surface of its own, centred on the origin of the group that gives
+ * it: what a group carries at its centre — a viewer's stage and the art that pops in over it — is placed by it,
+ * with boxes given from the face's top-left corner. A part that places itself by the frame it stands in (an icon,
+ * by default at the centre of the face) lands at the group's centre here, not a face away.
+ */
+export function centredFrame(width: number, height: number, px: number): SpatialSurfaceFrame {
+  return {
+    width,
+    height,
+    px,
+    place: (box, lift = 0) => [(box.x + box.width / 2 - width / 2) * px, (height / 2 - box.y - box.height / 2) * px, px * lift],
+  };
+}

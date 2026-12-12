@@ -64,7 +64,7 @@ import { SpatialIcon } from "../icon";
 import { SpatialPaint } from "../paint-plane";
 import { SpatialList } from "../list";
 import { SpatialScroller } from "../scroller";
-import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
+import { centredFrame, innerFrame, SPATIAL_PLANE_GAP, SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, type SpatialBox } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText } from "../text";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
@@ -124,6 +124,13 @@ export type SpatialGalleryProps = {
   height?: number;
   /** Width of the board, in design px. Default: what four columns of --card fill, with room for the head. */
   width?: number;
+  /**
+   * How far in front of the camera the viewer's board stands, in metres (SpatialDialog's `distance`). Default:
+   * the dialog's own, 1.2 m, where a board taller than the view scrolls inside, as the 2D dialog does past its
+   * max-height. A viewer is a tall board (a 220px stage over its rows): give it the distance at which it is seen
+   * whole, as a camera with a narrow field of view needs.
+   */
+  viewerDistance?: number;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
   position?: [number, number, number];
@@ -169,8 +176,9 @@ function cardSpecOf(entry: GalleryEntry, lockedName: string) {
 }
 
 /** The measure every piece of the gallery reads its lines with: the kit's own sizes, the card name on the
-   rule's own 1.25 line, the viewer's name at the kit's own xl, the badge at its 11px. */
-function measureOf(tokens: ReturnType<typeof useCozySpatialTheme>["tokens"], family: string): GalleryMeasure {
+   rule's own 1.25 line, the viewer's name at the kit's own xl, the badge at its 11px. Whoever frames the
+   viewer before it stands (the docs demo) measures its board with the same. */
+export function galleryMeasureOf(tokens: ReturnType<typeof useCozySpatialTheme>["tokens"], family: string): GalleryMeasure {
   return (text: string, role: Parameters<GalleryMeasure>[1], maxWidth?: number) => {
     const style =
       role === "title"
@@ -247,6 +255,7 @@ function SpatialGallery({
   label,
   height,
   width,
+  viewerDistance,
   material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
@@ -261,7 +270,7 @@ function SpatialGallery({
   const name = label ?? title ?? "Gallery";
   const family = tokens.font.family;
   const fontsReady = useSpatialFontsReady(family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
-  const measure = React.useMemo(() => measureOf(tokens, family), [tokens, family, fontsReady]);
+  const measure = React.useMemo(() => galleryMeasureOf(tokens, family), [tokens, family, fontsReady]);
 
   // The grid is the named set the mirror steps through (the 2D grid's role="list"; the mirror's own kind for a
   // stepped grid of items is a grid), under the board's own name.
@@ -436,6 +445,7 @@ function SpatialGallery({
         {/* The viewer: the dialog's own board, over the scene while it stands. */}
         <GalleryViewer
           id={controlId}
+          distance={viewerDistance}
           entry={current}
           locked={locked}
           lockedName={lockedName}
@@ -631,39 +641,36 @@ function GalleryHeadRow({
   const frame = useSpatialFrame();
   const { read } = useCozySpatialTheme(material);
   if (!frame) return null;
+  // The title and the progress are laid out from the head's own top-left corner: the frame of the head places
+  // them, once (PLAYBOOK section 3) — a group at the head's box round them set each twice as far up the board.
   return (
-    <group position={frame.place(box)} name="gallery-head">
-      {head.title && title != null && (
-        <LinePaint
-          box={head.title}
-          block={measure(title, "title")}
-          style={{ size: tokens.font.sizeLg, lineHeight: tokens.font.lineHeight }}
-          family={tokens.font.family}
-          ink={inkOf("var(--cz-text)", read, "the title's ink")}
-          align="left"
-        />
-      )}
-      {head.progress && head.progressLabel && head.progressText && (
-        <group position={frame.place(head.progress)} name="gallery-progress">
+    <SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>
+      <group name="gallery-head">
+        {head.title && title != null && (
           <LinePaint
-            box={{ x: head.progressLabel.x - head.progress.x, y: head.progressLabel.y - head.progress.y, width: head.progressLabel.width, height: head.progressLabel.height }}
-            block={measure(head.progressText, "small")}
-            style={{ size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }}
+            box={head.title}
+            block={measure(title, "title")}
+            style={{ size: tokens.font.sizeLg, lineHeight: tokens.font.lineHeight }}
             family={tokens.font.family}
-            ink={inkOf("var(--cz-text-muted)", read, "the progress label's ink")}
+            ink={inkOf("var(--cz-text)", read, "the title's ink")}
             align="left"
           />
-          {head.track && (
-            <ProgressTrack
-              box={{ x: head.track.x - head.progress.x, y: head.track.y - head.progress.y, width: head.track.width, height: head.track.height }}
-              fraction={fraction}
-              tokens={tokens}
-              material={material}
+        )}
+        {head.progress && head.progressLabel && head.progressText && (
+          <group name="gallery-progress">
+            <LinePaint
+              box={head.progressLabel}
+              block={measure(head.progressText, "small")}
+              style={{ size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }}
+              family={tokens.font.family}
+              ink={inkOf("var(--cz-text-muted)", read, "the progress label's ink")}
+              align="left"
             />
-          )}
-        </group>
-      )}
-    </group>
+            {head.track && <ProgressTrack box={head.track} fraction={fraction} tokens={tokens} material={material} />}
+          </group>
+        )}
+      </group>
+    </SpatialSurfaceFrameContext.Provider>
   );
 }
 
@@ -740,19 +747,22 @@ function ToolsRow({
 }) {
   const frame = useSpatialFrame();
   if (!frame) return null;
+  // The tools are laid out from their row's own top-left corner and placed by the frame they stand in: the
+  // frame of the row (the bag's own row is placed the same way), never a group at the row's box as well.
   return (
-    <SpatialInventoryTools
-      width={width}
-      categories={groups}
-      allLabel={allLabel}
-      search={search}
-      category={group}
-      onCategoryChange={onGroup}
-      query={query}
-      onQueryChange={onQuery}
-      material={material}
-      position={frame.place(box)}
-    />
+    <SpatialSurfaceFrameContext.Provider value={innerFrame(frame, box)}>
+      <SpatialInventoryTools
+        width={width}
+        categories={groups}
+        allLabel={allLabel}
+        search={search}
+        category={group}
+        onCategoryChange={onGroup}
+        query={query}
+        onQueryChange={onQuery}
+        material={material}
+      />
+    </SpatialSurfaceFrameContext.Provider>
   );
 }
 
@@ -768,6 +778,7 @@ const VIEWER_WIDTH = GALLERY.viewerWidth;
  */
 function GalleryViewer({
   id,
+  distance,
   entry,
   locked,
   lockedName,
@@ -780,6 +791,8 @@ function GalleryViewer({
   material,
 }: {
   id: string;
+  /** How far in front of the camera the board stands, in metres; the dialog's own when left out. */
+  distance?: number;
   entry: SpatialGalleryEntry | null;
   locked: boolean;
   lockedName: string;
@@ -803,6 +816,7 @@ function GalleryViewer({
         if (!next) onClose();
       }}
       width={VIEWER_WIDTH}
+      distance={distance}
       material={material}
     >
       {entry && (
@@ -896,7 +910,7 @@ function ViewerBody({
   const flow = useSpatialDialogFlow();
   const { tokens, read } = useCozySpatialTheme(material);
   const fontsReady = useSpatialFontsReady(tokens.font.family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
-  const measure = React.useMemo(() => measureOf(tokens, tokens.font.family), [tokens, fontsReady]);
+  const measure = React.useMemo(() => galleryMeasureOf(tokens, tokens.font.family), [tokens, fontsReady]);
   const layout = React.useMemo(
     () =>
       flow
@@ -926,23 +940,31 @@ function ViewerBody({
   if (!frame || !flow || !layout) return null;
   // Where a row stands: under the board's own title, at the place its layout says.
   const place = (box: SpatialBox): SpatialBox => ({ x: box.x, y: flow.at + box.y, width: box.width, height: box.height });
+  // The art is carried by the stage's group, which stands at the stage's centre: a frame of the stage's own size,
+  // centred on it, places what pops in, once. (An icon places itself by the frame it stands in, at the centre of
+  // the face; by the board's frame inside the stage's group it stood a face away, off the board.)
+  const stage = place(layout.stage);
+  const inStage = centredFrame(layout.stage.width, layout.stage.height, frame.px);
+  const art: SpatialBox = { x: layout.stageArt.x - layout.stage.x, y: layout.stageArt.y - layout.stage.y, width: layout.stageArt.width, height: layout.stageArt.height };
   return (
     <group name={`${id}-viewer`}>
       {/* .cz-gallery__stage: the rarity's halo, and the art at 78% of it, popping in. */}
-      <group position={frame.place(place(layout.stage))}>
+      <group position={frame.place(stage)}>
         <SpatialPaint
           size={{ width: layout.stage.width, height: layout.stage.height }}
           radius={tokens.radius.xl}
           paint={(ctx, k) => paintBackground(ctx, GALLERY_STAGE.background, stageReads, { x: 0, y: 0, w: layout.stage.width * k, h: layout.stage.height * k }, k)}
         />
         <SpatialPoseGroup pose={pose}>
-          <group position={frame.place({ x: layout.stageArt.x - layout.stage.x, y: layout.stageArt.y - layout.stage.y, width: layout.stageArt.width, height: layout.stageArt.height })}>
+          <SpatialSurfaceFrameContext.Provider value={inStage}>
             {entry.image != null ? (
-              <SpatialImage src={entry.image} fit="contain" size={{ width: layout.stageArt.width, height: layout.stageArt.height }} filter={locked ? `${GALLERY.lockedStageFilter} opacity(${GALLERY.lockedStageAlpha})` : undefined} />
+              <group position={inStage.place(art)}>
+                <SpatialImage src={entry.image} fit="contain" size={{ width: art.width, height: art.height }} filter={locked ? `${GALLERY.lockedStageFilter} opacity(${GALLERY.lockedStageAlpha})` : undefined} />
+              </group>
             ) : (
-              entry.icon != null && <SpatialIcon icon={entry.icon} size={Math.min(layout.stageArt.width, layout.stageArt.height)} />
+              entry.icon != null && <SpatialIcon icon={entry.icon} size={Math.min(art.width, art.height)} at={{ x: art.x + art.width / 2, y: art.y + art.height / 2 }} />
             )}
-          </group>
+          </SpatialSurfaceFrameContext.Provider>
         </SpatialPoseGroup>
       </group>
       {/* .cz-gallery__vmeta: the rarity chip of the kit, the caption after it. */}

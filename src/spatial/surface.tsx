@@ -110,7 +110,7 @@ export type SpatialSurfaceHandlers = {
 export type SpatialSurfaceWheelEvent = SpatialSurfacePointerEvent & { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean };
 
 // The frames of a face (what a box of design px is on it) are ./frame: dependency-free, and so tested without node_modules.
-export { innerFrame, offsetFrame, type SpatialBox, type SpatialSurfaceFrame } from "./frame";
+export { centredFrame, innerFrame, offsetFrame, type SpatialBox, type SpatialSurfaceFrame } from "./frame";
 
 /** Label colour of the nearest surface, for text that sits on it. */
 export const SpatialInkContext = React.createContext<string | null>(null);

@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fitStage, fitStageUnderTrigger, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL } from "../src/docs/spatial/stage-fit.ts";
+import { fitStage, fitStageUnderTrigger, stageDistance, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL } from "../src/docs/spatial/stage-fit.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { SPATIAL_METERS_PER_PX } from "../src/spatial/units.ts";
 
@@ -179,4 +179,23 @@ test("a board that opens under its trigger is framed with it, as one column", ()
   assert.ok(selectDemo.includes("fitStageUnderTrigger("), "the select demo frames its two triggers with it");
   assert.ok(selectDemo.includes("const TRIGGER = 123;") && selectDemo.includes("width={0.46}"), "at the width of their 0.46 m triggers: 123 design px, as wide as their board");
   assert.ok(source("../src/docs/examples/spatial-alert-demo.tsx").includes("distance: CAMERA.distance"), "the alert stack asks for the rule's place and scale at the distance its camera stands");
+});
+
+test("a board the camera carries stands where its size fills the stage: the distance a board asks, before the rule's limits", () => {
+  // The gallery's viewer: a floating board the layer sets in front of the camera at a distance of its own. At
+  // the dialog's own 1.2 m the view is 220px tall, and the viewer's board — a 220px stage over its rows — was
+  // cut short and scrolled inside, its stage and nav under the fold.
+  assert.ok(Math.abs(stageDistance(520, 300) - fitStage(520, 300).distance) < 1e-9, "a board the rule reaches at its own distance stands there");
+  assert.ok(stageDistance(300, 200) < 1.3 && fitStage(300, 200).distance === 1.3, "a small board asks nearer than the rule stands");
+  assert.ok(stageDistance(1200, 200) > 2.2 && fitStage(1200, 200).distance === 2.2, "a wide one farther");
+  // At the distance it asks, a board fills the stage by the rule's share, at its own size.
+  const view = (distance) => 2 * Math.tan((STAGE_FOV * Math.PI) / 360) * distance;
+  assert.ok(Math.abs((480 * SPATIAL_METERS_PER_PX) / view(stageDistance(460, 480)) - 0.94) < 1e-9, "a tall one from top to bottom");
+  assert.ok(Math.abs((1200 * SPATIAL_METERS_PER_PX) / (view(stageDistance(1200, 200)) * 1.7) - 0.94) < 1e-9, "a wide one across");
+  // The gallery's demo stands the viewer there, for the tallest board its entries make and the dialog's margins,
+  // and the board of the collection takes the rule's place and scale where it stands, measured.
+  const demo = source("../src/docs/examples/spatial-gallery-demo.tsx");
+  assert.ok(demo.includes("return stageDistance(GALLERY.viewerWidth, tallest + LAYER_RULE.dialog.margin.top + LAYER_RULE.dialog.margin.bottom);"), "the viewer stands where its board, margins and all, fills the stage");
+  assert.ok(demo.includes("viewerDistance={viewerDistance}"), "and the demo tells the gallery so");
+  assert.ok(demo.includes("fitStage(measured[0], measured[1], { centre: STAND, distance: CAMERA.distance })"), "the collection's board asks for the rule's place and scale at the distance its camera stands, for what it draws");
 });

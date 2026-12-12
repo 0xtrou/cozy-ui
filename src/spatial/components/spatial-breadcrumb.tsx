@@ -100,13 +100,9 @@ function BreadcrumbPage({ id, label, box }: { id: string; label: string; box?: S
   // The mirror reads the page in the trail's order, and nothing can activate it (aria-disabled="true").
   useSpatialControl({ id, label, disabled: true });
   if (!frame || !box) return null;
-  return (
-    <group position={frame.place(box)}>
-      <SpatialText variant="small" box={{ x: 0, y: box.height / 2 }}>
-        {label}
-      </SpatialText>
-    </group>
-  );
+  // The label is placed by the trail's own frame, once: a group at the page's box round it set it a second
+  // time as far along the trail (PLAYBOOK section 3).
+  return <SpatialText variant="small" box={box}>{label}</SpatialText>;
 }
 
 /**
