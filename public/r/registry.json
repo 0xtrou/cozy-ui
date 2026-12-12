@@ -2057,6 +2057,16 @@
           "path": "src/spatial/use-open.ts",
           "type": "registry:file",
           "target": "spatial/use-open.ts"
+        },
+        {
+          "path": "src/spatial/economy-state.ts",
+          "type": "registry:file",
+          "target": "spatial/economy-state.ts"
+        },
+        {
+          "path": "src/spatial/game-time.ts",
+          "type": "registry:file",
+          "target": "spatial/game-time.ts"
         }
       ]
     },
