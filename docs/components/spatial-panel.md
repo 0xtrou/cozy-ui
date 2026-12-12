@@ -55,6 +55,11 @@ import {
 | onClose | `() => void` | – | When provided, mounts a 3D × SpatialButton in the top-right corner and a Close button in SpatialA11yMirror. |
 | children | `ReactNode` | – | Child 3D controls (such as SpatialButton or SpatialGauge) mounted flush on the panel face, in metres from its centre. A footer one control-md tall is kept free for them above the bottom padding: a control sits in its middle at y = -height / 2 + 0.075 + 0.09. |
 | id | `string` | `auto` | Stable id for the 3D group and SpatialA11yMirror region. |
+| interactive | `boolean` | `false` | The card is a button: a press on it, or Enter on its node of the mirror, calls onPress. It rises under the pointer and sinks when pressed, as .cz-card--interactive does. |
+| onPress | `() => void` | – | Called when an interactive card is pressed. |
+| label | `string` | `the title` | The card's name on the mirror when it is interactive. |
+
+An interactive card (`interactive`, `onPress`) is a button on the mirror, named by `label` (or the title). Its depth and height follow its phase: at rest, under the pointer (it rises 4 px and its shadow goes 2 px deeper), and pressed (it sinks 3 px). The numbers are in `panel-interactive-state.ts`, held by a test to the stylesheet.
 
 The board mesh uses solid geometry with `depthTest: true`, so physical machines or walls cleanly occlude it when orbiting behind.
 
@@ -80,6 +85,7 @@ function PanelScene({
   metrics,
   onRunTest,
   onClose,
+  onMarket,
 }: {
   open: boolean;
   facing: "fixed" | "camera";
@@ -87,6 +93,7 @@ function PanelScene({
   metrics: SpatialPanelMetric[];
   onRunTest: () => void;
   onClose: () => void;
+  onMarket: () => void;
 }) {
   const colors = useCozySpatialColors();
   return (
@@ -129,6 +136,18 @@ function PanelScene({
           onPress={onRunTest}
         />
       </SpatialPanel>
+      {/* An interactive card: a press on it (or Enter on its node of the mirror) is a button's press; it rises under the pointer. */}
+      <SpatialPanel
+        id="demo-market-card"
+        label="Market card"
+        title="Market"
+        subtitle="Sell your harvest"
+        position={[0.92, 0.2, 0.1]}
+        size={[0.5, 0.34]}
+        facing={facing}
+        interactive
+        onPress={onMarket}
+      />
     </>
   );
 }
@@ -139,6 +158,7 @@ export default function SpatialPanelDemo() {
   const [facing, setFacing] = React.useState<"fixed" | "camera">("fixed");
   const [testing, setTesting] = React.useState(false);
   const [pressure, setPressure] = React.useState(5.6);
+  const [market, setMarket] = React.useState(0);
 
   const runTest = () => {
     if (testing) return;
@@ -170,12 +190,12 @@ export default function SpatialPanelDemo() {
           </Button>
         </>
       }
-      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}`}
+      status={`Pressure: ${pressure.toFixed(1)} bar · Panel: ${open ? "open" : "closed"}${market ? ` · Market card pressed ${market} ${market === 1 ? "time" : "times"}` : ""}`}
       camera={{ position: [0.35, 0.72, 2.25], fov: 38 }}
       target={[0, 0.48, 0]}
       orbit={{ minDistance: 1.5, maxDistance: 4.8 }}
     >
-      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} />
+      <PanelScene open={open} facing={facing} testing={testing} metrics={metrics} onRunTest={runTest} onClose={() => setOpen(false)} onMarket={() => setMarket((n) => n + 1)} />
     </SpatialDemoFrame>
   );
 }
@@ -187,7 +207,8 @@ export default function SpatialPanelDemo() {
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useOptionalSpatialContext } from "../input";
+import { useOptionalSpatialContext, useSpatialControl } from "../input";
+import { cardPhase, cardStance, type CardPhase } from "../panel-interactive-state";
 import type { CozySpatialMaterial } from "../material";
 import { fitCard, fitText, layoutCard, scaleRows, squashBox, type CardFit, type CardLayout, type LayoutBox } from "../layout";
 import { SpatialOrderContext, SpatialSurface, useSpatialFrame } from "../surface";
@@ -205,6 +226,11 @@ export type SpatialPanelMetric = {
 
 export type SpatialPanelProps = {
   id?: string;
+  /** The card's name on the mirror when it is interactive (it is the title by default); the press lookup reads it too. */
+  label?: string;
+  /** The card is a button: a press on it (or Enter on its node of the mirror) calls onPress, and it rises under the pointer and sinks when pressed (.cz-card--interactive). */
+  interactive?: boolean;
+  onPress?: () => void;
   title: string;
   subtitle?: string;
   metrics?: SpatialPanelMetric[];
@@ -322,7 +348,10 @@ function footerHeight(tokens: SpatialTokens, children: React.ReactNode): number 
  * of a label with its value, set at kit sizes in tactile plastic or Liquid Glass. Children (3D controls)
  * mount on its face above the bottom padding.
  */
-function SpatialPanel({
+/** What a card's control is doing, when the card is interactive: its handlers, and its phase. */
+type CardControl = { handlers: ReturnType<typeof useSpatialControl>["pointerHandlers"]; phase: CardPhase; focused: boolean };
+
+function PanelBody({
   id,
   title,
   subtitle,
@@ -336,7 +365,8 @@ function SpatialPanel({
   open = true,
   onClose,
   children,
-}: SpatialPanelProps) {
+  control,
+}: SpatialPanelProps & { control: CardControl | null }) {
   const autoId = React.useId();
   const panelId = id ?? `spatial-panel-${autoId}`;
   const parentMaterial = React.useContext(SpatialMaterialContext);
@@ -398,6 +428,9 @@ function SpatialPanel({
   if (!open) return null;
 
   const inheritedMaterial = material ?? parentMaterial;
+  // An interactive card stands by its phase (panel-interactive-state.ts): the rule's rise and sink, and its deeper shadow.
+  const stance = control ? cardStance(control.phase, tokens.depth.lift, tokens.depth.press) : null;
+  const cardY = stance ? px(stance.y) : 0;
   // The close control is part of the content: the kit's icon-sm button, drawn at full size and scaled with
   // everything else, set in the top right corner of the content so its top and right edges line up with the
   // padding the title and the rows start from.
@@ -409,7 +442,7 @@ function SpatialPanel({
     <SpatialMaterialContext.Provider value={inheritedMaterial}>
       <group
         ref={groupRef}
-        position={position}
+        position={[position[0], position[1] + cardY, position[2]]}
         rotation={facing === "fixed" ? rotation : [0, 0, 0]}
         name={panelId}
         userData={{ spatialAnchor: anchor }}
@@ -420,8 +453,10 @@ function SpatialPanel({
           tone="surface"
           finish="card"
           material={inheritedMaterial}
-          depth={tokens.depth.lift}
+          depth={stance ? stance.depth : tokens.depth.lift}
           animate={false}
+          handlers={control?.handlers}
+          focus={control?.focused ?? false}
         >
           <PanelFace layout={layout} title={title} subtitle={subtitle} metrics={rows} fit={fit} />
           {/* The kit's close control: an outline icon-sm button (.cz-dialog__close) in the top right corner of the content. */}
@@ -444,6 +479,21 @@ function SpatialPanel({
       </group>
     </SpatialMaterialContext.Provider>
   );
+}
+
+/** An interactive card holds the control its press and its mirror node are (useSpatialControl), and tells the body its phase. */
+function InteractivePanel(props: SpatialPanelProps) {
+  const autoId = React.useId();
+  const panelId = props.id ?? `spatial-panel-${autoId}`;
+  const control = useSpatialControl({ id: `${panelId}-card`, label: props.label ?? props.title, onPress: props.onPress });
+  const phase = cardPhase(control.state.phase === "hovered", control.state.phase === "pressed");
+  return <PanelBody {...props} id={panelId} control={{ handlers: control.pointerHandlers, phase, focused: control.state.focused }} />;
+}
+
+/** The kit's card (.cz-card): a face with a title, its rows and what stands on it. Interactive, it is a button. */
+function SpatialPanel(props: SpatialPanelProps) {
+  if (props.interactive) return <InteractivePanel {...props} />;
+  return <PanelBody {...props} control={null} />;
 }
 
 export { SpatialPanel };
