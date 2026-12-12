@@ -42,7 +42,14 @@ export type SpatialTextStyle = {
   lineHeight: number;
 };
 
-export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVariant): SpatialTextStyle {
+/**
+ * What a piece of text is set in: a named role of the ramp above, or the style a rule writes of its own (a score at
+ * weight 800, a title at the size its rule gives): `{ size, weight, lineHeight }` in design px, as the rule says it.
+ */
+export type SpatialTextSpec = SpatialTextVariant | SpatialTextStyle;
+
+export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextSpec): SpatialTextStyle {
+  if (typeof variant === "object") return variant;
   const f = tokens.font;
   switch (variant) {
     case "display":

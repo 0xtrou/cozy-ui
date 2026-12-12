@@ -7,14 +7,14 @@ import { createCanvas, measureTextBlock, paintTextBlock, textDecorReach, type Te
 import { makeCanvasTexture } from "./texture";
 import { useSpatialFontsReady } from "./fonts";
 import { SPATIAL_FINE_PX_PER_METER, SPATIAL_METERS_PER_PX, SPATIAL_TEXTURE_MAX_PX } from "./units";
-import { resolveTextStyle, type SpatialTextVariant } from "./text-style";
+import { resolveTextStyle, type SpatialTextSpec } from "./text-style";
 import { SpatialInkContext, SpatialOrderContext, useSpatialFrame, type SpatialBox } from "./surface";
 import { useCozySpatialTheme } from "./theme";
 import { SpatialUnlitMaterial } from "./materials";
 
 export type SpatialTextProps = {
   children: string;
-  variant?: SpatialTextVariant;
+  variant?: SpatialTextSpec;
   /** "auto" is the label colour of the surface the text sits on, "muted" is --cz-text-muted, a status tone is its AA ink. */
   tone?: "auto" | "muted" | SpatialAccent;
   align?: "left" | "center" | "right";
@@ -86,7 +86,7 @@ export function useSpatialMeasure() {
   const family = tokens.font.family;
   const fontsReady = useSpatialFontsReady(family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
   return React.useCallback(
-    (text: string, variant: SpatialTextVariant, maxWidth?: number) => measureTextBlock(text, resolveTextStyle(tokens, variant), family, maxWidth),
+    (text: string, variant: SpatialTextSpec, maxWidth?: number) => measureTextBlock(text, resolveTextStyle(tokens, variant), family, maxWidth),
     // fontsReady re-measures once the real face has loaded
     [tokens, family, fontsReady, scale],
   );
