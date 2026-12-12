@@ -18,10 +18,14 @@ import {
 import { SpatialListRowContext, type SpatialListRow } from "./list-context";
 import type { SpatialListStep } from "./list-state";
 import { MENU_TYPEAHEAD_RESET_MS, menuNextMatch, menuTypeaheadSearch } from "./menu-state";
+import { gridRows, inReadingOrder, insideLayer, mirrorMarks, rowOf } from "./mirror-state";
 import type { SpatialCaret } from "./text-state";
 
 /** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
 export type SpatialLayerRole = "dialog" | "menu" | "listbox" | "tooltip";
+
+/** What a trigger says it opens, as aria-haspopup writes it: Radix's trigger of a menu and of a sub-menu say "menu", its trigger of a popover "dialog". */
+export type SpatialHaspopup = "menu" | "dialog";
 
 /**
  * A list that mounts only the rows its window shows (SpatialList), as the keyboard needs to know it. Which row
@@ -47,6 +51,10 @@ export type SpatialMirrorItem = (
       label: string;
       /** Whether the thing the button opens is open now (an accordion trigger, a disclosure): aria-expanded. */
       expanded?: boolean;
+      /** What the button opens, when it is the trigger of a layer of its own (a menu, a popover): aria-haspopup. */
+      haspopup?: SpatialHaspopup;
+      /** The page the user is on, in a pager or at the end of a breadcrumb trail: aria-current="page". */
+      current?: boolean;
       disabled?: boolean;
       pending?: boolean;
       onActivate: () => void;
@@ -114,12 +122,15 @@ export type SpatialMirrorItem = (
       list?: SpatialListRow;
     }
   | {
-      /** An item of a floating layer's own: one row of a menu, one option of a listbox. */
+      /** An item of a floating layer's own: one row of a menu, a checkbox or radio row of it, one option of a listbox. */
       id: string;
-      kind: "menuitem" | "option";
+      kind: "menuitem" | "menuitemcheckbox" | "menuitemradio" | "option";
       label: string;
-      /** A menu item of the checkbox or radio kind: whether it is marked. */
+      /** Whether a checkbox or radio row of a menu is marked (aria-checked), or an option of a listbox is the chosen one (aria-selected). */
       checked?: boolean;
+      /** A row that opens a board of its own (a sub-menu): whether that board is open, and what it opens, as Radix's sub-trigger writes them. */
+      expanded?: boolean;
+      haspopup?: SpatialHaspopup;
       /** The set the item belongs to, when the component groups its items (a listbox reads as one set). */
       group?: string;
       disabled?: boolean;
@@ -602,8 +613,8 @@ export function useOptionalSpatialContext(): SpatialContextValue | null {
 }
 
 /**
- * What a control is to a screen reader: a button, one of the kit's choice controls, an item of a menu or an
- * option of a listbox (inside a SpatialLayer), or a tab.
+ * What a control is to a screen reader: a button, one of the kit's choice controls, an item of a menu (plain,
+ * a checkbox or radio row), an option of a listbox (inside a SpatialLayer), or a tab.
  */
 export type SpatialControlRole = Extract<SpatialMirrorItem, { onActivate: () => void }>["kind"];
 
@@ -616,13 +627,28 @@ export type UseSpatialControlOptions = {
   onPress?: () => void;
   /** The role the DOM mirror gives the control. A button by default. */
   role?: SpatialControlRole;
-  /** Whether a checkbox, a switch, a radio or a toggle is on, or whether a tab is the chosen one. */
+  /** Whether a checkbox, a switch, a radio or a toggle is on, whether a tab is the chosen one, whether a menu's checkbox or radio row is marked, or whether an option is the chosen one. */
   checked?: boolean;
   /** Whether the thing a button opens is open now — a combobox's listbox, an accordion trigger or a disclosure (aria-expanded). */
   expanded?: boolean;
+  /** What the control opens, when it is the trigger of a layer (a menu, a popover) or of a sub-menu: aria-haspopup. */
+  haspopup?: SpatialHaspopup;
+  /** The page the user is on: a pager's page, the page at the end of a breadcrumb trail (aria-current="page"). */
+  current?: boolean;
   /** The group the control is an option of (useSpatialGroup). */
   group?: string;
 };
+
+/**
+ * For a component that wraps one control and opens a layer from it (a popover, a dropdown menu, a dialog, a
+ * sheet): the context that says what that control opens and whether it is open now — the mirror's node of the
+ * control says it (aria-haspopup, aria-expanded), as Radix's Trigger writes them on the element it stands on —
+ * and what to do when the control is activated from the mirror (Enter or Space on its node), as a Radix trigger
+ * is told by the click of its own. The control needs to know nothing of what wraps it. It is a context of its
+ * own, and no part of SpatialTriggerContext: a tooltip round the same control stands nearer to it and would
+ * take what was meant for the board.
+ */
+export const SpatialTriggerOpensContext = React.createContext<{ haspopup?: SpatialHaspopup; expanded?: boolean; onActivate?: () => void } | null>(null);
 
 /** What a control is doing, as the component that wraps it needs to know it (a tooltip round its trigger). */
 export type SpatialTriggerState = {
@@ -638,7 +664,8 @@ export type SpatialTriggerState = {
 /**
  * Given by a component that wraps one control (a tooltip's trigger, a popover's) to be told what that control
  * is doing, as Radix's Trigger learns it from the element it stands on. useSpatialControl reads it and reports;
- * the control needs to know nothing of what wraps it.
+ * the control needs to know nothing of what wraps it. What the control is activated from the mirror (Enter or
+ * Space on its node) is told through SpatialTriggerOpensContext alone, to the board it opens.
  */
 export const SpatialTriggerContext = React.createContext<{ onChange?: (state: SpatialTriggerState) => void } | null>(null);
 
@@ -666,10 +693,17 @@ export function useSpatialControl({
   role = "button",
   checked = false,
   expanded,
+  haspopup,
+  current,
   group,
 }: UseSpatialControlOptions) {
   const spatial = useOptionalSpatialContext();
   const registerMirror = spatial?.registerMirror;
+  // What opens the layer this control is the trigger of, when a component that wraps it says so.
+  const opens = React.useContext(SpatialTriggerOpensContext);
+  const tellActivated = opens?.onActivate;
+  // The set the component around this control is, when it says so: the control is read inside that group.
+  const scope = React.useContext(SpatialGroupContext);
   const unregisterMirror = spatial?.unregisterMirror;
   const setDraggingControl = spatial?.setDraggingControl;
   const holdPress = spatial?.holdPress;
@@ -723,21 +757,25 @@ export function useSpatialControl({
       kind: role,
       label,
       checked,
-      expanded,
-      group,
+      expanded: expanded ?? opens?.expanded,
+      haspopup: haspopup ?? opens?.haspopup,
+      current,
+      group: group ?? scope?.id,
       disabled,
       pending,
       layer,
       onActivate: () => {
         if (sound) playSfx?.("press");
         dispatch({ type: "keyActivate" });
+        // The board this control opens is told it was activated from the mirror, as a Radix trigger is told by its click.
+        tellActivated?.();
       },
       onFocusChange: (focused) => dispatch({ type: focused ? "focus" : "blur" }),
       list: row ?? undefined,
     } as SpatialMirrorItem);
     // A list that mounts only some of its rows hears that this control is in one of them.
     if (row) rowControl?.(row.list, row.row, id);
-  }, [id, label, role, checked, expanded, group, disabled, pending, sound, playSfx, registerMirror, dispatch, layer, row, rowControl]);
+  }, [id, label, role, checked, expanded, haspopup, current, opens, scope, group, disabled, pending, sound, playSfx, tellActivated, registerMirror, dispatch, layer, row, rowControl]);
 
   const pointerHandlers = React.useMemo(
     () => ({
@@ -857,8 +895,16 @@ export function useSpatialToggle({ id, label, checked, role, group, disabled = f
 }
 
 /**
+ * The set the controls inside a component belong to on the mirror, so that each need not hand its group:
+ * useSpatialGroup gives the value, and the component stands it around the controls of the set — and those
+ * alone (a table's toolbar is no row of it). A control that names its own group keeps it.
+ */
+export const SpatialGroupContext = React.createContext<{ id: string } | null>(null);
+
+/**
  * A set of options that belong together, as one group in the DOM mirror: a radio group is one tab stop whose
- * arrow keys move inside it, and screen readers read the set under its name.
+ * arrow keys move inside it, and screen readers read the set under its name. Returns what the component gives
+ * the controls of the set through SpatialGroupContext, so that the group holds them.
  */
 export function useSpatialGroup(id: string, label: string, role: SpatialGroupRole, disabled = false) {
   const spatial = useOptionalSpatialContext();
@@ -869,6 +915,7 @@ export function useSpatialGroup(id: string, label: string, role: SpatialGroupRol
   React.useEffect(() => {
     registerMirror?.({ id, kind: "group", role, label, disabled, layer });
   }, [id, role, label, disabled, layer, registerMirror]);
+  return React.useMemo(() => ({ id }), [id]);
 }
 
 export type UseSpatialSliderOptions = {
@@ -1006,9 +1053,6 @@ function focusedId(): string | undefined {
   return document.activeElement?.closest("[data-spatial-mirror]")?.getAttribute("data-spatial-mirror") ?? undefined;
 }
 
-/** Whether a role is marked on or off with aria-checked: the choice controls, a checkbox or radio item of a menu, an option of a listbox. */
-const CHECKED_ROLES = new Set(["checkbox", "switch", "radio", "menuitem", "option"]);
-
 type LayerItem = Extract<SpatialMirrorItem, { kind: "layer" }>;
 
 /**
@@ -1035,20 +1079,6 @@ function typeaheadMenu(event: React.KeyboardEvent, search: { current: { word: st
 
 /** Whether the arrows of a role step down and up (a menu, a listbox) or along (a tab list). */
 const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => role !== "tablist" && role !== "grid" && role !== "group" && role !== "dialog";
-
-/** The row of a list a mirror item is in, when it is in one. */
-const rowOf = (item: SpatialMirrorItem): SpatialListRow | undefined => ("list" in item ? item.list : undefined);
-
-/**
- * The controls in the order the page reads them: as they registered, except for the rows of a list that mounts
- * only some of them, which come and go and are read in the order of the list.
- */
-function inReadingOrder<I extends SpatialMirrorItem>(items: readonly I[]): I[] {
-  return items
-    .map((item, at) => ({ item, at, row: rowOf(item) }))
-    .sort((a, b) => (a.row && b.row && a.row.list === b.row.list ? a.row.row - b.row.row : a.at - b.at))
-    .map(({ item }) => item);
-}
 
 /** The step a key asks for through the rows of a list: down, or along too where `sideways` steps (a tab list, a listbox); Home and End to the first and the last. */
 function listStepOf(key: string, sideways: boolean): SpatialListStep | 0 {
@@ -1095,17 +1125,33 @@ function LayerNode({ item, children }: { item: LayerItem; children?: React.React
     [],
   );
 
+  // What had the focus before the layer took it, and whether this effect is what put the focus in the node:
+  // React runs an effect twice on its mount in development (StrictMode), and the second run finds the node
+  // holding the focus the first one gave it.
+  const hadFocus = React.useRef<HTMLElement | null>(null);
+  const mine = React.useRef(false);
+
   React.useEffect(() => {
     const node = ref.current;
-    // A tooltip is read, not entered; a layer that opens under the pointer already inside it is left alone.
-    if (!node || item.role === "tooltip" || node.contains(document.activeElement)) return;
-    const before = document.activeElement as HTMLElement | null;
-    if (item.autoFocus !== false) node.focus({ preventScroll: true });
+    // A tooltip is read, not entered.
+    if (!node || item.role === "tooltip") return;
+    if (node.contains(document.activeElement) && !mine.current) return; // a layer that opens under the pointer already inside it is left alone
+    if (!node.contains(document.activeElement)) {
+      hadFocus.current = document.activeElement as HTMLElement | null;
+      if (item.autoFocus !== false) {
+        node.focus({ preventScroll: true });
+        mine.current = true;
+      }
+    }
+    const before = hadFocus.current;
     return () => {
-      // Back to what had the focus, unless it went elsewhere in the meantime (the node is gone by now).
+      // Back to what had the focus, unless it went elsewhere in the meantime (the node is gone by now). What had
+      // it has let it when the body has it, when nothing has, or when the browser still names the node that is
+      // gone from the page (a guard: in the browser this was read in, the body had it by then).
       const gone = !node.isConnected;
       const active = document.activeElement;
-      if (gone && before?.isConnected && (active === document.body || active === null)) before.focus({ preventScroll: true });
+      const letGo = active === null || active === document.body || !active.isConnected;
+      if (gone && before?.isConnected && letGo) before.focus({ preventScroll: true });
     };
   }, [item.role, item.autoFocus]);
 
@@ -1293,27 +1339,19 @@ function SpatialA11yMirror({ className }: { className?: string }) {
     spatial?.reportFocus(m.id);
   };
 
-  /** Whether a choice control is on. A plain button is not one. */
-  const checked = (m: MirrorPress) => ("checked" in m ? m.checked : undefined) ?? false;
-  const option = (m: MirrorPress, tabIndex: number) => (
+  const option = (m: MirrorPress, tabIndex: number, placed = true) => (
     // A toggle is a button that is pressed or not; the others are the role they are named after.
     <button
       key={m.id}
       type="button"
       data-spatial-mirror={m.id}
       role={m.kind !== "toggle" ? m.kind : undefined}
-      aria-checked={CHECKED_ROLES.has(m.kind) ? checked(m) : undefined}
-      aria-selected={m.kind === "tab" ? checked(m) : undefined}
-      aria-pressed={m.kind === "toggle" ? checked(m) : undefined}
-      // The 2D select trigger: role="combobox", whether its listbox is open, and the listbox it opens.
-      aria-expanded={m.kind === "combobox" ? m.expanded : undefined}
-      aria-haspopup={m.kind === "combobox" ? "listbox" : undefined}
-      // An accordion trigger or a disclosure says whether the thing it opens is open, too; the combobox's own
-      // saying stands above, and this spread never reaches it.
-      {...("expanded" in m && m.kind !== "combobox" ? { "aria-expanded": m.expanded || undefined } : {})}
-      // The row of a list that shows only some of its rows says where it stands in the whole of it.
-      aria-posinset={m.list ? m.list.row + 1 : undefined}
-      aria-setsize={m.list ? m.list.count : undefined}
+      // The state it wears for what it is, as the 2D element wears it (mirror-state.ts).
+      {...mirrorMarks(m)}
+      // The row of a list that shows only some of its rows says where it stands in the whole of it — unless it
+      // stands in a row of a grid, where the row says its own place (aria-rowindex) and the member is no set.
+      aria-posinset={placed && m.list ? m.list.row + 1 : undefined}
+      aria-setsize={placed && m.list ? m.list.count : undefined}
       tabIndex={tabIndex}
       disabled={m.disabled || m.pending}
       aria-busy={m.pending || undefined}
@@ -1325,8 +1363,8 @@ function SpatialA11yMirror({ className }: { className?: string }) {
     </button>
   );
 
-  /** What stands directly inside a layer: the controls, the sets and the layers that name it, in the order the page reads them. */
-  const inside = (layer?: string) => inReadingOrder(mirrors.filter((item) => item.layer === layer));
+  /** What stands directly inside a layer: the controls, the sets and the layers that name it, the layers last (mirror-state.ts). */
+  const inside = (layer?: string) => insideLayer(mirrors, layer);
 
   const draw = (layer?: string) =>
     inside(layer).map((m) => {
@@ -1363,7 +1401,14 @@ function SpatialA11yMirror({ className }: { className?: string }) {
               node?.focus();
             }}
           >
-            {options.map((item) => option(item, one ? (item === stop ? 0 : -1) : 0))}
+            {/* A grid is read in rows (gridRows): the members of each row of its list together, under the row's place in it. */}
+            {m.role === "grid"
+              ? gridRows(options).map((row, at) => (
+                  <div key={at} role="row" aria-rowindex={row.index}>
+                    {row.items.map((item) => option(item, 0, false))}
+                  </div>
+                ))
+              : options.map((item) => option(item, one ? (item === stop ? 0 : -1) : 0))}
           </div>
         );
       }

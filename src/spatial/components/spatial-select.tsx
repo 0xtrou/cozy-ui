@@ -28,6 +28,7 @@ import { SpatialSurface, useSpatialFrame, useSpatialPlacement } from "../surface
 import { SpatialText, useSpatialMeasure } from "../text";
 import { useCozySpatialTheme } from "../theme";
 import { useSpatialTween } from "../use-motion";
+import { useOpenState } from "../use-open";
 
 /** The value of a multiple select before anything is marked. */
 const EMPTY_SET: readonly string[] = [];
@@ -51,12 +52,14 @@ export type SpatialSelectOptionProps = {
  * One option of a SpatialSelect, drawn by the menu package's own row: a SpatialMenuCheckboxItem marked while
  * this value is chosen — the 2D SelectItem is .cz-menu__item with the check in its .cz-menu__indicator — so the
  * check stamps in (cz-stamp) as the option is chosen, the highlight lifts the row, and the keyboard and a screen
- * reader read it as a marked row of the board. It writes no row of its own.
+ * reader read it as an option of the board's listbox that is chosen or not (role="option", aria-selected), as
+ * the 2D one is. It writes no row of its own.
  */
 function SpatialSelectOption({ value, label, disabled = false, material, box }: SpatialSelectOptionProps) {
   const select = React.useContext(SelectControlContext);
   return (
     <SpatialMenuCheckboxItem
+      role="option"
       label={label}
       checked={select ? select.isSelected(value) : false}
       disabled={disabled}
@@ -208,17 +211,8 @@ function SpatialSelect({
 
   // ---- when the board opens (select-state.ts)
 
-  const [wanted, setWanted] = React.useState<SelectState>(defaultOpen ? { open: true } : SELECT_CLOSED);
+  const [wanted, setWanted] = useOpenState<SelectState>(controlledOpen, defaultOpen ? { open: true } : SELECT_CLOSED, onOpenChange);
   const open = controlledOpen ?? wanted.open;
-  // The app is told when the board opens or closes by itself, not when it is told the same thing twice.
-  const told = React.useRef(onOpenChange);
-  told.current = onOpenChange;
-  const last = React.useRef(wanted.open);
-  React.useEffect(() => {
-    if (last.current === wanted.open) return;
-    last.current = wanted.open;
-    told.current?.(wanted.open);
-  }, [wanted.open]);
 
   const control = React.useMemo<SelectControl>(() => {
     const set = multiple ? (Array.isArray(current) ? current : EMPTY_SET) : EMPTY_SET;
@@ -318,9 +312,11 @@ function SpatialSelect({
       </SpatialSurface>
       {/* The board: the menu's, kind menu (.cz-menu--select is .cz-menu), standing under the trigger with the
           side offset the 2D content asks (SelectContent sideOffset 6). It is as wide as the trigger and never
-          narrower than the 180px of .cz-menu--select, and as tall as its rows, no taller than the view. */}
+          narrower than the 180px of .cz-menu--select, and as tall as its rows, no taller than the view. To a
+          screen reader it is what the 2D content is, a listbox (role="listbox"), not a menu. */}
       <SpatialLayer
         kind="menu"
+        role="listbox"
         size={{ width: Math.max(faceWidth, SELECT.listMinWidth), height: "auto" }}
         anchor={anchor}
         open={open}

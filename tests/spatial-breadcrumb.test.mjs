@@ -88,11 +88,11 @@ test("the 2D trail is a nav of links, a page and chevrons; the 3D one reads the 
   for (const line of ['aria-label="Breadcrumb"', "<ChevronGlyph />", 'role="presentation"', "aria-hidden", 'aria-current="page"', 'aria-disabled="true"']) {
     assert.ok(twoDee.includes(line), `the 2D breadcrumb no longer says "${line}"`);
   }
-  // The trail is one group under the 2D nav's name; its links are controls; the page announces itself and
-  // nothing activates it.
+  // The trail is one group under the 2D nav's name; its links are controls; the page is a control nothing can
+  // activate, marked as the page the user is on.
   assert.ok(spatial.includes('useSpatialGroup(trailId, label, "group")'), "the trail reads as one group");
   assert.ok(spatial.includes("useSpatialControl({ id, label, onPress })"), "a link is a control of the mirror");
-  assert.ok(spatial.includes("useSpatialControl({ id, label, disabled: true })"), "the page is a control nothing can activate");
+  assert.ok(spatial.includes("useSpatialControl({ id, label, disabled: true, current: true })"), "the page is a control nothing can activate, and says it is the page the user is on");
   assert.ok(spatial.includes('glyph="chevron"'), "the separators are the kit's chevron");
   assert.ok(spatial.includes("breadcrumbLayout(sizes,"), "the pieces stand where the state module lays them out");
   // The page says where the trail stands among the pages of its section, as the 2D sidebar does.

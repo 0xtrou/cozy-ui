@@ -10,7 +10,8 @@
 import * as React from "react";
 import * as THREE from "three";
 import type { CozySpatialMaterial } from "../material";
-import { SpatialTriggerContext, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, SpatialTriggerOpensContext, useSpatialTrigger } from "../input";
+import { useOpenState } from "../use-open";
 import { SPATIAL_HOLDS_TRIGGER, SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import type { SpatialLayerAlign, SpatialLayerSide, LayerMargin } from "../layer-layout";
@@ -83,26 +84,26 @@ function SpatialPopover({
 
   // ---- when the board opens (popover-state.ts)
 
-  const [wanted, setWanted] = React.useState<PopoverState>(defaultOpen ? { open: true } : POPOVER_CLOSED);
+  const [wanted, setWanted] = useOpenState<PopoverState>(controlledOpen, defaultOpen ? { open: true } : POPOVER_CLOSED, onOpenChange);
   const pressed = boardTrigger.state?.pressed ?? false;
   useOnChange(pressed, (down) => {
     if (down) setWanted((state) => reducePopoverOpen(state, { type: "trigger" }));
   });
-  // The app is told when the board opens or closes by itself, not when it is told the same thing twice.
-  const told = React.useRef(onOpenChange);
-  told.current = onOpenChange;
-  const last = React.useRef(wanted.open);
-  React.useEffect(() => {
-    if (last.current === wanted.open) return;
-    last.current = wanted.open;
-    told.current?.(wanted.open);
-  }, [wanted.open]);
   const open = controlledOpen ?? wanted.open;
+  // The trigger says what it opens and whether it is open, as Radix's PopoverTrigger does (aria-haspopup="dialog"),
+  // and the board is told when Enter or Space on the trigger's own node activates it: it opens and closes as by
+  // the pointer.
+  const opens = React.useMemo(
+    () => ({ haspopup: "dialog" as const, expanded: open, onActivate: () => setWanted((state) => reducePopoverOpen(state, { type: "trigger" })) }),
+    [open],
+  );
 
   return (
     <>
       <group ref={anchor} userData={SPATIAL_HOLDS_TRIGGER}>
-        <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+        <SpatialTriggerOpensContext.Provider value={opens}>
+          <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+        </SpatialTriggerOpensContext.Provider>
       </group>
       {/* The board: its look, its place under the trigger, its pop in and its fade out, its arrow, and the
           outside press and Escape that close it are the layer's, from the rule (LAYER_RULE.popover, dismissible). */}

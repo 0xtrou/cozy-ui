@@ -25,7 +25,7 @@ import {
   type SortDirection,
 } from "../table-state";
 import { SpatialGlyph } from "../glyph";
-import { useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useSpatialControl, useSpatialGroup } from "../input";
 import { SpatialList } from "../list";
 import { SPATIAL_REST, type CozySpatialMaterial, type SpatialAccent, type SpatialPose } from "../material";
 import { SpatialPaint } from "../paint-plane";
@@ -231,7 +231,7 @@ function SpatialTable({
 }) {
   const tableId = `spatial-table-${React.useId()}`;
   // The table reads as one set under its name (the 2D <table>'s aria-label), its rows stepping by the list's arrows.
-  useSpatialGroup(tableId, label, "grid");
+  const grid = useSpatialGroup(tableId, label, "grid");
   const { tokens, px, colors } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
   const glass = colors.isGlass;
@@ -279,56 +279,59 @@ function SpatialTable({
         radius={tokens.radius.lg}
         animate={false}
       >
-        {/* .cz-table__head: the strip of heads, and the 2px outline rule under it (glass.css takes a quarter of the outline there). */}
-        <TableHeads columns={columns} widths={widths} starts={starts} sort={sort} toggleOf={toggleOf} border={border} contentWidth={contentWidth} material={material} />
-        {/* The rows: a window that scrolls, the header standing at its top where the 2D sticky header stands,
-            and the rows a list that mounts only the ones the window shows. */}
-        {/* The window is as wide as the board inside its border; the scrollbar stands in the room the rows leave
-            at its right edge, over no column of theirs. */}
-        <SpatialScroller box={{ x: border, y: border + TABLE.headHeight, width: width - 2 * border, height: bodyHeight }}>
-          <SpatialList items={ordered} itemSize={rowLine} itemAcross={contentWidth} keyOf={(row) => row.id}>
-            {(row, index, box) =>
-              onRowPress ? (
-                <LiveRow
-                  key={row.id}
-                  box={box}
-                  row={row}
-                  aligns={aligns}
-                  widths={widths}
-                  starts={starts}
-                  cellPad={cellPad}
-                  line={rowLine}
-                  last={index === ordered.length - 1}
-                  selected={selectedIds?.includes(row.id) ?? false}
-                  label={rowLabel(row.cells.map(cellText))}
-                  material={material}
-                  onPress={() => onRowPress(row)}
-                />
-              ) : (
-                <StaticRow
-                  key={row.id}
-                  box={box}
-                  row={row}
-                  aligns={aligns}
-                  widths={widths}
-                  starts={starts}
-                  cellPad={cellPad}
-                  line={rowLine}
-                  last={index === ordered.length - 1}
-                  selected={selectedIds?.includes(row.id) ?? false}
-                  material={material}
-                />
-              )
-            }
-          </SpatialList>
-        </SpatialScroller>
-        {footer && <TableFooter cells={footer} widths={widths} starts={starts} cellPad={cellPad} at={{ x: border, y: border + TABLE.headHeight + bodyHeight, width: contentWidth, height: footerLine }} material={material} />}
-        {caption && (
-          // .cz-table__caption: the small muted words of the rule, centred under the body.
-          <SpatialText variant="small" tone="muted" align="center" box={{ x: contentWidth / 2, y: border + TABLE.headHeight + bodyHeight + footerLine + cellPad + captionLine / 2 }}>
-            {caption}
-          </SpatialText>
-        )}
+        {/* The grid stands round what the board holds on the mirror: its sort buttons and its rows are read inside it. */}
+        <SpatialGroupContext.Provider value={grid}>
+          {/* .cz-table__head: the strip of heads, and the 2px outline rule under it (glass.css takes a quarter of the outline there). */}
+          <TableHeads columns={columns} widths={widths} starts={starts} sort={sort} toggleOf={toggleOf} border={border} contentWidth={contentWidth} material={material} />
+          {/* The rows: a window that scrolls, the header standing at its top where the 2D sticky header stands,
+              and the rows a list that mounts only the ones the window shows. */}
+          {/* The window is as wide as the board inside its border; the scrollbar stands in the room the rows leave
+              at its right edge, over no column of theirs. */}
+          <SpatialScroller box={{ x: border, y: border + TABLE.headHeight, width: width - 2 * border, height: bodyHeight }}>
+            <SpatialList items={ordered} itemSize={rowLine} itemAcross={contentWidth} keyOf={(row) => row.id}>
+              {(row, index, box) =>
+                onRowPress ? (
+                  <LiveRow
+                    key={row.id}
+                    box={box}
+                    row={row}
+                    aligns={aligns}
+                    widths={widths}
+                    starts={starts}
+                    cellPad={cellPad}
+                    line={rowLine}
+                    last={index === ordered.length - 1}
+                    selected={selectedIds?.includes(row.id) ?? false}
+                    label={rowLabel(row.cells.map(cellText))}
+                    material={material}
+                    onPress={() => onRowPress(row)}
+                  />
+                ) : (
+                  <StaticRow
+                    key={row.id}
+                    box={box}
+                    row={row}
+                    aligns={aligns}
+                    widths={widths}
+                    starts={starts}
+                    cellPad={cellPad}
+                    line={rowLine}
+                    last={index === ordered.length - 1}
+                    selected={selectedIds?.includes(row.id) ?? false}
+                    material={material}
+                  />
+                )
+              }
+            </SpatialList>
+          </SpatialScroller>
+          {footer && <TableFooter cells={footer} widths={widths} starts={starts} cellPad={cellPad} at={{ x: border, y: border + TABLE.headHeight + bodyHeight, width: contentWidth, height: footerLine }} material={material} />}
+          {caption && (
+            // .cz-table__caption: the small muted words of the rule, centred under the body.
+            <SpatialText variant="small" tone="muted" align="center" box={{ x: contentWidth / 2, y: border + TABLE.headHeight + bodyHeight + footerLine + cellPad + captionLine / 2 }}>
+              {caption}
+            </SpatialText>
+          )}
+        </SpatialGroupContext.Provider>
       </SpatialSurface>
     </group>
   );

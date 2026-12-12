@@ -53,7 +53,7 @@ import {
   type GalleryMeasure,
 } from "../gallery-state";
 import { ITEMINFO_RARITY_CHIP, rarityColour, rarityLabel } from "../item-info-state";
-import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
 import { colorWithAlpha, type CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock, type TextBlock } from "../paint";
 import { paintBackground } from "../gradient";
@@ -277,7 +277,7 @@ function SpatialGallery({
   // The grid is the named set the mirror steps through (the 2D grid's role="list"; the mirror's own kind for a
   // stepped grid of items is a grid), under the board's own name.
   const gridId = `${controlId}-grid`;
-  useSpatialGroup(gridId, name, "grid");
+  const grid = useSpatialGroup(gridId, name, "grid");
 
   // What the tools hold, and what they show, as the 2D component holds them.
   const [group, setGroup] = React.useState("__all");
@@ -402,35 +402,38 @@ function SpatialGallery({
             </SpatialText>
           ) : (
             <SpatialScroller box={board.window} material={material}>
-              <SpatialList items={rows} itemSize={(row) => (row === lastRow ? rowHeights[row] : rowHeights[row] + GALLERY.gridGap)} keyOf={(row) => row}>
-                {(row, _index, rowBox) => (
-                  <>
-                    {Array.from({ length: Math.min(columns, visible.length - row * columns) }, (_, column) => {
-                      const place = row * columns + column;
-                      const entry = visible[place];
-                      if (!entry) return null;
-                      const box: SpatialBox = { x: rowBox.x + column * (cardWidth + GALLERY.gridGap), y: rowBox.y, width: cardWidth, height: rowHeights[row] };
-                      return (
-                        <GalleryCard
-                          key={entry.id}
-                          id={`${controlId}-card-${entry.id}`}
-                          entry={entry}
-                          lockedName={lockedName}
-                          openLocked={openLocked}
-                          box={box}
-                          layout={cardLayouts[place]}
-                          reads={withVars(read, rarityVar(entry.rarity, rarities))}
-                          glass={glass}
-                          tokens={tokens}
-                          measure={measure}
-                          onOpen={galleryOpenable(entry, openLocked) ? () => setOpen(entry.id) : undefined}
-                          material={material}
-                        />
-                      );
-                    })}
-                  </>
-                )}
-              </SpatialList>
+            {/* The grid stands round its cards on the mirror: the tools are not of it. */}
+            <SpatialGroupContext.Provider value={grid}>
+                <SpatialList items={rows} itemSize={(row) => (row === lastRow ? rowHeights[row] : rowHeights[row] + GALLERY.gridGap)} keyOf={(row) => row}>
+                  {(row, _index, rowBox) => (
+                    <>
+                      {Array.from({ length: Math.min(columns, visible.length - row * columns) }, (_, column) => {
+                        const place = row * columns + column;
+                        const entry = visible[place];
+                        if (!entry) return null;
+                        const box: SpatialBox = { x: rowBox.x + column * (cardWidth + GALLERY.gridGap), y: rowBox.y, width: cardWidth, height: rowHeights[row] };
+                        return (
+                          <GalleryCard
+                            key={entry.id}
+                            id={`${controlId}-card-${entry.id}`}
+                            entry={entry}
+                            lockedName={lockedName}
+                            openLocked={openLocked}
+                            box={box}
+                            layout={cardLayouts[place]}
+                            reads={withVars(read, rarityVar(entry.rarity, rarities))}
+                            glass={glass}
+                            tokens={tokens}
+                            measure={measure}
+                            onOpen={galleryOpenable(entry, openLocked) ? () => setOpen(entry.id) : undefined}
+                            material={material}
+                          />
+                        );
+                      })}
+                    </>
+                  )}
+                </SpatialList>
+            </SpatialGroupContext.Provider>
             </SpatialScroller>
           )}
           {/* The head: the title and the found/total progress of .cz-gallery__progress. */}

@@ -48,6 +48,6 @@ import { SpatialBreadcrumb, SpatialProvider } from "@0xtrou/cozy-ui/spatial"
     "Built from the same numbers as the 2D `.cz-breadcrumb`: 6px between neighbours and between wrapped lines, links padded 2px 4px on their own 6px radius, the chevrons 14px, labels at the small type of the kit.",
     "A hovered link takes the face its rule gives: `--cz-surface-sunken` in plastic, `--cz-glass-fill` on a capsule under Liquid Glass, and the label from --cz-text-muted to the text's own ink.",
     "It is a flat piece: it stands on the face it is laid on and casts no board of its own.",
-    "Not carried yet: the 2D page span's `aria-current=\"page\"` has no field on the mirror yet — the page announces itself as a disabled control, in the trail's order; and the 2D separator takes children of its own, where the 3D one keeps the kit's chevron.",
+    "On the mirror the page at the end of the trail is a control nothing can activate, marked `aria-current=\"page\"` as the 2D span is. Not carried yet: the 2D separator takes children of its own, where the 3D one keeps the kit's chevron.",
   ],
 };

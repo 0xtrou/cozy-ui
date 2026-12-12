@@ -8,7 +8,7 @@
 // the 2D one is. The pager is a flat piece: it stands on the face it is laid on and casts no board of its own.
 import * as React from "react";
 import { SpatialButton } from "./spatial-button";
-import { useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useSpatialControl, useSpatialGroup } from "../input";
 import { SpatialGlyph } from "../glyph";
 import { layoutRow } from "../layout";
 import type { SpatialSurfaceState } from "../material";
@@ -152,7 +152,7 @@ function SpatialPagination({
   const { px, tokens } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
   // The pager reads as one set under its name (the 2D nav's aria-label).
-  useSpatialGroup(pagerId, label, "group");
+  const group = useSpatialGroup(pagerId, label, "group");
   const windowOf = paginationPages(page, pageCount);
 
   // The row, laid out on the --cz-space-2 gap of .cz-pagination__list: the step back, the ellipses and the
@@ -194,53 +194,57 @@ function SpatialPagination({
   return (
     <group position={at} rotation={rotation} scale={scale} name={pagerId} userData={{ spatialLabel: label }}>
       <SpatialSurfaceFrameContext.Provider value={frame}>
-        {pieces.map((piece, index) => {
-          const boxOf = boxes[index];
-          if (piece.kind === "previous") {
+        {/* The group stands round the pieces on the mirror: each is read inside it, without saying so. */}
+        <SpatialGroupContext.Provider value={group}>
+          {pieces.map((piece, index) => {
+            const boxOf = boxes[index];
+            if (piece.kind === "previous") {
+              return (
+                <PagerStep
+                  key="previous"
+                  id={`${pagerId}-previous`}
+                  label={PAGINATION.previousLabel}
+                  text={PAGINATION.previousText}
+                  back
+                  disabled={!windowOf.previous}
+                  box={boxOf}
+                  material={material}
+                  onPress={onPageChange ? () => onPageChange(page - 1) : undefined}
+                />
+              );
+            }
+            if (piece.kind === "next") {
+              return (
+                <PagerStep
+                  key="next"
+                  id={`${pagerId}-next`}
+                  label={PAGINATION.nextLabel}
+                  text={PAGINATION.nextText}
+                  back={false}
+                  disabled={!windowOf.next}
+                  box={boxOf}
+                  material={material}
+                  onPress={onPageChange ? () => onPageChange(page + 1) : undefined}
+                />
+              );
+            }
+            if (piece.kind === "ellipsis") {
+              return <PagerEllipsis key={`ellipsis-${index}`} box={boxOf} material={material} />;
+            }
             return (
-              <PagerStep
-                key="previous"
-                id={`${pagerId}-previous`}
-                label={PAGINATION.previousLabel}
-                text={PAGINATION.previousText}
-                back
-                disabled={!windowOf.previous}
+              <SpatialButton
+                key={`page-${piece.page}`}
+                id={`${pagerId}-page-${piece.page}`}
+                label={String(piece.page)}
+                variant={piece.page === page ? "primary" : "outline"}
+                current={piece.page === page}
                 box={boxOf}
                 material={material}
-                onPress={onPageChange ? () => onPageChange(page - 1) : undefined}
+                onPress={onPageChange ? () => onPageChange(piece.page as number) : undefined}
               />
             );
-          }
-          if (piece.kind === "next") {
-            return (
-              <PagerStep
-                key="next"
-                id={`${pagerId}-next`}
-                label={PAGINATION.nextLabel}
-                text={PAGINATION.nextText}
-                back={false}
-                disabled={!windowOf.next}
-                box={boxOf}
-                material={material}
-                onPress={onPageChange ? () => onPageChange(page + 1) : undefined}
-              />
-            );
-          }
-          if (piece.kind === "ellipsis") {
-            return <PagerEllipsis key={`ellipsis-${index}`} box={boxOf} material={material} />;
-          }
-          return (
-            <SpatialButton
-              key={`page-${piece.page}`}
-              id={`${pagerId}-page-${piece.page}`}
-              label={String(piece.page)}
-              variant={piece.page === page ? "primary" : "outline"}
-              box={boxOf}
-              material={material}
-              onPress={onPageChange ? () => onPageChange(piece.page as number) : undefined}
-            />
-          );
-        })}
+          })}
+        </SpatialGroupContext.Provider>
       </SpatialSurfaceFrameContext.Provider>
     </group>
   );

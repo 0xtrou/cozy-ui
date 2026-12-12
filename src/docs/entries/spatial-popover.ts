@@ -48,6 +48,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialButton, SpatialPopover, Spat
     "When it opens is the arithmetic of `popover-state.ts`, as the 2D one does it (Radix Popover): the trigger toggles it, and whatever asks it to close closes it.",
     "The trigger tells the popover what it is doing through `SpatialTriggerContext`, without knowing what wraps it: every control built on `useSpatialControl` can open one, and nothing in the control changes.",
     "The board shows all of what it holds: `.cz-popover` scrolls nothing, so its window is not scrollable and the board grows as tall as its content (the floating layer's rule, LAYER_RULE.popover).",
-    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so the board is a real `role=\"dialog\"` node that Escape closes. The trigger is not yet given `aria-haspopup`, `aria-expanded` or `aria-controls` on the mirror, as the 2D trigger is.",
+    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so the board is a real `role=\"dialog\"` node that Escape closes. The trigger says on the mirror what the 2D one says: `aria-haspopup=\"dialog\"` and `aria-expanded` for whether the board is open, and Enter or Space on it opens and closes the board, as the 2D trigger's click does. `aria-controls` is not carried: the board's node has no id of its own on the mirror.",
   ],
 };

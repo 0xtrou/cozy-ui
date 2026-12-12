@@ -22,6 +22,15 @@ export function spatialLayerMounted(state: SpatialOpenState): boolean {
   return state.phase !== "closed";
 }
 
+/**
+ * What an ask turns a board to, from what it is now: null when it changes nothing. The ask is a function of the
+ * board's state — an event of its own state module — or the state itself, as a layer's onOpenChange gives it.
+ */
+export function askedOpen<S extends { open: boolean }>(now: boolean, ask: ((state: S) => S) | S): S | null {
+  const after = typeof ask === "function" ? ask({ open: now } as S) : ask;
+  return after.open === now ? null : after;
+}
+
 /** Ends an animation that has run its course: a layer that finished opening is open, one that finished closing is gone. */
 function settled(state: SpatialOpenState, timing: SpatialOpenTiming): SpatialOpenState {
   if (state.phase === "enter" && state.elapsed >= timing.enterMs) return { open: true, phase: "open", elapsed: 0 };

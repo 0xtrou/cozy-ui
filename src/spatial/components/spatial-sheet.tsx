@@ -6,7 +6,7 @@
 // grabber at the top edge of a bottom sheet, and the title, description and close the dialog board shares.
 import * as React from "react";
 import type { CozySpatialMaterial } from "../material";
-import { SpatialTriggerContext, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, SpatialTriggerOpensContext, useSpatialTrigger } from "../input";
 import { SpatialLayer } from "../layer";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialSurface, useSpatialFrame } from "../surface";
@@ -92,9 +92,13 @@ function SpatialSheet({
   const { tokens } = useCozySpatialTheme(material);
   // When it opens (dialog-state.ts, the sheet being Radix's Dialog), and what it tells the app.
   const [open, setWanted] = useBoardOpen(boardTrigger, controlledOpen, defaultOpen, onOpenChange);
+  // Enter or Space on the trigger's own node opens and closes the board too, as the 2D trigger's click does.
+  const opens = React.useMemo(() => ({ onActivate: () => setWanted((state) => reduceSpatialDialog(state, { type: "trigger" })) }), [setWanted]);
   return (
     <>
-      <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+      <SpatialTriggerOpensContext.Provider value={opens}>
+        <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+      </SpatialTriggerOpensContext.Provider>
       {/* The board: its look, its place along the edge, the room it keeps there, its slide in and its slide
           out, its scrim and its reading are the layer's, from the rule (LAYER_RULE.sheet). */}
       <SpatialLayer

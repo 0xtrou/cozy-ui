@@ -56,6 +56,8 @@ export {
   useSpatialToggle,
   useSpatialSlider,
   SpatialTriggerContext,
+  SpatialTriggerOpensContext,
+  SpatialGroupContext,
   useSpatialTrigger,
 } from "./input";
 export type {
@@ -67,6 +69,7 @@ export type {
   UseSpatialSliderOptions,
   SpatialControlRole,
   SpatialGroupRole,
+  SpatialHaspopup,
   SpatialLayerRole,
   SpatialListEntry,
   SpatialTriggerState,

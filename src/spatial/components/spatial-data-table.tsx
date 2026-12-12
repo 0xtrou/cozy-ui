@@ -32,7 +32,7 @@ import {
 import { SpatialGlyph } from "../glyph";
 import { paintTableRow } from "../table-paint";
 import { TABLE, TABLE_DATA_PAINT, TABLE_GLASS_PAINT, TABLE_PAINT, columnStarts, columnWidths, cycleSort, rowLabel, sortRows, tableColumnBox, type SortDirection } from "../table-state";
-import { useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useOptionalSpatialContext, useSpatialControl, useSpatialGroup } from "../input";
 import { SpatialList } from "../list";
 import { colorWithAlpha, type CozySpatialMaterial, type SpatialSurfaceState } from "../material";
 import { parseInsetShadows, paintInsetShadows, type SpatialGlyphName } from "../paint";
@@ -859,7 +859,7 @@ function SpatialDataTable<T>({
   const cellPad = tokens.space["3"];
 
   // The table reads as one set under its name, its rows stepping by the list's arrows.
-  useSpatialGroup(dtId, label, "grid");
+  const grid = useSpatialGroup(dtId, label, "grid");
   // The error is a live message on the mirror, as the 2D role="alert" is.
   React.useEffect(() => {
     if (status !== "error") return;
@@ -1141,69 +1141,72 @@ function SpatialDataTable<T>({
             animate={false}
           >
             {showBar && <SelectBar box={{ x: border, y: border, width: innerWidth, height: DT.selectBarHeight }} count={chosen.length} actions={boundActions} onClear={() => setSelection([])} material={material} />}
-            <HeadStrip at={contentY} inset={border} contentWidth={contentWidth} cells={headCells} selectCol={selectCol} allOn={allOn} onAll={toggleAll} material={material} />
-            {status === "error" || (status === "ready" && sorted.length === 0) ? (
-              // .cz-dt__state: the empty and error states keep the frame, inside the window.
-              <SpatialScroller box={windowBox} scrollable={false}>
-                <StateBox
-                  box={stateBox}
-                  words={status === "error" ? errorText : (empty ?? (isFiltered ? "Nothing matches these filters." : "Nothing here yet."))}
-                  error={status === "error"}
-                  action={
-                    status === "error"
-                      ? onRetry
-                        ? { label: "Retry", glyph: "refresh", onPress: onRetry }
-                        : undefined
-                      : isFiltered
-                        ? { label: "Reset filters", glyph: "refresh", onPress: reset }
-                        : undefined
-                  }
-                  material={material}
-                />
-              </SpatialScroller>
-            ) : (
-              <SpatialScroller box={windowBox}>
-                {status === "loading" ? (
-                  <SpatialList items={Array.from({ length: loadingRows }, (_, index) => index)} itemSize={TABLE.dataCellHeight} itemAcross={contentWidth}>
-                    {(_row, index, box) => <SkeletonRow key={index} box={box} bars={skeletonBars} material={material} />}
-                  </SpatialList>
-                ) : (
-                  <SpatialList items={rows} itemSize={TABLE.dataCellHeight} itemAcross={contentWidth} keyOf={(row) => idOf.get(row) ?? ""}>
-                    {(row, index, box) => {
-                      const id = idOf.get(row) ?? "";
-                      const cells = cellBoxes.map((cell, cellAt) => ({ ...cell, text: shownColumns[cellAt].accessor(row) }));
-                      return onRowPress ? (
-                        <DataTableRow
-                          key={id}
-                          box={box}
-                          label={rowLabel(shownColumns.map((column) => column.accessor(row)))}
-                          cells={cells}
-                          checkbox={checkboxBox}
-                          checked={selection.includes(id)}
-                          onCheck={(on) => toggleRow(id, on)}
-                          selected={selection.includes(id)}
-                          last={index === rows.length - 1}
-                          onPress={() => onRowPress(row)}
-                          material={material}
-                        />
-                      ) : (
-                        <StaticDataTableRow
-                          key={id}
-                          box={box}
-                          cells={cells}
-                          checkbox={checkboxBox}
-                          checked={selection.includes(id)}
-                          onCheck={(on) => toggleRow(id, on)}
-                          selected={selection.includes(id)}
-                          last={index === rows.length - 1}
-                          material={material}
-                        />
-                      );
-                    }}
-                  </SpatialList>
-                )}
-              </SpatialScroller>
-            )}
+            {/* The grid stands round its head and its rows on the mirror: the sort buttons, the select-all and the rows are read inside it. */}
+            <SpatialGroupContext.Provider value={grid}>
+              <HeadStrip at={contentY} inset={border} contentWidth={contentWidth} cells={headCells} selectCol={selectCol} allOn={allOn} onAll={toggleAll} material={material} />
+              {status === "error" || (status === "ready" && sorted.length === 0) ? (
+                // .cz-dt__state: the empty and error states keep the frame, inside the window.
+                <SpatialScroller box={windowBox} scrollable={false}>
+                  <StateBox
+                    box={stateBox}
+                    words={status === "error" ? errorText : (empty ?? (isFiltered ? "Nothing matches these filters." : "Nothing here yet."))}
+                    error={status === "error"}
+                    action={
+                      status === "error"
+                        ? onRetry
+                          ? { label: "Retry", glyph: "refresh", onPress: onRetry }
+                          : undefined
+                        : isFiltered
+                          ? { label: "Reset filters", glyph: "refresh", onPress: reset }
+                          : undefined
+                    }
+                    material={material}
+                  />
+                </SpatialScroller>
+              ) : (
+                <SpatialScroller box={windowBox}>
+                  {status === "loading" ? (
+                    <SpatialList items={Array.from({ length: loadingRows }, (_, index) => index)} itemSize={TABLE.dataCellHeight} itemAcross={contentWidth}>
+                      {(_row, index, box) => <SkeletonRow key={index} box={box} bars={skeletonBars} material={material} />}
+                    </SpatialList>
+                  ) : (
+                    <SpatialList items={rows} itemSize={TABLE.dataCellHeight} itemAcross={contentWidth} keyOf={(row) => idOf.get(row) ?? ""}>
+                      {(row, index, box) => {
+                        const id = idOf.get(row) ?? "";
+                        const cells = cellBoxes.map((cell, cellAt) => ({ ...cell, text: shownColumns[cellAt].accessor(row) }));
+                        return onRowPress ? (
+                          <DataTableRow
+                            key={id}
+                            box={box}
+                            label={rowLabel(shownColumns.map((column) => column.accessor(row)))}
+                            cells={cells}
+                            checkbox={checkboxBox}
+                            checked={selection.includes(id)}
+                            onCheck={(on) => toggleRow(id, on)}
+                            selected={selection.includes(id)}
+                            last={index === rows.length - 1}
+                            onPress={() => onRowPress(row)}
+                            material={material}
+                          />
+                        ) : (
+                          <StaticDataTableRow
+                            key={id}
+                            box={box}
+                            cells={cells}
+                            checkbox={checkboxBox}
+                            checked={selection.includes(id)}
+                            onCheck={(on) => toggleRow(id, on)}
+                            selected={selection.includes(id)}
+                            last={index === rows.length - 1}
+                            material={material}
+                          />
+                        );
+                      }}
+                    </SpatialList>
+                  )}
+                </SpatialScroller>
+              )}
+            </SpatialGroupContext.Provider>
           </SpatialSurface>
         </group>
 

@@ -170,16 +170,17 @@ test("the value is the options', and the trigger says it", () => {
 });
 
 test("the trigger and the board are on the mirror with the 2D component's role and state", () => {
-  // The 2D trigger is Radix's: a button of role combobox, its listbox state and the listbox it opens.
+  // The 2D trigger is Radix's: a button of role combobox, its listbox state and the listbox it opens; the 2D
+  // content a listbox of options.
   assert.ok(twoD.includes('<SelectPrimitive.Trigger data-slot="select-trigger"') && twoD.includes('className={cn("cz-select", className)}'), "the 2D trigger is Radix's, cut from .cz-select");
   assert.ok(mirror.includes('kind: "combobox";'), "the mirror has the trigger's own kind");
-  assert.ok(mirror.includes('aria-expanded={m.kind === "combobox" ? m.expanded : undefined}') && mirror.includes('aria-haspopup={m.kind === "combobox" ? "listbox" : undefined}'), "its node says whether the board is open, and the board it opens");
   assert.ok(spatial.includes('role: "combobox"') && spatial.includes("expanded: open"), "the trigger registers with what it is and whether its board is open");
-  // The board it opens reads as the menu whose rows it is drawn from; the 2D select reads a listbox of options,
-  // and the page says so.
-  assert.ok(mirror.includes('"menuitem"'), "the rows read as marked items of the board");
-  assert.ok(LAYER_RULE.menu.role === "menu");
-  assert.ok(entry.includes('role=\\"menu\\"') && entry.includes("aria-selected"), "the page says what the 2D board reads that this one does not");
+  // The board reads as the 2D content does — a listbox, its rows options — while it looks the menu's and is
+  // built on the menu's rows. What each reads as on the mirror is held by tests/spatial-mirror.test.mjs.
+  assert.ok(LAYER_RULE.menu.role === "menu", "the rule's own role is the menu's");
+  assert.ok(spatial.includes('kind="menu"\n        role="listbox"'), "the select reads its board as a listbox");
+  assert.ok(spatial.includes('<SpatialMenuCheckboxItem\n      role="option"'), "and its rows as options");
+  assert.ok(entry.includes('role=\\"listbox\\"') && entry.includes('role=\\"option\\"'), "the page says what the board and its rows read as");
   // The rows sit in a SpatialList (the menu's board), so the keyboard steps through them row by row, whatever
   // their number.
   assert.ok(menu.includes("<SpatialList"), "the rows are a SpatialList");
@@ -208,7 +209,9 @@ test("the component decides no look of its own", () => {
 
 test("the page says what the select is and what is still missing", () => {
   assert.match(entry, /section: "Forms"/);
-  for (const gap of ["aria-selected", "not carried yet", "chooses the matched option at once", "SelectValue", 'role=\\"group\\"', "not outline there", "--cz-motion-base"]) {
+  // The mirror reads the trigger as Radix Select's does, with no aria-haspopup: the page says so.
+  assert.ok(entry.includes("writes no `aria-haspopup`"), "the page says the trigger writes no aria-haspopup, as the 2D one does");
+  for (const gap of ["chooses the matched option at once", "SelectValue", 'role=\\"group\\"', "not outline there", "--cz-motion-base"]) {
     assert.ok(entry.includes(gap), `the page names what it does not carry: ${gap}`);
   }
   assert.match(entry, /as wide as the trigger and never narrower than the rule's 180px/);

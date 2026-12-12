@@ -32,7 +32,7 @@ import { SpatialA11yMirror, SpatialButton, SpatialProvider, SpatialSheet } from 
   <SpatialA11yMirror />
 </SpatialProvider>`,
   props: [
-    { name: "trigger", type: "ReactElement", default: "required", description: "The one control that opens the sheet (a SpatialButton, ...): pressing it opens what is closed, as SheetTrigger does. While the sheet is open the modal scrim holds the press, as the 2D one holds the page." },
+    { name: "trigger", type: "ReactElement", default: "required", description: "The one control that opens the sheet (a SpatialButton, ...): pressing it opens what is closed, as SheetTrigger does — with the pointer, or with Enter or Space on its node of the mirror, the 2D trigger's click. While the sheet is open the modal scrim holds the press, as the 2D one holds the page." },
     { name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"right"', description: "The edge the sheet slides from and stands along. From a side it is 400px across (.cz-sheet--right: width min(400px, …)) and runs the edge's whole length; from the top or the bottom it runs the width, from the bottom flush with the frame, wearing the grabber (.cz-sheet--bottom::before)." },
     { name: "title", type: "string", default: "required", description: "The title (.cz-dialog__title, which the 2D sheet's content is given too). It names the board for a screen reader." },
     { name: "description", type: "string", default: "", description: "The line under the title (.cz-dialog__description). It wraps inside the board." },

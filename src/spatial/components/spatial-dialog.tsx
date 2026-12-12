@@ -6,7 +6,7 @@
 // The sheet (spatial-sheet.tsx) is Radix's Dialog too: it shares the open state, the body and the close.
 import * as React from "react";
 import type { CozySpatialMaterial, SpatialSurfaceState } from "../material";
-import { SpatialTriggerContext, useSpatialControl, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, SpatialTriggerOpensContext, useSpatialControl, useSpatialTrigger } from "../input";
 import { SpatialLayer, useSpatialLayerSpace } from "../layer";
 import { LAYER_RULE, type SpatialLayerKind } from "../layer-rule";
 import { SpatialGlyph } from "../glyph";
@@ -14,6 +14,7 @@ import { SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox }
 import { SpatialText, useSpatialMeasure } from "../text";
 import { useCozySpatialTheme } from "../theme";
 import { BOARD, boardCloseBox, boardRows, boardRowsEnd, reduceSpatialDialog, type DialogState } from "../dialog-state";
+import { useOpenState } from "../use-open";
 
 /** Where the rows of a board's own begin, in design px from the top-left corner of the room the rule keeps for the content, and how wide they run. Null outside a board. */
 export type SpatialBoardFlow = { at: number; width: number };
@@ -39,8 +40,9 @@ function useOnChange<T>(value: T, effect: (value: T) => void) {
 
 /**
  * The open state of a floating board with a trigger (a dialog, a sheet), as Radix's Root holds it: the app's
- * when `open` is given, its own from `defaultOpen` otherwise; a press on the trigger toggles it; and the app
- * is told when it changed by itself, not when it is told the same thing twice.
+ * when `open` is given, its own from `defaultOpen` otherwise; a press on the trigger toggles it — the pointer's,
+ * or Enter or Space on its node of the mirror, as the 2D trigger's click does; and the app is told when it
+ * changed by itself, not when it is told the same thing twice.
  */
 export function useBoardOpen(
   trigger: ReturnType<typeof useSpatialTrigger>,
@@ -48,20 +50,11 @@ export function useBoardOpen(
   defaultOpen: boolean,
   onOpenChange?: (open: boolean) => void,
 ): [boolean, (next: ((state: DialogState) => DialogState) | { open: boolean }) => void] {
-  const [wanted, setWanted] = React.useState<DialogState>({ open: defaultOpen });
+  const [wanted, setWanted] = useOpenState(open, { open: defaultOpen }, onOpenChange);
   const pressed = trigger.state?.pressed ?? false;
   useOnChange(pressed, (on) => {
     if (on) setWanted((state) => reduceSpatialDialog(state, { type: "trigger" }));
   });
-  // The app is told when the board opens or closes by itself, not when it is told the same thing twice.
-  const told = React.useRef(onOpenChange);
-  told.current = onOpenChange;
-  const last = React.useRef(wanted.open);
-  React.useEffect(() => {
-    if (last.current === wanted.open) return;
-    last.current = wanted.open;
-    told.current?.(wanted.open);
-  }, [wanted.open]);
   return [open ?? wanted.open, setWanted];
 }
 
@@ -207,11 +200,15 @@ function SpatialDialog({
   const { tokens } = useCozySpatialTheme(material);
   // When it opens (dialog-state.ts), and what it tells the app.
   const [open, setWanted] = useBoardOpen(boardTrigger, controlledOpen, defaultOpen, onOpenChange);
+  // Enter or Space on the trigger's own node opens and closes the board too, as the 2D trigger's click does.
+  const opens = React.useMemo(() => ({ onActivate: () => setWanted((state) => reduceSpatialDialog(state, { type: "trigger" })) }), [setWanted]);
   // The board is as wide as the dialog rule makes it, or as wide as a component's own rule keeps it.
   const boardWidth = width ?? LAYER_RULE.dialog.width;
   return (
     <>
-      <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+      <SpatialTriggerOpensContext.Provider value={opens}>
+        <SpatialTriggerContext.Provider value={boardTrigger.context}>{trigger}</SpatialTriggerContext.Provider>
+      </SpatialTriggerOpensContext.Provider>
       {/* The board: its look, its place in the middle of the view, its bounce in and its drop out, its scrim
           and its reading are the layer's, from the rule (LAYER_RULE.dialog). */}
       <SpatialLayer

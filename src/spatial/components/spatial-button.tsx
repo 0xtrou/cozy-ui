@@ -53,6 +53,8 @@ export type SpatialButtonProps = {
   disabled?: boolean;
   pending?: boolean;
   sound?: boolean;
+  /** The page the user is on, when the button is one of a pager's: the mirror says aria-current="page", as the 2D link does. */
+  current?: boolean;
   onPress?: () => void;
 };
 
@@ -167,11 +169,12 @@ function SpatialButton({
   disabled = false,
   pending = false,
   sound = true,
+  current,
   onPress,
 }: SpatialButtonProps) {
   const controlId = id ?? `spatial-btn-${React.useId()}`;
   const { tokens, px, colors } = useCozySpatialTheme(material);
-  const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, onPress });
+  const { state, pointerHandlers } = useSpatialControl({ id: controlId, label, disabled, pending, sound, current, onPress });
   // The label's shade is thrown in plastic alone, and not by a disabled button.
   const labelShadow = disabled || colors.isGlass ? "none" : (LABEL_SHADOW[variant] ?? "none");
   // On a board the button is as big and as far along as its box says, in design px of the board.

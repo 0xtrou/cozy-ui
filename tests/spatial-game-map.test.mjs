@@ -15,6 +15,7 @@ import { fogTilesOver, mapCentroid, mapPolygonBox, mapRegionAt, MAP_FOG_TILE, MA
 import { MAP_ANIMATION, MAP_BOARD, MAP_LAYERS, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLabelLineHeight, mapSheetHeight, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
+import { mirrorMarks } from "../src/spatial/mirror-state.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const map = source("../src/components/ui/game-map.tsx");
@@ -829,7 +830,7 @@ test("the ring plays cz-map-ping, the one animation of the marks a pose carries"
 test("the pins and the bubbles speak on the mirror, and the player and the flag are pictures there", () => {
   // A pin is the 2D component's own button with aria-pressed; a bubble is its button; a picture is role="img".
   const mirror = source("../src/spatial/input.tsx");
-  assert.ok(mirror.includes('aria-pressed={m.kind === "toggle" ? checked(m) : undefined}'), "the mirror presses a toggle as the 2D pin is pressed");
+  assert.ok(mirror.includes("{...mirrorMarks(m)}") && mirrorMarks({ kind: "toggle", checked: true })["aria-pressed"] === "true", "the mirror presses a toggle as the 2D pin is pressed");
   assert.ok(mirror.includes('kind: "image"'), "the mirror carries pictures of a kind of its own");
   assert.ok(mirror.includes('role="img"'), "drawn role=\"img\", as the 2D component writes the player and the flag");
   const spatial = source("../src/spatial/components/spatial-game-map.tsx");

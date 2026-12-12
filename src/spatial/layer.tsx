@@ -21,7 +21,7 @@ import {
 } from "./material";
 import { SpatialOrderContext, SpatialSurface, spatialBorderPx } from "./surface";
 import { SpatialOverlayContext, SpatialLitMaterial } from "./materials";
-import { SpatialLayerMirrorContext, SpatialLayerStackContext, useOptionalSpatialContext } from "./input";
+import { SpatialLayerMirrorContext, SpatialLayerStackContext, useOptionalSpatialContext, type SpatialLayerRole } from "./input";
 import { useSpatialValue } from "./state";
 import { useCozySpatialTheme } from "./theme";
 import { useSpatialPose } from "./use-motion";
@@ -53,6 +53,11 @@ export type SpatialLayerProps = {
    * the content scrolls, when its rule scrolls.
    */
   maxHeight?: number;
+  /**
+   * What the layer is to a screen reader, when the component that opens it is not the rule's own kind: a
+   * select's board is the menu's and reads a listbox, as the 2D content does. Default: the rule's own role.
+   */
+  role?: SpatialLayerRole;
   /** What the layer is attached to. Default "view". */
   anchor?: SpatialLayerAnchor;
   open?: boolean;
@@ -271,6 +276,7 @@ function SpatialLayer({
   kind,
   size,
   maxHeight,
+  role: roleGiven,
   anchor = "view",
   open: controlledOpen,
   defaultOpen = false,
@@ -312,7 +318,7 @@ function SpatialLayer({
   const look = LAYER_LOOK[kind];
   const toView = anchor === "view";
   const sideWanted: SpatialLayerView = side ?? rule.side;
-  const role = rule.role;
+  const role = roleGiven ?? rule.role;
   const isModal = modal ?? rule.modal;
   const canDismiss = dismissible ?? rule.dismissible;
   const thickness = (look.depth === "frame" ? tokens.border.frame : look.depth) * px(1);

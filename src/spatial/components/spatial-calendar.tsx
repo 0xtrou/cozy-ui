@@ -10,7 +10,7 @@
 // Enter or Space chooses, and the arrows step the weeks as a list's rows.
 import * as React from "react";
 import { colorWithAlpha, type CozySpatialMaterial, type SpatialFeedback } from "../material";
-import { useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useSpatialControl, useSpatialGroup } from "../input";
 import { cssColorText, cssInsetShadows, cssOuterShadows, cssPx } from "../css";
 import { paintBackground } from "../gradient";
 import { paintInsetFrame, paintInsetShadows } from "../paint";
@@ -452,7 +452,7 @@ function SpatialCalendar(props: SpatialCalendarProps) {
 
   // The board is the grid's name for a screen reader, as the 2D one labels it with its title or the prop.
   const gridLabel = props["aria-label"] ?? title;
-  useSpatialGroup(groupId, gridLabel, "grid");
+  const grid = useSpatialGroup(groupId, gridLabel, "grid");
 
   // ---- the face of the board, painted from the rule's own words
 
@@ -505,33 +505,36 @@ function SpatialCalendar(props: SpatialCalendarProps) {
         {/* The six weeks: a list of week rows in a window on the board, from the first row. The grid never
            scrolls — every row it holds is shown, as the 2D grid is. */}
         <SpatialScroller box={{ x: 0, y: gridTop, width: gridWidth, height: gridHeight }} scrollable={false}>
-          <SpatialList items={weeks} itemSize={cellHeight + gridGap} itemAcross={gridWidth} keyOf={(week) => calendarKey(week[0])}>
-            {(week, _index, rowBox) => (
-              <>
-                {/* The band a range lays under the days of this week, rounded where an end stands. */}
-                <WeekBand week={week} month={shown} selection={selection} preview={preview} top={rowBox.y} column={column} cellHeight={cellHeight} radius={cellRadius} glass={glass} />
-                {week.map((d, c) => (
-                  <CalendarDay
-                    key={calendarKey(d)}
-                    id={`${groupId}-day-${calendarKey(d)}`}
-                    label={fmtDay.format(d) + (markedKeys.has(calendarKey(d)) ? ", marked" : "")}
-                    text={String(d.getDate())}
-                    day={d}
-                    month={shown}
-                    today={today}
-                    selection={selection}
-                    preview={preview}
-                    marked={markedKeys.has(calendarKey(d))}
-                    disabled={disabledProp?.(d) ?? false}
-                    material={material}
-                    onPress={() => choose(d)}
-                    onHover={setHover}
-                    box={{ x: c * column + (column - daySize) / 2, y: rowBox.y + (cellHeight - daySize) / 2, width: daySize, height: daySize }}
-                  />
-                ))}
-              </>
-            )}
-          </SpatialList>
+        {/* The grid stands round its days on the mirror: the month before and the month after are not of it, as the 2D nav is outside the grid. */}
+        <SpatialGroupContext.Provider value={grid}>
+            <SpatialList items={weeks} itemSize={cellHeight + gridGap} itemAcross={gridWidth} keyOf={(week) => calendarKey(week[0])}>
+              {(week, _index, rowBox) => (
+                <>
+                  {/* The band a range lays under the days of this week, rounded where an end stands. */}
+                  <WeekBand week={week} month={shown} selection={selection} preview={preview} top={rowBox.y} column={column} cellHeight={cellHeight} radius={cellRadius} glass={glass} />
+                  {week.map((d, c) => (
+                    <CalendarDay
+                      key={calendarKey(d)}
+                      id={`${groupId}-day-${calendarKey(d)}`}
+                      label={fmtDay.format(d) + (markedKeys.has(calendarKey(d)) ? ", marked" : "")}
+                      text={String(d.getDate())}
+                      day={d}
+                      month={shown}
+                      today={today}
+                      selection={selection}
+                      preview={preview}
+                      marked={markedKeys.has(calendarKey(d))}
+                      disabled={disabledProp?.(d) ?? false}
+                      material={material}
+                      onPress={() => choose(d)}
+                      onHover={setHover}
+                      box={{ x: c * column + (column - daySize) / 2, y: rowBox.y + (cellHeight - daySize) / 2, width: daySize, height: daySize }}
+                    />
+                  ))}
+                </>
+              )}
+            </SpatialList>
+        </SpatialGroupContext.Provider>
         </SpatialScroller>
       </SpatialSurface>
     </group>

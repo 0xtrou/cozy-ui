@@ -93,9 +93,10 @@ test("the rows are parts the board lays out where each stands, and the select re
   // The 2D select is the same board on the same rows (.cz-menu--select is .cz-menu): it will import these parts.
   assert.ok(select2D.includes('cn("cz-menu", position === "popper" && "cz-menu--select", className)'), "the 2D select is built on the menu");
   assert.match(entry, /The row parts are exported for the select/);
-  // The rows say where they stand on the mirror, as list rows: the keyboard steps through them by row.
-  assert.ok(spatial.includes('role: "menuitem"'), "a row is a menuitem on the mirror");
-  assert.ok(mirror.includes('"menuitem"'), "the mirror reads a menu item's checked state (aria-checked)");
+  // The rows say where they stand on the mirror, as list rows: the keyboard steps through them by row. What
+  // each row is, and what the trigger says, is held by tests/spatial-mirror.test.mjs.
+  assert.ok(spatial.includes('role = "menuitem", checked, indicator'), "a row is a menuitem on the mirror");
+  assert.ok(mirror.includes('kind: "menuitem" | "menuitemcheckbox" | "menuitemradio" | "option";'), "the mirror has the menu's three kinds of row");
 });
 
 test("the board opens under its trigger and closes when a row is chosen, as the 2D one does", () => {
@@ -177,10 +178,12 @@ test("the component decides no look of its own", () => {
   assert.ok(spatial.includes("radius={highlighted && glass ? tokens.radius.full : tokens.radius.md}"), "a capsule under glass, --cz-radius-md in plastic");
 });
 
-test("the page says what the board is and what is still missing", () => {
+test("the page says what the board is and what it is still missing", () => {
   assert.match(entry, /section: "Overlays"/);
   assert.match(entry, /role=\\"menu\\"/);
-  for (const gap of ["DropdownMenuGroup", "ArrowRight", "Enter on the trigger", "takes no focus when the board opens", "ArrowDown and Enter in it do not step into the rows yet"]) {
+  // The board opens from the trigger by key as by pointer: the page says so, and no longer names it a gap.
+  assert.ok(entry.includes("(Enter or Space on the trigger), as the 2D trigger's click opens it"), "the page says the board opens by key");
+  for (const gap of ["DropdownMenuGroup", "ArrowRight", "ArrowDown on the trigger", "takes no focus when the board opens", "ArrowDown and Enter in it do not step into the rows yet"]) {
     assert.ok(entry.includes(gap), `the page names what it does not carry: ${gap}`);
   }
 });

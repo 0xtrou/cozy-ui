@@ -2047,6 +2047,16 @@
           "path": "src/spatial/button-state.ts",
           "type": "registry:file",
           "target": "spatial/button-state.ts"
+        },
+        {
+          "path": "src/spatial/mirror-state.ts",
+          "type": "registry:file",
+          "target": "spatial/mirror-state.ts"
+        },
+        {
+          "path": "src/spatial/use-open.ts",
+          "type": "registry:file",
+          "target": "spatial/use-open.ts"
         }
       ]
     },

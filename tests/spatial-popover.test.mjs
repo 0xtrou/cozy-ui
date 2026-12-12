@@ -78,8 +78,9 @@ test("the trigger toggles it, and Escape or a press outside closes it", () => {
   // Whatever asks it to close closes it, whoever opened it.
   assert.equal(reducePopoverOpen(OPEN, { type: "close" }), POPOVER_CLOSED);
   assert.equal(reducePopoverOpen(POPOVER_CLOSED, { type: "close" }), POPOVER_CLOSED);
-  // The component does as the state says: a press on the trigger is the only event it listens for itself, and
-  // the app is told when the board opened or closed by itself, not when it is told the same thing twice.
+  // The component does as the state says: a press on the trigger and Enter on its node are the events it
+  // listens for itself (the latter is held by tests/spatial-mirror.test.mjs), and the app is told when the board
+  // opened or closed by itself, not when it is told the same thing twice.
   for (const line of [
     "const pressed = boardTrigger.state?.pressed ?? false;",
     'if (down) setWanted((state) => reducePopoverOpen(state, { type: "trigger" }));',
@@ -118,11 +119,13 @@ test("the control tells the popover what it is doing without knowing what wraps 
   assert.ok(spatial.includes("const boardTrigger = useSpatialTrigger();"));
 });
 
-test("the docs page says what the board is and what it is still missing", () => {
+test("the docs page says what the board is, how it opens by key, and what it is still missing", () => {
   assert.match(entry, /section: "Overlays"/);
   assert.match(entry, /role=\\"dialog\\"/);
-  // Said plainly: the trigger is not yet given haspopup, expanded or controls on the mirror, as the 2D one is.
-  assert.ok(entry.includes("not yet given `aria-haspopup`"), "the gap is written down");
-  const haspopups = input.match(/aria-haspopup=\{[^}]*\}/g) ?? [];
-  assert.deepEqual(haspopups, ['aria-haspopup={m.kind === "combobox" ? "listbox" : undefined}'], "…and it is still a gap: the mirror's one aria-haspopup is the combobox's alone, conditional on its kind");
+  // The trigger says on the mirror what the 2D one says: what it opens, whether it is open, and Enter or Space
+  // on it toggles the board (tests/spatial-mirror.test.mjs holds that). Said plainly: aria-controls is not carried.
+  assert.ok(entry.includes('`aria-haspopup=\\"dialog\\"` and `aria-expanded`'), "the page says what the trigger says");
+  assert.ok(entry.includes("Enter or Space on it opens and closes the board"), "the page says the board opens by key");
+  assert.ok(entry.includes("`aria-controls` is not carried"), "the gap is written down");
+  assert.ok(!code(input).includes("aria-controls"), "…and it is still a gap");
 });

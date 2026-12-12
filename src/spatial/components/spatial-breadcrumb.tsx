@@ -7,7 +7,7 @@
 // on the mirror a disabled control that announces the page in the trail's order, and nothing activates it.
 // The trail is a flat piece: it stands on the face it is laid on and casts no board of its own.
 import * as React from "react";
-import { useSpatialControl, useSpatialGroup } from "../input";
+import { SpatialGroupContext, useSpatialControl, useSpatialGroup } from "../input";
 import { SpatialGlyph } from "../glyph";
 import { BREADCRUMB, breadcrumbLayout, linkHeight, linkWidth, type BreadcrumbPiece } from "../breadcrumb-state";
 import { SpatialSurface, SpatialSurfaceFrameContext, useSpatialFrame, useSpatialPlacement, type SpatialBox, type SpatialSurfaceFrame } from "../surface";
@@ -93,12 +93,13 @@ function BreadcrumbLink({
 }
 
 /** The page at the end of the trail, as .cz-breadcrumb__page draws it: the label in the text's own ink, on
- * nothing at all, and on the mirror a disabled control that announces it — the 2D span's role="link"
- * aria-disabled="true". Nothing activates it, as nothing activates the page the user is on. */
+ * nothing at all, and on the mirror a disabled control that announces it as the page the user is on — the 2D
+ * span's aria-disabled="true" aria-current="page". Nothing activates it, as nothing activates the page the user
+ * is on. */
 function BreadcrumbPage({ id, label, box }: { id: string; label: string; box?: SpatialBox }) {
   const frame = useSpatialFrame();
-  // The mirror reads the page in the trail's order, and nothing can activate it (aria-disabled="true").
-  useSpatialControl({ id, label, disabled: true });
+  // The mirror reads the page in the trail's order, as the page the user is on, and nothing can activate it.
+  useSpatialControl({ id, label, disabled: true, current: true });
   if (!frame || !box) return null;
   // The label is placed by the trail's own frame, once: a group at the page's box round it set it a second
   // time as far along the trail (PLAYBOOK section 3).
@@ -125,7 +126,7 @@ function SpatialBreadcrumb({
   const { px } = useCozySpatialTheme(material);
   const measure = useSpatialMeasure();
   // The trail reads as one set under its name (the 2D nav's aria-label).
-  useSpatialGroup(trailId, label, "group");
+  const group = useSpatialGroup(trailId, label, "group");
 
   // The boxes: links at their label plus the rule's padding, the separators 14px square, laid out as
   // flex-wrap: wrap lays them, wrapped whole pieces when a box narrows the trail.
@@ -159,17 +160,20 @@ function SpatialBreadcrumb({
   return (
     <group position={at} rotation={rotation} scale={scale} name={trailId} userData={{ spatialLabel: label }}>
       <SpatialSurfaceFrameContext.Provider value={frame}>
-        {laid.pieces.map((piece: BreadcrumbPiece, at) => {
-          if (piece.kind === "sep") {
-            // .cz-breadcrumb__sep: the kit's chevron, role="presentation" aria-hidden in the 2D one.
-            return <SpatialGlyph key={`sep-${at}`} glyph="chevron" size={BREADCRUMB.sep} tone="muted" at={{ x: piece.box.x + piece.box.width / 2, y: piece.box.y + piece.box.height / 2 }} material={material} />;
-          }
-          if (piece.kind === "page") {
-            return <BreadcrumbPage key="page" id={`${trailId}-page`} label={page} box={piece.box} />;
-          }
-          const crumb = crumbs[piece.index];
-          return <BreadcrumbLink key={`link-${piece.index}`} id={`${trailId}-link-${piece.index}`} label={crumb.label} onPress={crumb.onPress} box={piece.box} material={material} />;
-        })}
+        {/* The group stands round the pieces on the mirror: each is read inside it, without saying so. */}
+        <SpatialGroupContext.Provider value={group}>
+          {laid.pieces.map((piece: BreadcrumbPiece, at) => {
+            if (piece.kind === "sep") {
+              // .cz-breadcrumb__sep: the kit's chevron, role="presentation" aria-hidden in the 2D one.
+              return <SpatialGlyph key={`sep-${at}`} glyph="chevron" size={BREADCRUMB.sep} tone="muted" at={{ x: piece.box.x + piece.box.width / 2, y: piece.box.y + piece.box.height / 2 }} material={material} />;
+            }
+            if (piece.kind === "page") {
+              return <BreadcrumbPage key="page" id={`${trailId}-page`} label={page} box={piece.box} />;
+            }
+            const crumb = crumbs[piece.index];
+            return <BreadcrumbLink key={`link-${piece.index}`} id={`${trailId}-link-${piece.index}`} label={crumb.label} onPress={crumb.onPress} box={piece.box} material={material} />;
+          })}
+        </SpatialGroupContext.Provider>
       </SpatialSurfaceFrameContext.Provider>
     </group>
   );

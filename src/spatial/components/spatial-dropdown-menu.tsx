@@ -30,8 +30,9 @@ import { SpatialOrderContext, SpatialSurface, spatialBorderPx, useSpatialFrame, 
 import { SpatialText, useSpatialMeasure } from "../text";
 import { resolveTextStyle } from "../text-style";
 import { useCozySpatialTheme, type CozySpatialMaterial } from "../theme";
-import { SpatialTriggerContext, useOptionalSpatialContext, useSpatialControl, useSpatialTrigger } from "../input";
+import { SpatialTriggerContext, SpatialTriggerOpensContext, useOptionalSpatialContext, useSpatialControl, useSpatialTrigger } from "../input";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
+import { useOpenState } from "../use-open";
 
 export type SpatialMenuVariant =
   /** The row's ink is the board's own. */
@@ -41,6 +42,9 @@ export type SpatialMenuVariant =
 
 /** Where one row of the board stands, in design px. The list that lays the rows out gives it. */
 export type SpatialMenuRowBox = SpatialBox;
+
+/** What a row of a board is to a screen reader, as Radix writes its item: an item of a menu, a checkbox or radio row of it, or an option of a listbox (the select's board). */
+type SpatialMenuRowRole = "menuitem" | "menuitemcheckbox" | "menuitemradio" | "option";
 
 type MenuRowProps = {
   /** Stable id for the mirror. */
@@ -53,6 +57,10 @@ type MenuRowProps = {
   shortcut?: string;
   /** What choosing the row does. */
   onPress?: () => void;
+  /** What the row is to a screen reader. An item of the menu by default. */
+  role?: SpatialMenuRowRole;
+  /** Whether a checkbox or radio row is marked, or an option is the chosen one. */
+  checked?: boolean;
   /** What the row's indicator holds while the row is marked (the check, the dot), placed on the row's face. */
   indicator?: React.ReactNode;
   /** A row that opens a sub-menu of its own carries the kit's chevron where a shortcut stands. */
@@ -81,10 +89,11 @@ const indicatorCentre = (box: SpatialMenuRowBox, px: (value: number) => number):
  * --cz-secondary under the kit's satin dome (MENU_PAINT.dome), lifted 2px on a 3px drop of --cz-outline. Under
  * Liquid Glass the highlight is the clear hover veil on a capsule with the glass rim, as glass.css writes it.
  */
-function MenuRow({ id, label, box, material, disabled = false, danger = false, shortcut, onPress, indicator, chevron = false, open = false }: MenuRowProps) {
+function MenuRow({ id, label, box, material, disabled = false, danger = false, shortcut, onPress, role = "menuitem", checked, indicator, chevron = false, open = false }: MenuRowProps) {
   const { tokens, px, colors, read } = useCozySpatialTheme(material);
   const frame = useSpatialFrame();
-  const { state, pointerHandlers } = useSpatialControl({ id, label, disabled, role: "menuitem", onPress });
+  // A row that opens a sub-menu is Radix's sub-trigger: a menuitem that says what it opens and whether it is open.
+  const { state, pointerHandlers } = useSpatialControl({ id, label, disabled, role, checked, onPress, haspopup: chevron ? "menu" : undefined, expanded: chevron ? open : undefined });
   const highlighted = !disabled && (open || state.focused || state.phase === "hovered" || state.phase === "pressed");
 
   // .cz-menu__item: transition translate var(--cz-motion-fast) var(--cz-motion-ease-bounce) — the highlight lifts the row 2px.
@@ -208,13 +217,18 @@ export type SpatialMenuCheckboxItemProps = {
   keywords?: string[];
   box?: SpatialMenuRowBox;
   material?: CozySpatialMaterial;
+  /**
+   * What the row is to a screen reader: a checkbox row of a menu by default (Radix's menuitemcheckbox), or an
+   * option of a listbox — the select's board reads its options through this row.
+   */
+  role?: "menuitemcheckbox" | "option";
 };
 
 /**
  * A row that is marked or not, as .cz-menu__indicator draws it: while marked, the kit's check in the square at
  * the left, stamped in (cz-stamp, the animation of the indicator's svg).
  */
-function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, onCheckedChange, disabled = false, shortcut, box, material }: SpatialMenuCheckboxItemProps) {
+function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, onCheckedChange, disabled = false, shortcut, box, material, role = "menuitemcheckbox" }: SpatialMenuCheckboxItemProps) {
   const board = React.useContext(MenuBoardContext);
   const rowId = id ?? `spatial-menu-check-${React.useId()}`;
   const [on, setOn] = useSpatialValue(checked, defaultChecked, onCheckedChange);
@@ -227,6 +241,8 @@ function SpatialMenuCheckboxItem({ id, label, checked, defaultChecked = false, o
       material={material}
       disabled={disabled}
       shortcut={shortcut}
+      role={role}
+      checked={on}
       onPress={() => {
         setOn(!on);
         board?.select();
@@ -306,6 +322,8 @@ function SpatialMenuRadioItem({ id, label, value, disabled = false, shortcut, bo
       material={material}
       disabled={disabled}
       shortcut={shortcut}
+      role="menuitemradio"
+      checked={group?.selected === value}
       onPress={() => {
         group?.select(value);
         board?.select();
@@ -668,21 +686,18 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
 
   // ---- when the board opens (menu-state.ts)
 
-  const [wanted, setWanted] = React.useState<MenuState>(defaultOpen ? { open: true } : MENU_CLOSED);
+  const [wanted, setWanted] = useOpenState<MenuState>(controlledOpen, defaultOpen ? { open: true } : MENU_CLOSED, onOpenChange);
   const pressed = trigger.state?.pressed ?? false;
   useOnChange(pressed, (down) => {
     if (down) setWanted((state) => reduceMenuOpen(state, { type: "trigger" }));
   });
-  // The app is told when the board opens or closes by itself, not when it is told the same thing twice.
-  const told = React.useRef(onOpenChange);
-  told.current = onOpenChange;
-  const last = React.useRef(wanted.open);
-  React.useEffect(() => {
-    if (last.current === wanted.open) return;
-    last.current = wanted.open;
-    told.current?.(wanted.open);
-  }, [wanted.open]);
   const open = controlledOpen ?? wanted.open;
+  // The trigger says what it opens and whether it is open, as Radix's DropdownMenuTrigger does, and the board
+  // is told when Enter or Space on the trigger's own node activates it: it opens and closes as by the pointer.
+  const opens = React.useMemo(
+    () => ({ haspopup: "menu" as const, expanded: open, onActivate: () => setWanted((state) => reduceMenuOpen(state, { type: "trigger" })) }),
+    [open],
+  );
 
   // ---- the rows, the trigger among the children, the search row, and the sub-boards under them
 
@@ -763,7 +778,9 @@ function SpatialDropdownMenu({ label, children, open: controlledOpen, defaultOpe
     <MenuBoardContext.Provider value={board}>
       {triggerChild && (
         <group ref={triggerAnchor} userData={SPATIAL_HOLDS_TRIGGER}>
-          <SpatialTriggerContext.Provider value={trigger.context}>{triggerChild}</SpatialTriggerContext.Provider>
+          <SpatialTriggerOpensContext.Provider value={opens}>
+            <SpatialTriggerContext.Provider value={trigger.context}>{triggerChild}</SpatialTriggerContext.Provider>
+          </SpatialTriggerOpensContext.Provider>
         </group>
       )}
       {/* The board: its look, its place under the trigger, its pop in and its fade out are the layer's, from the rule.
