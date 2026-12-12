@@ -70,5 +70,13 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
   on the verdicts, runs the final gates and reports. The workflow was updated in solo-engineer-hq PR #4 (DEC-012).
 - 2026-12-12: this work folder is committed on the branch next to HANDOFF.md, both branch-only notes to delete at merge (by Opus).
 
+- 2026-12-12: "sau khi xong anh expect toàn bộ kit sẽ có compatible đủ cho 2d, 3d, vr, ar em nhé" (by owner). After this
+  handoff is done, the target is the whole kit working in 2D, 3D, VR and AR: today 19 Game kit components and the Moments
+  pages have no spatial twin (HANDOFF.md, `COMPONENT_SECTIONS` / `GAME_SECTIONS` in `src/docs/content.ts`). That is a new,
+  large goal with its own conviction; it is not part of PR A. Its order against the "paper material" work and against
+  the merge of PR A is asked of the owner.
+- 2026-12-12: the four `src/` faults the pointer proofs found (facet counts, facet rows stacked, game-map stack overflow
+  on pointer move, Tea house blanks the page) are fixed before PR A, as SOW-06..08 (by Opus, within "done means").
+
 ## Outcome
 _pending_
