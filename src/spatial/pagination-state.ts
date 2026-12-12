@@ -30,11 +30,16 @@ export type PagerWindow = {
 };
 
 /**
- * The pages the 2D pager's own demo shows: the window [page - 1, page, page + 1], held to the count, with an
- * ellipsis at each end where hidden pages stand between it and the ends.
+ * The pages the 2D pager's own demo shows: the window [page - 1, page, page + 1], held to the count, the first or
+ * the last page added when it is the only one outside it, with an ellipsis at each end where pages stand hidden
+ * between the window and the ends.
  */
 export function paginationPages(page: number, pageCount: number): PagerWindow {
   const pages = [page - 1, page, page + 1].filter((at) => at >= 1 && at <= pageCount);
+  // An ellipsis stands where more than one page is hidden, as in the 2D demo: where the first or the last page is
+  // the only one outside the window, it shows itself.
+  if (pages[0] === 2) pages.unshift(1);
+  if (pages[pages.length - 1] === pageCount - 1) pages.push(pageCount);
   return {
     pages,
     leading: pages.length > 0 ? pages[0] > 1 : false,

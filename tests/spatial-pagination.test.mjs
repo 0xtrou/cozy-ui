@@ -58,6 +58,14 @@ test("the window of pages is the one the 2D pager's own demo shows", () => {
   // At the ends the window shrinks and the step that would leave the pager is held.
   assert.deepEqual(paginationPages(1, 10), { pages: [1, 2], leading: false, trailing: true, previous: false, next: true });
   assert.deepEqual(paginationPages(10, 10), { pages: [9, 10], leading: true, trailing: false, previous: true, next: false });
+  // One page hidden alone behind the window is not an ellipsis: the end page shows itself.
+  assert.deepEqual(paginationPages(3, 10), { pages: [1, 2, 3, 4], leading: false, trailing: true, previous: true, next: true });
+  assert.deepEqual(paginationPages(8, 10), { pages: [7, 8, 9, 10], leading: true, trailing: false, previous: true, next: true });
+  assert.deepEqual(paginationPages(3, 5), { pages: [1, 2, 3, 4, 5], leading: false, trailing: false, previous: true, next: true });
+  // The 2D demo says the same.
+  for (const line of ["if (shown[0] === 2) shown.unshift(1);", "if (shown[shown.length - 1] === 9) shown.push(10);"]) {
+    assert.ok(demo.includes(line), `the 2D pagination demo no longer says "${line}"`);
+  }
   // A count the window covers whole: no ellipsis at all.
   assert.deepEqual(paginationPages(2, 3), { pages: [1, 2, 3], leading: false, trailing: false, previous: true, next: true });
   // One page alone: nothing to step to, nothing hidden.
