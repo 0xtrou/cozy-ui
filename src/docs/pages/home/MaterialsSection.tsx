@@ -12,10 +12,7 @@ import { Grain } from "@/docs/art";
 import { SITE } from "../../content";
 import { palettes } from "../../site/PaletteButton";
 import { Link } from "../../site/router";
-import { Reveal } from "../../site/Reveal";
-import { revealSwitch } from "../../site/view-transition";
-import { setMaterial, useMaterial } from "../../site/palette";
-import { MATERIALS, readyMaterials, soonMaterials } from "./materials-data";
+import { DEFAULT_MATERIAL, MATERIALS, readyMaterials, soonMaterials } from "./materials-data";
 
 /** One set of components; the stage around it only changes `data-material` (and `data-palette`). No portals inside: a
  * menu or dialog would escape the stage and keep the page's material. */
@@ -53,25 +50,19 @@ function Scene() {
 }
 
 export function MaterialsSection() {
-  const material = useMaterial();
-  // The page reveals the new material as a circle from the switch item that was picked (the focused one).
-  const pick = (id: string) => {
-    const el = document.activeElement;
-    const from = el instanceof HTMLElement && el.closest(".home-mat__switch") ? el : { x: innerWidth / 2, y: innerHeight / 2 };
-    void revealSwitch(from, () => setMaterial(id));
-  };
+  const [material, setMaterial] = useState(DEFAULT_MATERIAL);
   const [palette, setPalette] = useState("auto");
   const active = readyMaterials().find((m) => m.id === material) ?? MATERIALS[0];
   const soon = soonMaterials();
   return (
-    <Reveal as="section" id="materials" className="home-section" aria-labelledby="materials-title">
+    <section id="materials" className="home-section" aria-labelledby="materials-title">
       <div className="home-section__head">
         <p className="home-kit__eyebrow">Materials</p>
         <h2 id="materials-title" className="home-h2">One kit, {MATERIALS.length} feels.</h2>
         <p className="home-p">The same components, switched live. Pick a material, then a palette ({palettes.length} of them, plus Auto for light and dark).</p>
       </div>
       <div className="home-mat__bar">
-        <ToggleGroup type="single" value={material} onValueChange={(v) => v && pick(v)} aria-label="Material" className="home-mat__switch">
+        <ToggleGroup type="single" value={material} onValueChange={(v) => v && setMaterial(v)} aria-label="Material" className="home-mat__switch">
           {MATERIALS.map((m) => (
             <ToggleGroupItem key={m.id} value={m.id} disabled={m.status === "soon"}>
               {m.name}{m.status === "soon" && <Badge variant="outline" className="ml-2">Soon</Badge>}
@@ -96,6 +87,6 @@ export function MaterialsSection() {
         <Button asChild variant="outline"><Link to="/docs/materials">How materials work</Link></Button>
         <Button asChild variant="ghost"><Link to="/docs/palettes">Palettes</Link></Button>
       </div>
-    </Reveal>
+    </section>
   );
 }
