@@ -208,7 +208,7 @@ function paintPanel(
   ctx.save();
   drawRoundedRect(ctx, (box.x + border / 2) * k, (box.y + border / 2) * k, (box.width - border) * k, (box.height - border) * k, (radius - border / 2) * k);
   ctx.clip();
-  paintBackground(ctx, look.background, reads, { x: box.x + border, y: box.y + border, w: box.width - 2 * border, h: box.height - 2 * border }, k);
+  paintBackground(ctx, look.background, reads, { x: (box.x + border) * k, y: (box.y + border) * k, w: (box.width - 2 * border) * k, h: (box.height - 2 * border) * k }, k);
   ctx.restore();
   ctx.lineWidth = line;
   ctx.strokeStyle = inkOf(borderInk(look.border), reads, "the border of a panel of the item card");
@@ -506,13 +506,21 @@ function CardMesh({
       };
       const artBorder = metrics.artBorder;
       const artBox: SpatialBox = { x: layout.art.x + artBorder, y: layout.art.y + artBorder, width: layout.art.width - 2 * artBorder, height: layout.art.height - 2 * artBorder };
+      // A background is laid out on the padding box and covers the border box to its rounded edge, as a browser
+      // clips one: to the corners of a square it showed past the rounded border.
+      ctx.save();
+      drawRoundedRect(ctx, layout.art.x * k, layout.art.y * k, layout.art.width * k, layout.art.height * k, metrics.artRadius * k);
+      ctx.clip();
       paintBackground(ctx, artLook.background, readsPointer, { x: artBox.x * k, y: artBox.y * k, w: artBox.width * k, h: artBox.height * k }, k);
+      ctx.restore();
       const artInner = cssInsetShadows(artLook.boxShadow, readsPointer);
       if (!artInner) throw new Error(`Cozy Spatial: the art's inner light of the item card cannot be read`);
       paintInsetShadows(ctx, artInner, { x: artBox.x * k, y: artBox.y * k, w: artBox.width * k, h: artBox.height * k }, k, (metrics.artRadius - artBorder) * k);
       ctx.lineWidth = artBorder * k;
       ctx.strokeStyle = inkOf(borderInk(artLook.border), readsPointer, "the border of the art of the item card");
-      drawRoundedRect(ctx, (artBox.x + artBorder / 2) * k, (artBox.y + artBorder / 2) * k, (artBox.width - artBorder) * k, (artBox.height - artBorder) * k, (metrics.artRadius - artBorder) * k);
+      // The border is the window's own, 1.2cqw wide, at the box's edge (flush with the head's, as the grid stretches
+      // both to one column): a border's width inside it, the window stood narrower than the rule draws it.
+      drawRoundedRect(ctx, (layout.art.x + artBorder / 2) * k, (layout.art.y + artBorder / 2) * k, (layout.art.width - artBorder) * k, (layout.art.height - artBorder) * k, (metrics.artRadius - artBorder / 2) * k);
       ctx.stroke();
       // The badge over the art: the reward chip of the rule.
       if (layout.badge && blocks.badge) {

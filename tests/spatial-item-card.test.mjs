@@ -166,6 +166,27 @@ test("the panels of the front are the rule's own: the head, the art window, the 
   assert.equal(TCARD_ART.border, plastic.declaration(".cz-tcard__art", "border"));
   assert.equal(TCARD_ART.background, plastic.declaration(".cz-tcard__art", "background"));
   assert.equal(TCARD_ART.boxShadow, plastic.declaration(".cz-tcard__art", "box-shadow"));
+  // A background is laid out on the padding box and covers the border box to its rounded edge: the wash is
+  // clipped to the window's own corner (to the corners of a square it showed past the rounded border). The
+  // border is the window's own edge, flush with the head's — the grid stretches both to one column — and stood a
+  // border's width inside it. And a panel's background is painted in canvas px: in design px it fell into a kth
+  // of the panel, and the head showed its drop, the body the card's colour.
+  assert.ok(
+    spatial.includes(
+      "drawRoundedRect(ctx, layout.art.x * k, layout.art.y * k, layout.art.width * k, layout.art.height * k, metrics.artRadius * k);\n      ctx.clip();\n      paintBackground(ctx, artLook.background, readsPointer, { x: artBox.x * k, y: artBox.y * k, w: artBox.width * k, h: artBox.height * k }, k);",
+    ),
+    "the art's wash is laid out on the padding box, inside the window's rounded edge",
+  );
+  assert.ok(
+    spatial.includes(
+      "drawRoundedRect(ctx, (layout.art.x + artBorder / 2) * k, (layout.art.y + artBorder / 2) * k, (layout.art.width - artBorder) * k, (layout.art.height - artBorder) * k, (metrics.artRadius - artBorder / 2) * k);",
+    ),
+    "the art's border is stroked at the window's edge, half its width in",
+  );
+  assert.ok(
+    spatial.includes("paintBackground(ctx, look.background, reads, { x: (box.x + border) * k, y: (box.y + border) * k, w: (box.width - 2 * border) * k, h: (box.height - 2 * border) * k }, k);"),
+    "a panel's background covers its padding box, in canvas px",
+  );
   // The icon of the art fills 70% across and 82% down; an image fills the window and is cropped.
   plastic.declares(".cz-tcard__art > :not(.cz-tcard__badge)", "width: 70%", "height: 82%", "object-fit: contain");
   plastic.declares(".cz-tcard__art > img", "width: 100%", "height: 100%", "object-fit: cover");

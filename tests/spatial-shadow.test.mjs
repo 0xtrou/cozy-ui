@@ -489,21 +489,26 @@ function callArgs(text) {
 /** A length a rule gives in design px: the tokens, a layout, a piece's box in design px. On a canvas it has to be multiplied by k. */
 const inDesignPx = (length) => /\b(tokens|metrics|layout|box|artBox)\./.test(length) && !/\bk\b/.test(length);
 
-test("every piece hands paintInsetShadows its box and its corners in canvas px, the only kind it takes", () => {
-  // The bug this holds: a painter's canvas has k px to a design px, and three pieces gave it design px — a box a
-  // kth of the piece's size (the gallery's card and its track, the item card's art: a light along a kth of the
-  // top edge, at the left) — and ten more gave corners a kth as round as the piece's (the crescents of a band,
-  // and the corners of a well, tighter than the rule rounds them).
+test("every piece hands paintInsetShadows and paintBackground their box in canvas px, the only kind they take", () => {
+  // The bug this holds: a painter's canvas has k px to a design px, and pieces gave these two painters design px.
+  // To the shadows: a box a kth of the piece's size (the gallery's card and its track, the item card's art: a
+  // light along a kth of the top edge, at the left), and corners a kth as round as the piece's in twelve more
+  // (the crescents of a band, the corners of a well). To paintBackground: the item card's head and body, whose
+  // backgrounds were painted into a kth of the panel at its corner, so that the head showed its drop and the
+  // body the card's own colour, where the rule gives both a face of --cz-surface.
   const files = readdirSync(new URL("../src/spatial", import.meta.url), { recursive: true }).filter((path) => /\.tsx?$/.test(path));
   const sites = [];
   for (const path of files) {
     const text = readFileSync(new URL(`../src/spatial/${path}`, import.meta.url), "utf8");
-    for (const found of text.matchAll(/paintInsetShadows\(/g)) sites.push({ where: `${path}:${text.slice(0, found.index).split("\n").length}`, args: callArgs(text.slice(found.index + "paintInsetShadows(".length)) });
+    for (const painter of ["paintInsetShadows", "paintBackground"]) {
+      for (const found of text.matchAll(new RegExp(`${painter}\\(`, "g"))) sites.push({ painter, where: `${path}:${text.slice(0, found.index).split("\n").length}`, args: callArgs(text.slice(found.index + painter.length + 1)) });
+    }
   }
-  assert.ok(sites.length >= 24, `the painter's call sites are found (${sites.length})`);
-  for (const { where, args } of sites) {
-    assert.ok(args.length >= 3, `${where}: a context, shadows, a box and a scale`);
-    const [box, radius] = [args[2], args[4]];
+  assert.ok(sites.length >= 60, `the painters' call sites are found (${sites.length})`);
+  for (const { painter, where, args } of sites) {
+    // paintInsetShadows(ctx, shadows, box, scale, corners?); paintBackground(ctx, background, read, box, scale?).
+    const [box, radius] = painter === "paintInsetShadows" ? [args[2], args[4]] : [args[3], undefined];
+    assert.ok(box, `${where}: a box`);
     if (box.startsWith("{")) {
       for (const [, side, length] of box.slice(1, -1).matchAll(/([xywh]):\s*([^,}]+)/g)) {
         assert.ok(length.trim() !== "" && !inDesignPx(length), `${where}: the box's ${side} is in canvas px, not "${length.trim()}"`);
