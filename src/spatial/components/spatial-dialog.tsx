@@ -13,7 +13,7 @@ import { SpatialGlyph } from "../glyph";
 import { SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { useCozySpatialTheme } from "../theme";
-import { BOARD, boardCloseBox, boardRows, reduceSpatialDialog, type DialogState } from "../dialog-state";
+import { BOARD, boardCloseBox, boardRows, boardRowsEnd, reduceSpatialDialog, type DialogState } from "../dialog-state";
 
 /** Where the rows of a board's own begin, in design px from the top-left corner of the room the rule keeps for the content, and how wide they run. Null outside a board. */
 export type SpatialBoardFlow = { at: number; width: number };
@@ -90,7 +90,8 @@ export function SpatialBoardBody({
   const descriptionBlock = description ? measure(description, "small", width) : null;
   const heights = descriptionBlock ? [titleBlock.height, descriptionBlock.height] : [titleBlock.height];
   const tops = boardRows(heights, gap);
-  const at = tops[tops.length - 1] + heights[heights.length - 1];
+  // The app's rows are the grid's next items: a grid gap under the last of the board's own.
+  const at = boardRowsEnd(heights, gap);
   return (
     <>
       <SpatialText variant="heading" box={{ x: 0, y: tops[0], width, height: titleBlock.height }} maxWidth={width}>

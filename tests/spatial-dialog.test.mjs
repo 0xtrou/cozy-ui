@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { glass, plastic } from "./kit-css.mjs";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { resolveTextStyle } from "../src/spatial/text-style.ts";
-import { BOARD, DIALOG_CLOSED, boardCloseBox, boardRows, reduceSpatialDialog } from "../src/spatial/dialog-state.ts";
+import { BOARD, DIALOG_CLOSED, boardCloseBox, boardRows, boardRowsEnd, reduceSpatialDialog } from "../src/spatial/dialog-state.ts";
 import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -117,8 +117,12 @@ test("the rows begin a grid gap under the last of the board's own, and stand whe
   assert.deepEqual(boardRows([31, 40], tokens.space["4"]), [0, 47]);
   assert.deepEqual(boardRows([31], tokens.space["4"]), [0], "a board without a description has its row alone");
   assert.deepEqual(boardRows([], tokens.space["4"]), [], "nothing laid out, nothing begun");
-  const tops = boardRows([31, 40], tokens.space["4"]);
-  assert.equal(tops[tops.length - 1] + 40, 87, "the app's rows begin under the last of the board's own");
+  // The app's rows are the grid's next items: under the description by the gap, as the description stands under
+  // the title by it. (They began flush under the description: the gap left out.)
+  assert.equal(boardRowsEnd([31, 40], tokens.space["4"]), 31 + 16 + 40 + 16, "the app's rows begin a grid gap under the last of the board's own");
+  assert.equal(boardRowsEnd([31], tokens.space["4"]), 47, "under the title alone, by the same gap");
+  assert.equal(boardRowsEnd([], tokens.space["4"]), 0, "nothing laid out, nothing begun");
+  assert.ok(spatial.includes("const at = boardRowsEnd(heights, gap);"), "the body begins the app's rows there");
   // The component measures the title and the description at the width of the row they are set in.
   assert.ok(spatial.includes('measure(title, "heading", width)'), "the title is measured as it is set");
   assert.ok(spatial.includes('measure(description, "small", width)'), "so is the description, which wraps");

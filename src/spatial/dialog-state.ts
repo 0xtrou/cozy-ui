@@ -96,3 +96,13 @@ export function boardRows(heights: number[], gap: number): number[] {
   }
   return tops;
 }
+
+/**
+ * Where the app's own rows begin under the board's, in design px from the top of the first of them: under the
+ * last of the board's rows by the same grid gap that stands between two of them — the app's rows are the grid's
+ * next items (.cz-dialog and .cz-sheet: display grid, gap var(--cz-space-4)). The bug this holds: they began
+ * flush under the description, the gap the rule keeps left out.
+ */
+export function boardRowsEnd(heights: readonly number[], gap: number): number {
+  return heights.length > 0 ? heights.reduce((sum, height) => sum + height, 0) + heights.length * gap : 0;
+}
