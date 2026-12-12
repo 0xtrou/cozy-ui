@@ -49,6 +49,10 @@ on a menu trigger, ArrowRight/ArrowLeft on sub-menus (a sub-menu could not open 
 
 ## Known gaps, not fixed
 
+- **Daily reward:** the stacked reward chip's icon touches its amount (`src/spatial/reward-chip.tsx` stack layout; a
+  working prototype diff was kept out because it broke a pin).
+- **Skill tree:** the demo's link to Gust reaches the stage edge at the 2D minimum fit (0.8). **Plot grid:** the growth
+  ring is not drawn (a percentage caption sits under the seedling instead).
 - **Game map:** `renderDetails` is not drawn (a DOM node cannot be drawn on a WebGL face); the ferry route lies under the
   place sheet until it closes; the sheet is always the narrow one; the search field's text is clipped at its top edge
   (`SpatialInput`); at 390 px the board is small.
@@ -63,7 +67,8 @@ on a menu trigger, ArrowRight/ArrowLeft on sub-menus (a sub-menu could not open 
 
 ## Verified
 
-See the PR body and the last commit's hook output for the final numbers of this session. The map's 15 pointer proofs
+`pnpm build` (163 pages prerendered) and the pre-commit suite pass on the release commit; every fix was checked with
+its own tests and pointer proofs (targeted, as the owner asked); the release ran `pnpm release` (contrast, test, build). The map's 15 pointer proofs
 passed three runs in a row, the last on a quiet machine (load 2.7 on 4 cores).
 
 ## Rules from the owner that stand

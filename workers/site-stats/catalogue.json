@@ -587,6 +587,16 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/spatial-display-text",
+      "title": "Spatial Display Text",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-cozy-frame",
+      "title": "Spatial Cozy Frame",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/spatial-game-map",
       "title": "Spatial Game Map",
       "group": "Components"
@@ -602,6 +612,21 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/spatial-perk-picker",
+      "title": "Spatial Perk Picker",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-skill-tree",
+      "title": "Spatial Skill Tree",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-buff-bar",
+      "title": "Spatial Buff Bar",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/spatial-inventory",
       "title": "Spatial Inventory",
       "group": "Components"
@@ -614,6 +639,136 @@
     {
       "path": "/docs/components/spatial-gallery",
       "title": "Spatial Gallery",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-quest-log",
+      "title": "Spatial Quest Log",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-achievements",
+      "title": "Spatial Achievements",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-daily-reward",
+      "title": "Spatial Daily Reward",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-plot-grid",
+      "title": "Spatial Plot Grid",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-growth-timer",
+      "title": "Spatial Growth Timer",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-day-clock",
+      "title": "Spatial Day Clock",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-season-calendar",
+      "title": "Spatial Season Calendar",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-game-shell",
+      "title": "Spatial Game Shell",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-dialogue-box",
+      "title": "Spatial Dialogue Box",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-reward-reveal",
+      "title": "Spatial Reward Reveal",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-game-menu",
+      "title": "Spatial Game Menu",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-game-moments",
+      "title": "Spatial Game Moments",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-cut-in",
+      "title": "Spatial Cut In",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-skill-charge",
+      "title": "Spatial Skill Charge",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-victory-banner",
+      "title": "Spatial Victory Banner",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-combo-counter",
+      "title": "Spatial Combo Counter",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-scoreboard",
+      "title": "Spatial Scoreboard",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-character-portrait",
+      "title": "Spatial Character Portrait",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-speed-lines",
+      "title": "Spatial Speed Lines",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-screen-flash",
+      "title": "Spatial Screen Flash",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-currency-bar",
+      "title": "Spatial Currency Bar",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-shop",
+      "title": "Spatial Shop",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-purchase-dialog",
+      "title": "Spatial Purchase Dialog",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-crafting",
+      "title": "Spatial Crafting",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-order-board",
+      "title": "Spatial Order Board",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-leaderboard",
+      "title": "Spatial Leaderboard",
       "group": "Components"
     },
     {
