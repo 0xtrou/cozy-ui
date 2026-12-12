@@ -1,14 +1,15 @@
-// The docs home: hero, materials (switched live), uses (app, game, 3D, AR/VR), install, proof, FAQ.
+// The docs home: hero toy box, anatomy of a press, materials (switched live), uses bento, tour, install, proof, FAQ, closing CTA.
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { REGISTRY_NAMESPACE } from "../content";
-import { AgentPrompt } from "../site/AgentPrompt";
 import { BrandCta } from "../site/BrandCta";
-import { CodeBlock } from "../site/CodeBlock";
 import { CommunityQuest } from "../site/CommunityQuest";
 import { faq } from "./home/faq";
+import { Anatomy } from "./home/Anatomy";
+import { ClosingCta } from "./home/ClosingCta";
 import { Hero } from "./home/Hero";
+import { InstallPanel } from "./home/InstallPanel";
 import { MaterialsSection } from "./home/MaterialsSection";
+import { TourSection } from "./home/Tour";
 import { UsesSection } from "./home/UseSections";
 
 export { faq };
@@ -18,15 +19,12 @@ export function Home() {
     <TooltipProvider>
       <div className="home">
         <Hero />
+        <Anatomy />
         <MaterialsSection />
         <UsesSection />
 
-        <section className="home-install-band" id="install-with-ai" aria-labelledby="install-title">
-          <h2 id="install-title" className="home-h2">Install it in one prompt.</h2>
-          <p className="home-p">Paste this into Claude Code, Cursor or Copilot. Your agent picks npm, the shadcn registry or plain CSS, wires the imports and checks the build. Prefer doing it yourself? It is one command.</p>
-          <AgentPrompt className="home-install" maxHeight={220} />
-          <CodeBlock className="home-install" code={`npm install @0xtrou/cozy-ui\n# or copy the source with the shadcn CLI\nnpx shadcn@latest add ${REGISTRY_NAMESPACE}/cozy-theme ${REGISTRY_NAMESPACE}/button`} />
-        </section>
+        <TourSection />
+        <InstallPanel />
 
         <CommunityQuest />
 
@@ -41,6 +39,7 @@ export function Home() {
             ))}
           </Accordion>
         </section>
+        <ClosingCta />
         <BrandCta />
       </div>
     </TooltipProvider>
