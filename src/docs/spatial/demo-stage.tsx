@@ -21,6 +21,7 @@ import {
   type CozySpatialMaterial,
 } from "@/spatial";
 import { StageLens } from "./stage-lens";
+import { EmulatedQuestSwitch, useXrEmulation, type XrEmulation } from "../xr-emulation";
 
 /** What the canvas can do with WebXR, as the Pump Station playground reports it. */
 export type SpatialXrApi = {
@@ -53,7 +54,7 @@ export function DemoField({ label, children }: { label: string; children: React.
 /** How the controls are driven: Desktop 3D, VR or AR, one segmented control. VR and AR then offer a real WebXR
  * session; until one is entered (and on a desktop, where there is none) the stage shows what the mode does: a
  * controller ray to point with, or a tabletop to place the controls on. */
-function SpatialModeBar({ xr, onLog }: { xr: SpatialXrApi | null; onLog: (message: string) => void }) {
+function SpatialModeBar({ xr, emulation, onLog }: { xr: SpatialXrApi | null; emulation: XrEmulation; onLog: (message: string) => void }) {
   const { mode, setMode, arPlacement, dispatchAr } = useSpatialContext();
   const choose = (id: string) => {
     setMode(id as typeof mode);
@@ -74,10 +75,27 @@ function SpatialModeBar({ xr, onLog }: { xr: SpatialXrApi | null; onLog: (messag
           size="sm"
           variant="reward"
           onClick={() => {
-            xr?.enterVR().then((ok) => onLog(ok ? "In a WebXR VR session." : "No WebXR headset found: the stage keeps the controller ray preview."));
+            if (xr?.sessionMode === "immersive-vr") {
+              void xr.exitXR().then(() => onLog("Left the VR session."));
+              return;
+            }
+            const emulated = emulation.on("immersive-vr");
+            emulation
+              .prepare("immersive-vr")
+              .then(() => xr?.enterVR() ?? false)
+              .catch(() => false)
+              .then((ok) =>
+                onLog(
+                  ok
+                    ? emulated
+                      ? "In a WebXR VR session on an emulated Meta Quest 3."
+                      : "In a WebXR VR session."
+                    : "No WebXR headset found: the stage keeps the controller ray preview. Turn on Emulated Quest 3 to try VR here.",
+                ),
+              );
           }}
         >
-          {xr?.sessionMode === "immersive-vr" ? "In VR" : "Enter WebXR VR"}
+          {xr?.sessionMode === "immersive-vr" ? "Exit VR" : "Enter WebXR VR"}
         </Button>
       )}
       {mode === "ar" && (
@@ -111,10 +129,27 @@ function SpatialModeBar({ xr, onLog }: { xr: SpatialXrApi | null; onLog: (messag
             size="sm"
             variant="secondary"
             onClick={() => {
-              xr?.enterAR().then((ok) => onLog(ok ? "In a WebXR AR session." : "No WebXR AR device found: the stage keeps the tabletop placement preview."));
+              if (xr?.sessionMode === "immersive-ar") {
+                void xr.exitXR().then(() => onLog("Left the AR session."));
+                return;
+              }
+              const emulated = emulation.on("immersive-ar");
+              emulation
+                .prepare("immersive-ar")
+                .then(() => xr?.enterAR() ?? false)
+                .catch(() => false)
+                .then((ok) =>
+                  onLog(
+                    ok
+                      ? emulated
+                        ? "In a WebXR AR session on an emulated Meta Quest 3."
+                        : "In a WebXR AR session."
+                      : "No WebXR AR device found: the stage keeps the tabletop placement preview. Turn on Emulated Quest 3 to try AR here.",
+                  ),
+                );
             }}
           >
-            Enter WebXR AR
+            {xr?.sessionMode === "immersive-ar" ? "Exit AR" : "Enter WebXR AR"}
           </Button>
         </>
       )}
@@ -317,6 +352,9 @@ export function SpatialDemoFrame({ toggles = [], controls, status, camera, targe
   const [xr, setXr] = React.useState<SpatialXrApi | null>(null);
   const [log, setLog] = React.useState("");
   const theme = useCozySpatialColors(material);
+  const emulation = useXrEmulation(async () => {
+    await xr?.exitXR();
+  });
 
   React.useEffect(() => setMounted(true), []);
 
@@ -329,7 +367,7 @@ export function SpatialDemoFrame({ toggles = [], controls, status, camera, targe
         <div className="flex h-full w-full flex-col gap-3">
           <div className="grid gap-2 rounded-2xl border-2 border-[var(--cz-outline)] bg-[var(--cz-surface)] px-3 py-2 shadow-sm">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <SpatialModeBar xr={xr} onLog={setLog} />
+              <SpatialModeBar xr={xr} emulation={emulation} onLog={setLog} />
               <div className="ml-auto text-xs text-[var(--cz-text-muted)]">
                 <span aria-live="polite">{status}</span>
               </div>
@@ -351,6 +389,7 @@ export function SpatialDemoFrame({ toggles = [], controls, status, camera, targe
               </DemoField>
               {controls}
             </div>
+            <EmulatedQuestSwitch emulation={emulation} sessionMode={xr?.sessionMode ?? "none"} onExit={() => xr?.exitXR()} />
             <p className="m-0 min-h-4 text-xs text-[var(--cz-text-muted)]" aria-live="polite">
               {log || MODES.find((m) => m.id === "desktop")!.hint}
             </p>

@@ -17,6 +17,7 @@ import { StatusIndicator } from "@/components/ui/status-indicator";
 import { TimeSeriesChart, type TimeSeries } from "@/components/ui/time-series-chart";
 import { SpatialA11yMirror, SpatialProvider, useSpatialContext } from "@/spatial/input";
 import { useCozySpatialColors, type CozySpatialMaterial } from "@/spatial/theme";
+import { EmulatedQuestSwitch, useXrEmulation } from "../xr-emulation";
 import type { PumpValve } from "../spatial/pump-station-scene";
 
 // Client-only dynamic import so Node SSR prerendering never touches WebGL or Three.js.
@@ -100,6 +101,9 @@ function PumpStationInner({
     "Pump Station ready. Pick a valve or press the 3D Test button mounted on the pump.",
   ]);
   const [xrApi, setXrApi] = React.useState<XrApi | null>(null);
+  const emulation = useXrEmulation(async () => {
+    await xrApi?.exitXR();
+  });
 
   const pushLog = React.useCallback((msg: string) => {
     setEvents((prev) => [msg, ...prev].slice(0, 8));
@@ -199,10 +203,27 @@ function PumpStationInner({
               size="sm"
               variant="reward"
               onClick={() => {
-                xrApi?.enterVR().then((ok) => pushLog(ok ? "Entered WebXR VR session" : "WebXR VR headset unavailable — showing desktop ray preview"));
+                if (xrApi?.sessionMode === "immersive-vr") {
+                  void xrApi.exitXR().then(() => pushLog("Left the WebXR VR session"));
+                  return;
+                }
+                const emulated = emulation.on("immersive-vr");
+                emulation
+                  .prepare("immersive-vr")
+                  .then(() => xrApi?.enterVR() ?? false)
+                  .catch(() => false)
+                  .then((ok) =>
+                    pushLog(
+                      ok
+                        ? emulated
+                          ? "Entered WebXR VR session on an emulated Meta Quest 3"
+                          : "Entered WebXR VR session"
+                        : "WebXR VR headset unavailable — showing desktop ray preview. Turn on Emulated Quest 3 to try VR here.",
+                    ),
+                  );
               }}
             >
-              {xrApi?.sessionMode === "immersive-vr" ? "In VR" : "Enter WebXR VR"}
+              {xrApi?.sessionMode === "immersive-vr" ? "Exit VR" : "Enter WebXR VR"}
             </Button>
           )}
           {mode === "ar" && (
@@ -237,16 +258,34 @@ function PumpStationInner({
                 size="sm"
                 variant="secondary"
                 onClick={() => {
-                  xrApi?.enterAR().then((ok) => pushLog(ok ? "Entered WebXR AR session" : "WebXR AR device unavailable — using desktop tabletop placement preview"));
+                  if (xrApi?.sessionMode === "immersive-ar") {
+                    void xrApi.exitXR().then(() => pushLog("Left the WebXR AR session"));
+                    return;
+                  }
+                  const emulated = emulation.on("immersive-ar");
+                  emulation
+                    .prepare("immersive-ar")
+                    .then(() => xrApi?.enterAR() ?? false)
+                    .catch(() => false)
+                    .then((ok) =>
+                      pushLog(
+                        ok
+                          ? emulated
+                            ? "Entered WebXR AR session on an emulated Meta Quest 3"
+                            : "Entered WebXR AR session"
+                          : "WebXR AR device unavailable — using desktop tabletop placement preview. Turn on Emulated Quest 3 to try AR here.",
+                      ),
+                    );
                 }}
               >
-                WebXR AR
+                {xrApi?.sessionMode === "immersive-ar" ? "Exit AR" : "Enter WebXR AR"}
               </Button>
             </>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <EmulatedQuestSwitch emulation={emulation} sessionMode={xrApi?.sessionMode ?? "none"} onExit={() => xrApi?.exitXR()} />
           <Button
             size="sm"
             variant={cameraPreset === "front" ? "default" : "outline"}
