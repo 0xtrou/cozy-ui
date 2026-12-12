@@ -205,13 +205,13 @@ function AbandonDialog({ id, title, labels, onConfirm, x, y }: { id: string; tit
       open={open}
       onOpenChange={setOpen}
     >
-      <AbandonButtons labels={labels} onConfirm={() => { setOpen(false); onConfirm(); }} onCancel={() => setOpen(false)} />
+      <AbandonButtons id={id} labels={labels} onConfirm={() => { setOpen(false); onConfirm(); }} onCancel={() => setOpen(false)} />
     </SpatialDialog>
   );
 }
 
 /** The confirm and the keep buttons of the abandon dialog, in its flow. */
-function AbandonButtons({ labels, onConfirm, onCancel }: { labels: QuestSpatialLabels; onConfirm: () => void; onCancel: () => void }) {
+function AbandonButtons({ id, labels, onConfirm, onCancel }: { id: string; labels: QuestSpatialLabels; onConfirm: () => void; onCancel: () => void }) {
   const flow = useSpatialDialogFlow();
   const { tokens } = useCozySpatialTheme();
   if (!flow) return null;
@@ -220,8 +220,8 @@ function AbandonButtons({ labels, onConfirm, onCancel }: { labels: QuestSpatialL
   const y = flow.at;
   return (
     <>
-      <SpatialButton id="quest-abandon-confirm" label={labels.abandonConfirm} variant="destructive" size="sm" box={{ x: flow.width - w, y, width: w, height: h }} onPress={onConfirm} />
-      <SpatialButton id="quest-abandon-keep" label={labels.abandonCancel} variant="outline" size="sm" box={{ x: flow.width - 2 * w - tokens.space["3"], y, width: w, height: h }} onPress={onCancel} />
+      <SpatialButton id={`${id}-abandon-confirm`} label={labels.abandonConfirm} variant="destructive" size="sm" box={{ x: flow.width - w, y, width: w, height: h }} onPress={onConfirm} />
+      <SpatialButton id={`${id}-abandon-keep`} label={labels.abandonCancel} variant="outline" size="sm" box={{ x: flow.width - 2 * w - tokens.space["3"], y, width: w, height: h }} onPress={onCancel} />
     </>
   );
 }

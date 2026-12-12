@@ -61,5 +61,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialGameMenu } from "@0xtrou/coz
     "Carried: the item buttons (56px minimum, 14px apart), the Settings item added at the end, the primary and destructive items, the question step with Cancel and the item's own button (side by side from 480px), the Back button, the rows (a switch on the right of its name, the other controls under it), the sections as headings, and the press and Escape rules of game-menu-state.ts.",
     "The 2D row's two-column layout from 640px is not drawn: the menu's board is 420px, so its rows always stack. The settings view's board is 680px wide, so its rows are as wide as the board allows; the segmented control's segments are the twin's own width.",
     "Not carried yet: the 2D cross-fade of the view changes (the dialog's bounce plays only once, when the menu opens); the 2D `:focus` order between the items is the mirror's, not the browser's; a slider's value text is set in the label's size, not the 2D `.cz-gamemenu__value` size.",
+    "Not a `SpatialList` in a `SpatialScroller`: the menu is a short set of items (the 2D menu's few entries, with Settings at the end) that stands whole in its board and never scrolls. A game menu that needs to scroll would need a list of its own.",
   ],
 };

@@ -57,5 +57,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialPlotGrid } from "@0xtrou/coz
     "The growth ring (.cz-plot__ring) is not drawn yet: a growing plot shows its percentage as text. The watered drops and the fertiliser spark are not drawn; the watered face is. The bounce of a ready crop and the twinkle of a fertilised plot are not played.",
     "The mirror's group is named as the 2D grid is (Farm plots); its plots are buttons, read with the 2D aria labels, and the arrow keys move the focus between them.",
     "A drop is a window event, as the 2D grid listens for it: any bag that announces cz-item-drag, cz-item-drop and cz-item-dragend with the item and the pointer's position is dropped on the plot under that point.",
+    "Not a `SpatialList` in a `SpatialScroller`: the tray is the farm's plots, a fixed grid laid out by the rule (four to a row, fewer in a narrow box) that does not scroll, as the 2D grid does not. A farm's plots are the board's own layout, not a list of rows.",
   ],
 };

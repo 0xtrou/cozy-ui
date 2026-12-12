@@ -60,5 +60,6 @@ import { SpatialA11yMirror, SpatialProvider, SpatialRewardReveal } from "@0xtrou
     "Each reward pops on its own delay (520 ms, and one stagger for each reward before it), as the rule's `calc()` gives it: the kit does not carry the calc() stagger whole, so the delay is written per reward (PLAYBOOK section 6), and a test holds the timings to the stylesheet.",
     "The sentence the rewards are read as is the live status for a screen reader, and the reward's listitem says its name, amount and rarity.",
     "Not carried yet: the chest's drawing (the chest is a rounded tile of the reward tone, its lid does not open), the level badge's arrow (it reads a plus when no level is given), the rays and the sparks round the hero, the glow's box-shadow of epic and legendary rewards (the delay is carried), the title's and subtitle's rise, and the narrow hero of the phone breakpoint.",
+    "Not a `SpatialList` in a `SpatialScroller`: the reveal is the rewards of one claim, a fixed set of a few pieces laid out in a grid of the rule's width and shown whole in the dialog. A reveal of a long list of rewards is not what it is for.",
   ],
 };

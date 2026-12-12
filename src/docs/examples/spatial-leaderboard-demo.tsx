@@ -1,11 +1,11 @@
 import * as React from "react";
 import { SpatialLeaderboard, type SpatialLeaderboardEntry } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
-import { lookAtWall } from "@/docs/spatial/stage-fit";
+import { fitStage } from "@/docs/spatial/stage-fit";
+import { MEASURED_STAND, MeasuredBoard } from "@/docs/spatial/stage-measure";
 
-/** The camera: 1.5 m in front of the wall, where the stage shows the wall and the desk, and no page beyond the wall. */
-const STAGE = lookAtWall(1.5);
-const BOARD_AT: [number, number, number] = [0, STAGE.floor + (STAGE.top - STAGE.floor) * 0.5, 0.02];
+/** The camera: 1.5 m in front of the board's centre; the board is fitted by the stage rule for what it draws (MeasuredBoard). */
+const FRAME = fitStage(1, 1, { centre: MEASURED_STAND, distance: 1.5 });
 
 const PLAYERS: SpatialLeaderboardEntry[] = [
   { id: "ada", rank: 1, name: "Ada", score: 12450, delta: 2, subtitle: "Level 12" },
@@ -25,8 +25,9 @@ export default function SpatialLeaderboardDemo() {
   const [status, setStatus] = React.useState("Press a place to see it");
   const entries = more ? [...PLAYERS, ...MORE] : PLAYERS;
   return (
-    <SpatialDemoFrame status={status} camera={STAGE.camera} target={STAGE.target} orbit={{ minDistance: 0.6, maxDistance: 4.8 }}>
+    <SpatialDemoFrame status={status} camera={FRAME.camera} target={FRAME.target} orbit={{ minDistance: 0.6, maxDistance: 4.8 }}>
       <CozyConsole />
+      <MeasuredBoard distance={1.5}>
       <SpatialLeaderboard
         id="demo-board"
         title="Village ranks"
@@ -38,9 +39,8 @@ export default function SpatialLeaderboardDemo() {
         hasMore={!more}
         onLoadMore={() => { setMore(true); setStatus("Loaded two more places"); }}
         onSelect={(e) => setStatus(`Selected ${e.name}, rank ${e.rank}`)}
-        position={BOARD_AT}
-        scale={0.5}
       />
+      </MeasuredBoard>
     </SpatialDemoFrame>
   );
 }

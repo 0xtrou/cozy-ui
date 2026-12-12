@@ -73,3 +73,9 @@ test("the component is the tabs, the list of quests, the details with their obje
   assert.ok(component.includes("<SpatialDialog"), "abandon asks first");
   assert.ok(component.includes("questsOn("), "the tab split is the copied rule");
 });
+
+test("the abandon confirm and keep buttons carry the quest's id, not one fixed id for every quest", () => {
+  assert.ok(component.includes("id={`${id}-abandon-confirm`}"), "the confirm id is per quest");
+  assert.ok(component.includes("id={`${id}-abandon-keep`}"), "the keep id is per quest");
+  assert.ok(!component.includes('id="quest-abandon-confirm"'), "no fixed confirm id");
+});

@@ -6,9 +6,10 @@ import { lookAtWall } from "@/docs/spatial/stage-fit";
 /** The camera: 1.5 m in front of the wall, where the stage shows the wall and the desk, and no page beyond the wall. */
 const STAGE = lookAtWall(1.5);
 const CLOCK_AT: [number, number, number] = [-0.36, STAGE.floor + (STAGE.top - STAGE.floor) * 0.5, 0.02];
-const CHIP_AT: [number, number, number] = [0.36, STAGE.floor + (STAGE.top - STAGE.floor) * 0.7, 0.02];
+// The chip stands above the column of buttons; a sm button draws about 0.17 m tall, so the buttons stand 0.2 m apart.
+const CHIP_AT: [number, number, number] = [0.36, 0.6, 0.02];
 const COLUMN_X = 0.36;
-const ROW_Y = (k: number) => STAGE.floor + (STAGE.top - STAGE.floor) * (0.3 - k * 0.14);
+const ROW_Y = (k: number) => 0.36 - k * 0.2;
 const WEATHERS: NonNullable<SpatialDayClockProps["weather"]>[] = ["sunny", "cloudy", "rain", "storm", "snow"];
 const SEASONS: SpatialDayClockProps["season"][] = ["spring", "summer", "autumn", "winter"];
 

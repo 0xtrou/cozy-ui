@@ -43,5 +43,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialBuffBar } from "@0xtrou/cozy
     "Not carried yet: a tap that pins the tag open on a touch device (the 2D one does); the glass border tint of a chip (`--tone` at 45%); the debuff's glass face (22% danger). Under glass the chip is the kit's glass slab and the ring is drawn as in plastic.",
     "On the SpatialA11yMirror the bar is a `list` named \"Active effects\"; each chip is a `listitem` that holds a button (with `onSelect`) or a picture (`img`) named as the 2D chip is: \"Well fed, ×2, Debuff, 1m 59s left\". A non-selectable chip is a picture on the mirror and takes no keyboard focus; the 2D one is focusable (tabIndex 0).",
     "Under `prefers-reduced-motion` the blink does not run.",
+    "Not a `SpatialList` in a `SpatialScroller`: the bar is a row of the player's effects that wraps to its box and never scrolls, as the 2D bar wraps. A player holds a handful of effects at once; `max` folds the rest into a \"+N\" chip whose tag lists them. With `max` unset the bar grows with the effects it is given.",
   ],
 };

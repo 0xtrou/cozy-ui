@@ -67,5 +67,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialPerkPicker } from "@0xtrou/c
     "A press chooses an unchosen card. A press on the chosen card confirms it, so a double press chooses and confirms as a double click does in 2D; Enter on the chosen card confirms it. The 2D click on the chosen card does nothing: that is the one departure, and it is how the keyboard confirms without a second key.",
     "The 2D foot reorders its buttons in a narrow container (Take it first); the 3D foot keeps one order: Skip, Reroll, Take it.",
     "Not carried yet: the 2D reveal's stagger and pop (`cz-perk-pop`) are not played; the cards are set in place. A card's icon is one svg as the 2D card takes it; an image URL is not drawn. The wide row's four-card wrap (two by two between 560 and 720px) is computed, not measured by a container query.",
+    "Not a `SpatialList` in a `SpatialScroller`: the picker is the few perks offered at one choice (a fixed set of three cards in the 2D demo), laid in rows of the rule's width and never scrolled. A choice of a handful of perks is a fixed set, not a list.",
   ],
 };
