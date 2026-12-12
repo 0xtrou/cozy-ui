@@ -4082,7 +4082,8 @@
       color: var(--fg);
     }
     /* liquid feel: hover brightens, press swells like a drop instead of sinking */
-    .cz-button:hover:not(:disabled), .cz-button[data-force="hover"] { translate: 0 0; filter: brightness(var(--cz-glass-hover-brightness)) saturate(var(--cz-glass-hover-saturate)); }
+    /* box-shadow is restated: the plastic hover draws a wall and an outline under the face, which glass has none of */
+    .cz-button:hover:not(:disabled), .cz-button[data-force="hover"] { translate: 0 0; filter: brightness(var(--cz-glass-hover-brightness)) saturate(var(--cz-glass-hover-saturate)); box-shadow: var(--cz-glass-rim), var(--cz-glass-float); }
     .cz-button:hover:not(:disabled, .cz-button--primary, .cz-button--success, .cz-button--destructive, .cz-button--reward, .cz-button--secondary, .cz-button--ghost) { --face-glass: var(--cz-glass-fill-hover); }
     .cz-button:active:not(:disabled), .cz-button[data-force="active"] {
       translate: 0 0;
@@ -4146,7 +4147,7 @@
       box-shadow: var(--cz-glass-rim), 0 18px 36px -16px rgb(0 0 0 / 0.3), 0 2px 6px rgb(0 0 0 / 0.06);
     }
     .cz-card { border-radius: calc(var(--cz-radius-lg) + var(--cz-glass-board-radius-extra)); }
-    .cz-card--interactive:hover { translate: 0 -2px; filter: brightness(1.03); }
+    .cz-card--interactive:hover { translate: 0 -2px; filter: brightness(1.03); box-shadow: var(--cz-glass-rim), 0 22px 40px -16px rgb(0 0 0 / 0.32), 0 3px 8px rgb(0 0 0 / 0.07); }
     .cz-card--interactive:active { translate: 0 0; scale: 1.015; }
     .cz-accordion__trigger, .cz-accordion__trigger:hover { background: transparent; }
     .cz-accordion__trigger:hover { background: var(--cz-glass-fill); }
