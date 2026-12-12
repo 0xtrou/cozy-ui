@@ -415,3 +415,18 @@ test("the numbers the surfaces and the dial restate are still the 2D kit's", () 
     assert.ok(gauge.includes(text), `gauge.tsx no longer contains: ${text}`);
   }
 });
+
+test("paint and ink discard what cannot be seen, so that it writes no depth", () => {
+  // The bug this holds: three.js draws the transparent pass by each mesh's origin, not by the depth of what
+  // overlaps, so with a camera that is not straight on a face is drawn after one it stands in front of. Where
+  // that one was transparent and wrote depth anyway — the corners round a level chip's painted pill, a progress
+  // fill a window had clipped — the face behind was left out: a dark square round the chip, a band cut from the
+  // portrait under the bar.
+  const materials = read("../src/spatial/materials.tsx");
+  assert.ok(materials.includes("hiddenAlpha: 1 / 255,"), "one step of 8-bit alpha: less than it cannot change an 8-bit framebuffer");
+  assert.ok(materials.includes("alphaTest={SPATIAL_MATERIAL.hiddenAlpha}"), "every unlit material discards below it");
+  // A window clips through an alpha map on the material itself, which multiplies into the same alpha before the
+  // test: what it clips is discarded with the rest, and writes no depth.
+  const window = read("../src/spatial/window.tsx");
+  assert.ok(window.includes("material.alphaMap = clone;") && window.includes("material.transparent = true;"), "a window clips by the material's alpha");
+});
