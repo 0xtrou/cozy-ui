@@ -12,7 +12,8 @@ import { Grain } from "@/docs/art";
 import { SITE } from "../../content";
 import { palettes } from "../../site/PaletteButton";
 import { Link } from "../../site/router";
-import { DEFAULT_MATERIAL, MATERIALS, readyMaterials, soonMaterials } from "./materials-data";
+import { setMaterial, useMaterial } from "../../site/palette";
+import { MATERIALS, readyMaterials, soonMaterials } from "./materials-data";
 
 /** One set of components; the stage around it only changes `data-material` (and `data-palette`). No portals inside: a
  * menu or dialog would escape the stage and keep the page's material. */
@@ -50,7 +51,7 @@ function Scene() {
 }
 
 export function MaterialsSection() {
-  const [material, setMaterial] = useState(DEFAULT_MATERIAL);
+  const material = useMaterial();
   const [palette, setPalette] = useState("auto");
   const active = readyMaterials().find((m) => m.id === material) ?? MATERIALS[0];
   const soon = soonMaterials();

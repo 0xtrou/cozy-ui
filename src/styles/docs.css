@@ -38,6 +38,14 @@ kbd { padding: 1px 6px; border: 1.5px solid color-mix(in srgb, var(--cz-outline)
 .site-icon-btn:hover { background: var(--cz-surface-sunken); }
 .site-swatch { display: inline-block; flex-shrink: 0; width: 22px; height: 22px; border: 2px solid var(--cz-outline); border-radius: 50%; }
 .site-swatch--sm { width: 16px; height: 16px; margin-right: 2px; }
+/* Material menu: same board, spacing and animation as the palette menu; only the item gets a second line. */
+.site-mat-menu { width: min(20rem, calc(100vw - 24px)); }
+.site-mat-item { padding-block: var(--cz-space-2); }
+.site-mat-item svg { flex-shrink: 0; }
+.site-mat-item__text { display: grid; gap: 2px; min-width: 0; }
+.site-mat-item__name { display: flex; align-items: center; gap: var(--cz-space-2); font-weight: 700; }
+.site-mat-item__tag { font-size: var(--cz-font-size-xs); line-height: 1.35; color: var(--cz-text-muted); }
+.site-mat-item[data-highlighted] .site-mat-item__tag { color: inherit; }
 .site-menu-btn.cz-button { display: none; margin: 0 4px 0 -8px; }
 
 /* ---------- docs layout ---------- */

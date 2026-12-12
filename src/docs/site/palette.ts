@@ -1,6 +1,7 @@
 // Palette choice as a tiny external store: only components that read it re-render,
 // so changing it never touches the page content (important while it hydrates).
 import { useSyncExternalStore } from "react";
+import { canSetMaterial, DEFAULT_MATERIAL, materialAttrFor, resolveMaterial } from "../pages/home/materials-data";
 
 const KEY = "cz-palette";
 const listeners = new Set<() => void>();
@@ -33,28 +34,34 @@ export function usePalette() {
 /** Inline in <head>: applies the saved palette before the first paint. */
 export const PALETTE_BOOT = `try{var p=localStorage.getItem("${KEY}");if(p&&p!=="auto")document.documentElement.setAttribute("data-palette",p)}catch(e){}`;
 
-// Material: "plastic" (default) or "glass", same tiny-store pattern.
+// Material: any ready material from materials-data.ts ("plastic" = no attribute), same tiny-store pattern.
 const MKEY = "cz-material";
 const mListeners = new Set<() => void>();
 let material: string | null = null;
 function readMaterial() {
   if (material === null) {
-    try { material = localStorage.getItem(MKEY) || "plastic"; } catch { material = "plastic"; }
+    try { material = resolveMaterial(localStorage.getItem(MKEY)).id; } catch { material = DEFAULT_MATERIAL; }
   }
   return material;
 }
-export function setMaterial(m: string) {
-  material = m;
+function commitMaterial(id: string) {
+  material = id;
+  const attr = materialAttrFor(resolveMaterial(id));
   const root = document.documentElement;
-  if (m === "glass") root.setAttribute("data-material", "glass");
+  if (attr) root.setAttribute("data-material", attr);
   else root.removeAttribute("data-material");
-  try { localStorage.setItem(MKEY, m); } catch { /* private mode */ }
+  try { localStorage.setItem(MKEY, id); } catch { /* private mode */ }
   mListeners.forEach((l) => l());
+}
+/** Switch material, instantly. Unknown or not-ready ids are ignored. */
+export function setMaterial(id: string) {
+  if (!canSetMaterial(id) || id === readMaterial()) return;
+  commitMaterial(id);
 }
 export function useMaterial() {
   return useSyncExternalStore(
     (l) => (mListeners.add(l), () => mListeners.delete(l)),
     readMaterial,
-    () => "plastic",
+    () => DEFAULT_MATERIAL,
   );
 }
