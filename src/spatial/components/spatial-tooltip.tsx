@@ -13,7 +13,8 @@ import { LAYER_RULE } from "../layer-rule";
 import type { SpatialLayerSide } from "../layer-layout";
 import { spatialBorderPx } from "../surface";
 import { useCozySpatialTheme } from "../theme";
-import { reduceTooltip, TOOLTIP } from "../tooltip-state";
+import { layoutTip, reduceTooltip, TOOLTIP, type TipRow } from "../tooltip-state";
+import { SpatialDimContext } from "../materials";
 import { useOpenState } from "../use-open";
 import { SpatialText, useSpatialMeasure } from "../text";
 
@@ -23,8 +24,14 @@ export type SpatialTooltipProps = {
    * useSpatialControl, which tells the tooltip what it is doing. It stands where it would without the tooltip.
    */
   children: React.ReactElement;
-  /** What the tooltip says. Assistive technology reads it as the control's tooltip. */
-  content: string;
+  /**
+   * What the tooltip says. Assistive technology reads it as the control's tooltip. A string is one wrapped line in
+   * the kit's tooltip type; rows are lines of a rule's own (a name, a description, a meta line), laid out by
+   * layoutTip, as a tag with a head and details has them (.cz-buffs__tipbody).
+   */
+  content: string | TipRow[];
+  /** The widest the tag may be: .cz-tooltip's 260px, or what a rule gives its own (.cz-buffs__tip: 280px). */
+  maxWidth?: number;
   /** The side of the control the tag stands on. The 2D default: "top". */
   side?: SpatialLayerSide;
   open?: boolean;
@@ -48,7 +55,7 @@ function useOnChange<T>(value: T, effect: (value: T) => void) {
   }, [value]);
 }
 
-function SpatialTooltip({ children, content, side = "top", open: controlledOpen, defaultOpen = false, onOpenChange, delay = TOOLTIP.delay, material }: SpatialTooltipProps) {
+function SpatialTooltip({ children, content, maxWidth = TOOLTIP.maxWidth, side = "top", open: controlledOpen, defaultOpen = false, onOpenChange, delay = TOOLTIP.delay, material }: SpatialTooltipProps) {
   // What the control is doing, told through the context it is given below.
   const trigger = useSpatialTrigger();
   const { tokens, colors } = useCozySpatialTheme(material);
@@ -82,12 +89,15 @@ function SpatialTooltip({ children, content, side = "top", open: controlledOpen,
   const { padding } = LAYER_RULE.tooltip;
   const border = spatialBorderPx("tag", colors.isGlass, tokens);
   const round = 2 * border + padding.left + padding.right;
-  const room = TOOLTIP.maxWidth - round;
-  const line = measure(content, "tooltip");
+  const room = maxWidth - round;
+  const rows = typeof content === "string" ? null : content;
+  const label = typeof content === "string" ? content : content.map((row) => row.parts.map((part) => part.text).join(" ")).join(". ");
+  const rich = React.useMemo(() => (rows ? layoutTip(rows, measure, room, 3) : null), [rows, measure, room]);
+  const line = typeof content === "string" ? measure(content, "tooltip") : { width: 0, height: 0 };
   const fits = line.width <= room;
   // One that does not wraps inside the full width of the tag.
-  const text = fits ? line : measure(content, "tooltip", room);
-  const width = fits ? line.width + round : TOOLTIP.maxWidth;
+  const text = typeof content === "string" ? (fits ? line : measure(content, "tooltip", room)) : { width: rich?.width ?? 0, height: rich?.height ?? 0 };
+  const width = rich ? rich.width + round : fits ? line.width + round : maxWidth;
 
   return (
     <>
@@ -102,13 +112,23 @@ function SpatialTooltip({ children, content, side = "top", open: controlledOpen,
         side={side}
         open={open}
         onOpenChange={(next) => setWanted({ open: next })}
-        label={content}
+        label={label}
         material={material}
       >
-        {/* .cz-tooltip: size-sm on a line 1.4 times its size, in --cz-tooltip-text (the ink of the tag). */}
-        <SpatialText variant="tooltip" box={{ x: 0, y: 0, width: width - round, height: text.height }} maxWidth={width - round}>
-          {content}
-        </SpatialText>
+        {typeof content === "string" ? (
+          // .cz-tooltip: size-sm on a line 1.4 times its size, in --cz-tooltip-text (the ink of the tag).
+          <SpatialText variant="tooltip" box={{ x: 0, y: 0, width: width - round, height: text.height }} maxWidth={width - round}>
+            {content}
+          </SpatialText>
+        ) : (
+          rich?.placed.map((part, i) => (
+            <SpatialDimContext.Provider key={i} value={part.dim}>
+              <SpatialText variant={part.style} box={{ x: part.x, y: part.y, width: part.width, height: part.height }} maxWidth={part.width}>
+                {part.text}
+              </SpatialText>
+            </SpatialDimContext.Provider>
+          ))
+        )}
       </SpatialLayer>
     </>
   );

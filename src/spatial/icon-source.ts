@@ -11,11 +11,11 @@ export function svgIn(markup: string): string | null {
 }
 
 /**
- * The document the browser rasterises for an icon: its <svg> `px` square, its currentColor drawn in `color`.
+ * The document the browser rasterises for an icon: its <svg> `px` wide and `tall` high (square unless given), its currentColor drawn in `color`.
  * The root keeps what the icon draws with (its viewBox, the fill and stroke it hands its shapes) and loses what a
  * stylesheet or a page gave it (its class, its style, what assistive technology reads).
  */
-export function iconSvg(svg: string, px: number, color: string | null): string {
+export function iconSvg(svg: string, px: number, color: string | null, tall: number = px): string {
   const root = svg.slice(0, svg.indexOf(">") + 1);
   const attribute = (name: string) => root.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
   const side = (name: string) => Number(attribute(name)?.replace(/px$/, ""));
@@ -27,7 +27,7 @@ export function iconSvg(svg: string, px: number, color: string | null): string {
     .replace(/\s(?:class|style|aria-[\w-]+|data-[\w-]+|width|height|viewBox)="[^"]*"/g, "")
     // The namespace is written once below, whole: the icon may carry it already, as React writes it.
     .replace(/\sxmlns="[^"]*"/, "");
-  return `${kept} xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${viewBox}"${color ? ` color="${color}"` : ""}>${svg.slice(root.length)}`;
+  return `${kept} xmlns="http://www.w3.org/2000/svg" width="${px}" height="${tall}" viewBox="${viewBox}"${color ? ` color="${color}"` : ""}>${svg.slice(root.length)}`;
 }
 
 /**

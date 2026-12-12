@@ -18,6 +18,8 @@ export type SpatialIconProps = {
   icon: React.ReactNode;
   /** Width of the icon's box in design px, the size the 2D <svg> is given. */
   size: number;
+  /** Height of the box in design px when it is not square (a sky of 5 by 3): the <svg> is fitted to it as its own preserveAspectRatio says. `size` by default. */
+  height?: number;
   /** "auto" is the ink of the surface the icon sits on; otherwise the colour its currentColor is drawn in. */
   color?: "auto" | string;
   /** Turn about the centre, in degrees, clockwise as a 2D transform: a chevron points down while a list is open. */
@@ -65,54 +67,56 @@ function rasterise(svg: string): Promise<HTMLImageElement | null> {
 }
 
 /** An icon fitted to a box of `size` design px, centred where `at` says on the nearest surface: the 2D `<svg>` of the kit with its currentColor in the ink of the surface. */
-function SpatialIcon({ icon, size, color = "auto", rotation = 0, at, lift = 0, material, renderOrder }: SpatialIconProps) {
+function SpatialIcon({ icon, size, height, color = "auto", rotation = 0, at, lift = 0, material, renderOrder }: SpatialIconProps) {
   const theme = useCozySpatialTheme(material);
   const { colors, px, scale, read } = theme;
   const frame = useSpatialFrame();
   const surfaceInk = React.useContext(SpatialInkContext);
   const order = React.useContext(SpatialOrderContext);
   const ink = color === "auto" ? (surfaceInk ?? colors.text) : color;
+  const tall = height ?? size;
   const side = size + 2 * ICON_MARGIN;
-  const k = Math.max(0.5, Math.min(SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale, SPATIAL_TEXTURE_MAX_PX / side));
+  const sideTall = tall + 2 * ICON_MARGIN;
+  const k = Math.max(0.5, Math.min(SPATIAL_FINE_PX_PER_METER * SPATIAL_METERS_PER_PX * scale, SPATIAL_TEXTURE_MAX_PX / Math.max(side, sideTall)));
 
   // The icon rasterised at the density of its texture: its <svg> is `size` design px, `size * k` canvas px wide.
-  const [state, setState] = React.useState<{ icon: React.ReactNode; size: number; k: number; ink: string; image: HTMLImageElement | null } | null>(null);
+  const [state, setState] = React.useState<{ icon: React.ReactNode; size: number; tall: number; k: number; ink: string; image: HTMLImageElement | null } | null>(null);
   React.useEffect(() => {
     let live = true;
     iconMarkup(icon)
-      .then((markup) => rasterise(iconSvg(resolveSvgVars(markup, read), Math.max(1, Math.round(size * k)), ink)))
+      .then((markup) => rasterise(iconSvg(resolveSvgVars(markup, read), Math.max(1, Math.round(size * k)), ink, Math.max(1, Math.round(tall * k)))))
       .then(
         (image) => {
-          if (live) setState({ icon, size, k, ink, image });
+          if (live) setState({ icon, size, tall, k, ink, image });
         },
         (problem: unknown) => {
           // An icon that is no <svg> is named in the console and draws nothing, as one that cannot be drawn does.
           console.error(problem);
-          if (live) setState({ icon, size, k, ink, image: null });
+          if (live) setState({ icon, size, tall, k, ink, image: null });
         },
       );
     return () => {
       live = false;
     };
-  }, [icon, size, k, ink, read]);
-  const image = state && state.icon === icon && state.size === size && state.k === k && state.ink === ink ? state.image : null;
+  }, [icon, size, tall, k, ink, read]);
+  const image = state && state.icon === icon && state.size === size && state.tall === tall && state.k === k && state.ink === ink ? state.image : null;
 
   const texture = React.useMemo(() => {
     if (!image) return null;
-    const made = createCanvas(side * k, side * k);
+    const made = createCanvas(side * k, sideTall * k);
     if (!made) return null;
     // The icon's box in the middle of the canvas; the margin round it keeps in a stroke that overhangs the box.
-    made.ctx.drawImage(image, ((side - size) / 2) * k, ((side - size) / 2) * k, size * k, size * k);
+    made.ctx.drawImage(image, ICON_MARGIN * k, ICON_MARGIN * k, size * k, tall * k);
     return makeCanvasTexture(made.canvas);
-  }, [image, side, size, k]);
+  }, [image, side, sideTall, size, tall, k]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   if (!frame || !texture) return null;
   const centre = at ?? { x: frame.width / 2, y: frame.height / 2 };
-  const position = frame.place({ x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side }, lift);
+  const position = frame.place({ x: centre.x - side / 2, y: centre.y - sideTall / 2, width: side, height: sideTall }, lift);
   return (
     <mesh position={position} rotation={[0, 0, (-rotation * Math.PI) / 180]} renderOrder={renderOrder ?? order + 2}>
-      <planeGeometry args={[side * px(1), side * px(1)]} />
+      <planeGeometry args={[side * px(1), sideTall * px(1)]} />
       <SpatialUnlitMaterial map={texture} depthWrite={false} />
     </mesh>
   );
