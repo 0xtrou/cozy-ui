@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { glass, plastic } from "./kit-css.mjs";
 
-const interaction = /:hover|:active|\[data-force=/;
+const interaction = /:hover|:active|\[data-force=|\[data-state=/;
 
-test("every interaction state plastic draws with a box-shadow and glass restyles also gets a glass box-shadow", () => {
+test("every interaction or data-state rule plastic draws with a box-shadow and glass restyles also gets a glass box-shadow", () => {
   const plasticShadow = new Set();
   plastic.eachRule((selectors, body) => { if (/box-shadow\s*:/.test(body)) for (const s of selectors) if (interaction.test(s)) plasticShadow.add(s); });
   const glassRules = new Map();
