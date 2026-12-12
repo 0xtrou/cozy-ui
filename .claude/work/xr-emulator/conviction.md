@@ -55,5 +55,7 @@ Cozy Spatial promises "renders in WebGL, VR and AR" (src/spatial/PLAYBOOK.md). T
   4. "để chung em nhé": fix in this same PR that the kit's scene is not in front of the user at the start of a VR/AR session (found by the architect: at the emulated headset's default pose only the controllers are in view).
 - 2026-12-12: "sau khi handoff xong mới tới lượt": implementation starts only after the cloud session finishing `feat/enhancement`'s HANDOFF.md reports done. Until then: plan only.
 
+- 2026-12-12: the planning commits of draft PR #37 shipped in main through PR #38 ("merge vào chung 1 pr", owner); #37 was closed as superseded. The handoff is done (PR #38 merged 60addfa, 0.12.0 published), so the build starts now, on branch `feat/xr-emulator` from main 60addfa, with the updated workflow (solo-engineer-hq PR #4, DEC-012: one planner, parallel Haiku briefs, one Sonnet review at the end). The 10 SOWs were written against the pre-#38 tree; the planner re-checks them against main and re-cuts them into parallel briefs (by Opus).
+
 ## Outcome
 _pending_
