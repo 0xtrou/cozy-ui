@@ -100,4 +100,10 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
   data), push the tag, and dispatch the docs deploy (`pages.yml`), then `npm run deploy:check`.
 
 ## Outcome
-_pending_
+Merged 2026-12-12 as PR #38 (https://github.com/Cozy-UI-Framework/cozy-ui/pull/38, merge commit 60addfa), replacing
+draft #37. Published @0xtrou/cozy-ui 0.12.0 and @0xtrou/cozy-ui-mcp 0.1.15 (npm holds them staged until the owner
+approves with 2FA). Docs deployed by pages.yml run 48994691810 (success); `npm run deploy:check`: live state matches
+deploy/production.json. The tag v0.12.0 exists locally on 60addfa but could not be pushed from the cloud session (the
+proxy refuses tag writes): the owner runs `git push origin v0.12.0`, or creates the tag on GitHub. Left for the owner:
+the Mac cleanup of HANDOFF item 5, the 2FA approval, the tag, and the known gaps listed in HANDOFF.md. This note is
+committed on feat/enhancement after the merge, so it is not in main.
