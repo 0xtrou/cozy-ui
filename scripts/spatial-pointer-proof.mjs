@@ -2,17 +2,26 @@
 // the page. Usage: pnpm spatial:pointer [outDir]. Prints PASS/FAIL per proof, writes a screenshot per proof into
 // outDir (default: a new temp directory), exits 1 if any proof fails.
 // SPATIAL_POINTER_ONLY=name,name runs only those proofs; SPATIAL_POINTER_URL reuses a running dev server.
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { launchBrowser, openDemo, startServer } from "./spatial-pointer/harness.mjs";
-import { proofs as selectProofs } from "./spatial-pointer/proofs-select.mjs";
-import { proofs as menuProofs } from "./spatial-pointer/proofs-menu.mjs";
-import { proofs as facetProofs } from "./spatial-pointer/proofs-facet.mjs";
-import { proofs as scrollerProofs } from "./spatial-pointer/proofs-scroller.mjs";
-import { proofs as mapProofs } from "./spatial-pointer/proofs-map.mjs";
-
-const all = [...selectProofs, ...menuProofs, ...facetProofs, ...scrollerProofs, ...mapProofs];
+const modules = readdirSync(fileURLToPath(new URL("./spatial-pointer/", import.meta.url)))
+  .filter((file) => /^proofs-[a-z0-9-]+\.mjs$/.test(file))
+  .sort();
+/** Every proof of every `scripts/spatial-pointer/proofs-*.mjs`, in the order of the file names: a module is added by adding a file, and nothing here is edited. */
+const all = [];
+for (const file of modules) {
+  const { proofs } = await import(`./spatial-pointer/${file}`);
+  if (!Array.isArray(proofs)) throw new Error(`${file} does not export \`proofs\` as an array`);
+  all.push(...proofs);
+}
+const seen = new Set();
+for (const proof of all) {
+  if (seen.has(proof.name)) throw new Error(`two proofs are named "${proof.name}"`);
+  seen.add(proof.name);
+}
 const only = process.env.SPATIAL_POINTER_ONLY ? process.env.SPATIAL_POINTER_ONLY.split(",") : null;
 const out = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), "spatial-pointer-"));
 mkdirSync(out, { recursive: true });

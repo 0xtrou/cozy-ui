@@ -18,7 +18,7 @@ import {
 import { SpatialListRowContext, type SpatialListRow } from "./list-context";
 import type { SpatialListStep } from "./list-state";
 import { MENU_TYPEAHEAD_RESET_MS, menuNextMatch, menuTypeaheadSearch } from "./menu-state";
-import { gridRows, inReadingOrder, insideLayer, mirrorMarks, rowOf } from "./mirror-state";
+import { gridRows, insideLayer, membersOf, mirrorMarks, noteView, rowOf, type MirrorNoteRole } from "./mirror-state";
 import type { SpatialCaret } from "./text-state";
 
 /** What a floating layer is to a screen reader, as the 2D overlays are: a dialog, a menu, a listbox (select content) or a tooltip. */
@@ -146,6 +146,18 @@ export type SpatialMirrorItem = (
       role: SpatialGroupRole;
       label: string;
       disabled?: boolean;
+      /** The group this one is held by, when it is inside one (a list item in a list, a timer's button in the timer). */
+      group?: string;
+    }
+  | {
+      id: string;
+      /** A statement of a component that is no control (a wallet's amount, a timer, a picture the 2D element draws role="img"), drawn in its 2D role inside the group that names it. */
+      kind: "note";
+      role: MirrorNoteRole;
+      label: string;
+      /** What it reads, when that is not its name. */
+      text?: string;
+      group?: string;
     }
   | {
       /** A floating layer: its node holds the nodes of the controls inside it. */
@@ -233,7 +245,7 @@ export type SpatialFieldHandle = {
 };
 
 /** The sets of options a control can belong to, as the roles the DOM mirror gives them. */
-export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid";
+export type SpatialGroupRole = "radiogroup" | "group" | "tablist" | "listbox" | "grid" | "list" | "listitem" | "region" | "timer";
 
 /**
  * What a pointer does over a control, told to what sits around it: a window that scrolls (SpatialScroller) is
@@ -911,11 +923,30 @@ export function useSpatialGroup(id: string, label: string, role: SpatialGroupRol
   const registerMirror = spatial?.registerMirror;
   const unregisterMirror = spatial?.unregisterMirror;
   const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
+  // A group made inside another is held by it (a list item in a list).
+  const parent = React.useContext(SpatialGroupContext)?.id;
   React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
   React.useEffect(() => {
-    registerMirror?.({ id, kind: "group", role, label, disabled, layer });
-  }, [id, role, label, disabled, layer, registerMirror]);
+    registerMirror?.({ id, kind: "group", role, label, disabled, layer, group: parent });
+  }, [id, role, label, disabled, layer, parent, registerMirror]);
   return React.useMemo(() => ({ id }), [id]);
+}
+
+/**
+ * A statement of a component that is no control, as one node of the mirror inside the group it stands in: an amount
+ * (role status), a countdown (timer), a picture (img), the item of a list (listitem). Nothing can focus it. Pass
+ * `text` when what it reads is not its name; the node is gone when the component is.
+ */
+export function useSpatialNote(id: string, role: MirrorNoteRole, label: string, text?: string) {
+  const spatial = useOptionalSpatialContext();
+  const registerMirror = spatial?.registerMirror;
+  const unregisterMirror = spatial?.unregisterMirror;
+  const layer = React.useContext(SpatialLayerMirrorContext) ?? undefined;
+  const group = React.useContext(SpatialGroupContext)?.id;
+  React.useEffect(() => () => unregisterMirror?.(id), [id, unregisterMirror]);
+  React.useEffect(() => {
+    registerMirror?.({ id, kind: "note", role, label, text, group, layer } as SpatialMirrorItem);
+  }, [id, role, label, text, group, layer, registerMirror]);
 }
 
 export type UseSpatialSliderOptions = {
@@ -1031,7 +1062,6 @@ type MirrorPress = Extract<SpatialMirrorItem, { onActivate: () => void }>;
 /** A choice control that is one of a set (useSpatialGroup): the mirror draws it inside the set's node. */
 type MirrorOption = Extract<MirrorPress, { group?: string }>;
 
-const isOptionOf = (item: SpatialMirrorItem, group: string): item is MirrorOption => "group" in item && item.group === group;
 
 /** Whether a focus came from the keyboard (:focus-visible), never from a pointer click. */
 function focusIsKeyboard(event: React.FocusEvent<HTMLElement>): boolean {
@@ -1078,7 +1108,7 @@ function typeaheadMenu(event: React.KeyboardEvent, search: { current: { word: st
 }
 
 /** Whether the arrows of a role step down and up (a menu, a listbox) or along (a tab list). */
-const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => role !== "tablist" && role !== "grid" && role !== "group" && role !== "dialog";
+const stepsVertically = (role: SpatialGroupRole | SpatialLayerRole) => !["tablist", "grid", "group", "dialog", "list", "listitem", "region", "timer"].includes(role);
 
 /** The step a key asks for through the rows of a list: down, or along too where `sideways` steps (a tab list, a listbox); Home and End to the first and the last. */
 function listStepOf(key: string, sideways: boolean): SpatialListStep | 0 {
@@ -1366,10 +1396,28 @@ function SpatialA11yMirror({ className }: { className?: string }) {
   /** What stands directly inside a layer: the controls, the sets and the layers that name it, the layers last (mirror-state.ts). */
   const inside = (layer?: string) => insideLayer(mirrors, layer);
 
-  const draw = (layer?: string) =>
+  /** A note: one node that says its text in its role (mirror-state.ts, noteView). */
+  const note = (m: Extract<SpatialMirrorItem, { kind: "note" }>) => {
+    const view = noteView(m);
+    return (
+      <div key={m.id} data-spatial-mirror={m.id} role={view.role} aria-label={view.ariaLabel}>
+        {view.text}
+      </div>
+    );
+  };
+
+  const draw = (layer?: string): React.ReactNode =>
     inside(layer).map((m) => {
+      // What a group holds is drawn inside it (groupNode), never beside it.
+      if ("group" in m && m.group !== undefined) return null;
+      return drawItem(m, layer);
+    });
+
+  const drawItem = (m: SpatialMirrorItem, layer?: string): React.ReactNode => {
+      if (m.kind === "note") return note(m);
       if (m.kind === "group") {
-        const options = inReadingOrder(mirrors.filter((item): item is MirrorOption => isOptionOf(item, m.id) && item.layer === layer));
+        const members = membersOf(mirrors as (SpatialMirrorItem & { group?: string })[], m.id, layer);
+        const options = members.filter((item): item is MirrorOption => "onActivate" in item);
         const open = options.filter((item) => !item.disabled && !item.pending && !m.disabled);
         // A radio group, a tab list and a listbox are one tab stop: the chosen option, or the first that can be chosen.
         const one = m.role === "radiogroup" || m.role === "tablist" || m.role === "listbox";
@@ -1408,7 +1456,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
                     {row.items.map((item) => option(item, 0, false))}
                   </div>
                 ))
-              : options.map((item) => option(item, one ? (item === stop ? 0 : -1) : 0))}
+              : members.map((item) => (item.kind === "note" ? note(item) : item.kind === "group" ? drawItem(item, layer) : option(item as MirrorOption, one ? (item === stop ? 0 : -1) : 0)))}
           </div>
         );
       }
@@ -1419,8 +1467,6 @@ function SpatialA11yMirror({ className }: { className?: string }) {
           </LayerNode>
         );
       }
-      // An option is drawn inside its group.
-      if ("group" in m && m.group !== undefined) return null;
       if (m.kind === "textbox") return <MirrorField key={m.id} item={m} />;
       if (m.kind === "button") return option(m, 0);
       if ("onActivate" in m) return option(m, 0);
@@ -1535,7 +1581,7 @@ function SpatialA11yMirror({ className }: { className?: string }) {
           )}
         </div>
       );
-    });
+  };
 
   return (
     <div

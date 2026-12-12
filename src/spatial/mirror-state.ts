@@ -107,3 +107,27 @@ export function gridRows<I extends MirrorOrdered>(items: readonly I[]): MirrorRo
   }
   return rows;
 }
+
+/** What a note of the mirror is: the statement of a component that is no control, in the role its 2D element has. */
+export type MirrorNoteRole = "status" | "timer" | "img" | "listitem" | "text";
+
+/** What the mirror draws for a note: the role (none for plain text), the name it carries and the text it reads. */
+export type MirrorNoteView = { role: Exclude<MirrorNoteRole, "text"> | undefined; ariaLabel: string | undefined; text: string };
+
+/**
+ * A note as one DOM node: a picture (role img) is its name alone, as the 2D element is; a status and a timer read
+ * their text (the name when there is none); a list item and plain text read their text.
+ */
+export function noteView(note: { role: MirrorNoteRole; label: string; text?: string }): MirrorNoteView {
+  if (note.role === "img") return { role: "img", ariaLabel: note.label, text: "" };
+  return { role: note.role === "text" ? undefined : note.role, ariaLabel: note.role === "timer" ? note.label : undefined, text: note.text ?? note.label };
+}
+
+/**
+ * What a group holds, in reading order: its controls, its notes and the groups that name it as theirs, in the layer
+ * the group is in. A group inside a group is how a list holds its items (role list, then listitem) and how a timer
+ * holds its button.
+ */
+export function membersOf<I extends MirrorOrdered & { group?: string }>(items: readonly I[], group: string, layer?: string): I[] {
+  return inReadingOrder(items.filter((item) => item.group === group && item.layer === layer));
+}

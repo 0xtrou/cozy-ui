@@ -2077,6 +2077,26 @@
           "path": "src/spatial/currency-bar-state.ts",
           "type": "registry:file",
           "target": "spatial/currency-bar-state.ts"
+        },
+        {
+          "path": "src/spatial/price-tag-state.ts",
+          "type": "registry:file",
+          "target": "spatial/price-tag-state.ts"
+        },
+        {
+          "path": "src/spatial/price-tag.tsx",
+          "type": "registry:file",
+          "target": "spatial/price-tag.tsx"
+        },
+        {
+          "path": "src/spatial/ring-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/ring-paint.ts"
+        },
+        {
+          "path": "src/spatial/use-now.ts",
+          "type": "registry:file",
+          "target": "spatial/use-now.ts"
         }
       ]
     },
