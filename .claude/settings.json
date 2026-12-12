@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "solo-engineer": {
+      "source": { "source": "github", "repo": "0xtrou/solo-engineer-hq" }
+    }
+  },
+  "enabledPlugins": {
+    "conviction-workflow@solo-engineer": true
+  }
+}

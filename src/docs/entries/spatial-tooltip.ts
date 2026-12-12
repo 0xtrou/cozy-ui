@@ -46,6 +46,6 @@ import { SpatialProvider, SpatialA11yMirror, SpatialButton, SpatialTooltip } fro
     "When it opens is the arithmetic of `tooltip-state.ts`, as the 2D tooltip does it: a pointer that rests opens it after `delay`, a pointer that leaves closes it whoever opened it, a focus opens it at once, a press on the control closes it.",
     "The control tells the tooltip what it is doing through `SpatialTriggerContext`, without knowing what wraps it: every control built on `useSpatialControl` can take a tooltip, and nothing in the control changes.",
     "The text is size-sm on a line 1.4 times its size, in `--cz-tooltip-text`, as `.cz-tooltip` writes it.",
-    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so the tag is a real `role=\"tooltip\"` node for screen readers. The control is not yet given `aria-describedby` on the mirror, as the 2D trigger is.",
+    "Mount `<SpatialA11yMirror />` inside `<SpatialProvider>` so the tag is a real `role=\"tooltip\"` node for screen readers. While the tag is open the control names it in `aria-describedby` on the mirror, as the 2D trigger does.",
   ],
 };

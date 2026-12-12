@@ -54,11 +54,11 @@ test("the raster is the browser's own, asked for once for an icon, a size and an
   assert.ok(source.includes("const rasterised = new Map<string, Promise<HTMLImageElement | null>>();"));
   assert.ok(source.includes("image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;"));
   // The texture is the raster in the icon's box, at the density of the face; no path of it is traced by the kit.
-  assert.ok(source.includes("made.ctx.drawImage(image, ((side - size) / 2) * k, ((side - size) / 2) * k, size * k, size * k);"));
+  assert.ok(source.includes("made.ctx.drawImage(image, ICON_MARGIN * k, ICON_MARGIN * k, size * k, tall * k);"));
   assert.ok(!/Path2D|ctx\.stroke\(|ctx\.fill\(/.test(source), "no icon is retraced on the canvas");
   // Nothing is drawn until the raster is in, and only for the icon, the size and the ink that are current.
   assert.ok(source.includes("if (!frame || !texture) return null;"));
-  assert.ok(source.includes("state.icon === icon && state.size === size && state.k === k && state.ink === ink ? state.image : null"));
+  assert.ok(source.includes("state.icon === icon && state.size === size && state.tall === tall && state.k === k && state.ink === ink ? state.image : null"));
   // Where there is no page to rasterise on, nothing is drawn and nothing is thrown.
   assert.ok(source.includes('typeof document === "undefined"'));
 });

@@ -1,0 +1,13 @@
+diff --git a/tests/spatial-mirror.test.mjs b/tests/spatial-mirror.test.mjs
+index 5c650ab..ffff412 100644
+--- a/tests/spatial-mirror.test.mjs
++++ b/tests/spatial-mirror.test.mjs
+@@ -104,7 +104,7 @@ test("the 2D kit still says what the mirror is held to", () => {
+ 
+ test("the mirror wears what mirrorMarks says on every node it draws a button for", () => {
+   assert.ok(input.includes("{...mirrorMarks(m)}"), "the marks are spread on the node");
+-  assert.ok(input.includes('import { gridRows, inReadingOrder, insideLayer, mirrorMarks, rowOf } from "./mirror-state";'));
++  assert.ok(input.includes('import { gridRows, insideLayer, membersOf, mirrorMarks, noteView, rowOf, type MirrorNoteRole } from "./mirror-state";'));
+   // Nothing of it is written twice in the mirror: the attributes come from the one place, or not at all.
+   for (const attribute of ["aria-checked", "aria-selected", "aria-pressed", "aria-haspopup", "aria-expanded", "aria-current"]) {
+     assert.ok(!code(input).includes(`${attribute}=`), `the mirror writes no ${attribute} of its own`);

@@ -56,6 +56,8 @@ export {
   useSpatialToggle,
   useSpatialSlider,
   SpatialTriggerContext,
+  SpatialTriggerOpensContext,
+  SpatialGroupContext,
   useSpatialTrigger,
 } from "./input";
 export type {
@@ -67,6 +69,7 @@ export type {
   UseSpatialSliderOptions,
   SpatialControlRole,
   SpatialGroupRole,
+  SpatialHaspopup,
   SpatialLayerRole,
   SpatialListEntry,
   SpatialTriggerState,
@@ -219,6 +222,10 @@ export { PROGRESS, PROGRESS_ANIMATION, PROGRESS_PAINT, progressAnimations, progr
 export type { ProgressState, ProgressTone } from "./progress-state";
 export { TOOLTIP, TOOLTIP_CLOSED, reduceTooltip } from "./tooltip-state";
 export type { TooltipEvent, TooltipState } from "./tooltip-state";
+// The arithmetic of the kit's toasts: what the toaster's stack holds, which of its boards show, where each
+// stands while the stack is collapsed and expanded, and when a timer closes one.
+export { TOAST, TOAST_EMPTY_STACK, reduceToasts, toastPlaces } from "./toast-state";
+export type { SpatialToastVariant, ToastEvent, ToastItem, ToastPlace, ToastStack } from "./toast-state";
 export { createFaceGeometry } from "./shapes";
 // An image fitted to its box under object-fit, clipped to its rounded corners, on a face.
 export { SpatialImage, useSpatialImage } from "./image";
@@ -288,8 +295,66 @@ export * from "./components/spatial-toggle-group";
 export * from "./components/spatial-slider";
 export * from "./components/spatial-input";
 export * from "./components/spatial-textarea";
+export * from "./components/spatial-calendar";
+export * from "./components/spatial-select";
+export * from "./components/spatial-knob";
+export * from "./components/spatial-time-series-chart";
+export * from "./components/spatial-status-indicator";
+export * from "./components/spatial-accordion";
+export * from "./components/spatial-separator";
+export * from "./components/spatial-dialog";
+export * from "./components/spatial-sheet";
+export * from "./components/spatial-popover";
 export * from "./components/spatial-tooltip";
+export * from "./components/spatial-dropdown-menu";
+export * from "./components/spatial-alert";
 export * from "./components/spatial-progress";
+export * from "./components/spatial-skeleton";
+export * from "./components/spatial-toaster";
+export * from "./components/spatial-table";
+export * from "./components/spatial-data-table";
+export * from "./components/spatial-badge";
+export * from "./components/spatial-avatar";
+export * from "./components/spatial-breadcrumb";
+export * from "./components/spatial-pagination";
+export * from "./components/spatial-tabs";
+export * from "./components/spatial-display-text";
+export * from "./components/spatial-cozy-frame";
+export * from "./components/spatial-game-map";
+export * from "./components/spatial-item-info";
+export * from "./components/spatial-character-info";
+export * from "./components/spatial-perk-picker";
+export * from "./components/spatial-skill-tree";
+export * from "./components/spatial-buff-bar";
+export * from "./components/spatial-inventory";
+export * from "./components/spatial-item-card";
+export * from "./components/spatial-gallery";
+export * from "./components/spatial-quest-log";
+export * from "./components/spatial-achievements";
+export * from "./components/spatial-daily-reward";
+export * from "./components/spatial-plot-grid";
+export * from "./components/spatial-growth-timer";
+export * from "./components/spatial-day-clock";
+export * from "./components/spatial-season-calendar";
+export * from "./components/spatial-game-shell";
+export * from "./components/spatial-dialogue-box";
+export * from "./components/spatial-reward-reveal";
+export * from "./components/spatial-game-menu";
+export * from "./components/spatial-game-moments";
+export * from "./components/spatial-cut-in";
+export * from "./components/spatial-skill-charge";
+export * from "./components/spatial-victory-banner";
+export * from "./components/spatial-combo-counter";
+export * from "./components/spatial-scoreboard";
+export * from "./components/spatial-character-portrait";
+export * from "./components/spatial-speed-lines";
+export * from "./components/spatial-screen-flash";
+export * from "./components/spatial-currency-bar";
+export * from "./components/spatial-shop";
+export * from "./components/spatial-purchase-dialog";
+export * from "./components/spatial-crafting";
+export * from "./components/spatial-order-board";
+export * from "./components/spatial-leaderboard";
 export * from "./components/spatial-tree";
 export * from "./components/spatial-camera-path";
 // spatial:components:end

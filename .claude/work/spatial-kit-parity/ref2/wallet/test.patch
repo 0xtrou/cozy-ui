@@ -1,0 +1,12 @@
+--- a/tests/spatial-currency-bar.test.mjs
++++ b/tests/spatial-currency-bar.test.mjs
+@@ -228,7 +228,8 @@
+   }
+   assert.ok(!spatial.includes("SpatialList"), "the bar is a row of a handful of chips, not a list the length of a bag");
+   assert.ok(spatial.includes("useSpatialControl") && parts.includes("useSpatialControl"), "the chip button and the + are controls on the mirror");
+-  assert.ok(spatial.includes('kind: "status"'), "a chip that is no button is read as a status on the mirror");
++  assert.ok(spatial.includes('useSpatialNote(id, "status", text)'), "a chip that is no button is read as a status note on the mirror");
++  assert.ok(spatial.includes('useSpatialGroup(`${barId}-group`, labels.label, "group")'), "inside the bar's role=group named Wallet, as the 2D bar is");
+   assert.ok(parts.includes("SpatialIcon"), "the currency's icon is drawn by SpatialIcon");
+   assert.ok(parts.includes("CURRENCY_ANIMATION.rise") && parts.includes("CURRENCY_ANIMATION.shake"), "the deltas and the alert play the rules' animations");
+   assert.ok(parts.includes("shadow={GLASS_FLOAT}"), "a glass chip casts the float of glass.css, the one the portrait's rule names too");

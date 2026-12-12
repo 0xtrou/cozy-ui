@@ -6,8 +6,10 @@ import type { SpatialTokens } from "./tokens";
 export type SpatialTextVariant =
   /** size-3xl, weight-thin: hero numbers. */
   | "display"
-  /** size-lg: card and dialog titles (.cz-card__title, .cz-dialog__title). */
+  /** size-lg: card titles (.cz-card__title). */
   | "title"
+  /** size-xl: dialog and sheet titles (.cz-dialog__title, which the sheet's content is given too). */
+  | "heading"
   /** size-xl, weight-strong: numeric readouts (.cz-gauge__readout). */
   | "value"
   /** size-md: single-line control text (.cz-button). */
@@ -16,14 +18,22 @@ export type SpatialTextVariant =
   | "body"
   /** size-md, weight-strong: emphasised text, the weight a 2D <strong> gets. */
   | "strong"
+  /** size-sm on the tight line: the label of a small button (.cz-button--sm sets the size alone; the line is .cz-button's). */
+  | "label-sm"
   /** size-sm: descriptions and secondary text (.cz-card__description). */
   | "small"
-  /** size-sm, weight-strong: the label of a status pill (.cz-status__label, whose 600 the kit has no token for). */
+  /** size-sm at the rule's own 600 on its 1.25 line: the label of a status pill (.cz-status__label; the kit has no token for either number). */
   | "status"
   /** size-xs, weight-strong: the smallest permitted text (.cz-gauge__tick-text). */
   | "caption"
   /** size-sm on a line 1.4 times its size, as .cz-tooltip writes it (the kit has no token for 1.4): the tag of a tooltip. */
-  | "tooltip";
+  | "tooltip"
+  /** size-xs, weight-regular: the smallest regular text (.cz-menu__label, .cz-menu__shortcut). */
+  | "tiny"
+  /** size-xl, weight-regular: the initials of a large avatar (.cz-avatar__fallback--lg, whose face the kit has no variant for). */
+  | "avatar"
+  /** size-md on a line 1.35 times it, as .cz-alert__title writes it (the kit has no token for 1.35): the title of an alert. */
+  | "alert";
 
 export type SpatialTextStyle = {
   /** Font size in design px. */
@@ -32,13 +42,22 @@ export type SpatialTextStyle = {
   lineHeight: number;
 };
 
-export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVariant): SpatialTextStyle {
+/**
+ * What a piece of text is set in: a named role of the ramp above, or the style a rule writes of its own (a score at
+ * weight 800, a title at the size its rule gives): `{ size, weight, lineHeight }` in design px, as the rule says it.
+ */
+export type SpatialTextSpec = SpatialTextVariant | SpatialTextStyle;
+
+export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextSpec): SpatialTextStyle {
+  if (typeof variant === "object") return variant;
   const f = tokens.font;
   switch (variant) {
     case "display":
       return { size: f.size3xl, weight: f.weightThin, lineHeight: f.lineHeightHeading };
     case "title":
       return { size: f.sizeLg, weight: f.weightRegular, lineHeight: f.lineHeightHeading };
+    case "heading":
+      return { size: f.sizeXl, weight: f.weightRegular, lineHeight: f.lineHeightHeading };
     case "value":
       return { size: f.sizeXl, weight: f.weightStrong, lineHeight: f.lineHeightTight };
     case "label":
@@ -47,12 +66,24 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.sizeMd, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "strong":
       return { size: f.sizeMd, weight: f.weightStrong, lineHeight: f.lineHeightTight };
+    case "label-sm":
+      return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeightTight };
     case "small":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "status":
-      return { size: f.sizeSm, weight: f.weightStrong, lineHeight: f.lineHeightTight };
+      // .cz-status__label { font-weight: 600; line-height: 1.25 }: the rule's own numbers, not a token's.
+      return { size: f.sizeSm, weight: 600, lineHeight: 1.25 };
     case "tooltip":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: 1.4 };
+    case "tiny":
+      return { size: f.sizeXs, weight: f.weightRegular, lineHeight: f.lineHeight };
+    case "avatar":
+      // .cz-avatar__fallback sets only font-size; the weight and the line are the ones it inherits.
+      return { size: f.sizeXl, weight: f.weightRegular, lineHeight: f.lineHeight };
+    case "alert":
+      // .cz-alert__title: font-size var(--cz-font-size-md), line-height 1.35; the weight is the regular one
+      // the :where(...) rule at the head of the sheet gives every heading-like title.
+      return { size: f.sizeMd, weight: f.weightRegular, lineHeight: 1.35 };
     default:
       return { size: f.sizeXs, weight: f.weightStrong, lineHeight: f.lineHeight };
   }

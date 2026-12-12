@@ -26,6 +26,7 @@ import {
 } from "./material";
 import { canvasSizeFor, SPATIAL_METERS_PER_PX } from "./units";
 import type { SpatialTokens } from "./tokens";
+import type { SpatialBox, SpatialSurfaceFrame } from "./frame";
 import { disposeGpu, traceFace, traceRoundedRect } from "./geometry";
 import { createFaceShape, createRingShape, FACE_CURVE_SEGMENTS } from "./shapes";
 import { makeCanvasTexture } from "./texture";
@@ -108,18 +109,8 @@ export type SpatialSurfaceHandlers = {
 /** What a wheel over a surface's hit volume tells its handler. */
 export type SpatialSurfaceWheelEvent = SpatialSurfacePointerEvent & { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean };
 
-export type SpatialBox = { x: number; y: number; width: number; height: number };
-
-/** What a surface tells its children: how to turn design px into a place on its face. */
-export type SpatialSurfaceFrame = {
-  /** Face size in design px, at the scale in effect. */
-  width: number;
-  height: number;
-  /** Metres per design px. */
-  px: number;
-  /** Local position of the centre of a design-px box measured from the top-left corner of the face (y down). */
-  place: (box: SpatialBox, lift?: number) => [number, number, number];
-};
+// The frames of a face (what a box of design px is on it) are ./frame: dependency-free, and so tested without node_modules.
+export { centredFrame, innerFrame, offsetFrame, type SpatialBox, type SpatialSurfaceFrame } from "./frame";
 
 /** Label colour of the nearest surface, for text that sits on it. */
 export const SpatialInkContext = React.createContext<string | null>(null);
@@ -163,24 +154,13 @@ const FACE_RAY = new THREE.Ray();
 const FACE_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const FACE_INVERSE = new THREE.Matrix4();
 
-/**
- * The same face seen from `origin`, a point `frame.place` returned: boxes keep their coordinates and land
- * relative to that point. For content a group carries at kit sizes and scales about the origin to fit.
- */
-export function offsetFrame(frame: SpatialSurfaceFrame, origin: [number, number, number]): SpatialSurfaceFrame {
-  return {
-    width: frame.width,
-    height: frame.height,
-    px: frame.px,
-    place: (box, lift = 0) => {
-      const [x, y, z] = frame.place(box, lift);
-      return [x - origin[0], y - origin[1], z];
-    },
-  };
-}
+/** Where .cz-button::before puts the glint bar, in design px of the face: how far in and down it stands, and how tall it is. */
+export type SpatialGlint = { top: number; left: number; height: number };
 
 /** .cz-button::before, the specular glint bar: top 4px; left 10px; width min(38%, 38px); height 4px. */
-const GLINT = { top: 4, left: 10, width: 0.38, maxWidth: 38, height: 4 };
+const GLINT: SpatialGlint = { top: 4, left: 10, height: 4 };
+/** How wide that bar is, of the padding box: min(38%, 38px), the same for the small button. */
+const GLINT_WIDTH = { share: 0.38, max: 38 };
 /** Where --cz-surface sits in the .cz-card background gradient. */
 const CARD_FACE_MID = 0.38;
 /**
@@ -293,12 +273,12 @@ function insideBorder(face: Face, padding: Box, paint: () => void) {
   face.ctx.restore();
 }
 
-/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in. */
-function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined) {
-  const w = Math.min(padding.w * GLINT.width, GLINT.maxWidth * k);
-  const h = GLINT.height * k;
-  const x = padding.x + GLINT.left * k;
-  const y = padding.y + GLINT.top * k;
+/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in (.cz-button--sm::before: 3px and 6px). */
+function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined, glint: SpatialGlint) {
+  const w = Math.min(padding.w * GLINT_WIDTH.share, GLINT_WIDTH.max * k);
+  const h = glint.height * k;
+  const x = padding.x + glint.left * k;
+  const y = padding.y + glint.top * k;
   traceRoundedRect(ctx, x, y, w, h, h / 2);
   fillGradientToken(ctx, specular, { x, y, w, h });
 }
@@ -322,6 +302,8 @@ type Anatomy = {
   disabled: boolean;
   /** Whether the piece is pressed: a button then wears the well in place of its rim and bevel (.cz-button:active). */
   pressed: boolean;
+  /** Where the glint bar of a button stands on its face (.cz-button::before, or .cz-button--sm::before). */
+  glint: SpatialGlint;
 };
 
 /**
@@ -450,7 +432,7 @@ function paintPlasticFace(
     });
   }
   // .cz-button::before: the specular glint, over the shadows and under the label.
-  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular);
+  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular, anatomy.glint);
   ctx.restore();
 
   // .cz-input:focus: a hairline of --cz-primary along the inside of its border (the well shadows are there already).
@@ -620,8 +602,11 @@ export type SpatialSurfaceProps = {
   band?: number;
   /** Colour of the side wall under a raised face. Default: the tone's own wall. */
   wall?: string;
-  /** Whether the specular glint bar sits on the top left of a raised plastic face. Default: what the state asks (.cz-button::before). */
-  glint?: boolean;
+  /**
+   * Whether the specular glint bar sits on the top left of a raised plastic face. Default: what the state asks
+   * (.cz-button::before). Given as where it sits, the bar is drawn there, where its rule puts it: .cz-button--sm::before.
+   */
+  glint?: boolean | SpatialGlint;
   /** A gradient painted over the face colour, as .cz-switch[data-state="checked"] and .cz-slider__range have. */
   shade?: SpatialShade;
   /** The dark lower lip inside a plastic face, in design px: 4 on .cz-slider__thumb, 3 on a chosen checkbox and .cz-switch__thumb. Default none. */
@@ -736,8 +721,10 @@ function SpatialSurface({
   const glass = look.material === "glass";
   const overlay = React.useContext(SpatialOverlayContext);
   // The glint belongs to .cz-button::before: a face that is not a button's, a checked checkbox's, a toast's, has none.
-  const wantsGlint = finish === "button" && (glint ?? look.glint);
+  // A glint given as a place is drawn: whether is then the state's own, as for a button that gives only whether.
+  const wantsGlint = finish === "button" && (typeof glint === "boolean" ? glint : look.glint);
   const painted = React.useMemo(() => (wantsGlint === look.glint ? look : { ...look, glint: wantsGlint }), [look, wantsGlint]);
+  const glintAt = glint && typeof glint === "object" ? glint : GLINT;
   const [width, height] = size;
 
   // What a glass face is filled with: the tone's tint at its own share, a share of the tone's own, or a veil.
@@ -765,11 +752,12 @@ function SpatialSurface({
   const bevelM = px(glass ? tokens.border.thick : tokens.border.thin);
   const capM = glass ? 0 : 2 * bevelM;
   const bodyM = glass ? px(depth ?? tokens.depth.lift) : 0;
-  const hitM = px(tokens.space["6"]);
-  const hitPadM = px(hitPadding ?? tokens.space["2"]);
   // A glass slab is exactly `depth` thick, so its front is always the face: a thin one gets a thinner rounded
   // edge, where a full one would be two bevels deep and close over the face and everything on it.
   const glassBevelM = Math.min(bevelM, bodyM / 2);
+  // How far the rounded edge stands past the block's own box, in metres: the cap's in plastic, the slab's under glass.
+  const bevelSize = bevelM * SPATIAL_MATERIAL.bevelSize;
+  const glassBevelSize = glassBevelM * SPATIAL_MATERIAL.bevelSize;
 
   const geometry = React.useMemo(() => {
     const faceShape = createFaceShape(shape, width, height, px(radiusPx));
@@ -777,7 +765,6 @@ function SpatialSurface({
     // A field wears no ring when it has the focus: its rim changes instead (.cz-input:focus has outline: none).
     const ring = focus && finish !== "field" ? FOCUS_RING : selected || invalid ? SELECTED_RING : null;
     const ringShape = ring && createRingShape(shape, width, height, px(radiusPx), ring.from * thickM, ring.to * thickM);
-    const bevelSize = bevelM * SPATIAL_MATERIAL.bevelSize;
     const curveSegments = FACE_CURVE_SEGMENTS[shape];
     const cap = new THREE.ExtrudeGeometry(faceShape, { depth: 0, bevelEnabled: true, bevelThickness: bevelM, bevelSize, bevelSegments: 4, curveSegments });
     cap.translate(0, 0, bevelM);
@@ -785,7 +772,7 @@ function SpatialSurface({
       depth: Math.max(0, bodyM - 2 * glassBevelM),
       bevelEnabled: true,
       bevelThickness: glassBevelM,
-      bevelSize: glassBevelM * SPATIAL_MATERIAL.bevelSize,
+      bevelSize: glassBevelSize,
       bevelSegments: 5,
       curveSegments,
     });
@@ -798,7 +785,7 @@ function SpatialSurface({
       ring: ringShape && new THREE.ExtrudeGeometry(ringShape, { depth: 4 * SPATIAL_PLANE_GAP, bevelEnabled: false, curveSegments }),
       plane: new THREE.PlaneGeometry(width, height),
     };
-  }, [shape, width, height, px, radiusPx, bandM, bevelM, glassBevelM, bodyM, footM, thickM, focus, selected, invalid, finish]);
+  }, [shape, width, height, px, radiusPx, bandM, bevelM, bevelSize, glassBevelM, glassBevelSize, bodyM, footM, thickM, focus, selected, invalid, finish]);
   React.useEffect(() => () => disposeGpu(...Object.values(geometry)), [geometry]);
 
   const faceWall = wall ?? look.wall ?? colors.surfaceWall;
@@ -816,12 +803,12 @@ function SpatialSurface({
       radius: (px(radiusPx) * canvasWidth) / width,
       shape,
     };
-    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed" };
+    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed", glint: glintAt };
     if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen, glassShade);
     else paintPlasticFace(face, painted, finish, relief, colors, tokens, anatomy);
     paint?.(made.ctx, face.k);
     return makeCanvasTexture(made.canvas);
-  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state]);
+  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state, glintAt]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop, as the 2D filter
@@ -862,6 +849,7 @@ function SpatialSurface({
   const beating = useSpatialLoop(kitAnimation("cz-pulse-soft 1.1s ease-in-out infinite", { tokens }), undefined, pulse);
 
   const movingRef = React.useRef<THREE.Group>(null);
+  const footRef = React.useRef<THREE.Mesh>(null);
   const wallRef = React.useRef<THREE.Mesh>(null);
   const capRef = React.useRef<THREE.Mesh>(null);
   const contentRef = React.useRef<THREE.Group>(null);
@@ -872,7 +860,29 @@ function SpatialSurface({
   const depthM = px(depthPx);
   // Where the face is: plastic stands `depth` off the wall, glass is a slab of its own thickness, flat relief is a decal.
   const frontM = raised ? (glass ? bodyM : depthM) : 0;
+  // The hit volume runs from the ground the surface stands on to a border's width past its face, and no further.
+  // What lies on a face begins at the face — a row beside a scrollbar, a thumb over its track, the rows a board
+  // holds — and seen a little from the side, as every board is short of its middle, a volume reaching further in
+  // front stands over its neighbour or over what the surface holds, and takes the presses meant for it.
+  const hitM = frontM + thickM;
+  const hitPadM = px(hitPadding ?? tokens.space["2"]);
   const faceZ = frontM + SPATIAL_PLANE_GAP;
+  /** How deep the wall of a raised block is, its front end under the cap: never less than a hair, that the mesh still draws. */
+  const wallDepth = (front: number) => Math.max(MIN_WALL, front - capM - footM);
+  /**
+   * Where the wall's back stands: on the band, as long as the face leaves it room. A block with no depth — a legend
+   * pill at rest — has its face on the ground, and a wall standing on the band would stand in front of that face and
+   * cover it (the pill showed as a dark slab, its words under its own wall): the wall then ends a hair under the cap,
+   * behind the face.
+   */
+  const wallBack = (front: number) => Math.min(footM, front - capM - wallDepth(front));
+  /**
+   * How thick the band is, as a share of the --cz-depth-press it is cut with: never more than the block is deep, that
+   * its front stays behind the face. The band covers the whole footprint, and a block with no depth has its face on
+   * the ground, a hair in front of it: a band a pixel thick stood over that face and covered it (the legend pill at
+   * rest showed as a dark slab, its words under its own band).
+   */
+  const bandDepth = (front: number) => (footM > 0 ? Math.max(MIN_WALL / footM, Math.min(1, front / footM)) : 1);
 
   useFrame(() => {
     const front = raised ? (glass ? bodyM : animate ? lift.current : depthM) : 0;
@@ -882,7 +892,13 @@ function SpatialSurface({
     movingRef.current?.position.set(carried.x * px(1), -carried.y * px(1), 0);
     movingRef.current?.rotation.set(0, 0, (-carried.turn * Math.PI) / 180);
     if (capRef.current) capRef.current.position.z = front - capM;
-    if (wallRef.current) wallRef.current.scale.set(1, 1, Math.max(MIN_WALL, front - capM));
+    // The wall stands on the band, not on the ground with it: two back faces on one plane fight over depth — and
+    // never in front of the face (wallBack); nor is the band thicker than the block is deep (bandDepth).
+    if (footRef.current) footRef.current.scale.set(1, 1, bandDepth(front));
+    if (wallRef.current) {
+      wallRef.current.scale.set(1, 1, wallDepth(front));
+      wallRef.current.position.z = wallBack(front);
+    }
     if (contentRef.current) contentRef.current.position.z = front + SPATIAL_PLANE_GAP;
     const b = brightnessInLinearLight(brightness.current);
     faceMaterial.current?.color.setScalar(b);
@@ -909,9 +925,13 @@ function SpatialSurface({
       <group ref={ref} position={position} rotation={rotation} scale={scale} name={name} userData={userData}>
         {/* Every solid part carries the order of the surface it belongs to (the face is two steps on, the content two more): */}
         {/* inside a floating layer nothing is tested against depth, so this order alone decides what covers what. */}
+        {/* The ring, the band and the wall are what a 2D rule draws as box-shadow and outline, standing round the face: */}
+        {/* a window does not count them as how far its content reaches (userData.spatialShadow), as a box-shadow never */}
+        {/* makes a page scroll. The cap, and the glass slab, are the block itself, drawn a rounded edge past its box: */}
+        {/* a window counts them to the box (userData.spatialBevel). */}
         {/* The focus or selection ring in --cz-ring, a flat band on the ground the block stands on. */}
         {geometry.ring && (
-          <mesh geometry={geometry.ring} position={[0, 0, SPATIAL_PLANE_GAP]} renderOrder={order}>
+          <mesh geometry={geometry.ring} position={[0, 0, SPATIAL_PLANE_GAP]} renderOrder={order} userData={{ spatialShadow: true }}>
             {invalid ? <SpatialUnlitMaterial color={colors.danger} opacity={invalidAlpha} /> : <SpatialUnlitMaterial color={colors.ring} depthWrite={false} />}
           </mesh>
         )}
@@ -919,7 +939,7 @@ function SpatialSurface({
           {/* The outline band under the wall (.cz-button box-shadow), or the frosted collar a glass capsule floats on: */}
           {/* it is part of the block, and scales and slides with it as a CSS transform takes the whole element. */}
           {raised && (
-            <mesh geometry={geometry.foot} renderOrder={order + 0.1} castShadow={!glass} receiveShadow>
+            <mesh ref={footRef} geometry={geometry.foot} scale={[1, 1, bandDepth(frontM)]} renderOrder={order + 0.1} castShadow={!glass} receiveShadow userData={{ spatialShadow: true }}>
               {glass ? (
                 <SpatialGlassMaterial
                   opacity={colors.scheme === "dark" ? SPATIAL_MATERIAL.collar.opacity.dark : SPATIAL_MATERIAL.collar.opacity.light}
@@ -930,13 +950,16 @@ function SpatialSurface({
               )}
             </mesh>
           )}
+          {/* The wall stands on the band: the band covers the whole footprint under it (.cz-button box-shadow's 0 3px var(--cz-outline)), and
+              two back faces on one plane — the band's in --cz-outline, the wall's in the wall colour — fight over depth when the block is
+              seen from behind. With no depth to stand in, it stays under the face (wallBack). */}
           {raised &&
             (glass ? (
-              <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow />
+              <mesh geometry={geometry.body} material={glassMaterial} renderOrder={bodyOrder} receiveShadow userData={{ spatialBevel: glassBevelSize }} />
             ) : (
               <>
-                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} scale={[1, 1, Math.max(MIN_WALL, frontM - capM)]} renderOrder={order + 0.2} castShadow receiveShadow />
-                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow />
+                <mesh ref={wallRef} geometry={geometry.wall} material={wallMaterial} position={[0, 0, wallBack(frontM)]} scale={[1, 1, wallDepth(frontM)]} renderOrder={order + 0.2} castShadow receiveShadow userData={{ spatialShadow: true }} />
+                <mesh ref={capRef} geometry={geometry.cap} material={wallMaterial} position={[0, 0, frontM - capM]} renderOrder={order + 0.3} castShadow receiveShadow userData={{ spatialBevel: bevelSize }} />
               </>
             ))}
           <group ref={contentRef} position={[0, 0, faceZ]}>
@@ -954,7 +977,9 @@ function SpatialSurface({
             </SpatialInkContext.Provider>
           </group>
         </group>
-        {/* Generous invisible hit volume for mouse, touch and controller rays. It is not part of what the surface shows: a layer measuring its anchor skips it (userData.spatialHit). */}
+        {/* The invisible hit volume for mouse, touch and controller rays: the face and its padding, from the ground the
+            surface stands on to a border's width past the face (the anatomy above says why no further). It is not part
+            of what the surface shows: a layer measuring its anchor skips it (userData.spatialHit). */}
         {handlers && (
           <mesh position={[0, 0, hitM / 2]} {...handlers} userData={{ spatialHit: true }}>
             <boxGeometry args={[width + 2 * hitPadM, height + 2 * hitPadM, hitM]} />

@@ -1,0 +1,57 @@
+diff --git a/tests/spatial-tooltip.test.mjs b/tests/spatial-tooltip.test.mjs
+index c8cfb66..a5a453a 100644
+--- a/tests/spatial-tooltip.test.mjs
++++ b/tests/spatial-tooltip.test.mjs
+@@ -106,10 +106,10 @@ test("the tag is the floating layer's, stood beside the control, as wide as what
+   assert.ok(spatial.includes('<SpatialLayer') && spatial.includes('kind="tooltip"'), "the tag is a SpatialLayer of kind tooltip");
+   assert.ok(spatial.includes('size={{ width, height: "auto" }}'), "as tall as what it says");
+   assert.ok(spatial.includes("anchor={control}"), "stood beside the control it explains");
+-  assert.ok(spatial.includes("label={content}"), "and read by its words");
++  assert.ok(spatial.includes("label={label}"), "and read by its words");
+   // .cz-tooltip: as wide as its line, up to 260px; a longer line wraps inside the full width.
+-  assert.ok(spatial.includes("const width = fits ? line.width + round : TOOLTIP.maxWidth;"), "as wide as what it says, up to the max-width");
+-  assert.ok(spatial.includes("const text = fits ? line : measure(content, \"tooltip\", room);"), "a longer line wraps inside the room");
++  assert.ok(spatial.includes("const width = rich ? rich.width + round : fits ? line.width + round : maxWidth;"), "as wide as what it says, up to the max-width");
++  assert.ok(spatial.includes("(fits ? line : measure(content, \"tooltip\", room))"), "a longer line wraps inside the room");
+   // The side the 2D one stands on, and the open state in both hands: the app's, or the pointer's and the keyboard's.
+   assert.ok(spatial.includes('side = "top"'), "above the control, as Radix's default");
+   assert.ok(spatial.includes("const open = controlledOpen ?? wanted.open;"), "controlled when the app says, by the trigger's doing otherwise");
+@@ -136,3 +136,38 @@ test("the docs page says what the tag is and what it is still missing", () => {
+   assert.ok(entry.includes("The control is not yet given `aria-describedby` on the mirror"), "the gap is written down");
+   assert.ok(!input.includes("describedby"), "…and it is still a gap");
+ });
++
++import { layoutTip } from "../src/spatial/tooltip-state.ts";
++
++test("a tag with rows lays them out in design px: parts side by side with their gap, a lone part wrapped at the room, rows 3px apart", () => {
++  // A measure with a known answer: 6px a character, a line as high as its style says, a wrap at 20 characters.
++  const measure = (text, style, maxWidth) => {
++    const wide = text.length * 6;
++    const lines = maxWidth ? Math.ceil(wide / maxWidth) : 1;
++    return { width: Math.min(wide, maxWidth ?? wide), height: lines * style.size * style.lineHeight };
++  };
++  const head = { size: 14, weight: 700, lineHeight: 1.35 };
++  const small = { size: 13, weight: 400, lineHeight: 1.35 };
++  const tip = layoutTip(
++    [
++      { parts: [{ text: "Jade tonic", style: head }, { text: "x2", style: head }, { text: "DEBUFF", style: small, dim: 0.85 }], gap: 6 },
++      { parts: [{ text: "Slows the rice by a third for a while", style: small }] },
++      { parts: [{ text: "4m 30s left", style: small, dim: 0.85 }] },
++    ],
++    measure,
++    120,
++    3,
++  );
++  assert.deepEqual(tip.placed.map((p) => [p.text, p.x, Math.round(p.y * 10) / 10]), [["Jade tonic", 0, 0], ["x2", 66, 0], ["DEBUFF", 84, 0], ["Slows the rice by a third for a while", 0, 21.9], ["4m 30s left", 0, 60]]);
++  assert.equal(tip.width, 120, "never wider than the room (the description wrapped at it)");
++  assert.equal(tip.placed[2].dim, 0.85);
++  assert.equal(tip.placed[0].dim, 1);
++  assert.ok(Math.abs(tip.height - (18.9 + 3 + 35.1 + 3 + 17.55)) < 1e-9, `height ${tip.height}`);
++  assert.deepEqual(layoutTip([], measure, 100, 3), { width: 0, height: 0, placed: [] });
++});
++
++test("the tooltip takes rows and a max-width, and a plain string is what it was", () => {
++  assert.ok(spatial.includes("content: string | TipRow[];") && spatial.includes("maxWidth?: number;"));
++  assert.ok(spatial.includes("maxWidth = TOOLTIP.maxWidth"), "the 2D default of 260px stands");
++  assert.ok(spatial.includes("<SpatialDimContext.Provider"), "a dimmed part is drawn at its own strength");
++});

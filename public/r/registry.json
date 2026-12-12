@@ -1862,6 +1862,436 @@
           "path": "src/spatial/camera-state.ts",
           "type": "registry:file",
           "target": "spatial/camera-state.ts"
+        },
+        {
+          "path": "src/spatial/accordion-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/accordion-paint.ts"
+        },
+        {
+          "path": "src/spatial/accordion-state.ts",
+          "type": "registry:file",
+          "target": "spatial/accordion-state.ts"
+        },
+        {
+          "path": "src/spatial/alert-state.ts",
+          "type": "registry:file",
+          "target": "spatial/alert-state.ts"
+        },
+        {
+          "path": "src/spatial/avatar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/avatar-state.ts"
+        },
+        {
+          "path": "src/spatial/badge-state.ts",
+          "type": "registry:file",
+          "target": "spatial/badge-state.ts"
+        },
+        {
+          "path": "src/spatial/breadcrumb-state.ts",
+          "type": "registry:file",
+          "target": "spatial/breadcrumb-state.ts"
+        },
+        {
+          "path": "src/spatial/calendar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-paint.ts"
+        },
+        {
+          "path": "src/spatial/calendar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/calendar-state.ts"
+        },
+        {
+          "path": "src/spatial/character-state.ts",
+          "type": "registry:file",
+          "target": "spatial/character-state.ts"
+        },
+        {
+          "path": "src/spatial/chart-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-paint.ts"
+        },
+        {
+          "path": "src/spatial/chart-state.ts",
+          "type": "registry:file",
+          "target": "spatial/chart-state.ts"
+        },
+        {
+          "path": "src/spatial/data-table-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/data-table-paint.ts"
+        },
+        {
+          "path": "src/spatial/data-table-state.ts",
+          "type": "registry:file",
+          "target": "spatial/data-table-state.ts"
+        },
+        {
+          "path": "src/spatial/dialog-state.ts",
+          "type": "registry:file",
+          "target": "spatial/dialog-state.ts"
+        },
+        {
+          "path": "src/spatial/gallery-state.ts",
+          "type": "registry:file",
+          "target": "spatial/gallery-state.ts"
+        },
+        {
+          "path": "src/spatial/game-map-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-paint.ts"
+        },
+        {
+          "path": "src/spatial/game-map-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-map-state.ts"
+        },
+        {
+          "path": "src/spatial/inventory-state.ts",
+          "type": "registry:file",
+          "target": "spatial/inventory-state.ts"
+        },
+        {
+          "path": "src/spatial/item-card-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-card-state.ts"
+        },
+        {
+          "path": "src/spatial/item-info-state.ts",
+          "type": "registry:file",
+          "target": "spatial/item-info-state.ts"
+        },
+        {
+          "path": "src/spatial/map-path.ts",
+          "type": "registry:file",
+          "target": "spatial/map-path.ts"
+        },
+        {
+          "path": "src/spatial/menu-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-paint.ts"
+        },
+        {
+          "path": "src/spatial/menu-state.ts",
+          "type": "registry:file",
+          "target": "spatial/menu-state.ts"
+        },
+        {
+          "path": "src/spatial/pagination-state.ts",
+          "type": "registry:file",
+          "target": "spatial/pagination-state.ts"
+        },
+        {
+          "path": "src/spatial/popover-state.ts",
+          "type": "registry:file",
+          "target": "spatial/popover-state.ts"
+        },
+        {
+          "path": "src/spatial/select-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/select-paint.ts"
+        },
+        {
+          "path": "src/spatial/select-state.ts",
+          "type": "registry:file",
+          "target": "spatial/select-state.ts"
+        },
+        {
+          "path": "src/spatial/separator-state.ts",
+          "type": "registry:file",
+          "target": "spatial/separator-state.ts"
+        },
+        {
+          "path": "src/spatial/skeleton-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skeleton-state.ts"
+        },
+        {
+          "path": "src/spatial/status-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/status-paint.ts"
+        },
+        {
+          "path": "src/spatial/status-state.ts",
+          "type": "registry:file",
+          "target": "spatial/status-state.ts"
+        },
+        {
+          "path": "src/spatial/table-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/table-paint.ts"
+        },
+        {
+          "path": "src/spatial/table-state.ts",
+          "type": "registry:file",
+          "target": "spatial/table-state.ts"
+        },
+        {
+          "path": "src/spatial/tabs-state.ts",
+          "type": "registry:file",
+          "target": "spatial/tabs-state.ts"
+        },
+        {
+          "path": "src/spatial/toast-state.ts",
+          "type": "registry:file",
+          "target": "spatial/toast-state.ts"
+        },
+        {
+          "path": "src/spatial/frame.ts",
+          "type": "registry:file",
+          "target": "spatial/frame.ts"
+        },
+        {
+          "path": "src/spatial/button-state.ts",
+          "type": "registry:file",
+          "target": "spatial/button-state.ts"
+        },
+        {
+          "path": "src/spatial/mirror-state.ts",
+          "type": "registry:file",
+          "target": "spatial/mirror-state.ts"
+        },
+        {
+          "path": "src/spatial/use-open.ts",
+          "type": "registry:file",
+          "target": "spatial/use-open.ts"
+        },
+        {
+          "path": "src/spatial/economy-state.ts",
+          "type": "registry:file",
+          "target": "spatial/economy-state.ts"
+        },
+        {
+          "path": "src/spatial/game-time.ts",
+          "type": "registry:file",
+          "target": "spatial/game-time.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-paint.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-state.ts"
+        },
+        {
+          "path": "src/spatial/price-tag-state.ts",
+          "type": "registry:file",
+          "target": "spatial/price-tag-state.ts"
+        },
+        {
+          "path": "src/spatial/price-tag.tsx",
+          "type": "registry:file",
+          "target": "spatial/price-tag.tsx"
+        },
+        {
+          "path": "src/spatial/ring-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/ring-paint.ts"
+        },
+        {
+          "path": "src/spatial/use-now.ts",
+          "type": "registry:file",
+          "target": "spatial/use-now.ts"
+        },
+        {
+          "path": "src/spatial/achievements-state.ts",
+          "type": "registry:file",
+          "target": "spatial/achievements-state.ts"
+        },
+        {
+          "path": "src/spatial/buff-bar-parts.tsx",
+          "type": "registry:file",
+          "target": "spatial/buff-bar-parts.tsx"
+        },
+        {
+          "path": "src/spatial/buff-bar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/buff-bar-state.ts"
+        },
+        {
+          "path": "src/spatial/charge-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/charge-paint.ts"
+        },
+        {
+          "path": "src/spatial/charge-state.ts",
+          "type": "registry:file",
+          "target": "spatial/charge-state.ts"
+        },
+        {
+          "path": "src/spatial/confetti-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/confetti-paint.ts"
+        },
+        {
+          "path": "src/spatial/confetti-state.ts",
+          "type": "registry:file",
+          "target": "spatial/confetti-state.ts"
+        },
+        {
+          "path": "src/spatial/cut-in-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/cut-in-paint.ts"
+        },
+        {
+          "path": "src/spatial/cut-in-state.ts",
+          "type": "registry:file",
+          "target": "spatial/cut-in-state.ts"
+        },
+        {
+          "path": "src/spatial/day-clock-state.ts",
+          "type": "registry:file",
+          "target": "spatial/day-clock-state.ts"
+        },
+        {
+          "path": "src/spatial/display-text-state.ts",
+          "type": "registry:file",
+          "target": "spatial/display-text-state.ts"
+        },
+        {
+          "path": "src/spatial/growth-timer-parts.tsx",
+          "type": "registry:file",
+          "target": "spatial/growth-timer-parts.tsx"
+        },
+        {
+          "path": "src/spatial/growth-timer-state.ts",
+          "type": "registry:file",
+          "target": "spatial/growth-timer-state.ts"
+        },
+        {
+          "path": "src/spatial/leaderboard-state.ts",
+          "type": "registry:file",
+          "target": "spatial/leaderboard-state.ts"
+        },
+        {
+          "path": "src/spatial/moment-state.ts",
+          "type": "registry:file",
+          "target": "spatial/moment-state.ts"
+        },
+        {
+          "path": "src/spatial/moment.tsx",
+          "type": "registry:file",
+          "target": "spatial/moment.tsx"
+        },
+        {
+          "path": "src/spatial/quest-log-state.ts",
+          "type": "registry:file",
+          "target": "spatial/quest-log-state.ts"
+        },
+        {
+          "path": "src/spatial/reward-chip.tsx",
+          "type": "registry:file",
+          "target": "spatial/reward-chip.tsx"
+        },
+        {
+          "path": "src/spatial/reward-state.ts",
+          "type": "registry:file",
+          "target": "spatial/reward-state.ts"
+        },
+        {
+          "path": "src/spatial/scoreboard-state.ts",
+          "type": "registry:file",
+          "target": "spatial/scoreboard-state.ts"
+        },
+        {
+          "path": "src/spatial/season-calendar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/season-calendar-state.ts"
+        },
+        {
+          "path": "src/spatial/shop-state.ts",
+          "type": "registry:file",
+          "target": "spatial/shop-state.ts"
+        },
+        {
+          "path": "src/spatial/speed-lines-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/speed-lines-paint.ts"
+        },
+        {
+          "path": "src/spatial/speed-lines-state.ts",
+          "type": "registry:file",
+          "target": "spatial/speed-lines-state.ts"
+        },
+        {
+          "path": "src/spatial/crafting-state.ts",
+          "type": "registry:file",
+          "target": "spatial/crafting-state.ts"
+        },
+        {
+          "path": "src/spatial/dialogue-box-state.ts",
+          "type": "registry:file",
+          "target": "spatial/dialogue-box-state.ts"
+        },
+        {
+          "path": "src/spatial/game-menu-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-menu-state.ts"
+        },
+        {
+          "path": "src/spatial/game-shell-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-shell-state.ts"
+        },
+        {
+          "path": "src/spatial/perk-picker-state.ts",
+          "type": "registry:file",
+          "target": "spatial/perk-picker-state.ts"
+        },
+        {
+          "path": "src/spatial/plot-grid-state.ts",
+          "type": "registry:file",
+          "target": "spatial/plot-grid-state.ts"
+        },
+        {
+          "path": "src/spatial/skill-tree-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skill-tree-state.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-parts.tsx",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-parts.tsx"
+        },
+        {
+          "path": "src/spatial/daily-reward-state.ts",
+          "type": "registry:file",
+          "target": "spatial/daily-reward-state.ts"
+        },
+        {
+          "path": "src/spatial/list-set.tsx",
+          "type": "registry:file",
+          "target": "spatial/list-set.tsx"
+        },
+        {
+          "path": "src/spatial/order-board-state.ts",
+          "type": "registry:file",
+          "target": "spatial/order-board-state.ts"
+        },
+        {
+          "path": "src/spatial/panel-interactive-state.ts",
+          "type": "registry:file",
+          "target": "spatial/panel-interactive-state.ts"
+        },
+        {
+          "path": "src/spatial/purchase-dialog-state.ts",
+          "type": "registry:file",
+          "target": "spatial/purchase-dialog-state.ts"
+        },
+        {
+          "path": "src/spatial/reward-reveal-state.ts",
+          "type": "registry:file",
+          "target": "spatial/reward-reveal-state.ts"
+        },
+        {
+          "path": "src/spatial/portrait-state.ts",
+          "type": "registry:file",
+          "target": "spatial/portrait-state.ts"
         }
       ]
     },
@@ -2090,6 +2520,210 @@
       ]
     },
     {
+      "name": "spatial-calendar",
+      "type": "registry:ui",
+      "title": "Spatial Calendar",
+      "description": "3D Cozy calendar: a board of date tiles with real depth — pick a day or a range, marked days get a dot, and the weeks scroll as a list.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-calendar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-select",
+      "type": "registry:ui",
+      "title": "Spatial Select",
+      "description": "3D Cozy select: a trigger that presses in while its menu board of options stands under it — single or multiple choice, grouped, chosen by pointer or keyboard.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-select.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-knob",
+      "type": "registry:ui",
+      "title": "Spatial Knob",
+      "description": "3D Cozy knob: a jewel cap that turns over its painted ring as you drag it up, wheel it or step it by key, its ticks lighting as the value passes them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-knob.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-knob.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-time-series-chart",
+      "type": "registry:ui",
+      "title": "Spatial Time Series Chart",
+      "description": "3D Cozy telemetry board: the 2D plot's own 560x200 viewBox painted in depth, with legend pills that select, dashed thresholds and a pointer- and keyboard-driven scrubber.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/selection-core",
+        "Cozy-UI-Framework/cozy-ui/time-series-chart"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-time-series-chart.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-time-series-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-status-indicator",
+      "type": "registry:ui",
+      "title": "Spatial Status Indicator",
+      "description": "3D Cozy status: the jewel lamp of the kit — circle, diamond, square, spinner — beside its label, in the framed pill or bare, its ring pulsing on the active states.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-status-indicator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-status-indicator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-accordion",
+      "type": "registry:ui",
+      "title": "Spatial Accordion",
+      "description": "3D Cozy accordion: stacked boards on their 4px walls; the open row unfolds on the rule's own motion while its chevron flips with a bounce.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-accordion.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-separator",
+      "type": "registry:ui",
+      "title": "Spatial Separator",
+      "description": "3D Cozy separator: a carved groove 2px thick with the light line of its rule beside it, running across or down, or a strip of tinted glass under Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-separator.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-dialog",
+      "type": "registry:ui",
+      "title": "Spatial Dialog",
+      "description": "3D Cozy dialog: a framed board that bounces in over a dimmed scene, and drops away on close.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dialog.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-sheet",
+      "type": "registry:ui",
+      "title": "Spatial Sheet",
+      "description": "3D Cozy sheet: a framed board that slides in from an edge with a springy settle, and slides back out on close.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-sheet.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-popover",
+      "type": "registry:ui",
+      "title": "Spatial Popover",
+      "description": "3D Cozy popover: a 300px board of whatever the app puts on it, anchored under its control, closed by Escape or a press outside.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-popover.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-popover.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-tooltip",
       "type": "registry:ui",
       "title": "Spatial Tooltip",
@@ -2110,6 +2744,46 @@
       ]
     },
     {
+      "name": "spatial-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Spatial Dropdown Menu",
+      "description": "3D Cozy dropdown menu: a board of rows that pops in under its trigger, chosen by pointer or keyboard, searched and with sub-menus of its own.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dropdown-menu.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dropdown-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-alert",
+      "type": "registry:ui",
+      "title": "Spatial Alert",
+      "description": "3D Cozy alert: an inline notice board on its 4px drop of outline, the kit's glyph in the ink its variant sets, the title and the muted line beside it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-alert.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-alert.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-progress",
       "type": "registry:ui",
       "title": "Spatial Progress",
@@ -2126,6 +2800,1005 @@
           "path": "src/spatial/components/spatial-progress.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-skeleton",
+      "type": "registry:ui",
+      "title": "Spatial Skeleton",
+      "description": "3D Cozy skeleton: a sunken placeholder in --cz-radius-md whose sheen slides across it, round after round, on the rule's own cz-sheen.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skeleton.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-toaster",
+      "type": "registry:ui",
+      "title": "Spatial Toaster",
+      "description": "3D Cozy toaster: a stack of pale boards hung at the top of the view, the newest in front, each with its glyph, its own timer and the rule's cz-pop.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-toaster.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-toaster.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-table",
+      "type": "registry:ui",
+      "title": "Spatial Table",
+      "description": "3D Cozy table: the plain table on its board, the rows a list in a window that scrolls under the sticky header, the sort buttons of the rule on the columns that sort.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-table.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-data-table",
+      "type": "registry:ui",
+      "title": "Spatial Data Table",
+      "description": "3D Cozy data table: search and facets, the board with its sticky head and sortable columns, row selection with the bulk-action bar rising in on cz-rise, and the pager.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-checkbox",
+        "Cozy-UI-Framework/cozy-ui/spatial-dropdown-menu",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/spatial-popover",
+        "Cozy-UI-Framework/cozy-ui/spatial-select",
+        "Cozy-UI-Framework/cozy-ui/spatial-skeleton",
+        "Cozy-UI-Framework/cozy-ui/spatial-table",
+        "Cozy-UI-Framework/cozy-ui/spatial-tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-data-table.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-data-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-badge",
+      "type": "registry:ui",
+      "title": "Spatial Badge",
+      "description": "3D Cozy badge: a small raised chip on its variant's face, dropping 3px of outline in plastic or lying flat under Liquid Glass, bobbing when it bounces.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-badge.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-avatar",
+      "type": "registry:ui",
+      "title": "Spatial Avatar",
+      "description": "3D Cozy avatar: a round disc of accent in an outline that leans back on hover, with a fitted picture or the gem of a fallback and its initials.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-avatar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-breadcrumb",
+      "type": "registry:ui",
+      "title": "Spatial Breadcrumb",
+      "description": "3D Cozy breadcrumb: the trail of links behind the page at the kit's chevron between neighbours, wrapped whole pieces when its room is narrow; tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-breadcrumb.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-pagination",
+      "type": "registry:ui",
+      "title": "Spatial Pagination",
+      "description": "3D Cozy pagination: a row of the kit's own buttons — the pages around the one the user is on, a step back and forth on the chevron, the dots where pages hide — tactile plastic or Liquid Glass.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-pagination.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-pagination.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-tabs",
+      "type": "registry:ui",
+      "title": "Spatial Tabs",
+      "description": "3D Cozy tabs: a sunken tray of triggers with the one indicator of the rule sliding beneath the active one, the panel rising in on cz-rise; the row scrolls and hides its scrollbar.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-tabs.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-display-text",
+      "type": "registry:ui",
+      "title": "Spatial Display Text",
+      "description": "3D Cozy display text: the kit's heaviest lettering, an outline and a solid wall under each letter, in four sizes and five tones.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-display-text.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-display-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-cozy-frame",
+      "type": "registry:ui",
+      "title": "Spatial Cozy Frame",
+      "description": "3D Cozy frame: sets the time for every moment and piece beneath it, so a video render draws the same picture at the same time.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-cozy-frame.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-cozy-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-map",
+      "type": "registry:ui",
+      "title": "Spatial Game Map",
+      "description": "3D Cozy game map: the board, what stands on it, and the sheet a chosen place opens — water, regions, routes, clouds, pins, bubbles, the player, a waypoint.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/spatial-toggle-group",
+        "Cozy-UI-Framework/cozy-ui/game-map"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-map.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-map.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-item-info",
+      "type": "registry:ui",
+      "title": "Spatial Item Info",
+      "description": "3D Cozy item card: the rarity wash and its band, the icon in its sunken tile, the stats and their deltas, the value and the actions.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-item-info.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-item-info.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-character-info",
+      "type": "registry:ui",
+      "title": "Spatial Character Info",
+      "description": "3D Cozy character sheet: the portrait on its rarity stage, the level chip, the bars, the status chips, the attributes and their +/-, the equipment slots.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-badge",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-character-info.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-character-info.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-perk-picker",
+      "type": "registry:ui",
+      "title": "Spatial Perk Picker",
+      "description": "3D Cozy perk picker: a row of rarity-edged perk cards, one chosen and raised, with Skip, Reroll and Take it under them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-perk-picker.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-perk-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-skill-tree",
+      "type": "registry:ui",
+      "title": "Spatial Skill Tree",
+      "description": "3D Cozy skill tree: nodes on a grid with their lines, a bar of points, a stage you pan and zoom, and a details panel for the chosen node.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skill-tree.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skill-tree.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-buff-bar",
+      "type": "registry:ui",
+      "title": "Spatial Buff Bar",
+      "description": "3D Cozy buff bar: round chips for the effects on the player, each with its icon, a countdown ring, the time left, a count, and a tag that opens when the pointer rests on it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-buff-bar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-buff-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-inventory",
+      "type": "registry:ui",
+      "title": "Spatial Inventory",
+      "description": "3D Cozy inventory: the shared game board with its head and tools — title and capacity, category tabs, search, sorts — over a grid of .cz-slot tiles with items that drag, swap and merge, and each item's own card beside it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-item-info",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/game-core",
+        "Cozy-UI-Framework/cozy-ui/sound"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-inventory.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-inventory.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-item-card",
+      "type": "registry:ui",
+      "title": "Spatial Item Card",
+      "description": "3D collectible card: a real mesh of two faces — the front's five rows (head, art, type, body, foot) and the back's slab — that flips by turning its group, leans toward the pointer with its foil, and scales every part with its width.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-core",
+        "Cozy-UI-Framework/cozy-ui/item-card"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-item-card.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-item-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-gallery",
+      "type": "registry:ui",
+      "title": "Spatial Gallery",
+      "description": "3D collection book: the shared game board with the head's found/total bar and the bag's own tools row over a grid of cards that scrolls, filters and opens into a dialog viewer that steps prev and next.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-inventory",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-gallery.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-gallery.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-quest-log",
+      "type": "registry:ui",
+      "title": "Spatial Quest Log",
+      "description": "3D Cozy quest log: the journal of quests, Active and Completed, with each quest's objectives, rewards, time left and its claim, track and abandon.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/spatial-tabs",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-quest-log.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-quest-log.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-achievements",
+      "type": "registry:ui",
+      "title": "Spatial Achievements",
+      "description": "3D Cozy achievements: the game's badges, how many are unlocked and their points, a filter, and the details of the badge picked.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/spatial-toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-achievements.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-achievements.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-daily-reward",
+      "type": "registry:ui",
+      "title": "Spatial Daily Reward",
+      "description": "3D Cozy daily reward calendar: a row of days, each claimed, today, missed or upcoming, with a streak and a countdown to the next reward.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-daily-reward.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-daily-reward.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-plot-grid",
+      "type": "registry:ui",
+      "title": "Spatial Plot Grid",
+      "description": "3D Cozy plot grid: a sunken tray of farm plots, each tilled, planted, growing, ready, withered or locked, with items dropped on it and strokes painted across it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-plot-grid.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-plot-grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-growth-timer",
+      "type": "registry:ui",
+      "title": "Spatial Growth Timer",
+      "description": "3D Cozy growth timer: a countdown for crops, crafting and building, as a ring, a bar or a chip, with a paid speed-up.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-growth-timer.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-growth-timer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-day-clock",
+      "type": "registry:ui",
+      "title": "Spatial Day Clock",
+      "description": "3D Cozy day clock: the game's time of day as a sky with the sun and the moon crossing it, the day, the season and the weather.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/day-clock"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-day-clock.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-day-clock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-season-calendar",
+      "type": "registry:ui",
+      "title": "Spatial Season Calendar",
+      "description": "3D Cozy season calendar: the month grid of a season, with today, the past days, the festivals and birthdays marked, and the events of the day in a list.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/day-clock"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-season-calendar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-season-calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-shell",
+      "type": "registry:ui",
+      "title": "Spatial Game Shell",
+      "description": "3D Cozy game shell: the playable stage, a HUD over it, side panels that slide in, and a centred overlay over a dimmed stage.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-shell.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-dialogue-box",
+      "type": "registry:ui",
+      "title": "Spatial Dialogue Box",
+      "description": "3D Cozy conversation box: a line typed out at a time beside a speaker's portrait, with numbered choices or a Next control under it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dialogue-box.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dialogue-box.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-reward-reveal",
+      "type": "registry:ui",
+      "title": "Spatial Reward Reveal",
+      "description": "3D Cozy reward reveal: a celebration with a chest, a level badge or a star, then the rewards pop in one by one and the player claims them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-reward-reveal.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-reward-reveal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-menu",
+      "type": "registry:ui",
+      "title": "Spatial Game Menu",
+      "description": "3D Cozy pause menu: a dialog board of big buttons, a question step, and a settings view of sliders, switches, selects and segments.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-slider",
+        "Cozy-UI-Framework/cozy-ui/spatial-switch",
+        "Cozy-UI-Framework/cozy-ui/spatial-select",
+        "Cozy-UI-Framework/cozy-ui/spatial-toggle-group",
+        "Cozy-UI-Framework/cozy-ui/spatial-tabs"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-menu.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-moments",
+      "type": "registry:ui",
+      "title": "Spatial Game Moments",
+      "description": "3D Cozy game moments: the moment pieces of a game on one clock and one layer, drawn at the time you give.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-moments.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-moments.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-cut-in",
+      "type": "registry:ui",
+      "title": "Spatial Cut In",
+      "description": "3D Cozy cut-in: a tilted manga banner that slides in across the view, holds, and slides out, with a title, badges and a portrait slot.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-display-text"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-cut-in.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-cut-in.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-skill-charge",
+      "type": "registry:ui",
+      "title": "Spatial Skill Charge",
+      "description": "3D Cozy skill charge: a full-panel special move, an iris opening over a radial wash, a name, and a power bar that fills while the panel shakes.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-badge",
+        "Cozy-UI-Framework/cozy-ui/spatial-display-text",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress",
+        "Cozy-UI-Framework/cozy-ui/spatial-speed-lines"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skill-charge.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skill-charge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-victory-banner",
+      "type": "registry:ui",
+      "title": "Spatial Victory Banner",
+      "description": "3D Cozy victory banner: big letters that rise, pop and bob in one by one, a confetti burst behind them, and a slot for a card under them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-display-text"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-victory-banner.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-victory-banner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-combo-counter",
+      "type": "registry:ui",
+      "title": "Spatial Combo Counter",
+      "description": "3D Cozy combo counter: a raised badge reading COMBO ×n that pops to full size each time the count rises.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-badge"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-combo-counter.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-combo-counter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-scoreboard",
+      "type": "registry:ui",
+      "title": "Spatial Scoreboard",
+      "description": "3D Cozy scoreboard: a compact card with two names and two scores, the scores bumping as they change.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-scoreboard.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-scoreboard.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-character-portrait",
+      "type": "registry:ui",
+      "title": "Spatial Character Portrait",
+      "description": "3D Cozy character portrait: the toy face of a character, with four moods and five toppers, bare or in a round plastic badge.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/character-portrait"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-character-portrait.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-character-portrait.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-speed-lines",
+      "type": "registry:ui",
+      "title": "Spatial Speed Lines",
+      "description": "3D Cozy speed lines: radial rays fanning from the view's centre, or streaks running across it, drawn on a moment layer in front of the camera.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-speed-lines.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-speed-lines.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-screen-flash",
+      "type": "registry:ui",
+      "title": "Spatial Screen Flash",
+      "description": "3D Cozy screen flash: a full-view wash that peaks at each time you give and fades either side, halved in an immersive session.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-screen-flash.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-screen-flash.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-currency-bar",
+      "type": "registry:ui",
+      "title": "Spatial Currency Bar",
+      "description": "3D Cozy wallet bar: a sunken pill chip per currency with its icon and a heavy amount that counts to its new value, optional caps, a + button, rising deltas and a not-enough shake.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-currency-bar.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-currency-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-shop",
+      "type": "registry:ui",
+      "title": "Spatial Shop",
+      "description": "3D Cozy shop: category tabs over a grid of cards for sale, each with its picture, name, price and buy button.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-tabs",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-shop.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-shop.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-purchase-dialog",
+      "type": "registry:ui",
+      "title": "Spatial Purchase Dialog",
+      "description": "3D Cozy purchase dialog: the confirm step of a purchase, with a quantity stepper, the total, the balance before and after, and what is missing.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-purchase-dialog.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-purchase-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-crafting",
+      "type": "registry:ui",
+      "title": "Spatial Crafting",
+      "description": "3D Cozy crafting workbench: a recipe book with tabs and search, a bench with ingredients and a stepper, and a queue of timed jobs.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-crafting.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-crafting.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-order-board",
+      "type": "registry:ui",
+      "title": "Spatial Order Board",
+      "description": "3D Cozy order board: delivery orders pinned like paper notes, each with its customer, its clock, what it needs and what it pays, and a Deliver button that is on only when the stock covers it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/economy-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-order-board.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-order-board.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-leaderboard",
+      "type": "registry:ui",
+      "title": "Spatial Leaderboard",
+      "description": "3D Cozy leaderboard: a podium for the top three, rows for the rest, period tabs, rank changes, and load more.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-tabs",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-leaderboard.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-leaderboard.tsx"
         }
       ]
     },

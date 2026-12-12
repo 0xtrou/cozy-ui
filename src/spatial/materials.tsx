@@ -16,6 +16,16 @@ export const SPATIAL_MATERIAL = {
   lens: { opacity: { light: 0.16, dark: 0.12 } },
   /** How round the edge of a block is, as a share of its bevel thickness. */
   bevelSize: 0.8,
+  /**
+   * Below this share of alpha a fragment of paint or ink is not drawn at all: one step of 8-bit alpha, which
+   * cannot change an 8-bit framebuffer. What it discards is what a face or a window leaves transparent — the
+   * corners round a painted pill, what a window clips — and that must write no depth: three.js draws the
+   * transparent pass by each mesh's origin, not by the depth of what overlaps, so with a camera that is not
+   * straight on a face is drawn after one it stands in front of, and a fragment of that one which is invisible
+   * but writes depth left a hole in it (a light square round a level chip; a bar's clipped fill cut a band out
+   * of the portrait behind it).
+   */
+  hiddenAlpha: 1 / 255,
 } as const;
 
 export type SpatialLitFinish = keyof Pick<typeof SPATIAL_MATERIAL, "plastic" | "wall">;
@@ -113,7 +123,9 @@ export type SpatialUnlitMaterialProps = {
 
 /**
  * Paint and ink: colour exactly as authored, whatever the lights do. A face texture, text, a divider, a hit
- * volume. Anything translucent or textured is drawn in the transparent pass.
+ * volume. Anything translucent or textured is drawn in the transparent pass, and where it is transparent past
+ * what an 8-bit framebuffer can show it is discarded (SPATIAL_MATERIAL.hiddenAlpha): it is not drawn, and it
+ * writes no depth.
  */
 function SpatialUnlitMaterial({ ref, color = "#ffffff", opacity = 1, map = null, depthWrite }: SpatialUnlitMaterialProps) {
   const dim = React.useContext(SpatialDimContext);
@@ -129,6 +141,7 @@ function SpatialUnlitMaterial({ ref, color = "#ffffff", opacity = 1, map = null,
       opacity={strength}
       depthTest={!overlay}
       depthWrite={overlay ? false : dim < 1 ? false : (depthWrite ?? !translucent)}
+      alphaTest={SPATIAL_MATERIAL.hiddenAlpha}
       toneMapped={false}
     />
   );

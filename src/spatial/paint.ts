@@ -276,11 +276,8 @@ export const GLASS_RUN_LIGHT = "inset 0 1px 0 rgb(255 255 255 / 0.6)";
  * 2D inset shadow is clipped to the piece (GLASS_RUN_LIGHT: the light along the top of a filled run under glass).
  */
 export function paintInsetLight(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, radius: number, shadow: string) {
-  ctx.save();
-  traceRoundedRect(ctx, box.x, box.y, box.w, box.h, radius);
-  ctx.clip();
+  // Clipped to the piece by paintInsetShadows itself, as every inset shadow is to its box.
   paintInsetShadows(ctx, parseInsetShadows(shadow), box, 1, radius);
-  ctx.restore();
 }
 
 /**

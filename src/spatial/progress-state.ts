@@ -3,7 +3,7 @@
 // and its keyframes are read in. Dependency-free: pnpm test.
 
 /** --fill of .cz-progress__fill: --cz-reward, and the tone classes that take its place. An error is danger. */
-export type ProgressTone = "reward" | "success" | "primary" | "danger";
+export type ProgressTone = "reward" | "success" | "primary" | "danger" | "info";
 
 /** .cz-progress, as its rule and its component draw it. */
 export const PROGRESS = {

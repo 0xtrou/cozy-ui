@@ -18,7 +18,7 @@ import {
   dragScroll,
   scrollbarOf,
   scrollAtThumb,
-  scrollRange,
+  scrollMoves,
   scrollToShow,
   thumbAt,
   wheelScroll,
@@ -89,8 +89,8 @@ type SpatialWindow = {
   halfHeight: number;
 };
 
-/** The window what is being drawn stands in, when it stands in one: what is cut to its own window is cut to this one too. */
-const SpatialWindowContext = React.createContext<SpatialWindow | null>(null);
+/** The window what is being drawn stands in, when it stands in one: what is cut to its own window is cut to this one too. A floating layer gives its board null (layer.tsx): the board is placed in the world wherever the layer was declared, so no window of the scene reaches it. */
+export const SpatialWindowContext = React.createContext<SpatialWindow | null>(null);
 
 /** What a window tells what it holds, for a list that mounts only the rows the window shows (SpatialList). */
 export type SpatialViewport = {
@@ -192,12 +192,32 @@ function chainIn(ancestor: THREE.Object3D, node: THREE.Object3D, into: THREE.Mat
   return into;
 }
 
-/** The box of what a node shows, or null for what shows nothing: not a mesh, a hit volume, or a mesh hidden. */
+/** One box per step of a walk, for a cap shrunk back to its block's box. */
+const BEVEL = new THREE.Box3();
+
+/**
+ * The box of what a node shows, or null for what shows nothing: not a mesh, a hit volume, or a mesh hidden — nor
+ * the shadow a piece stands on (userData.spatialShadow: its ring, band and wall, a cast's plane). The rounded
+ * edge of a block's cap stands a bevel past the block's own box (userData.spatialBevel): the content reaches as
+ * far as the box. The bug this holds: a grid whose rows ended at its window's foot showed a scrollbar for the
+ * 1.6px the rounded edges of its cards stood past them, and the bar covered the end of every row. A 2D box-shadow
+ * never makes a page scroll.
+ */
 function shownBox(node: THREE.Object3D): THREE.Box3 | null {
   const mesh = node as THREE.Mesh;
-  if (!mesh.isMesh || !mesh.geometry || mesh.userData.spatialHit || !mesh.visible) return null;
+  if (!mesh.isMesh || !mesh.geometry || mesh.userData.spatialHit || mesh.userData.spatialShadow || !mesh.visible) return null;
   // The box of a geometry is worked out when something asks for it; here something does.
-  return mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox);
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const bounds = mesh.geometry.boundingBox;
+  if (!bounds) return null;
+  const bevel = mesh.userData.spatialBevel;
+  if (typeof bevel !== "number" || !(bevel > 0)) return bounds;
+  BEVEL.copy(bounds);
+  BEVEL.min.x += bevel;
+  BEVEL.max.x -= bevel;
+  BEVEL.min.y += bevel;
+  BEVEL.max.y -= bevel;
+  return BEVEL;
 }
 
 /** Where something stands in the content, in metres from its top-left corner: x runs right, y runs down, as the content is laid out. */
@@ -224,6 +244,13 @@ const reach = (bounds: THREE.Box3, to: THREE.Matrix4, into: Reach) => {
 function cutToWindow(window: SpatialWindow, content: THREE.Object3D): Reach {
   const into = noReach();
   walkLocal(content, (node, to) => {
+    // A piece that stands nowhere — a number of its place is not a number — reaches nothing, nor does what stands
+    // in it. However it came to stand there, it must not make how far the content goes unreadable: a window that
+    // measured NaN scrolled its rows out of the list and back in, every frame.
+    if (to.elements.some(Number.isNaN)) return false;
+    // A floating layer is placed in the world wherever it was declared (layer.tsx): the window does not cut it, nor
+    // keep its board out of the pointer's reach.
+    if (node !== content && node.userData.spatialLayer) return false;
     const inner = WINDOWS.get(node);
     if (node !== content && inner) {
       FRAME.min.set(-inner.halfWidth, -inner.halfHeight, 0);
@@ -343,6 +370,9 @@ function SpatialScroller({
   const reportPress = spatial?.reportPress;
   const cancelPress = spatial?.cancelPress;
   const pressDraggedAlong = spatial?.pressDraggedAlong;
+  // A pointer that drags the content or the thumb of this window is not the camera's to orbit meanwhile.
+  const holdNavigation = spatial?.holdNavigation;
+  const releaseNavigation = spatial?.releaseNavigation;
   const stack = React.useContext(SpatialLayerStackContext);
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
@@ -403,7 +433,9 @@ function SpatialScroller({
   const alongX = axis === "x";
   const view = alongX ? innerWidth : innerHeight;
   const content = alongX ? extent.width : extent.height;
-  const moves = scrollable && scrollRange(view, content) > 0;
+  // A content that reaches less than the measure's step past the window is one the window holds (scrollMoves):
+  // the grid of a gallery laid out to be as tall as its window drew a scrollbar for its own rounding.
+  const moves = scrollable && scrollMoves(view, content);
   const thick = tokens.border.thick;
   const bar = moves && scrollbar === "auto" ? scrollbarOf(view, content, alongX ? innerWidth : innerHeight, BAR_TRACK - 2 * thick) : null;
   // What the scrollbar takes from the content, as a 2D scrollbar takes it from the padding box.
@@ -489,11 +521,12 @@ function SpatialScroller({
   const owns = (object: object | null) =>
     object === backRef.current || standsIn(object, contentRef.current) || standsIn(object, barRef.current);
 
-  /** A press in the window: until the pointer has moved, it is the press of what it went down on. */
+  /** A press in the window: until the pointer has moved, it is the press of what it went down on. Where the content can move, the press is not the camera's: the pointer may drag the content. */
   const begin = (pointerId: number, point: { x: number; y: number } | null) => {
     if (drag.current || !point || !inside(point) || onBar(point)) return;
     const now = live.current;
     drag.current = beginScrollDrag(pointerId, now.at, now.alongX ? point.x : point.y, now.alongX ? point.y : point.x);
+    if (now.moves) holdNavigation?.(pointerId);
   };
 
   /**
@@ -525,6 +558,7 @@ function SpatialScroller({
     if (result.began) {
       // It was not a press on what it went down on.
       cancelPress?.(pointerId);
+      holdNavigation?.(pointerId);
       hold(pointerId, canvasDown.current.has(pointerId));
       setCursor("grabbing");
     }
@@ -538,6 +572,7 @@ function SpatialScroller({
     backRef.current?.releasePointerCapture?.(pointerId);
     if (drag.current?.pointerId !== pointerId) return;
     drag.current = null;
+    releaseNavigation?.(pointerId);
     setCursor(over.current ? "grab" : "");
   };
 
@@ -748,6 +783,11 @@ function SpatialScroller({
     const along = (now.alongX ? point.x - now.room.left : point.y - now.room.top) - bar.length / 2;
     setScroll(scrollAtThumb(along, now.view, now.content, bar));
   };
+  /** The thumb is let go: the pointer that dragged it is the camera's again. */
+  const letThumb = () => {
+    if (thumbDrag.current !== null) releaseNavigation?.(thumbDrag.current);
+    thumbDrag.current = null;
+  };
   const barHandlers: SpatialSurfaceHandlers = {
     onPointerOver: (event) => {
       event.stopPropagation();
@@ -764,6 +804,8 @@ function SpatialScroller({
       if (event.pointerId === undefined) return;
       event.target?.setPointerCapture?.(event.pointerId);
       thumbDrag.current = event.pointerId;
+      // A pointer on the thumb drags the content, never the camera.
+      holdNavigation?.(event.pointerId);
       setCursor("grabbing");
       dragThumbTo(event);
     },
@@ -774,15 +816,15 @@ function SpatialScroller({
     onPointerUp: (event) => {
       event.stopPropagation();
       if (event.pointerId !== undefined) event.target?.releasePointerCapture?.(event.pointerId);
-      thumbDrag.current = null;
+      letThumb();
       setCursor("grab");
     },
     onPointerCancel: () => {
-      thumbDrag.current = null;
+      letThumb();
       setCursor("");
     },
     onLostPointerCapture: () => {
-      thumbDrag.current = null;
+      letThumb();
       setCursor("");
     },
   };

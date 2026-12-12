@@ -20,10 +20,15 @@ import {
   cssTextShadows,
   cssTextStroke,
   withContainer,
+  withScheme,
   withVars,
 } from "../src/spatial/css.ts";
 import { paintBackground, paintGradient } from "../src/spatial/gradient.ts";
 import { mixHexColors } from "../src/spatial/material.ts";
+import { ACCORDION_TRIGGER } from "../src/spatial/accordion-state.ts";
+import { CHARACTER_ATTR_GLASS, CHARACTER_BOARD } from "../src/spatial/character-state.ts";
+import { INVENTORY_SLOT } from "../src/spatial/inventory-state.ts";
+import { TCARD_PANEL_GLASS, TCARD_UNOWNED_GLASS } from "../src/spatial/item-card-state.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
@@ -64,6 +69,12 @@ function recorder({ conic = false } = {}) {
   return { ctx, calls, made: () => calls.find((call) => call?.kind) };
 }
 
+/** What glass.css says of a custom property where it first says it: the Liquid Glass value, before its reduced-transparency override. */
+const defines = (name) => {
+  for (const [, one, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (one === name) return value.trim();
+  return null;
+};
+
 test("a colour of the kit is read however it is written, and what cannot be read is null", () => {
   const read = theme;
   // Hex, short and long, with and without alpha; rgb() in both of its syntaxes; transparent.
@@ -75,12 +86,26 @@ test("a colour of the kit is read however it is written, and what cannot be read
   // A channel, or the alpha, written through a custom property (.cz-glass-sheen).
   assert.deepEqual(cssColor("rgb(255 255 255 / var(--cz-glass-sheen-alpha))", read), [255, 255, 255, 0.32]);
   // What the kit's painters do not take.
-  for (const unreadable of ["currentColor", "light-dark(#fff, #000)", "color-mix(in oklch, #fff, #000)", "oklch(50% 0.1 200)", "", "rgb(1 2)", "var(--a) var(--b)"]) {
+  for (const unreadable of ["currentColor", "color-mix(in oklch, #fff, #000)", "oklch(50% 0.1 200)", "", "rgb(1 2)", "var(--a) var(--b)"]) {
     assert.equal(cssColor(unreadable, read), null, `"${unreadable}" is not read`);
   }
   // As the painters take it.
   assert.deepEqual([cssColorText("#fff", read), cssColorText("#fff8", read), cssColorText("transparent", read)], ["#ffffff", "rgba(255, 255, 255, 0.533)", "rgba(0, 0, 0, 0)"]);
   assert.equal(cssColorString([300, -5, 12.4, 2]), "#ff000c", "a channel is held to its range, and a solid colour is written in hex");
+});
+
+test("light-dark() is read as the scheme in effect picks it: the glass fill is white in light and near black in dark", () => {
+  // glass.css keeps --cz-glass-fill in light-dark(), and a computed style hands it on as written: three pages went
+  // blank on it on 2026-12-11, each time their first paint asked for the fill.
+  const fill = defines("--cz-glass-fill");
+  assert.match(fill, /^light-dark\(/);
+  const at = (scheme) => withScheme(withVars(theme, { "--cz-glass-fill": fill }), scheme);
+  assert.deepEqual([cssColor("var(--cz-glass-fill)", at("light")), cssColor("var(--cz-glass-fill)", at("dark"))], [[255, 255, 255, tokens.glass.fillAlpha], [12, 10, 20, tokens.glass.fillAlphaDark]]);
+  // Without a scheme its light colour is read; what is not two colours is not read.
+  assert.deepEqual([cssColorText("light-dark(#fff, #000)", theme), cssColor("light-dark(#fff)", theme)], ["#ffffff", null]);
+  // A rule that paints with the fill reads whole (.cz-accordion__trigger:hover and .cz-tcard[data-unowned] .cz-tcard__front under Liquid Glass).
+  assert.ok(cssBackground("var(--cz-glass-fill)", at("light")));
+  assert.ok(cssBackground(TCARD_UNOWNED_GLASS.background, at("light")));
 });
 
 test("color-mix() is made as CSS makes it: its weights, what is left of them, and a colour at no weight", () => {
@@ -294,6 +319,30 @@ test("a gradient is filled in the way the browser fills it: along its line, abou
   assert.deepEqual(unreadable.calls, []);
 });
 
+test("a rule's background paints through paintGradient as it does through paintBackground, so no page goes blank under the other material", () => {
+  const box = { x: 0, y: 0, w: 120, h: 60 };
+  const paints = (rec) => rec.calls.filter((call) => call[0] === "style").map((call) => (typeof call[1] === "string" ? call[1] : call[1].kind));
+  // What glass.css defines for itself (the sheen, the board, the fill), read from its own words as the sweep below reads them.
+  const own = {};
+  for (const [, name, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (!own[name]) own[name] = value.trim();
+  const reads = withScheme(withVars(cssReadFrom(palette, tokens, own), { "--rarity": palette.reward }), "light");
+  // The backgrounds that blanked four pages on 2026-12-11, each handed to the painter of one gradient: two layers
+  // in plastic (.cz-accordion__trigger, .cz-slot), the frost of a sheen over a board under Liquid Glass (.cz-tcard's
+  // panels), and a plain colour under Liquid Glass where the rule gives a gradient in plastic (.cz-character__attr).
+  for (const text of [ACCORDION_TRIGGER.background, ACCORDION_TRIGGER.hover, INVENTORY_SLOT.background, TCARD_PANEL_GLASS.background, TCARD_UNOWNED_GLASS.background, CHARACTER_ATTR_GLASS.background]) {
+    const through = recorder();
+    const ground = recorder();
+    paintGradient(through.ctx, text, reads, box);
+    paintBackground(ground.ctx, text, reads, box);
+    assert.ok(paints(through).length > 0, `"${text}" paints something`);
+    assert.deepEqual(paints(through), paints(ground), `"${text}" paints the same through either painter`);
+  }
+  // What is one gradient is still painted as the one gradient it is (.cz-character in plastic).
+  const one = recorder();
+  paintGradient(one.ctx, CHARACTER_BOARD.background, theme, box);
+  assert.deepEqual([one.made().kind, paints(one)], ["linear", ["linear"]]);
+});
+
 test("a background is painted layer by layer, the last of the rule first, and a layer that cannot be read is named", () => {
   const box = { x: 0, y: 0, w: 120, h: 60 };
   // .cz-slot: the glow lies over the sunken surface, so the surface is painted first.
@@ -336,14 +385,14 @@ const RULE_OWN = [
   "--tone",
   "--wall",
 ];
-/** What the Liquid Glass skin defines for itself and its materials paint (light-dark(), filters): not for the reader. */
-const GLASS_SKIN = ["--cz-glass-backdrop", "--cz-glass-board-filter", "--cz-glass-control-filter", "--cz-glass-fill-hover", "--cz-glass-fill"];
+/** What the Liquid Glass skin defines for its materials to paint (the page backdrop, the filters): not for the reader. Its fills are read, by scheme. */
+const GLASS_SKIN = ["--cz-glass-backdrop", "--cz-glass-board-filter", "--cz-glass-control-filter"];
 
 test("every box-shadow, background, text-shadow and text stroke of the kit reads, once its rule's own properties are given", () => {
   // What glass.css defines for itself, read from its own words; a card 240 design px wide, for the cqw of .cz-tcard.
   const own = {};
-  for (const [, name, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (!/light-dark\(/.test(value)) own[name] = value.trim();
-  const read = cssReadFrom(palette, tokens, own, undefined, 240);
+  for (const [, name, value] of glass.text.replace(/\/\*[^]*?\*\//g, " ").matchAll(/(--[\w-]+)\s*:\s*([^;}]+)[;}]/g)) if (!own[name]) own[name] = value.trim();
+  const read = withScheme(cssReadFrom(palette, tokens, own, undefined, 240), "light");
   const unreadable = [];
   let readCount = 0;
   for (const sheet of [plastic, glass]) {

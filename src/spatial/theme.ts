@@ -8,7 +8,7 @@ import {
   type CozySpatialScheme,
 } from "./material";
 import { SPATIAL_DEFAULT_PALETTE, SPATIAL_DEFAULT_SCHEME, SPATIAL_PALETTE_ROLES, SPATIAL_TOKEN_DEFAULTS, type SpatialPalette } from "./tokens";
-import { cssReadFrom, type CssRead } from "./css";
+import { cssReadFrom, withScheme, type CssRead } from "./css";
 import { pxToMeters, readSpatialTokens } from "./units";
 import type { SpatialTokens } from "./tokens";
 
@@ -205,10 +205,28 @@ export type SpatialTheme = {
   read: CssRead;
 };
 
-/** What the stylesheet says of a custom property neither the palette nor the tokens hold (--cz-rarity-epic): asked of the document, where there is one. */
+/**
+ * An unseen element that carries data-material="glass", for reading the words of the Liquid Glass rules
+ * (--cz-glass-rim, --cz-glass-fill): they are defined under that attribute, and <html> wears it only when the
+ * whole site is glass. Scoped to a SpatialProvider or to a section, the material is still the material.
+ */
+let glassProbe: HTMLElement | null = null;
+function glassWords(): Element | null {
+  if (typeof document === "undefined") return null;
+  glassProbe ??= document.createElement("div");
+  if (!glassProbe.isConnected) {
+    glassProbe.setAttribute("data-material", "glass");
+    glassProbe.hidden = true;
+    (document.body ?? document.documentElement).append(glassProbe);
+  }
+  return glassProbe;
+}
+
+/** What the stylesheet says of a custom property neither the palette nor the tokens hold (--cz-rarity-epic): asked of the document, where there is one — of its glass words too, whatever <html> itself is. */
 function readFromDocument(name: string): string | undefined {
   if (typeof document === "undefined") return undefined;
-  return window.getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
+  const ofGlass = window.getComputedStyle(glassWords() ?? document.documentElement).getPropertyValue(name).trim();
+  return ofGlass || window.getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
 }
 
 /** One subscription for everything a surface paints with: the palette, the tokens and the scale. */
@@ -217,6 +235,7 @@ export function useCozySpatialTheme(overrideMaterial?: CozySpatialMaterial): Spa
   const tokens = useCozySpatialTokens();
   const scale = useSpatialScale();
   const px = React.useCallback((value: number) => pxToMeters(value, scale), [scale]);
-  const read = React.useMemo(() => cssReadFrom(colors, tokens, {}, readFromDocument), [colors, tokens]);
+  // Read in the scheme in effect: a light-dark() of the sheet (glass.css's --cz-glass-fill) is one colour in light and another in dark.
+  const read = React.useMemo(() => withScheme(cssReadFrom(colors, tokens, {}, readFromDocument), colors.scheme), [colors, tokens]);
   return React.useMemo(() => ({ colors, tokens, scale, px, read }), [colors, tokens, scale, px, read]);
 }

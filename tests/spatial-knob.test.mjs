@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   KNOB,
+  KNOB_ANIMATION,
+  KNOB_PAINT,
   knobAngle,
   knobArc,
   knobDragValue,
@@ -17,11 +19,15 @@ import {
   knobTickLit,
   knobWheelValue,
 } from "../src/spatial/knob-state.ts";
+import { SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 import { paintArc, paintPolyline, paintSegment } from "../src/spatial/paint.ts";
+import { glass, kitPlays, plastic } from "./kit-css.mjs";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = source("../src/styles/components.css");
 const knob = source("../src/components/ui/knob.tsx");
+const spatial = source("../src/spatial/components/spatial-knob.tsx");
+const foundation = source("../src/spatial/state.ts");
 const near = (actual, expected, what) => assert.ok(Math.abs(actual - expected) < 1e-9, `${what}: ${actual} is not ${expected}`);
 
 test("the numbers are the ones .cz-knob and the 2D knob are drawn with", () => {
@@ -159,4 +165,121 @@ test("an arc is stroked clockwise from the top, a segment from end to end, a pol
   assert.deepEqual(line.calls.filter((call) => call[0] === "setLineDash").map((call) => call[1]), [[], [], [2, 12], []]);
   assert.deepEqual([line.ctx.lineCap, line.ctx.lineJoin], ["butt", "miter"]);
   assert.equal(paintPolyline(line.ctx, [{ x: 0, y: 0 }], 1, "#000000"), false, "a line of one point draws nothing");
+});
+
+test("the cap, the pointer and the states are drawn with the rule's own numbers, in plastic and under glass", () => {
+  plastic.declares(".cz-knob", "--tone: var(--cz-reward)", "--knob-size: 86px", "gap: var(--cz-space-2)");
+  plastic.declares(".cz-knob--sm", "--knob-size: 68px");
+  plastic.declares(".cz-knob--lg", "--knob-size: 108px");
+  plastic.declares(".cz-knob--primary", "--tone: var(--cz-primary)");
+  plastic.declares(".cz-knob--success", "--tone: var(--cz-success-bright)");
+  plastic.declares(".cz-knob--info", "--tone: var(--cz-info)");
+  plastic.declares(".cz-knob__dial", "width: var(--knob-size)", "height: var(--knob-size)", "border-radius: var(--cz-radius-full)", "cursor: grab");
+  plastic.declares('.cz-knob[data-dragging="true"] .cz-knob__dial', "cursor: grabbing");
+  plastic.declares(".cz-knob__dial:focus-visible", "outline: 3px solid var(--cz-ring)", "outline-offset: 4px");
+  plastic.declares('.cz-knob[data-selected="true"] .cz-knob__dial', "box-shadow: 0 0 0 4px var(--cz-ring)");
+  plastic.declares('.cz-knob[data-disabled="true"]', "opacity: 0.55");
+  plastic.declares('.cz-knob[data-pending="true"] .cz-knob__dial', "cursor: progress");
+  plastic.declares(
+    '.cz-knob[data-error="true"] .cz-knob__dial',
+    "box-shadow: 0 0 0 3px color-mix(in srgb, var(--cz-danger) 42%, transparent)",
+    `animation: ${KNOB_ANIMATION.shake}`,
+  );
+  plastic.declares(
+    ".cz-knob__cap",
+    "width: 64%",
+    "height: 64%",
+    "border: var(--cz-border-thick) solid var(--cz-outline)",
+    "border-radius: var(--cz-radius-full)",
+    `background: ${KNOB_PAINT.catchlight}, var(--cz-shadow-plastic), var(--cz-surface)`,
+    "box-shadow: var(--cz-shadow-rim), var(--cz-shadow-bevel), 0 5px 0 var(--cz-surface-wall), 0 5px 0 var(--cz-border-thick) var(--cz-outline), 0 12px 18px -6px var(--cz-contact)",
+    "transition: scale var(--cz-motion-fast) var(--cz-motion-ease-bounce)",
+  );
+  plastic.declares('.cz-knob__dial:hover .cz-knob__cap', "scale: 1.04");
+  plastic.declares('.cz-knob[data-dragging="true"] .cz-knob__cap', "scale: 0.96");
+  plastic.declares(
+    ".cz-knob__pointer",
+    "top: 6px",
+    "left: 50%",
+    "width: 6px",
+    "height: 15px",
+    "translate: -50% 0",
+    "border: 1.5px solid var(--cz-outline)",
+    "border-radius: var(--cz-radius-full)",
+    "background: var(--tone)",
+  );
+  plastic.declares(".cz-knob__spinner", "width: 20px", "height: 20px", "color: var(--cz-text)");
+  plastic.declares(".cz-knob__meta", "gap: 1px", "line-height: 1.25");
+  plastic.declares(".cz-knob__value", "font-size: var(--cz-font-size-sm)", "font-weight: 700", "color: var(--cz-text)");
+  plastic.declares(".cz-knob__label", "font-size: var(--cz-font-size-xs)", "color: var(--cz-text-muted)");
+  // glass.css says nothing of the knob: under Liquid Glass its rules are the plastic ones, followed as the material goes.
+  assert.ok(!glass.text.includes("cz-knob"), "glass.css keeps its hands off the knob");
+
+  // The table keeps the appended numbers, and the ring of an error is read from the rule's own words.
+  assert.deepEqual([KNOB.capWall, KNOB.capLip, KNOB.capLipAlpha, KNOB.pointerStroke, KNOB.errorRing, KNOB.errorAlpha, KNOB.spin, KNOB.metaGap], [5, 4, 0.18, 1.5, 3, 0.42, 20, 1]);
+  const ring = plastic.declaration('.cz-knob[data-error="true"] .cz-knob__dial', "box-shadow").match(/0 0 0 (\d+)px color-mix\(in srgb, var\(--cz-danger\) (\d+)%, transparent\)/);
+  assert.ok(ring, ".cz-knob[data-error] throws a ring of danger");
+  assert.deepEqual([Number(ring[1]), Number(ring[2]) / 100], [KNOB.errorRing, KNOB.errorAlpha]);
+  // The dark lip of the cap is the bevel's flat part, as the kit's lips are.
+  assert.match(tokens.shadow.bevel, /inset 0 -4px 0 rgb\(0 0 0 \/ 0\.18\)/);
+  assert.equal(KNOB.capLipAlpha, 0.18);
+  assert.ok(foundation.includes("export const DISABLED = { control: 0.55"), "the rule's 55% is the kit's dimmed control (DISABLED.control)");
+});
+
+test("each animation of the knob is the rule's own shorthand, whichever material", () => {
+  for (const material of ["plastic", "glass"]) {
+    kitPlays(KNOB_ANIMATION.shake, { material });
+    kitPlays(KNOB_ANIMATION.spin, { material });
+  }
+  // cz-shake: the dial is carried -6, 5, -3 and 2px across once, over 360ms, on the kit's ease-out.
+  const shake = kitPlays(KNOB_ANIMATION.shake);
+  assert.deepEqual([shake.durationMs, shake.ease], [360, tokens.motion.easeOut]);
+  // cz-spin: the spinner turns once round in 800ms, at an even pace.
+  const spin = kitPlays(KNOB_ANIMATION.spin);
+  assert.deepEqual([spin.durationMs, spin.ease], [800, [0, 0, 1, 1]]);
+});
+
+test("the 3D knob is the 2D one's arithmetic and the rule's own words, with no look of its own", () => {
+  // It is useSpatialSlider + the knob's own arithmetic, as the recipe says.
+  for (const line of [
+    "useSpatialSlider({ id: controlId, label: name, value: current, min, max, step, disabled, pending, sound, onChange: commitOnChange })",
+    "knobSnapped(defaultValue ?? min, min, max, step)",
+    "slider.put(knobSnapped(knobDragValue(drag.startVal, at - drag.startY, min, max, Boolean(event.nativeEvent?.shiftKey)), min, max, step))",
+    "const next = knobSnapped(knobWheelValue(current, event.deltaY, step), min, max, step);",
+    "const angle = knobAngle(current, min, max);",
+    "const arc = knobArc(current, min, max);",
+    "knobTickAngles(ticks)",
+    "knobTickLit(deg, angle)",
+  ]) {
+    assert.ok(spatial.includes(line), `the knob no longer says "${line}"`);
+  }
+  // Every change lands on the slider's onChange, and one that did not come from a drag is its own final one:
+  // the keys of the mirror and a step of the wheel commit as they land, a drag commits on letting the dial go.
+  for (const line of [
+    "if (!held.current) onValueCommit?.(next);",
+    "held.current = null;",
+    "slider.dispatch({ type: \"up\", pointerId: event.pointerId });",
+    "onValueCommit?.(current);",
+  ]) {
+    assert.ok(spatial.includes(line), `the commit is no longer wired as the 2D one is: "${line}"`);
+  }
+  // The ring is painted in the dial's 100-unit box with the kit's own strokes.
+  for (const line of ["paintArc(ctx, c, c, KNOB.ring * u, KNOB.startDeg, KNOB.startDeg + KNOB.sweepDeg, KNOB.stroke * u", "paintSegment(ctx, x0, y0, x1, y1, KNOB.tickStroke * u", "KNOB.tickFrom * u", "KNOB.tickTo * u"]) {
+    assert.ok(spatial.includes(line), `the ring is not painted from the table: "${line}"`);
+  }
+  // The cap is the rule's own: its catchlight read by the kit's reader, its scale the hover and drag of the rule,
+  // its rotate snapping with the value as the 2D `rotate` does.
+  assert.ok(spatial.includes("paintGradient(ctx, KNOB_PAINT.catchlight, read"), "the catchlight is the cap's own background");
+  assert.ok(spatial.includes("scaledSpatialFeedback(dragging || held.current ? 0.96 : over ? 1.04 : 1)"), "the cap scales 1.04 hovered, 0.96 dragged");
+  assert.ok(spatial.includes("capTurn.current.rotation.z = (-angle * Math.PI) / 180"), "the cap's rotate snaps, as the 2D style does");
+  assert.ok(spatial.includes("useKitAnimation(KNOB_ANIMATION.shake)"), "the error shake is the rule's shorthand");
+  assert.ok(spatial.includes("useKitAnimation(KNOB_ANIMATION.spin)"), "the pending spin is the rule's shorthand");
+  assert.ok(spatial.includes("DISABLED.control"), "a disabled knob dims to the kit's 55%");
+  assert.ok(spatial.includes("glass ? colorWithAlpha(colors.surfaceSunken, tokens.glass.board) : colors.surfaceSunken"), "the track keeps the board's tint under glass, as the gauge's does");
+});
+
+test("the page of the knob stands where the 2D one does", () => {
+  const entry = source("../src/docs/entries/spatial-knob.ts");
+  assert.ok(entry.includes('section: "Simulation & controls"'), "the knob is a Simulation & controls page, as in the 2D sidebar");
+  assert.ok(entry.includes('order: 10'), "it stands first there, as the 2D sidebar lists it");
 });

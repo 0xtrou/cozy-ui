@@ -109,11 +109,23 @@ function SpatialOrbitControls({
 }: SpatialOrbitControlsProps) {
   const { camera, gl } = useThree();
   const spatial = useOptionalSpatialContext();
+  const navigationHeld = spatial?.navigationHeld;
+  const releasePress = spatial?.releasePress;
+  const releaseNavigation = spatial?.releaseNavigation;
+  /** The pointers that are down on the canvas, as the page itself tells of them going down and coming up. */
+  const down = React.useRef(new Set<number>());
   const controlsRef = React.useRef<OrbitControls | null>(null);
   const desiredPos = React.useRef<THREE.Vector3 | null>(null);
 
+  /** Whether a pointer that is down holds something that is not the camera's to drag: it went down on a control, on the thumb of a scrollbar, or inside a window that scrolls. */
+  const still = React.useCallback(() => {
+    for (const pointerId of down.current) if (navigationHeld?.(pointerId)) return true;
+    return false;
+  }, [navigationHeld]);
+
   React.useEffect(() => {
-    const controls = new OrbitControls(camera, gl.domElement);
+    const canvas = gl.domElement;
+    const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.minDistance = minDistance;
@@ -122,11 +134,35 @@ function SpatialOrbitControls({
     controls.target.set(target[0], target[1], target[2]);
     controls.update();
     controlsRef.current = controls;
+
+    // The camera orbits from a press that is its own — empty space. A pointer that went down on a control, on the
+    // thumb of a scrollbar or inside a window that scrolls holds what it went down on: dragging it moves that, not
+    // the camera. The scene's controls hear of a press from the canvas's own pointer listeners, which stand before
+    // this one; the controls' listeners stand after it. So the controls are told to stand still before they hear
+    // the press at all, and not a frame later, once they have begun to turn.
+    const press = (event: PointerEvent) => {
+      down.current.add(event.pointerId);
+      if (still()) controls.enabled = false;
+    };
+    const lift = (event: PointerEvent) => void down.current.delete(event.pointerId);
+    // A pointer that goes down again holds nothing from before: what it held was let go by an up the page never saw.
+    const again = (event: PointerEvent) => {
+      releasePress?.(event.pointerId);
+      releaseNavigation?.(event.pointerId);
+    };
+    canvas.addEventListener("pointerdown", press);
+    window.addEventListener("pointerdown", again, true);
+    window.addEventListener("pointerup", lift, true);
+    window.addEventListener("pointercancel", lift, true);
     return () => {
+      canvas.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerdown", again, true);
+      window.removeEventListener("pointerup", lift, true);
+      window.removeEventListener("pointercancel", lift, true);
       controls.dispose();
       controlsRef.current = null;
     };
-  }, [camera, gl, minDistance, maxDistance, target[0], target[1], target[2]]);
+  }, [camera, gl, minDistance, maxDistance, target[0], target[1], target[2], still, releasePress, releaseNavigation]);
 
   React.useEffect(() => {
     if (cameraPosition) {
@@ -141,7 +177,7 @@ function SpatialOrbitControls({
       controls.enabled = false;
       return;
     }
-    controls.enabled = !spatial?.isDraggingControl;
+    controls.enabled = !still();
     if (desiredPos.current) {
       const alpha = Math.min(1, delta * 7);
       camera.position.lerp(desiredPos.current, alpha);
