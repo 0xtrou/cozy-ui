@@ -221,6 +221,13 @@ test("a board is laid out on the row the layer really cuts, as wide as .cz-toast
   assert.ok(lay.includes("const wordsWidth = Math.max(0, width - wordsX);"), "and have the rest of the row to wrap in");
   assert.ok(lay.includes("const row = Math.max(glyph ? ICON_PX : 0, title.height + (description?.height ?? 0));"), "the row is the taller of its glyph and its words (.cz-toast: align-items: center)");
   assert.ok(face.includes("boardHeight(laid.row, spatialBorderPx(\"toast\", colors.isGlass, tokens))"), "the board is the row, the rule's room round it and its border");
+  // The face is placed by the row's frame, whole, as every other piece the window holds is: a scroller's frame counts
+  // from the top-left corner of what it holds, so a bare surface on it stands on that corner, off the board.
+  assert.ok(face.includes("position={frame.place({ x: 0, y: 0, width: frame.width, height: frame.height })}"), "the face covers the row the layer cut, from its corner");
+  // The boards are mounted oldest first: a layer opened later stands over the ones before it, so the newest board
+  // is the one in front, as sonner's z-index has it (toasts.length - index), and each keeps its place in the stack.
+  const mount = code(spatial.slice(spatial.indexOf("{stackState.toasts"), spatial.indexOf("export { SpatialToaster, toast };")));
+  assert.ok(mount.includes(".reverse()") && mount.includes("const place = places[index];"), "the newest board opens last and stands in front");
   // The face tells the stack how tall that made the board, as sonner takes a toast's height once it is measured;
   // until then the board stands on what the rule's own width makes.
   assert.ok(face.includes("if (laid) onMeasure(item.id, ownHeight);"), "the board's height is the one its face measured");

@@ -181,6 +181,9 @@ function Face({ item, glyph, material, onHover, onClose, onMeasure, onForget }: 
       finish="none"
       relief="flat"
       size={[frame.width * frame.px, frame.height * frame.px]}
+      // The face stands on the row the layer keeps for it: the frame of the board's window counts from the row's
+      // top-left corner, so the face is placed there, whole, as every other piece the window holds is.
+      position={frame.place({ x: 0, y: 0, width: frame.width, height: frame.height })}
       hitPadding={0}
       handlers={{
         onPointerDown: (event) => {
@@ -336,28 +339,34 @@ function SpatialToaster({ material, distance }: SpatialToasterProps) {
 
   return (
     <>
-      {stackState.toasts.map((item, index) => {
-        const place = places[index];
-        // sonner keeps a toast the stack does not show mounted but unseen; here the first TOAST.visible are
-        // shown, and one waiting shows itself with the entrance of the rule when its turn comes.
-        if (!place.visible) return null;
-        return (
-          <Board
-            key={item.id}
-            item={item}
-            place={place}
-            expanded={stackState.expanded}
-            measured={heights[item.id]}
-            frontHeight={frontHeight}
-            onHover={hover}
-            onClose={close}
-            onMeasure={measure}
-            onForget={forget}
-            material={material}
-            distance={distance}
-          />
-        );
-      })}
+      {/* The boards are mounted oldest first, so that the newest opens last: a layer opened later stands over the
+          ones before it, and the front board of the stack covers the boards behind it, as sonner's z-index has it
+          (toasts.length - index). Each keeps the place it has in the stack. */}
+      {stackState.toasts
+        .map((item, index) => ({ item, index }))
+        .reverse()
+        .map(({ item, index }) => {
+          const place = places[index];
+          // sonner keeps a toast the stack does not show mounted but unseen; here the first TOAST.visible are
+          // shown, and one waiting shows itself with the entrance of the rule when its turn comes.
+          if (!place.visible) return null;
+          return (
+            <Board
+              key={item.id}
+              item={item}
+              place={place}
+              expanded={stackState.expanded}
+              measured={heights[item.id]}
+              frontHeight={frontHeight}
+              onHover={hover}
+              onClose={close}
+              onMeasure={measure}
+              onForget={forget}
+              material={material}
+              distance={distance}
+            />
+          );
+        })}
     </>
   );
 }
