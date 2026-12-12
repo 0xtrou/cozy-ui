@@ -2067,6 +2067,16 @@
           "path": "src/spatial/game-time.ts",
           "type": "registry:file",
           "target": "spatial/game-time.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-paint.ts",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-paint.ts"
+        },
+        {
+          "path": "src/spatial/currency-bar-state.ts",
+          "type": "registry:file",
+          "target": "spatial/currency-bar-state.ts"
         }
       ]
     },
