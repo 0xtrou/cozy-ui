@@ -1,0 +1,25 @@
+// The home page's materials list: the switch and the stage read it, so Paper goes live by one entry.
+// Run: pnpm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { DEFAULT_MATERIAL, MATERIALS, readyMaterials, soonMaterials } from "../src/docs/pages/home/materials-data.ts";
+
+test("materials have unique ids and known data-material values", () => {
+  assert.equal(new Set(MATERIALS.map((m) => m.id)).size, MATERIALS.length);
+  for (const m of MATERIALS) assert.ok(["plastic", "glass", "paper"].includes(m.attr), m.id);
+});
+
+test("the default material is ready, and Original and Liquid Glass are live", () => {
+  assert.ok(readyMaterials().some((m) => m.id === DEFAULT_MATERIAL));
+  for (const id of ["plastic", "glass"]) assert.equal(MATERIALS.find((m) => m.id === id)?.status, "ready");
+});
+
+test("ready and soon partition the list", () => {
+  assert.equal(readyMaterials().length + soonMaterials().length, MATERIALS.length);
+});
+
+test("one entry turns a soon material on", () => {
+  const list = MATERIALS.map((m) => (m.id === "paper" ? { ...m, status: "ready" } : m));
+  assert.equal(soonMaterials(list).length, 0);
+  assert.ok(readyMaterials(list).some((m) => m.id === "paper"));
+});
