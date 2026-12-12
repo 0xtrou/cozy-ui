@@ -472,13 +472,148 @@
       "group": "Components"
     },
     {
+      "path": "/docs/components/spatial-calendar",
+      "title": "Spatial Calendar",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-select",
+      "title": "Spatial Select",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-knob",
+      "title": "Spatial Knob",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-time-series-chart",
+      "title": "Spatial Time Series Chart",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-status-indicator",
+      "title": "Spatial Status Indicator",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-accordion",
+      "title": "Spatial Accordion",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-separator",
+      "title": "Spatial Separator",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-dialog",
+      "title": "Spatial Dialog",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-sheet",
+      "title": "Spatial Sheet",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-popover",
+      "title": "Spatial Popover",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/spatial-tooltip",
       "title": "Spatial Tooltip",
       "group": "Components"
     },
     {
+      "path": "/docs/components/spatial-dropdown-menu",
+      "title": "Spatial Dropdown Menu",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-alert",
+      "title": "Spatial Alert",
+      "group": "Components"
+    },
+    {
       "path": "/docs/components/spatial-progress",
       "title": "Spatial Progress",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-skeleton",
+      "title": "Spatial Skeleton",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-toaster",
+      "title": "Spatial Toaster",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-table",
+      "title": "Spatial Table",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-data-table",
+      "title": "Spatial Data Table",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-badge",
+      "title": "Spatial Badge",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-avatar",
+      "title": "Spatial Avatar",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-breadcrumb",
+      "title": "Spatial Breadcrumb",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-pagination",
+      "title": "Spatial Pagination",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-tabs",
+      "title": "Spatial Tabs",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-game-map",
+      "title": "Spatial Game Map",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-item-info",
+      "title": "Spatial Item Info",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-character-info",
+      "title": "Spatial Character Info",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-inventory",
+      "title": "Spatial Inventory",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-item-card",
+      "title": "Spatial Item Card",
+      "group": "Components"
+    },
+    {
+      "path": "/docs/components/spatial-gallery",
+      "title": "Spatial Gallery",
       "group": "Components"
     },
     {
