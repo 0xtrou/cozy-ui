@@ -6,6 +6,7 @@
 // gallery shows with the bag's (layoutInventoryTools). The grid of cards, its auto-filled columns of at least
 // --card, the card's own boxes, the viewer's stage and nav, the filter of the tabs and the search, and the
 // viewer's step through what is openable are here. Dependency-free: pnpm test.
+import { BUTTON, buttonWidth } from "./button-state";
 import { autoFill, type LayoutBox } from "./layout";
 import type { TextBlock } from "./paint";
 import { ITEMINFO } from "./item-info-state";
@@ -195,7 +196,7 @@ export function galleryStep(from: number, direction: number, openableAt: (index:
 /* ------------------------------------------------------------------ the head and its progress */
 
 /** Measures one line the way the gallery draws it, in design px. "display" is the viewer's name, at the kit's own xl. */
-export type GalleryMeasure = (text: string, role: "title" | "name" | "display" | "small" | "meta" | "badge", maxWidth?: number) => TextBlock;
+export type GalleryMeasure = (text: string, role: "title" | "name" | "display" | "small" | "meta" | "badge" | "button", maxWidth?: number) => TextBlock;
 
 /** How many columns of at least `card` design px, `gap` apart, fill `inner` px: the 2D auto-fill. */
 export function galleryColumns(inner: number, card: number, gap: number): number {
@@ -412,9 +413,12 @@ export type GalleryViewerMetrics = {
   /** .cz-gallery__stage: 220px square, its art at 78%. */
   stage: number;
   stageArtFill: number;
-  /** .cz-button--sm of the nav: 36px tall, 12px of side padding — the lengths item-info's actions keep. */
+  /** .cz-button--sm of the nav: 36px tall, 12px of side padding — the lengths item-info's actions keep — and the room each keeps under itself. */
   buttonHeight: number;
   buttonPadX: number;
+  buttonMargin: number;
+  /** How wide a nav button's border is: --cz-border-thick in plastic, none under Liquid Glass (a capsule). */
+  buttonBorder: number;
   /** .cz-gallery__vmeta: gap 8px. */
   metaGap: number;
 };
@@ -426,6 +430,8 @@ export const GALLERY_VIEWER: GalleryViewerMetrics = {
   stageArtFill: GALLERY.stageArtFill,
   buttonHeight: ITEMINFO.buttonHeight,
   buttonPadX: ITEMINFO.actionPadX,
+  buttonMargin: ITEMINFO.buttonMargin,
+  buttonBorder: BUTTON.border,
   metaGap: 8,
 } as const;
 
@@ -471,7 +477,8 @@ export function layoutGalleryViewer(width: number, spec: GalleryViewerSpec, m: G
   const stage: LayoutBox = { x: (width - stageSide) / 2, y: place(stageSide), width: stageSide, height: stageSide };
   const stageArt = { x: stage.x + stage.width * (1 - m.stageArtFill) / 2, y: stage.y + stage.height * (1 - m.stageArtFill) / 2, width: stage.width * m.stageArtFill, height: stage.height * m.stageArtFill };
   const rarityBlock = spec.rarityLabel ? measure(spec.rarityLabel, "meta") : null;
-  const captionBlock = spec.caption ? measure(spec.caption, "meta") : null;
+  // The caption is the meta row's own text (.cz-gallery__vmeta: size-sm); the chip within it has its own size.
+  const captionBlock = spec.caption ? measure(spec.caption, "small") : null;
   const metaHeight = Math.max(rarityBlock ? ITEMINFO.rarityHeight : 0, captionBlock?.height ?? 0);
   let rarity: LayoutBox | null = null;
   let meta: LayoutBox | null = null;
@@ -487,17 +494,21 @@ export function layoutGalleryViewer(width: number, spec: GalleryViewerSpec, m: G
   }
   const descBlock = spec.description ? measure(spec.description, "small", width) : null;
   const description: LayoutBox | null = descBlock ? { x: 0, y: place(descBlock.height), width, height: descBlock.height } : null;
-  const prevLabelWidth = measure("‹ Prev", "meta").width;
-  const nextLabelWidth = measure("Next ›", "meta").width;
-  const prev: LayoutBox = { x: 0, y: 0, width: prevLabelWidth + 2 * m.buttonPadX, height: m.buttonHeight };
-  const next: LayoutBox = { x: 0, y: 0, width: nextLabelWidth + 2 * m.buttonPadX, height: m.buttonHeight };
-  const countBlock = spec.count ? measure(spec.count, "meta") : null;
+  // The nav: the kit's small outline buttons, the count between them in the row's own size (.cz-gallery__count:
+  // size-sm). Each button stands in the row as its margin box — the button, and the room the rule keeps under it.
+  const prevLabelWidth = measure("‹ Prev", "button").width;
+  const nextLabelWidth = measure("Next ›", "button").width;
+  const glass = m.buttonBorder === 0;
+  const prev: LayoutBox = { x: 0, y: 0, width: buttonWidth(prevLabelWidth, "sm", glass), height: m.buttonHeight };
+  const next: LayoutBox = { x: 0, y: 0, width: buttonWidth(nextLabelWidth, "sm", glass), height: m.buttonHeight };
+  const countBlock = spec.count ? measure(spec.count, "small") : null;
   const navWidth = prev.width + (countBlock ? m.metaGap + countBlock.width : 0) + m.metaGap + next.width;
-  const nav: LayoutBox = { x: 0, y: place(m.buttonHeight), width, height: m.buttonHeight };
+  const boxHeight = m.buttonHeight + m.buttonMargin;
+  const nav: LayoutBox = { x: 0, y: place(boxHeight), width, height: boxHeight };
   prev.x = (width - navWidth) / 2;
   prev.y = nav.y;
   let cursor = prev.x + prev.width;
-  const count: LayoutBox | null = countBlock ? { x: cursor + m.metaGap, y: nav.y + (m.buttonHeight - countBlock.height) / 2, width: countBlock.width, height: countBlock.height } : null;
+  const count: LayoutBox | null = countBlock ? { x: cursor + m.metaGap, y: nav.y + (boxHeight - countBlock.height) / 2, width: countBlock.width, height: countBlock.height } : null;
   if (count) cursor = count.x + count.width;
   next.x = cursor + m.metaGap;
   next.y = nav.y;

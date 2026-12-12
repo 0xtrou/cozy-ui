@@ -154,8 +154,13 @@ const FACE_RAY = new THREE.Ray();
 const FACE_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const FACE_INVERSE = new THREE.Matrix4();
 
+/** Where .cz-button::before puts the glint bar, in design px of the face: how far in and down it stands, and how tall it is. */
+export type SpatialGlint = { top: number; left: number; height: number };
+
 /** .cz-button::before, the specular glint bar: top 4px; left 10px; width min(38%, 38px); height 4px. */
-const GLINT = { top: 4, left: 10, width: 0.38, maxWidth: 38, height: 4 };
+const GLINT: SpatialGlint = { top: 4, left: 10, height: 4 };
+/** How wide that bar is, of the padding box: min(38%, 38px), the same for the small button. */
+const GLINT_WIDTH = { share: 0.38, max: 38 };
 /** Where --cz-surface sits in the .cz-card background gradient. */
 const CARD_FACE_MID = 0.38;
 /**
@@ -268,12 +273,12 @@ function insideBorder(face: Face, padding: Box, paint: () => void) {
   face.ctx.restore();
 }
 
-/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in. */
-function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined) {
-  const w = Math.min(padding.w * GLINT.width, GLINT.maxWidth * k);
-  const h = GLINT.height * k;
-  const x = padding.x + GLINT.left * k;
-  const y = padding.y + GLINT.top * k;
+/** .cz-button::before, where the button puts it: the glint is absolutely placed in the padding box, 4px down and 10px in (.cz-button--sm::before: 3px and 6px). */
+function paintGlint(ctx: CanvasRenderingContext2D, k: number, padding: Box, specular: string | undefined, glint: SpatialGlint) {
+  const w = Math.min(padding.w * GLINT_WIDTH.share, GLINT_WIDTH.max * k);
+  const h = glint.height * k;
+  const x = padding.x + glint.left * k;
+  const y = padding.y + glint.top * k;
   traceRoundedRect(ctx, x, y, w, h, h / 2);
   fillGradientToken(ctx, specular, { x, y, w, h });
 }
@@ -297,6 +302,8 @@ type Anatomy = {
   disabled: boolean;
   /** Whether the piece is pressed: a button then wears the well in place of its rim and bevel (.cz-button:active). */
   pressed: boolean;
+  /** Where the glint bar of a button stands on its face (.cz-button::before, or .cz-button--sm::before). */
+  glint: SpatialGlint;
 };
 
 /**
@@ -425,7 +432,7 @@ function paintPlasticFace(
     });
   }
   // .cz-button::before: the specular glint, over the shadows and under the label.
-  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular);
+  if (look.glint && room) paintGlint(ctx, k, padding, tokens.shadow.specular, anatomy.glint);
   ctx.restore();
 
   // .cz-input:focus: a hairline of --cz-primary along the inside of its border (the well shadows are there already).
@@ -595,8 +602,11 @@ export type SpatialSurfaceProps = {
   band?: number;
   /** Colour of the side wall under a raised face. Default: the tone's own wall. */
   wall?: string;
-  /** Whether the specular glint bar sits on the top left of a raised plastic face. Default: what the state asks (.cz-button::before). */
-  glint?: boolean;
+  /**
+   * Whether the specular glint bar sits on the top left of a raised plastic face. Default: what the state asks
+   * (.cz-button::before). Given as where it sits, the bar is drawn there, where its rule puts it: .cz-button--sm::before.
+   */
+  glint?: boolean | SpatialGlint;
   /** A gradient painted over the face colour, as .cz-switch[data-state="checked"] and .cz-slider__range have. */
   shade?: SpatialShade;
   /** The dark lower lip inside a plastic face, in design px: 4 on .cz-slider__thumb, 3 on a chosen checkbox and .cz-switch__thumb. Default none. */
@@ -711,8 +721,10 @@ function SpatialSurface({
   const glass = look.material === "glass";
   const overlay = React.useContext(SpatialOverlayContext);
   // The glint belongs to .cz-button::before: a face that is not a button's, a checked checkbox's, a toast's, has none.
-  const wantsGlint = finish === "button" && (glint ?? look.glint);
+  // A glint given as a place is drawn: whether is then the state's own, as for a button that gives only whether.
+  const wantsGlint = finish === "button" && (typeof glint === "boolean" ? glint : look.glint);
   const painted = React.useMemo(() => (wantsGlint === look.glint ? look : { ...look, glint: wantsGlint }), [look, wantsGlint]);
+  const glintAt = glint && typeof glint === "object" ? glint : GLINT;
   const [width, height] = size;
 
   // What a glass face is filled with: the tone's tint at its own share, a share of the tone's own, or a veil.
@@ -791,12 +803,12 @@ function SpatialSurface({
       radius: (px(radiusPx) * canvasWidth) / width,
       shape,
     };
-    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed" };
+    const anatomy = { border: borderPx, edge: edgePx, shade: shade ?? null, jewel, invalid, lip: glass ? 0 : lip, lipAlpha, focus, hover: state === "hover", disabled: state === "disabled", pressed: state === "pressed", glint: glintAt };
     if (glass) paintGlassFace(face, painted, colors, tokens, glassFill, finish, anatomy, sheen, glassShade);
     else paintPlasticFace(face, painted, finish, relief, colors, tokens, anatomy);
     paint?.(made.ctx, face.k);
     return makeCanvasTexture(made.canvas);
-  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state]);
+  }, [width, height, theme.scale, px, shape, glass, painted, finish, relief, colors, tokens, radiusPx, paint, glassFill, sheen, glassShade, borderPx, edgePx, shade, jewel, invalid, lip, lipAlpha, focus, state, glintAt]);
   React.useEffect(() => () => texture?.dispose(), [texture]);
 
   // The lit bodies keep their colour; the feedback brightness multiplies it on the frame loop, as the 2D filter

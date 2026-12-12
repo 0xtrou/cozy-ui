@@ -293,8 +293,8 @@ test("a surface paints its inset shadows from the padding edge with the face's c
   const lip = surface.indexOf("ctx.fillRect(padding.x, padding.y + padding.h - depth, padding.w, depth);");
   assert.ok(lip > painted, "the lip is an inset shadow of its own: inside the border, after the tokens");
   assert.match(surface, /const padding = paddingBox\(face, anatomy\.border\);/);
-  assert.match(surface, /const x = padding\.x \+ GLINT\.left \* k;/, ".cz-button::before is placed from the padding edge");
-  assert.match(surface, /const y = padding\.y \+ GLINT\.top \* k;/);
+  assert.match(surface, /const x = padding\.x \+ glint\.left \* k;/, ".cz-button::before is placed from the padding edge");
+  assert.match(surface, /const y = padding\.y \+ glint\.top \* k;/);
 });
 
 test("a gradient token is handed to a canvas the way CSS interpolates it, in premultiplied space: the dome's white into black, the glint's white into transparent", () => {

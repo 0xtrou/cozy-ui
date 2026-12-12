@@ -2042,6 +2042,11 @@
           "path": "src/spatial/frame.ts",
           "type": "registry:file",
           "target": "spatial/frame.ts"
+        },
+        {
+          "path": "src/spatial/button-state.ts",
+          "type": "registry:file",
+          "target": "spatial/button-state.ts"
         }
       ]
     },

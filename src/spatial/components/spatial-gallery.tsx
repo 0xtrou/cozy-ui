@@ -191,7 +191,9 @@ export function galleryMeasureOf(tokens: ReturnType<typeof useCozySpatialTheme>[
               ? { size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }
               : role === "badge"
                 ? { size: GALLERY.badgeSize, lineHeight: tokens.font.lineHeight }
-                : { size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight };
+                : role === "button"
+                  ? { size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeightTight }
+                  : { size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight };
     return measureTextBlock(text, { size: style.size, weight: tokens.font.weightRegular, lineHeight: style.lineHeight }, family, maxWidth);
   };
 }
@@ -908,7 +910,8 @@ function ViewerBody({
   const frame = useSpatialFrame();
   // Where the board's own rows begin, and how wide the room is: the dialog board's answer.
   const flow = useSpatialDialogFlow();
-  const { tokens, read } = useCozySpatialTheme(material);
+  const { tokens, colors, read } = useCozySpatialTheme(material);
+  const glass = colors.isGlass;
   const fontsReady = useSpatialFontsReady(tokens.font.family, [tokens.font.weightRegular, tokens.font.weightStrong, tokens.font.weightThin]);
   const measure = React.useMemo(() => galleryMeasureOf(tokens, tokens.font.family), [tokens, fontsReady]);
   const layout = React.useMemo(
@@ -923,11 +926,12 @@ function ViewerBody({
               description: description || null,
               count,
             },
-            GALLERY_VIEWER,
+            // A capsule under Liquid Glass has no border: the nav's buttons are that much narrower.
+            { ...GALLERY_VIEWER, buttonBorder: glass ? 0 : GALLERY_VIEWER.buttonBorder },
             measure,
           )
         : null,
-    [flow, locked, entry, rarities, description, count, measure],
+    [flow, locked, entry, rarities, description, count, measure, glass],
   );
   // The stage's art pops on the rule's own animation, when the viewer shows it and again when another entry
   // takes its place, as the 2D animation on .cz-gallery__stage > * runs each time the viewer opens.
@@ -974,8 +978,8 @@ function ViewerBody({
       {layout.meta && entry.caption != null && !locked && (
         <LinePaint
           box={place(layout.meta)}
-          block={measure(entry.caption, "meta")}
-          style={{ size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight }}
+          block={measure(entry.caption, "small")}
+          style={{ size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }}
           family={tokens.font.family}
           ink={muted}
         />
@@ -991,17 +995,17 @@ function ViewerBody({
       )}
       {/* .cz-gallery__vnav: prev, the count, next — the kit's own small outline buttons. The board wears the
          kit's close control of its own (SpatialDialog's showCloseButton). */}
-      <SpatialButton id={`${id}-prev`} label="‹ Prev" variant="outline" disabled={!canStep} onPress={() => onStep(-1)} box={place(layout.prev)} material={material} />
+      <SpatialButton id={`${id}-prev`} label="‹ Prev" variant="outline" size="sm" disabled={!canStep} onPress={() => onStep(-1)} box={place(layout.prev)} material={material} />
       {layout.count && count && (
         <LinePaint
           box={place(layout.count)}
-          block={measure(count, "meta")}
-          style={{ size: tokens.font.sizeXs, lineHeight: tokens.font.lineHeight }}
+          block={measure(count, "small")}
+          style={{ size: tokens.font.sizeSm, lineHeight: tokens.font.lineHeight }}
           family={tokens.font.family}
           ink={muted}
         />
       )}
-      <SpatialButton id={`${id}-next`} label="Next ›" variant="outline" disabled={!canStep} onPress={() => onStep(1)} box={place(layout.next)} material={material} />
+      <SpatialButton id={`${id}-next`} label="Next ›" variant="outline" size="sm" disabled={!canStep} onPress={() => onStep(1)} box={place(layout.next)} material={material} />
     </group>
   );
 }

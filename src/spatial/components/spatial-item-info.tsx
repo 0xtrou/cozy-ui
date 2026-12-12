@@ -31,6 +31,7 @@ import {
   type ItemInfoVariant,
 } from "../item-info-state";
 import { useOptionalSpatialContext } from "../input";
+import { BUTTON } from "../button-state";
 import type { CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { SpatialPaint } from "../paint-plane";
@@ -303,6 +304,7 @@ function ItemFace({ layout, item, reads, glass, rarityLabelText, meta, actions }
           disabled={action.disabled || item.disabled}
           onPress={action.onPress}
           box={action.box}
+          size="sm"
         />
       ))}
     </>
@@ -350,7 +352,7 @@ function SpatialItemInfo({
   // What the rule sets --rarity to, when the item has one its table knows: the painters read the rule through it.
   const colour = rarityColour(item.rarity, rarities);
   const reads = colour ? withVars(read, { "--rarity": colour }) : read;
-  const metrics = itemInfoMetrics(variant);
+  const metrics = itemInfoMetrics(variant, glass ? 0 : BUTTON.border);
   const boardWidth = width ?? (variant === "panel" && outer ? outer.width : ITEMINFO[variant].width);
   const spec: ItemInfoSpec = {
     name: item.name,
@@ -369,9 +371,10 @@ function SpatialItemInfo({
   const measure = React.useCallback(
     (text: string, role: "name" | "small" | "meta" | "button", maxWidth?: number) => {
       // The name is the rule's own size on its own line; small and meta are the kit's variants of the same
-      // numbers (sm and xs on the kit's line); button is the label SpatialButton itself sets its width by.
+      // numbers (sm and xs on the kit's line); button is the label SpatialButton itself sets its width by, the
+      // small button's (.cz-button--sm).
       if (role === "name") return measureTextBlock(text, { size: tokens.font.sizeMd, weight: tokens.font.weightRegular, lineHeight: ITEMINFO.nameLine }, tokens.font.family, maxWidth);
-      return measureBase(text, role === "small" ? "small" : role === "meta" ? "tiny" : "label", maxWidth);
+      return measureBase(text, role === "small" ? "small" : role === "meta" ? "tiny" : "label-sm", maxWidth);
     },
     [tokens, measureBase],
   );

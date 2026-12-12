@@ -3,6 +3,7 @@
 // lays its three variants out with, the words it paints itself and its icon tile, stats block, rarity chip and
 // compare deltas with, the colours of the rarities, and the layout of the whole board from the measures of its
 // texts. Dependency-free: pnpm test.
+import { BUTTON, buttonWidth } from "./button-state";
 import type { LayoutBox } from "./layout";
 
 /** card (the 340px card), compact (the 260px card a tooltip shows) and panel (fills its container). */
@@ -102,6 +103,8 @@ export const ITEMINFO = {
   /** The action buttons: .cz-button--sm, min-height var(--cz-size-control-sm), padding 0 var(--cz-space-3). */
   buttonHeight: 36,
   actionPadX: 12,
+  /** The room each action keeps under itself (.cz-button--sm margin-bottom), which makes the row as tall as it is. */
+  buttonMargin: 8,
   /** .cz-rarity: height 22px, padding 0 8px. */
   rarityHeight: 22,
   rarityPadX: 8,
@@ -236,12 +239,18 @@ export type ItemInfoMetrics = {
   actionsGap: number;
   buttonHeight: number;
   actionPadX: number;
+  buttonMargin: number;
+  /** How wide an action's border is, in design px: --cz-border-thick in plastic, none under Liquid Glass (a capsule). */
+  buttonBorder: number;
   rarityHeight: number;
   rarityPadX: number;
 };
 
-/** The variant's own lengths: what .cz-iteminfo and its [data-variant] rule lay out. */
-export function itemInfoMetrics(variant: ItemInfoVariant): ItemInfoMetrics {
+/**
+ * The variant's own lengths: what .cz-iteminfo and its [data-variant] rule lay out. `buttonBorder` is how wide
+ * the action buttons' border is where they stand: the kit's own in plastic (the default), none under Liquid Glass.
+ */
+export function itemInfoMetrics(variant: ItemInfoVariant, buttonBorder: number = BUTTON.border): ItemInfoMetrics {
   const own = ITEMINFO[variant];
   return {
     padding: own.padding,
@@ -259,6 +268,8 @@ export function itemInfoMetrics(variant: ItemInfoVariant): ItemInfoMetrics {
     actionsGap: ITEMINFO.actionsGap,
     buttonHeight: ITEMINFO.buttonHeight,
     actionPadX: ITEMINFO.actionPadX,
+    buttonMargin: ITEMINFO.buttonMargin,
+    buttonBorder,
     rarityHeight: ITEMINFO.rarityHeight,
     rarityPadX: ITEMINFO.rarityPadX,
   };
@@ -393,17 +404,19 @@ export function layoutItemInfo(width: number, spec: ItemInfoSpec, m: ItemInfoMet
   const actions: LayoutBox[] = [];
   if (spec.valueText != null || spec.actions?.length) {
     const valueText = spec.valueText != null ? measure(spec.valueText, "small") : null;
+    // Each button stands in the foot as its margin box: the button, and the room the rule keeps under its wall.
     const buttons = (spec.actions ?? []).map((action, at) => ({ at, text: measure(action.label, "button") }));
-    const footHeight = Math.max(valueText?.height ?? 0, buttons.length ? m.buttonHeight : 0);
+    const boxHeight = m.buttonHeight + m.buttonMargin;
+    const footHeight = Math.max(valueText?.height ?? 0, buttons.length ? boxHeight : 0);
     const top = place(footHeight);
     foot = { x: m.padding, y: top, width: inner, height: footHeight };
     value = valueText ? { x: m.padding, y: top + (footHeight - valueText.height) / 2, width: valueText.width, height: valueText.height } : null;
     // The actions stand from the right, in the order they are given: the first is the outermost.
     let edge = m.padding + inner;
     for (const { at, text } of [...buttons].reverse()) {
-      const width = text.width + 2 * m.actionPadX;
+      const width = buttonWidth(text.width, "sm", m.buttonBorder === 0);
       edge -= width;
-      actions[at] = { x: edge, y: top + (footHeight - m.buttonHeight) / 2, width, height: m.buttonHeight };
+      actions[at] = { x: edge, y: top + (footHeight - boxHeight) / 2, width, height: m.buttonHeight };
       edge -= m.actionsGap;
     }
   }

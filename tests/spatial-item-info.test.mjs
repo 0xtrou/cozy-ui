@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { buttonWidth } from "../src/spatial/button-state.ts";
 import { cssColorText, cssInsetShadows, cssOuterShadows, withVars } from "../src/spatial/css.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
 import {
@@ -93,7 +94,17 @@ test("the numbers are the ones .cz-iteminfo is drawn with, in plastic and under 
   plastic.declares(".cz-iteminfo__foot", "gap: var(--cz-space-2)");
   plastic.declares(".cz-iteminfo__value", "color: var(--cz-text)", "font-variant-numeric: tabular-nums");
   plastic.declares(".cz-iteminfo__actions", "gap: var(--cz-space-2)", "margin-left: auto");
-  // The actions are the kit's own sm buttons: min-height var(--cz-size-control-sm), padding 0 var(--cz-space-3).
+  // The actions are the kit's own sm buttons: min-height var(--cz-size-control-sm), padding 0 var(--cz-space-3),
+  // and the room each keeps under itself (margin-bottom), which makes the foot as tall as it is.
+  plastic.declares(
+    ".cz-button--sm",
+    "--lift: var(--cz-depth-lift-sm)",
+    "min-height: var(--cz-size-control-sm)",
+    "margin-bottom: calc(var(--cz-depth-lift-sm) + 3px)",
+    "padding: 0 var(--cz-space-3)",
+    "font-size: var(--cz-font-size-sm)",
+  );
+  assert.equal(ITEMINFO.buttonMargin, tokens.depth.liftSm + 3);
   plastic.declares(".cz-button--sm", "min-height: var(--cz-size-control-sm)", "padding: 0 var(--cz-space-3)");
   // The chip in the meta line is .cz-rarity, the rarity washed over the surface in a thin border of it.
   plastic.declares(
@@ -151,6 +162,9 @@ test("the numbers are the ones .cz-iteminfo is drawn with, in plastic and under 
     [tokens.space["1"], tokens.space["1"], tokens.space["2"], tokens.space["2"], tokens.space["2"], tokens.space["2"]],
   );
   assert.deepEqual([ITEMINFO.buttonHeight, ITEMINFO.deltaMargin, ITEMINFO.rarityHeight, ITEMINFO.rarityPadX, ITEMINFO.nameLine], [tokens.size.controlSm, 6, 22, 8, 1.25]);
+  // A capsule under Liquid Glass draws no border: the metrics are told how wide the buttons' border is.
+  assert.equal(itemInfoMetrics("card").buttonBorder, tokens.border.thick);
+  assert.equal(itemInfoMetrics("card", 0).buttonBorder, 0);
   assert.deepEqual([tokens.border.thick, tokens.border.thin, tokens.radius.lg, tokens.radius.md], [3, 2, 16, 12]);
   // The 2D component's own formatValue, which the value line keeps when the app says nothing.
   assert.ok(twoDee.includes("`${item.value} coins`"), 'the 2D value line is the value as "{value} coins"');
@@ -174,6 +188,8 @@ test("the numbers are the ones .cz-iteminfo is drawn with, in plastic and under 
     actionsGap: 8,
     buttonHeight: 36,
     actionPadX: 12,
+    buttonMargin: 8,
+    buttonBorder: 3,
     rarityHeight: 22,
     rarityPadX: 8,
   });
@@ -309,13 +325,23 @@ test("the board is laid out as .cz-iteminfo lays its grid out", () => {
   assert.equal(second.good, true);
   // The foot: the value at the left, the actions from the right in the order they are given.
   assert.deepEqual([layout.value.x, layout.value.width], [m.padding, measure("180 coins", "small").width]);
-  assert.equal(layout.foot.height, m.buttonHeight);
+  // Each action stands in the foot as its margin box (.cz-button--sm): the button, and the room the rule keeps
+  // under it — which makes the foot as tall as it is.
+  const boxHeight = m.buttonHeight + m.buttonMargin;
+  assert.equal(layout.foot.height, boxHeight);
   const equip = layout.actions[0];
   const sell = layout.actions[1];
   assert.deepEqual([equip.height, sell.height], [m.buttonHeight, m.buttonHeight]);
-  assert.equal(sell.x, m.padding + inner - (measure("Sell", "button").width + 2 * m.actionPadX));
-  assert.equal(equip.x, sell.x - m.actionsGap - (measure("Equip", "button").width + 2 * m.actionPadX));
-  assert.ok(Math.abs(equip.y + equip.height / 2 - (layout.foot.y + layout.foot.height / 2)) < 1e-9, "the buttons stand centred in the foot");
+  // A button is as wide as its label at size-sm, the padding either side and the border make it.
+  assert.equal(sell.width, buttonWidth(measure("Sell", "button").width, "sm", false));
+  assert.equal(sell.x, m.padding + inner - sell.width);
+  assert.equal(equip.x, sell.x - m.actionsGap - buttonWidth(measure("Equip", "button").width, "sm", false));
+  assert.ok(Math.abs(equip.y + boxHeight / 2 - (layout.foot.y + layout.foot.height / 2)) < 1e-9, "the buttons stand centred in the foot, each with the room under it");
+  assert.equal(equip.y + equip.height + m.buttonMargin, layout.foot.y + layout.foot.height, "the room under a button ends with the foot");
+  // Under Liquid Glass a capsule has no border: the buttons are that much narrower, the foot the same.
+  const underGlass = layoutItemInfo(340, spec, { ...m, buttonBorder: 0 }, measure);
+  assert.equal(underGlass.actions[1].width, buttonWidth(measure("Sell", "button").width, "sm", true));
+  assert.equal(underGlass.foot.height, layout.foot.height);
   // The head stands as tall as the taller of the icon and the titles, both centred in it.
   assert.equal(layout.head.height, Math.max(m.icon, LINE.name + m.titlesGap + m.rarityHeight));
   assert.equal(layout.icon.y, layout.head.y + (layout.head.height - m.icon) / 2);
@@ -373,6 +399,11 @@ test("the board is the rule composed: painted from the rule's words, and its act
   assert.ok(spatial.includes('ITEMINFO_ACTION_VARIANT[action.variant ?? "secondary"]'), "an action is the variant the 2D action asks for, secondary by default");
   assert.ok(spatial.includes("disabled={action.disabled || item.disabled}"), "an action is disabled with the item");
   assert.ok(spatial.includes("box={action.box}"), "the buttons stand where the foot laid them out");
+  // They are the kit's small ones, as the 2D actions are (.cz-button--sm), their labels read at size-sm.
+  assert.ok(twoDee.includes('<Button key={a.id} size="sm"'), "the 2D actions are small buttons");
+  assert.ok(spatial.includes('box={action.box}\n          size="sm"'), "a spatial action is the small button");
+  assert.ok(spatial.includes('role === "meta" ? "tiny" : "label-sm"'), "an action's label is read as the small button sets it");
+  assert.ok(spatial.includes("itemInfoMetrics(variant, glass ? 0 : BUTTON.border)"), "a capsule under Liquid Glass has no border");
   // The variant map is the 2D Button's own: default is the primary; ghost, which the 3D kit has no button of,
   // falls back to the outline, and the page says so.
   assert.deepEqual(Object.entries(ITEMINFO_ACTION_VARIANT), [

@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { BUTTON, buttonWidth } from "../src/spatial/button-state.ts";
 import { cssPx, withVars } from "../src/spatial/css.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import {
@@ -47,7 +48,7 @@ const twoDee = source("../src/components/ui/gallery.tsx");
 const spatial = source("../src/spatial/components/spatial-gallery.tsx");
 
 const measure = (text, role, maxWidth) => {
-  const size = role === "title" ? 20 : role === "name" ? 14 : role === "small" ? 14 : role === "meta" ? 12 : 11;
+  const size = role === "title" ? 20 : role === "name" ? 14 : role === "small" ? 14 : role === "button" ? 14 : role === "meta" ? 12 : 11;
   const line = role === "name" ? GALLERY.nameLine : 1.4;
   return { width: Math.min(maxWidth ?? Infinity, text.length * size * 0.6), height: Math.ceil(text.length * size * 0.6 / (maxWidth ?? Infinity)) * size * line };
 };
@@ -424,13 +425,15 @@ test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the
   plastic.declares(".cz-gallery__vname", "font-size: var(--cz-font-size-xl, 22px)", "font-weight: var(--cz-font-weight-regular)");
   assert.equal(cssPx("var(--cz-font-size-xl, 22px)", theme), tokens.font.sizeXl);
   plastic.declares(".cz-gallery__vmeta", "gap: 8px", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-sm)");
-  plastic.declares(".cz-gallery__vnav", "gap: var(--cz-space-2)", "width: 100%");
+  plastic.declares(".cz-gallery__vnav", "display: flex", "flex-wrap: wrap", "align-items: center", "justify-content: center", "gap: var(--cz-space-2)", "width: 100%");
   plastic.declares(".cz-gallery__count", "color: var(--cz-text-muted)", "font-size: var(--cz-font-size-sm)");
-  // The dialog's own gap and room, and the small button of the nav.
+  // The dialog's own gap and room, and the small button of the nav: the kit's own, with the room it keeps under itself.
   assert.equal(GALLERY_VIEWER.gap, tokens.space["4"]);
   assert.equal(GALLERY_VIEWER.stage, 220);
   assert.equal(GALLERY_VIEWER.buttonHeight, ITEMINFO.buttonHeight);
   assert.equal(GALLERY_VIEWER.buttonPadX, ITEMINFO.actionPadX);
+  assert.equal(GALLERY_VIEWER.buttonMargin, ITEMINFO.buttonMargin);
+  assert.equal(GALLERY_VIEWER.buttonBorder, BUTTON.border);
   // The viewer's layout: the rows under the board's own title — the stage, the chip with the caption, the
   // description, the nav of prev, count and next — everything centred, a dialog gap apart.
   const v = layoutGalleryViewer(
@@ -446,12 +449,31 @@ test("the viewer is .cz-gallery__viewer in the dialog's own room: the stage, the
   assert.equal(v.rarity.height, ITEMINFO.rarityHeight);
   assert.equal(v.rarity.x + v.rarity.width + GALLERY_VIEWER.metaGap, v.meta.x);
   assert.ok(Math.abs((v.rarity.x + v.meta.x + v.meta.width) / 2 - 190) < 1e-9, "the chip and the caption share the centred row");
-  assert.equal(v.prev.width, measure("‹ Prev", "meta").width + 2 * GALLERY_VIEWER.buttonPadX);
+  // The nav's buttons are .cz-button--sm, their labels at size-sm: as wide as the label, its padding and its border make them.
+  assert.equal(v.prev.width, buttonWidth(measure("‹ Prev", "button").width, "sm", false));
+  assert.equal(v.next.width, buttonWidth(measure("Next ›", "button").width, "sm", false));
   assert.equal(v.prev.height, ITEMINFO.buttonHeight);
+  assert.equal(v.prev.y, v.nav.y);
+  // Each button stands in the row as its margin box: the room the rule keeps under it makes the row that tall.
+  assert.equal(v.nav.height, ITEMINFO.buttonHeight + ITEMINFO.buttonMargin);
+  // The count is in its row's own size (.cz-gallery__count: size-sm), centred in the row, a gap from either button.
+  assert.equal(v.count.width, measure("1 / 8", "small").width);
+  assert.ok(Math.abs(v.count.y + v.count.height / 2 - (v.nav.y + v.nav.height / 2)) < 1e-9, "the count stands centred in the nav");
   assert.equal(v.count.x, v.prev.x + v.prev.width + GALLERY_VIEWER.metaGap);
   assert.equal(v.next.x, v.count.x + v.count.width + GALLERY_VIEWER.metaGap);
+  // The caption is the meta row's own text (.cz-gallery__vmeta: size-sm); the chip within it keeps its own size.
+  assert.equal(v.meta.height, measure("River · Dawn", "small").height);
   assert.ok(v.description.y > v.meta.y);
   assert.equal(v.nav.y + v.nav.height, v.height);
+  // Under Liquid Glass a capsule has no border: the buttons are that much narrower, and the row stands the same.
+  const underGlass = layoutGalleryViewer(
+    380,
+    { locked: false, rarityLabel: "Uncommon", caption: "River · Dawn", description: "Common in slow water.", count: "1 / 8" },
+    { ...GALLERY_VIEWER, buttonBorder: 0 },
+    measure,
+  );
+  assert.equal(underGlass.prev.width, buttonWidth(measure("‹ Prev", "button").width, "sm", true));
+  assert.equal(underGlass.nav.height, v.nav.height);
   // The vname is the board's own title: the kit's heading variant is the rule's own xl on its heading line.
   assert.deepEqual([tokens.font.sizeXl, tokens.font.lineHeightHeading], [24, 1.3]);
 });
@@ -480,6 +502,15 @@ test("the gallery is the rule composed: the bag's board, the bag's tools, a list
   assert.ok(spatial.includes("useSpatialDialogFlow()"), "the rows begin where the board tells them to");
   assert.ok(!spatial.includes("SpatialBoardClose") && !spatial.includes("SpatialLayer"), "the board and its close control are the dialog package's, not the gallery's");
   assert.ok(spatial.includes("SpatialButton"), "the nav's buttons are the kit's own");
+  // They are the kit's small outline ones, as the 2D nav's are (.cz-button--sm); the caption and the count are
+  // read at the size of their rows, and a capsule under Liquid Glass has no border.
+  assert.ok(twoDee.includes('<Button size="sm" variant="outline"'), "the 2D nav's buttons are small outline ones");
+  assert.ok(
+    spatial.includes('label="‹ Prev" variant="outline" size="sm"') && spatial.includes('label="Next ›" variant="outline" size="sm"'),
+    "the nav's buttons are the kit's small outline ones",
+  );
+  assert.ok(spatial.includes('block={measure(entry.caption, "small")}') && spatial.includes('block={measure(count, "small")}'), "the caption and the count are read at size-sm");
+  assert.ok(spatial.includes("{ ...GALLERY_VIEWER, buttonBorder: glass ? 0 : GALLERY_VIEWER.buttonBorder }"), "a glass capsule has no border");
   assert.ok(spatial.includes('useKitAnimation(GALLERY_STAGE.animation)'), "the stage's art plays the rule's own pop");
   // How far the viewer stands is the app's to say, as a dialog's is: at the dialog's own 1.2 m the view is 220px
   // tall, and a viewer's board — a 220px stage over its rows — is cut short and scrolls inside.

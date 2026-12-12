@@ -182,5 +182,5 @@ test("SpatialText and SpatialButton take the stroke and the shadow as their rule
     assert.ok(button.includes(`${variant}: "${written}"`), `SpatialButton keeps .cz-button--${variant}'s text-shadow as it is written`);
   }
   assert.ok(button.includes('const labelShadow = disabled || colors.isGlass ? "none" : (LABEL_SHADOW[variant] ?? "none");'), "the shade is thrown in plastic alone, and not by a disabled button");
-  assert.ok(button.includes("<ButtonFace label={label} pending={pending} shadow={labelShadow} />"), "the label is given its shade");
+  assert.ok(button.includes("<ButtonFace label={label} pending={pending} shadow={labelShadow} size={size} />"), "the label is given its shade");
 });

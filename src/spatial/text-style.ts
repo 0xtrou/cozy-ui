@@ -18,6 +18,8 @@ export type SpatialTextVariant =
   | "body"
   /** size-md, weight-strong: emphasised text, the weight a 2D <strong> gets. */
   | "strong"
+  /** size-sm on the tight line: the label of a small button (.cz-button--sm sets the size alone; the line is .cz-button's). */
+  | "label-sm"
   /** size-sm: descriptions and secondary text (.cz-card__description). */
   | "small"
   /** size-sm at the rule's own 600 on its 1.25 line: the label of a status pill (.cz-status__label; the kit has no token for either number). */
@@ -57,6 +59,8 @@ export function resolveTextStyle(tokens: SpatialTokens, variant: SpatialTextVari
       return { size: f.sizeMd, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "strong":
       return { size: f.sizeMd, weight: f.weightStrong, lineHeight: f.lineHeightTight };
+    case "label-sm":
+      return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeightTight };
     case "small":
       return { size: f.sizeSm, weight: f.weightRegular, lineHeight: f.lineHeight };
     case "status":
