@@ -293,6 +293,10 @@ test("the 3D data table is the kit's parts, on plain columns and rows", () => {
   // The selection bar rises on the rule's own animation, the counts come from the state module.
   assert.ok(spatial.includes("useKitAnimation(DT_ANIMATION.selectBar)"), "the bar rises on cz-rise");
   assert.ok(spatial.includes("facetCounts("), "the facet's counts are the state module's");
+  // facetCounts reads and excepts a COLUMN index: the facet's own position in `facets` listed the first column's values (the ids).
+  assert.ok(spatial.includes("countsOf(at(facet.column))") && !spatial.includes("countsOf(index)"), "a facet's options are the counts of its column, not of its place in the facets list");
+  // SpatialList hands each row its box: a row that drops it stands at the list's top with every other row.
+  assert.ok(spatial.includes("(option, _index, box) => <FacetOptionRow box={box}") && spatial.includes("frame.place({ x: box.x, y: box.y, width, height: DT.popItemHeight })"), "a facet option stands where the list puts it");
   assert.ok(spatial.includes("filterRows("), "the search and the facets keep by the state module's arithmetic");
   assert.ok(spatial.includes("pagerRange("), "the pager's range is the state module's");
   assert.ok(spatial.includes("allSelected(selection, rowIds)") && spatial.includes("togglePage(prev, rowIds, on)"), "the bulk selection runs by the state module's arithmetic");
@@ -311,7 +315,7 @@ test("the facet board, the Columns menu, and the loading and error states are th
   assert.ok(spatial.includes('words="Clear filter"'), "a choice brings the clear at its foot (.cz-dt__pop-foot)");
   // The facet options default to the column's own values, counted (data-table.tsx: [...counts.keys()]).
   assert.ok(twoDee.includes("[...counts.keys()].map"), "the 2D options come from the faceted counts");
-  assert.ok(spatial.includes("facet.options ?? countsOf(index).map"), "the 3D options fall back to the column's own");
+  assert.ok(spatial.includes("facet.options ?? countsOf(at(facet.column)).map"), "the 3D options fall back to the column's own");
   // A facet option is a label round its checkbox (data-table.tsx: <label className="cz-dt__pop-item">): a pointer
   // resting anywhere on the row wears the rule's tint on the row's own corners, and a press anywhere on it toggles
   // the checkbox. The row is no control of its own: the checkbox is the row's one.

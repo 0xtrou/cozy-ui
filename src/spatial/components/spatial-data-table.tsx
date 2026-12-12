@@ -623,7 +623,7 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
       {shown.length > 0 ? (
         <SpatialScroller box={{ x: 0, y: cursor, width: frame.width, height: listHeight }}>
           <SpatialList items={shown} itemSize={DT.popItemHeight} itemAcross={frame.width}>
-            {(option) => <FacetOptionRow option={option} count={counts.get(option) ?? 0} on={chosen.includes(option)} onToggle={onToggle} material={material} />}
+            {(option, _index, box) => <FacetOptionRow box={box} option={option} count={counts.get(option) ?? 0} on={chosen.includes(option)} onToggle={onToggle} material={material} />}
           </SpatialList>
         </SpatialScroller>
       ) : (
@@ -651,7 +651,7 @@ function FacetBoard({ title, options, counts, chosen, onToggle, onClear, materia
  * the row wears the rule's tint (.cz-dt__pop-item:hover), and a press anywhere on it toggles the checkbox, as
  * pressing a label does. The row's pieces are placed by the row's own frame, in its content coordinates.
  */
-function FacetOptionRow({ option, count, on, onToggle, material }: { option: string; count: number; on: boolean; onToggle: (value: string, on: boolean) => void; material?: CozySpatialMaterial }) {
+function FacetOptionRow({ box, option, count, on, onToggle, material }: { box: SpatialBox; option: string; count: number; on: boolean; onToggle: (value: string, on: boolean) => void; material?: CozySpatialMaterial }) {
   const frame = useSpatialFrame();
   const spatial = useOptionalSpatialContext();
   const holdNavigation = spatial?.holdNavigation;
@@ -668,7 +668,7 @@ function FacetOptionRow({ option, count, on, onToggle, material }: { option: str
   );
   if (!frame) return null;
   return (
-    <group position={frame.place({ x: 0, y: 0, width, height: DT.popItemHeight })}>
+    <group position={frame.place({ x: box.x, y: box.y, width, height: DT.popItemHeight })}>
       <SpatialSurface
         size={[width * px(1), DT.popItemHeight * px(1)]}
         material={material}
@@ -1093,7 +1093,7 @@ function SpatialDataTable<T>({
           {/* .cz-dt__search svg: 18px at left 12px, in --cz-text-muted. */}
           <SpatialGlyph glyph="search" size={DT.searchGlyph} tone="muted" at={{ x: DT.searchGlyphLeft + DT.searchGlyph / 2, y: DT.searchFieldHeight / 2 }} material={material} />
         </SpatialInput>
-        {facetPieces.map(({ facet, index, chips, active, box }) => (
+        {facetPieces.map(({ facet, chips, active, box }) => (
           <SpatialPopover
             key={facet.column}
             trigger={<FacetTrigger box={box} title={facet.title} chips={chips} active={active} material={material} />}
@@ -1105,7 +1105,7 @@ function SpatialDataTable<T>({
             align="start"
             material={material}
           >
-            <FacetBoard title={facet.title} options={facet.options ?? countsOf(index).map((option) => option.value)} counts={new Map(countsOf(index).map((option) => [option.value, option.count]))} chosen={filters.get(facet.column) ?? []} onToggle={(value, on) => chooseFacet(facet.column, toggleValue(filters.get(facet.column) ?? [], value, on))} onClear={() => chooseFacet(facet.column, [])} material={material} />
+            <FacetBoard title={facet.title} options={facet.options ?? countsOf(at(facet.column)).map((option) => option.value)} counts={new Map(countsOf(at(facet.column)).map((option) => [option.value, option.count]))} chosen={filters.get(facet.column) ?? []} onToggle={(value, on) => chooseFacet(facet.column, toggleValue(filters.get(facet.column) ?? [], value, on))} onClear={() => chooseFacet(facet.column, [])} material={material} />
           </SpatialPopover>
         ))}
         {resetBox && <TextAction box={resetBox} words={resetWords} onPress={reset} material={material} />}
