@@ -64,7 +64,10 @@ Proven: on `/cozy-ui/docs/components/spatial-select`, a real press on the "Corn"
 - 2026-12-12: "vấn đề của haiku là code bị lỗi em nhé. architecture nên plan thật kỹ" (by owner). So every SOW carries
   the complete code of its tricky parts, each snippet run by the architect against the dev server with the observed
   output pasted as the expected result; it names the known traps, and its checks include a negative case that proves a
-  check can fail. Opus reruns every check and reads every diff before a commit.
+  check can fail.
+- 2026-12-12: "em khoong review mà có 1 sonnet agent khác sẽ review, updat lại workflow luôn nhé" (by owner). A Sonnet
+  reviewer agent, separate from the architect, reviews the plan and every finished scope; Opus does not review, it acts
+  on the verdicts, runs the final gates and reports. The workflow was updated in solo-engineer-hq PR #4 (DEC-012).
 - 2026-12-12: this work folder is committed on the branch next to HANDOFF.md, both branch-only notes to delete at merge (by Opus).
 
 ## Outcome
