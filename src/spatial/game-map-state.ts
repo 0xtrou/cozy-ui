@@ -153,7 +153,7 @@ export const MAP_MARK = {
     /** How much canvas the shadow, the rings and the alert run past the marker box by, each way. */
     canvasMargin: 4,
   },
-  /** .cz-map__label: 13.5px on a 20px line, 3px of padding each way, 6px down; selected it is 15px at the top. */
+  /** .cz-map__label: 13.5px on a 20px line, 3px of padding each way, 6px down; selected it is 15px at the top, on the same 20px line. */
   label: {
     size: 13.5,
     lineHeight: 20,
@@ -385,6 +385,22 @@ export function mapLabelColour(read: CssRead, colour: string): string {
   return readColour(MAP_LOOK.labelColour, withVars(read, { "--kc": colour }));
 }
 
+/**
+ * Where the marks draw over one another, as the rule's z-index orders them (.cz-map__marker 1, .cz-map__player 2,
+ * .cz-map__waypoint 3, a marker hovered 4, a marker chosen 5): the chosen pin and its label over the player and
+ * every other pin, as they stand in 2D. At one step for all, the neighbour a pin's label ran under won by depth.
+ */
+export const MAP_LAYERS = { marker: 1, player: 2, waypoint: 3, hovered: 4, selected: 5 } as const;
+
+/**
+ * The line of a pin label as a text style writes it, a ratio of its own size: the rule sets 20px whatever the
+ * size (.cz-map__label: line-height 20px; chosen, the label is 15px and keeps that line), and the kit's text
+ * painter reads a ratio. Handed the 20 itself, it drew every label 270px down, past its own canvas: no label showed.
+ */
+export function mapLabelLineHeight(size: number): number {
+  return MAP_MARK.label.lineHeight / size;
+}
+
 /** The halo a cluster throws round itself, of --kc (35%, transparent). */
 export function mapClusterHalo(read: CssRead, colour: string): string {
   return readColour(MAP_LOOK.clusterHalo, withVars(read, { "--kc": colour }));
@@ -541,6 +557,8 @@ export const MAP_PANEL = {
   padding: 16,
   gap: 10,
   width: 340,
+  /** .cz-map[data-layout="narrow"] .cz-map__panel: max-height min(50%, 230px): no taller than half the map, and than 230px. */
+  maxHeight: 230,
   /** .cz-map__panel-image: 140px tall, over a 2.5px outline, on --cz-surface-sunken. */
   imageHeight: 140,
   imageBorder: 2.5,
@@ -571,6 +589,14 @@ export const MAP_PANEL = {
   closeRight: 10,
   closeShadow: [0, 2] as const,
 } as const;
+
+/**
+ * How tall the sheet a narrow map opens may grow, in design px (.cz-map[data-layout="narrow"] .cz-map__panel:
+ * max-height min(50%, 230px)): half the map, and no more than 230px. `mapHeight` is the board's own, border included.
+ */
+export function mapSheetHeight(mapHeight: number): number {
+  return Math.min(mapHeight * 0.5, MAP_PANEL.maxHeight);
+}
 
 /** The colours of the place panel, as its rule writes them (the face itself is the layer kind's). */
 export const PANEL_LOOK = {

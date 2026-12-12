@@ -389,7 +389,10 @@ export function paintCluster(ctx: CanvasRenderingContext2D, cluster: MapClusterP
   }
 }
 
-/** The board's measure of a pin label: the block, and the canvas box that keeps its halo or its hover pill in. */
+/**
+ * The board's measure of a pin label: the block, and the canvas box that keeps its halo or its hover pill in.
+ * `style.lineHeight` is the ratio a text style writes it in (mapLabelLineHeight): the label's line is that of its size.
+ */
 export function pinLabelBox(
   text: string,
   style: { size: number; weight: number; lineHeight: number; family: string },
@@ -401,10 +404,10 @@ export function pinLabelBox(
   const block = measureTextBlock(text, style, style.family);
   const reach = decor ? textDecorReach({ stroke: { width: decor.width, color: "" } }) : 0;
   const room = pill ? pillPadX + pillBorder : reach + 1;
-  return { width: block.width + 2 * room, height: style.lineHeight + 2 * room, block };
+  return { width: block.width + 2 * room, height: style.lineHeight * style.size + 2 * room, block };
 }
 
-/** A pin's label beside it, as .cz-map__label draws it: the halo under the letters, or the pill it rises in on hover. */
+/** A pin's label beside it, as .cz-map__label draws it: the halo under the letters, or the pill it rises in on hover. `lineHeight` is a ratio of `size` (mapLabelLineHeight). */
 export type MapLabelPaint = {
   box: TextBlock;
   colour: string;
@@ -426,7 +429,7 @@ export function paintLabel(ctx: CanvasRenderingContext2D, label: MapLabelPaint) 
   const room = pill ? pill.padX + pill.borderWidth : reach + 1;
   if (pill) {
     // .cz-map__marker:hover .cz-map__label[data-hidden]: the pill of --cz-surface-top, on its 2px outline.
-    const pillBox = { x: room - pill.padX - pill.borderWidth, y: room - pill.borderWidth, w: label.box.width + 2 * pill.padX + 2 * pill.borderWidth, h: label.lineHeight + 2 * pill.borderWidth };
+    const pillBox = { x: room - pill.padX - pill.borderWidth, y: room - pill.borderWidth, w: label.box.width + 2 * pill.padX + 2 * pill.borderWidth, h: label.lineHeight * label.size + 2 * pill.borderWidth };
     const radius = Math.min(pillBox.h / 2, 99 * k);
     drawRoundedRect(ctx, pillBox.x, pillBox.y - pill.shadow.y * k, pillBox.w, pillBox.h, radius);
     ctx.fillStyle = colorWithAlpha(pill.shadow.color, pill.shadow.alpha);

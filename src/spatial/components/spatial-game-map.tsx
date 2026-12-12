@@ -7,13 +7,14 @@
 // game-map-state.ts; the board's shapes are painted by game-map-paint.ts on the face, and each mark is a piece
 // of its own (SpatialPaint) with its icon the foundation rasterises (SpatialIcon), its keyboard and screen
 // reader told for by useSpatialToggle — a pin is the 2D component's own button with aria-pressed, a bubble its
-// button, the player and the flag role="img" pictures on the mirror. The place panel, the search, the filter
-// chips and the zoom controls are the piece after this one.
+// button, the player and the flag role="img" pictures on the mirror. A chosen place opens the sheet a narrow map
+// opens (PlaceSheet); the side panel of a wide map, the search, the filter chips, the zoom controls and a view
+// that pans and zooms are the piece after this one.
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { MapKind, MapMarker, MapPath, MapPlayer, MapPoint, MapRegion } from "@/components/ui/game-map";
-import { MAP_BOARD, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapRegionNames, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
+import { MAP_BOARD, MAP_LAYERS, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapLabelLineHeight, mapRegionNames, mapSheetHeight, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
 import { paintCloseDisc, paintCluster, paintFlag, paintLabel, paintPanelIcon, paintPin, paintPlayerArrow, paintPlayerDisc, paintRing, pinLabelBox, paintMapBoard } from "../game-map-paint";
 import { mapRegionAt, MAP_SHAPES } from "../map-path";
 import { SpatialCast } from "../cast";
@@ -81,6 +82,10 @@ export type SpatialGameMapProps<T = unknown> = {
 
 /** A board on its own is as wide as the kit's own demos give a piece: a max-w-sm block (24rem, 384px). */
 const BOARD_WIDTH_M = 1.44;
+/** The face of the close disc draws between its cast (a step above the board) and its × (two steps): over the one, under the other. */
+const DISC_ORDER = 1.5;
+/** A pin's label draws half a step over its own pin: a chosen pin is lifted toward the camera, and would cover the start of its name. */
+const LABEL_ORDER = 0.5;
 
 /** A frame whose boxes are a mark's own design px about a centre, for what stands in a group of its own, turned or lifted. */
 function localFrame(frame: SpatialSurfaceFrame, centre: { x: number; y: number }): SpatialSurfaceFrame {
@@ -120,6 +125,7 @@ function MapPin({
 }) {
   const { tokens, px, colors, read } = useCozySpatialTheme();
   const frame = useSpatialFrame();
+  const order = React.useContext(SpatialOrderContext);
   const controlId = `${boardId}-pin-${marker.id}`;
   const { state, pointerHandlers } = useSpatialToggle({
     id: controlId,
@@ -129,6 +135,9 @@ function MapPin({
     onChange: () => onSelect(marker),
   });
   const mark = MAP_MARK.marker;
+  // z-index: 5 chosen, 4 hovered, 1 otherwise (MAP_LAYERS), each a step above the board's face: the pin, its icon
+  // and its label draw where the rule puts the whole marker.
+  const drawOrder = order + 1 + (selected ? MAP_LAYERS.selected : state.phase === "hovered" ? MAP_LAYERS.hovered : MAP_LAYERS.marker);
   // transition: scale, translate var(--cz-motion-base) var(--cz-motion-ease-bounce).
   const lift = useSpatialTween(selected ? mark.selectLift : state.phase === "hovered" ? mark.hoverLift : 0, tokens.motion.base, tokens.motion.easeBounce);
   const grow = useSpatialTween(selected ? mark.selectScale : 1, tokens.motion.base, tokens.motion.easeBounce);
@@ -163,16 +172,16 @@ function MapPin({
       {/* The volume the pointer and the controller ray take, where the 2D button is. */}
       <SpatialSurface size={[mark.width * px(1), mark.height * px(1)]} position={frame.place(box)} finish="none" relief="flat" animate={false} handlers={pointerHandlers} hitPadding={0} />
       <group ref={pin} position={frame.place({ x: centre.x, y: centre.y, width: 0, height: 0 })}>
-        <SpatialPaint size={{ width: mark.width + 2 * mark.canvasMargin, height: mark.height + 2 * mark.canvasMargin }} paint={paint} z={SPATIAL_PLANE_GAP} />
-        {icon != null && typeof icon !== "string" && <PinIcon frame={frame} icon={icon} size={mark.pin - 2 * mark.iconInset} />}
+        <SpatialPaint size={{ width: mark.width + 2 * mark.canvasMargin, height: mark.height + 2 * mark.canvasMargin }} paint={paint} z={SPATIAL_PLANE_GAP} renderOrder={drawOrder} />
+        {icon != null && typeof icon !== "string" && <PinIcon frame={frame} icon={icon} size={mark.pin - 2 * mark.iconInset} drawOrder={drawOrder} />}
       </group>
-      <MapLabel marker={marker} side={side} hovered={state.phase === "hovered"} selected={selected} unit={unit} colour={mapMarkColour(read, colour)} look={look} read={read} />
+      <MapLabel marker={marker} side={side} hovered={state.phase === "hovered"} selected={selected} unit={unit} colour={mapMarkColour(read, colour)} look={look} read={read} drawOrder={drawOrder + LABEL_ORDER} />
     </group>
   );
 }
 
 /** A pin's icon, turned upright inside the pin that turned it 45°, at the pin's centre. */
-function PinIcon({ frame, icon, size }: { frame: SpatialSurfaceFrame; icon: React.ReactNode; size: number }) {
+function PinIcon({ frame, icon, size, drawOrder }: { frame: SpatialSurfaceFrame; icon: React.ReactNode; size: number; drawOrder: number }) {
   // The pin group already stands at the pin's centre, so the icon's frame is design px about that origin —
   // as the player's icon takes the turned player group's own frame. Offsetting about frame.place(centre) as
   // well paid the group's place twice and threw the icon to the top-left corner of the board's face.
@@ -181,7 +190,7 @@ function PinIcon({ frame, icon, size }: { frame: SpatialSurfaceFrame; icon: Reac
     <SpatialSurfaceFrameContext.Provider value={about}>
       {/* Upright: the rule's 45deg on .cz-map__pin-icon only cancels its pin's own -45deg, and the pin's turn is
           already inside the paint of the pin here. */}
-      <SpatialIcon icon={icon} size={size} at={{ x: 0, y: 0 }} lift={2} />
+      <SpatialIcon icon={icon} size={size} at={{ x: 0, y: 0 }} lift={2} renderOrder={drawOrder} />
     </SpatialSurfaceFrameContext.Provider>
   );
 }
@@ -196,6 +205,7 @@ function MapLabel({
   colour,
   look,
   read,
+  drawOrder,
 }: {
   marker: MapMarkerLike;
   side: "right" | "left" | null;
@@ -205,6 +215,8 @@ function MapLabel({
   colour: string;
   look: MapLook;
   read: (name: string) => string | undefined;
+  /** Where the label draws: the step of its pin (MAP_LAYERS), so a chosen pin's label is over every other pin, as the marker is — and over its own. */
+  drawOrder: number;
 }) {
   const { tokens } = useCozySpatialTheme();
   const frame = useSpatialFrame();
@@ -216,13 +228,13 @@ function MapLabel({
     () =>
       pinLabelBox(
         marker.label,
-        { size, weight: tokens.font.weightRegular, lineHeight: label.lineHeight, family: tokens.font.family },
+        { size, weight: tokens.font.weightRegular, lineHeight: mapLabelLineHeight(size), family: tokens.font.family },
         pill,
         pill ? null : look.labelStroke,
         label.hoverPadX,
         label.hoverBorder,
       ),
-    [marker.label, size, tokens.font, label.lineHeight, label.hoverPadX, label.hoverBorder, pill, look.labelStroke],
+    [marker.label, size, tokens.font, label.hoverPadX, label.hoverBorder, pill, look.labelStroke],
   );
   const paint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) =>
@@ -232,14 +244,14 @@ function MapLabel({
         stroke: pill ? null : look.labelStroke,
         size,
         weight: tokens.font.weightRegular,
-        lineHeight: label.lineHeight,
+        lineHeight: mapLabelLineHeight(size),
         family: tokens.font.family,
         pill: pill
           ? { background: look.hoverPillBackground, border: look.hoverPillBorder, shadow: look.hoverPillShadow, padX: label.hoverPadX, borderWidth: label.hoverBorder }
           : null,
         scale: k,
       }),
-    [info.block, read, colour, pill, look, size, tokens.font, label.lineHeight, label.hoverPadX, label.hoverBorder],
+    [info.block, read, colour, pill, look, size, tokens.font, label.hoverPadX, label.hoverBorder],
   );
   if (!frame || !shown) return null;
   const mark = MAP_MARK.marker;
@@ -249,7 +261,7 @@ function MapLabel({
   const at = { x, y: box.y + (selected ? label.selectedTop : label.top) };
   return (
     <group position={frame.place({ x: at.x, y: at.y, width: info.width, height: info.height })}>
-      <SpatialPaint size={info} paint={paint} z={SPATIAL_PLANE_GAP} />
+      <SpatialPaint size={info} paint={paint} z={SPATIAL_PLANE_GAP} renderOrder={drawOrder} />
     </group>
   );
 }
@@ -317,7 +329,11 @@ function MapCluster({
         handlers={pointerHandlers}
         hitPadding={0}
       />
-      <SpatialPaint size={{ width: width + 2 * margin, height: mark.side + 2 * margin }} paint={paint} z={SPATIAL_PLANE_GAP} />
+      {/* Where its pins gathered: the box the 2D button takes. Standing in the group unplaced, the bubble drew at the
+          centre of the board, wherever its pins were. */}
+      <group position={frame.place({ x: cluster.x * unit - width / 2, y: cluster.y * unit - mark.side / 2, width, height: mark.side })}>
+        <SpatialPaint size={{ width: width + 2 * margin, height: mark.side + 2 * margin }} paint={paint} z={SPATIAL_PLANE_GAP} />
+      </group>
     </group>
   );
 }
@@ -380,6 +396,8 @@ function MapPlayerMark({
   if (!frame) return null;
   const half = mark.side / 2;
   const ringSide = mark.side + 2 * mark.ring;
+  // z-index: 2 (MAP_LAYERS): over the pins, under the flag of a waypoint, a hovered pin and a chosen one.
+  const playerOrder = order + 1 + MAP_LAYERS.player;
   const about = localFrame(frame, { x: 0, y: 0 });
   return (
     // transform-origin 0 0: the mark turns about the place it stands at, as rotate(var(--heading)) does.
@@ -390,16 +408,16 @@ function MapPlayerMark({
           size={{ width: mark.side + 2 * PLAYER_MARGIN, height: mark.side + 2 * PLAYER_MARGIN }}
           paint={icon ? discPaint : arrowPaint}
           z={SPATIAL_PLANE_GAP}
-          renderOrder={order + 4}
+          renderOrder={playerOrder}
         />
         {icon != null && typeof icon !== "string" && (
           <SpatialSurfaceFrameContext.Provider value={about}>
-            <SpatialIcon icon={icon} size={mark.side * mark.iconFill} at={{ x: 0, y: 0 }} lift={2} />
+            <SpatialIcon icon={icon} size={mark.side * mark.iconFill} at={{ x: 0, y: 0 }} lift={2} renderOrder={playerOrder} />
           </SpatialSurfaceFrameContext.Provider>
         )}
         {/* .cz-map__player-ring: inset -10px, 3px of --cz-reward, cz-map-ping 2s ease-out infinite. */}
         <SpatialLoop animation={MARK_ANIMATION.ping} unit={px(1)}>
-          <SpatialPaint size={{ width: ringSide, height: ringSide }} paint={ringPaint} z={2 * SPATIAL_PLANE_GAP} renderOrder={order + 5} />
+          <SpatialPaint size={{ width: ringSide, height: ringSide }} paint={ringPaint} z={2 * SPATIAL_PLANE_GAP} renderOrder={playerOrder} />
         </SpatialLoop>
       </group>
     </group>
@@ -437,7 +455,7 @@ function MapWaypointMark({ boardId, point, unit, look }: { boardId: string; poin
         size={{ width: mark.width + 2 * margin, height: mark.height + 2 * margin }}
         paint={paint}
         z={SPATIAL_PLANE_GAP}
-        renderOrder={order + 6}
+        renderOrder={order + 1 + MAP_LAYERS.waypoint}
       />
     </group>
   );
@@ -620,6 +638,7 @@ function SpatialGameMap<T = unknown>({
         <PlaceSheet
           boardId={boardId}
           boardAnchor={boardAnchor}
+          mapHeight={faceHeight}
           marker={selected}
           icon={mapMarkerIcon(selected, kinds)}
           kindLabel={selected.kind ? kinds?.[selected.kind]?.label : undefined}
@@ -634,10 +653,11 @@ function SpatialGameMap<T = unknown>({
 }
 
 
-/** The sheet a chosen place opens (.cz-map__panel on the narrow layout the rule gives the map, a SpatialLayer of the kind the rule matches): the art of the place on its sunken strip, the chip of --kc with the place's icon and its title, the small of its kind and region, its second line, and its description under the dashed edge — and the close disc, which speaks to the mirror as the 2D component's own button. */
+/** The sheet a chosen place opens: the layer the 2D map's panel (.cz-map__panel, cz-map-sheet-in) is drawn as, and nothing else — its board is PlaceSheetBoard, the layer's child. */
 function PlaceSheet({
   boardId,
   boardAnchor,
+  mapHeight,
   marker,
   icon,
   kindLabel,
@@ -648,6 +668,58 @@ function PlaceSheet({
 }: {
   boardId: string;
   boardAnchor: React.RefObject<THREE.Group | null>;
+  /** The map's own height in design px, border included: the sheet grows to half of it, and no further. */
+  mapHeight: number;
+  marker: MapMarkerLike;
+  /** The icon the chip of --kc draws: the marker's own, or its kind's (mapMarkerIcon). A string is an image URL, which no WebGL face rasterises. */
+  icon: React.ReactNode;
+  kindLabel: string | undefined;
+  regionName: string | undefined;
+  colour: string;
+  read: CssRead;
+  onClose: () => void;
+}) {
+  return (
+    // The kind the rule matches: the 2D map opens its place panel as a sheet (cz-map-sheet-in), and the layer
+    // is the sheet's — its face, its slide in from its edge, its place at the foot of the board and its
+    // dismissal are the layer's, once. The 2D panel takes no veil: not modal. It grows with the place it shows
+    // to half the map and no further (mapSheetHeight); what is past that scrolls, as the rule's overflow does.
+    <SpatialLayer
+      kind="sheet"
+      size={{ width: MAP_PANEL.width, height: "auto" }}
+      maxHeight={mapSheetHeight(mapHeight)}
+      anchor={boardAnchor}
+      side="bottom"
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      label={marker.label}
+      modal={false}
+    >
+      <PlaceSheetBoard boardId={boardId} marker={marker} icon={icon} kindLabel={kindLabel} regionName={regionName} colour={colour} read={read} onClose={onClose} />
+    </SpatialLayer>
+  );
+}
+
+/**
+ * The board of the sheet (.cz-map__panel): the art of the place on its sunken strip, the chip of --kc with the
+ * place's icon and its title, the small of its kind and region, its second line, its description under the dashed
+ * edge — and the close disc, which speaks to the mirror as the 2D component's own button. It stands inside the
+ * sheet's layer, where the room a layer gives its content and the frame of its board are: read anywhere else
+ * there is none, and the sheet never showed.
+ */
+function PlaceSheetBoard({
+  boardId,
+  marker,
+  icon,
+  kindLabel,
+  regionName,
+  colour,
+  read,
+  onClose,
+}: {
+  boardId: string;
   marker: MapMarkerLike;
   /** The icon the chip of --kc draws: the marker's own, or its kind's (mapMarkerIcon). A string is an image URL, which no WebGL face rasterises. */
   icon: React.ReactNode;
@@ -660,6 +732,9 @@ function PlaceSheet({
   const { tokens, px, colors } = useCozySpatialTheme();
   const panel = MAP_PANEL;
   const pad = LAYER_RULE.sheet.padding;
+  // What the sheet holds draws by the layer's own order, as the paint and the text of any layer do: a number of
+  // its own (the picture's edge, the close disc) stood under the face of the sheet.
+  const order = React.useContext(SpatialOrderContext);
   const closeId = `${boardId}-close`;
   const { state, pointerHandlers } = useSpatialControl({ id: closeId, label: `Close ${marker.label}`, role: "button", onPress: onClose });
   const space = useSpatialLayerSpace();
@@ -688,7 +763,6 @@ function PlaceSheet({
   );
   if (!frame || !space) return null;
   const innerW = frame.width;
-  const roomW = space.width;
   const hasImage = typeof marker.image === "string";
   const headHeight = Math.max(panel.iconSide, title.height + small.height + (small.height ? 2 : 0));
   const blocks: LayoutItem[] = [
@@ -703,7 +777,8 @@ function PlaceSheet({
   const titleBox = { x: headBox.x + panel.iconSide + panel.headGap, y: headBox.y };
   const subBox = rows[hasImage ? 2 : 1];
   const descBox = rows[hasImage ? 3 : 2];
-  const closeBox = { x: roomW - pad.right - panel.closeRight - panel.closeSide, y: -pad.top + panel.closeTop, width: panel.closeSide, height: panel.closeSide };
+  // In the frame of the content, which starts inside the sheet's padding and ends before its scrollbar: 10px in from the edge the padding keeps, at the rule's top.
+  const closeBox = { x: innerW - panel.closeRight - panel.closeSide, y: panel.closeTop - pad.top, width: panel.closeSide, height: panel.closeSide };
   const discPaint = React.useCallback(
     (ctx: CanvasRenderingContext2D, k: number) => {
       // The canvas is the disc and 2px round it: the disc is drawn from there, over its own hit volume and cast.
@@ -725,26 +800,12 @@ function PlaceSheet({
   );
   const ink = React.useContext(SpatialInkContext) ?? colors.text;
   return (
-    // The kind the rule matches: the 2D map opens its place panel as a sheet (cz-map-sheet-in), and the layer
-    // is the sheet's — its face, its slide in from its edge, its place at the foot of the board and its
-    // dismissal are the layer's, once. The 2D panel takes no veil: not modal.
-    <SpatialLayer
-      kind="sheet"
-      size={{ width: MAP_PANEL.width, height: "auto" }}
-      anchor={boardAnchor}
-      side="bottom"
-      open
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-      label={marker.label}
-      modal={false}
-    >
+    <>
       {/* .cz-map__panel-image: the art of the place, cover, over a 2.5px outline, on the sunken surface. */}
       {hasImage && (
         <group position={frame.place({ x: -pad.left, y: -pad.top, width: innerW + pad.left + pad.right, height: panel.imageHeight })}>
           <SpatialImage src={marker.image as string} size={{ width: innerW + pad.left + pad.right, height: panel.imageHeight }} fit="cover" color={colors.surfaceSunken} />
-          <mesh position={[0, (panel.imageHeight / 2 - panel.imageBorder / 2) * px(1), SPATIAL_PLANE_GAP]} renderOrder={4}>
+          <mesh position={[0, (panel.imageHeight / 2 - panel.imageBorder / 2) * px(1), SPATIAL_PLANE_GAP]} renderOrder={order + 4}>
             <planeGeometry args={[(innerW + pad.left + pad.right) * px(1), panel.imageBorder * px(1)]} />
             <SpatialUnlitMaterial color={colors.outline} />
           </mesh>
@@ -801,11 +862,11 @@ function PlaceSheet({
           size={{ width: panel.closeSide + 4, height: panel.closeSide + 4 }}
           paint={discPaint}
           z={SPATIAL_PLANE_GAP}
-          renderOrder={5}
+          renderOrder={order + DISC_ORDER}
         />
       </group>
       <SpatialGlyph glyph="close" size={panel.closeGlyph} tone="auto" at={{ x: closeBox.x + panel.closeSide / 2, y: closeBox.y + panel.closeSide / 2 }} lift={3} />
-    </SpatialLayer>
+    </>
   );
 }
 

@@ -1,8 +1,9 @@
 import * as React from "react";
 import type { MapMarker, MapPoint } from "@/components/ui/game-map";
 import { Button } from "@/components/ui/button";
-import { SpatialGameMap } from "@/spatial";
+import { SpatialGameMap, iconMarkup } from "@/spatial";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { VillageMapArt } from "@/docs/art/map";
 import { KINDS, MAP_H, MAP_W, MARKERS, PLAYER_ICON, REGIONS, ROUTE } from "./map-data";
 
 /** Where the player stands, as the 2D demo holds it. */
@@ -11,33 +12,50 @@ const PLAYER = { x: 520, y: 300, heading: 120, label: "Mai (you)" };
 /** The ferry across the river: the one solid route of the board, the kind its dashed ones are dashed against. */
 const FERRY = { id: "ferry", label: "River ferry", points: [[300, 560], [420, 600]] as MapPoint[] };
 
-/** The art of a place, as an image URL (the only form a WebGL face draws; the 2D demo gives a React node). */
-const BANYAN_IMAGE =
+/**
+ * The picture of a place, as an image URL: the only form a WebGL face draws. The 2D demo gives "Your house" a
+ * React node (<Scene />), which is the same picture in the form a DOM draws.
+ */
+const HOME_PICTURE =
   "data:image/svg+xml," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140"><rect width="320" height="140" fill="#B5D86A"/><circle cx="160" cy="86" r="58" fill="#6F9440"/><circle cx="96" cy="104" r="34" fill="#7DAA45"/><circle cx="230" cy="108" r="30" fill="#7DAA45"/><rect x="152" y="108" width="16" height="26" fill="#8A5B3C"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140"><rect width="320" height="140" fill="#B5D86A"/><rect x="118" y="68" width="84" height="56" fill="#F3E2C0"/><polygon points="96,72 160,28 224,72" fill="#C0563A"/><rect x="150" y="94" width="20" height="30" fill="#8A5B3C"/><rect x="126" y="82" width="18" height="18" fill="#9CC9E8"/></svg>',
   );
 
-/** The old banyan, with a picture, a second line and a description: the sheet of the demo reads all three. */
-const BANYAN = {
-  id: "banyan",
-  x: 560,
-  y: 360,
-  label: "Old banyan tree",
-  kind: "quest",
-  subtitle: "The lantern tree",
-  description: "Hang five lanterns on the old banyan and the festival begins. Climb carefully: the low bough is for sitting.",
-  image: BANYAN_IMAGE,
-};
+/**
+ * The 2D demo's art of the village, in the form a face draws: the same drawing as an image URL. The 2D demo gives a
+ * React node (<VillageMapArt />), which a DOM draws and no WebGL face can; the kit's renderer reads it once loaded.
+ */
+function useMapArt(): string | undefined {
+  const [url, setUrl] = React.useState<string>();
+  React.useEffect(() => {
+    let live = true;
+    // An image of its own needs the namespace a DOM gives an <svg> for free, and a size to be drawn at.
+    iconMarkup(<VillageMapArt xmlns="http://www.w3.org/2000/svg" width={2400} height={1600} />)
+      .then((svg) => {
+        if (live) setUrl(`data:image/svg+xml,${encodeURIComponent(svg)}`);
+      })
+      .catch((error: unknown) => console.error("The village art could not be drawn", error));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return url;
+}
+
+/** The places of the 2D demo, each where the 2D demo has it: one of them with its picture in the form a face draws. */
+const PLACES = MARKERS.map((marker) => (marker.id === "home" ? { ...marker, image: HOME_PICTURE } : marker));
 
 export default function SpatialGameMapDemo() {
   const [regions, setRegions] = React.useState(REGIONS);
-  const [selected, setSelected] = React.useState<string | null>("banyan");
+  // The quest's place is chosen at first, as the route and the waypoint lead to it: the sheet stands open on the page.
+  const [selected, setSelected] = React.useState<string | null>("festival");
   const [waypoint, setWaypoint] = React.useState(false);
   const [clusterNote, setClusterNote] = React.useState<string | null>(null);
+  const art = useMapArt();
   const underClouds = regions.filter((region) => region.discovered === false).length;
   const cloudsAtFirst = REGIONS.filter((region) => region.discovered === false).length;
-  const chosen = [...MARKERS, BANYAN].find((marker: MapMarker) => marker.id === selected);
+  const chosen = PLACES.find((marker: MapMarker) => marker.id === selected);
 
   return (
     <SpatialDemoFrame
@@ -80,9 +98,10 @@ export default function SpatialGameMapDemo() {
         label="Village map"
         mapWidth={MAP_W}
         mapHeight={MAP_H}
+        background={art}
         regions={regions}
         paths={[...ROUTE, FERRY]}
-        markers={[...MARKERS, BANYAN]}
+        markers={PLACES}
         kinds={KINDS}
         player={{ x: PLAYER.x, y: PLAYER.y, heading: PLAYER.heading, label: PLAYER.label, icon: PLAYER_ICON }}
         waypoint={waypoint ? [560, 360] : null}

@@ -9,9 +9,10 @@ import { readFileSync } from "node:fs";
 import { cssColor, cssColorString, cssOuterShadows, cssTextStroke } from "../src/spatial/css.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { colorWithAlpha, spatialPoseAt } from "../src/spatial/material.ts";
-import { paintCloseDisc, paintCluster, paintFlag, paintMapBoard, paintPanelIcon, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
+import { paintCloseDisc, paintCluster, paintFlag, paintLabel, paintMapBoard, paintPanelIcon, paintPin, paintPlayerArrow, paintRing } from "../src/spatial/game-map-paint.ts";
+import { pinLabelBox } from "../src/spatial/game-map-paint.ts";
 import { fogTilesOver, mapCentroid, mapPolygonBox, mapRegionAt, MAP_FOG_TILE, MAP_SHAPES } from "../src/spatial/map-path.ts";
-import { MAP_ANIMATION, MAP_BOARD, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
+import { MAP_ANIMATION, MAP_BOARD, MAP_LAYERS, MAP_LOOK, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLabelLineHeight, mapSheetHeight, mapLook, mapPathLook, mapRead, mapRegionLook, mapRegionNames, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, visibleMarkers } from "../src/spatial/game-map-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 
@@ -462,6 +463,71 @@ test("a label stands beside its pin as its rule writes it, and rises in its pill
   assert.deepEqual(mapLook(theme).labelStroke, { width: 3.5, color: halo });
 });
 
+test("a pin label's letters are painted inside its own box, at both its sizes, plain and in its pill", () => {
+  // The rule sets the label's line in px (line-height: 20px), and the kit's text painter reads a ratio of the size.
+  // Handed the 20, it drew every label 270px down, past its own canvas: read from the canvas calls in the scene,
+  // "Lantern festival" at y 657 on a canvas 192 tall, and no label showed on the board.
+  const stroke = mapLook(theme).labelStroke;
+  for (const size of [MAP_MARK.label.size, MAP_MARK.label.selectedSize]) {
+    const style = { size, weight: tokens.font.weightRegular, lineHeight: mapLabelLineHeight(size), family: tokens.font.family };
+    assert.equal(style.lineHeight * size, MAP_MARK.label.lineHeight, "the line is the rule's 20px whatever the size");
+    for (const pill of [false, true]) {
+      const room = pill ? MAP_MARK.label.hoverPadX + MAP_MARK.label.hoverBorder : stroke.width / 2 + 1;
+      const info = pinLabelBox("Lantern festival", style, pill, pill ? null : stroke, MAP_MARK.label.hoverPadX, MAP_MARK.label.hoverBorder);
+      assert.equal(info.height, MAP_MARK.label.lineHeight + 2 * room, "the box is the line and what is drawn round it");
+      const painted = recorder();
+      const k = 4;
+      paintLabel(painted.ctx, {
+        box: info.block,
+        colour: "#71442d",
+        stroke: pill ? null : stroke,
+        size,
+        weight: style.weight,
+        lineHeight: style.lineHeight,
+        family: style.family,
+        pill: pill ? { background: "#fffaf1", border: "#5a3a28", shadow: { x: 0, y: 2, blur: 0, spread: 0, color: "#5a3a28", alpha: 1 }, padX: MAP_MARK.label.hoverPadX, borderWidth: MAP_MARK.label.hoverBorder } : null,
+        scale: k,
+      });
+      const letters = painted.calls.filter(([call]) => call === "fillText" || call === "strokeText");
+      assert.ok(letters.length > 0, `${size}px, ${pill ? "pill" : "plain"}: letters are drawn`);
+      for (const [, text, x, y] of letters) {
+        assert.ok(y - (MAP_MARK.label.lineHeight * k) / 2 >= 0 && y + (MAP_MARK.label.lineHeight * k) / 2 <= info.height * k + 1e-6, `${size}px, ${pill ? "pill" : "plain"}: "${text}" at y ${y} is inside a canvas ${info.height * k} tall`);
+        assert.ok(x >= 0 && x + info.block.width * k <= info.width * k + 1e-6, `${size}px, ${pill ? "pill" : "plain"}: "${text}" ends inside a canvas ${info.width * k} wide`);
+      }
+    }
+  }
+});
+
+test("the marks draw over one another as the rule's z-index orders them: a chosen pin and its label over the player and every other pin", () => {
+  // .cz-map__marker, .cz-map__cluster, .cz-map__waypoint: one rule, at 1, for the three.
+  plastic.declares(".cz-map__cluster", "z-index: 1");
+  plastic.declares(".cz-map__marker:hover", "z-index: 4");
+  plastic.declares(".cz-map__marker[data-selected]", "z-index: 5");
+  plastic.declares(".cz-map__player", "z-index: 2");
+  plastic.declares(".cz-map__waypoint", "z-index: 3");
+  assert.deepEqual(MAP_LAYERS, { marker: 1, player: 2, waypoint: 3, hovered: 4, selected: 5 });
+  const spatial = source("../src/spatial/components/spatial-game-map.tsx");
+  // Each a step above the board's face. At one step for every mark, a neighbour the label ran under won by depth,
+  // and the player's disc covered the chosen pin.
+  assert.ok(
+    spatial.includes('const drawOrder = order + 1 + (selected ? MAP_LAYERS.selected : state.phase === "hovered" ? MAP_LAYERS.hovered : MAP_LAYERS.marker);'),
+    "a pin's step is its rule's z-index",
+  );
+  assert.ok(spatial.includes("paint={paint} z={SPATIAL_PLANE_GAP} renderOrder={drawOrder} />"), "the pin is painted at it");
+  assert.ok(spatial.includes('<SpatialIcon icon={icon} size={size} at={{ x: 0, y: 0 }} lift={2} renderOrder={drawOrder} />'), "and so is its icon");
+  assert.ok(spatial.includes("read={read} drawOrder={drawOrder + LABEL_ORDER} />") && spatial.includes("const LABEL_ORDER = 0.5;"), "its label half a step higher: over the pin it is lifted with, as a DOM draws it");
+  assert.ok(spatial.includes("const playerOrder = order + 1 + MAP_LAYERS.player;") && (spatial.match(/renderOrder=\{playerOrder\}/g) ?? []).length === 3, "the player's disc, its icon and its ring at the player's");
+  assert.ok(spatial.includes("renderOrder={order + 1 + MAP_LAYERS.waypoint}"), "the flag of a waypoint at its own");
+  // A bubble stands where its pins gathered. Its paint unplaced in the group, it drew at the centre of the board,
+  // wherever its pins were (read in the scene: at (0, 0) of the board, its box 0.2 m away).
+  assert.ok(
+    spatial.includes(
+      "<group position={frame.place({ x: cluster.x * unit - width / 2, y: cluster.y * unit - mark.side / 2, width, height: mark.side })}>\n        <SpatialPaint size={{ width: width + 2 * margin, height: mark.side + 2 * margin }} paint={paint}",
+    ),
+    "the bubble's paint is placed at the box of the 2D button",
+  );
+});
+
 test("a pin's icon stands at the pin's centre, in the pin group's own frame", () => {
   const spatial = source("../src/spatial/components/spatial-game-map.tsx");
   // .cz-map__pin-icon: inset 3px, rotate 45deg — the icon turned upright inside the pin that turned -45deg.
@@ -802,6 +868,9 @@ test("the place panel is the rule's sheet, and the rule plays it cz-map-sheet-in
   assert.equal(plastic.keyframe("cz-map-sheet-in"), "@keyframes cz-map-sheet-in { from { translate: 0 100%; } }");
   assert.equal(plastic.keyframe("cz-map-panel-in"), "@keyframes cz-map-panel-in { from { translate: -24px 0; opacity: 0; } }");
   assert.deepEqual([MAP_PANEL.padding, MAP_PANEL.gap, MAP_PANEL.width], [16, 10, 340], "16px of padding, a 10px gap, min(340px, 45%) wide");
+  // A narrow map's sheet grows to half the map and no further, and never past 230px.
+  assert.equal(MAP_PANEL.maxHeight, 230, "max-height: min(50%, 230px)");
+  assert.deepEqual([mapSheetHeight(258), mapSheetHeight(600)], [129, 230], "half the map while that is the smaller, then 230px");
   // The sheet slides in from below its own height, on the kit's ease-out; the wide panel from 24px to the left.
   const box = { width: MAP_PANEL.width, height: 200 };
   const sheet = kitPlays("cz-map-sheet-in 280ms var(--cz-motion-ease-out)");
@@ -873,6 +942,23 @@ test("the sheet opens as a layer of the kind the rule matches, and closes as the
   assert.ok(spatial.includes("label={marker.label}"), "named by the chosen place");
   assert.ok(spatial.includes("onOpenChange={(next) => {"), "the layer closing itself is the map deselecting");
   assert.ok(spatial.includes("anchor={boardAnchor}"), "anchored to the board, at the board's own scale");
+  assert.ok(spatial.includes("</SpatialSurface>\n      {selected && (\n        <PlaceSheet"), "declared inside the board's own group, the group it is anchored to");
+  assert.ok(spatial.includes("mapHeight={faceHeight}") && spatial.includes("maxHeight={mapSheetHeight(mapHeight)}"), "it grows to half the map, and no further, as the rule's max-height says");
+  // The board of the sheet is the layer's child, where the room a layer gives and the frame of its board are read.
+  // Read in the component that holds the layer they were always null, and the sheet never mounted.
+  const sheet = spatial.slice(spatial.indexOf("function PlaceSheet("), spatial.indexOf("function PlaceSheetBoard("));
+  assert.ok(sheet.indexOf("<SpatialLayer") < sheet.indexOf("<PlaceSheetBoard") && sheet.indexOf("<PlaceSheetBoard") < sheet.indexOf("</SpatialLayer>"), "the board is what the layer holds");
+  assert.ok(!sheet.includes("useSpatialLayerSpace()") && !sheet.includes("useSpatialFrame()"), "the layer itself asks for no room");
+  const sheetBoard = spatial.slice(spatial.indexOf("function PlaceSheetBoard("));
+  assert.ok(sheetBoard.includes("const space = useSpatialLayerSpace();") && sheetBoard.includes("const frame = useSpatialFrame();"), "the board reads both where they are");
+  // What the sheet holds draws by the layer's own order, as the paint and the text of any layer do. Numbers of
+  // their own stood under the face of the sheet (drawn at the layer's order): the picture, the edge under it, the
+  // face of the close disc; and a disc above its own ×.
+  assert.ok(spatial.includes("const DISC_ORDER = 1.5;") && spatial.includes("renderOrder={order + DISC_ORDER}"), "the close disc over its cast and under its ×");
+  assert.ok(spatial.includes("renderOrder={order + 4}>"), "the edge under the picture over the picture");
+  // The disc is placed in the frame of the content, which starts inside the sheet's padding: by the room's width
+  // it stood 20px too far right, under the scrollbar.
+  assert.ok(spatial.includes("x: innerW - panel.closeRight - panel.closeSide, y: panel.closeTop - pad.top"), "the close disc 10px in from the edge the padding keeps");
   // The close disc speaks to the mirror as the 2D button does.
   assert.ok(spatial.includes("label: `Close ${marker.label}`"), "the close button is named Close and the place");
   // The lines of the place: title in the kit's 20px type, the rest painted at the rule's own sizes.
@@ -883,6 +969,21 @@ test("the sheet opens as a layer of the kind the rule matches, and closes as the
   assert.ok(spatial.includes('<SpatialGlyph glyph="close"'), "the × of the close disc is the kit's own glyph");
   assert.ok(spatial.includes("paintPanelIcon(ctx,"), "the chip of --kc is the painter's");
   assert.ok(spatial.includes('<SpatialImage src={marker.image as string}'), "a picture given as a URL draws through the foundation's image");
+});
+
+test("the demo shows the 2D demo's map: the same places where it has them, its art, and the quest's place chosen", () => {
+  const demo = source("../src/docs/examples/spatial-game-map-demo.tsx");
+  // A place of the demo's own stood on the 2D demo's festival pin, at the same point of the map.
+  assert.ok(
+    demo.includes('const PLACES = MARKERS.map((marker) => (marker.id === "home" ? { ...marker, image: HOME_PICTURE } : marker));'),
+    "the places are the 2D demo's; the one it gives a picture has it in the form a face draws",
+  );
+  assert.ok(demo.includes("markers={PLACES}"), "and no other");
+  assert.ok(demo.includes('React.useState<string | null>("festival")'), "the quest's place is chosen at first");
+  // The art of the 2D demo is a React node. As an image of its own it needs the namespace a DOM gives an <svg>
+  // (without it the browser loads none, and the board stayed water), and a size to be drawn at.
+  assert.ok(demo.includes('iconMarkup(<VillageMapArt xmlns="http://www.w3.org/2000/svg" width={2400} height={1600} />)'), "the art as an image, with its namespace and a size");
+  assert.ok(demo.includes("background={art}"), "given to the board");
 });
 
 test("the painter paints the chip of --kc and the close disc as their rules draw them", () => {
