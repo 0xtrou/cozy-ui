@@ -201,20 +201,42 @@ export function layoutChip(input: ChipInput): ChipLayout {
 }
 
 /**
- * Where the bar puts its chips, in design px from the bar's top-left corner. Each chip takes its height and the
- * 3px of its drop (margin-bottom). A horizontal bar sets them side by side with its gap; a vertical one stacks
- * them and stretches them to the widest (`align-items: stretch; width: max-content`). Chips do not wrap.
+ * Where the bar puts its chips, in design px from the bar's top-left corner. Each chip takes its height and the 3px of
+ * its drop (margin-bottom). A horizontal bar sets them side by side with its gap, and, as the rule's `flex-wrap: wrap`
+ * does, starts a new line when the next chip would pass `maxWidth` (the bar's `max-width: 100%`: the width of the
+ * board it is on); the chips of a line are centred on it (`align-items: center`), the lines a gap apart. A vertical
+ * bar stacks them and stretches them to the widest (`align-items: stretch; width: max-content`), and never wraps.
  */
-export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation: CurrencyBarOrientation, gap: number): { width: number; height: number; at: ChipBox[] } {
+export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation: CurrencyBarOrientation, gap: number, maxWidth?: number): { width: number; height: number; at: ChipBox[] } {
   const slot = (chip: { height: number }) => chip.height + CURRENCY_RULE.drop;
   if (orientation === "horizontal") {
-    let x = 0;
-    const at = chips.map((chip) => {
-      const box = { x, y: 0, width: chip.width, height: chip.height };
-      x += chip.width + gap;
-      return box;
+    // The lines: a chip begins a new one when it would not fit after what the line holds (a line always holds one).
+    const lines: number[][] = [];
+    let used = 0;
+    chips.forEach((chip, i) => {
+      const last = lines[lines.length - 1];
+      if (!last || (maxWidth !== undefined && used + gap + chip.width > maxWidth)) {
+        lines.push([i]);
+        used = chip.width;
+      } else {
+        last.push(i);
+        used += gap + chip.width;
+      }
     });
-    return { width: Math.max(0, x - gap), height: chips.reduce((most, chip) => Math.max(most, slot(chip)), 0), at };
+    const at: ChipBox[] = [];
+    let y = 0;
+    let widest = 0;
+    for (const line of lines) {
+      const tall = line.reduce((most, i) => Math.max(most, slot(chips[i])), 0);
+      let x = 0;
+      for (const i of line) {
+        at[i] = { x, y: y + (tall - slot(chips[i])) / 2, width: chips[i].width, height: chips[i].height };
+        x += chips[i].width + gap;
+      }
+      widest = Math.max(widest, x - gap);
+      y += tall + gap;
+    }
+    return { width: widest, height: Math.max(0, y - gap), at };
   }
   const wide = chips.reduce((most, chip) => Math.max(most, chip.width), 0);
   let y = 0;

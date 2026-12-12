@@ -196,6 +196,18 @@ test("a bar sets its chips side by side, or stacks them stretched to the widest;
   // Three chips of 44 with their 3px drops, and two gaps: the last chip's drop is inside the bar, as its margin-bottom is.
   assert.deepEqual([column.width, column.height], [120, 165]);
   assert.deepEqual(layoutCurrencyBar([], "horizontal", 12), { width: 0, height: 0, at: [] });
+  // The rule's flex-wrap: a chip that would pass the bar's max-width starts a line, the lines a gap apart.
+  const wrapped = layoutCurrencyBar(chips, "horizontal", 12, 230);
+  assert.deepEqual(wrapped.at.map((box) => [box.x, box.y]), [[0, 0], [0, 59], [132, 59]], "100 + 12 + 120 is 232 > 230: the second chip wraps, the third fits after it");
+  assert.deepEqual([wrapped.width, wrapped.height], [212, 106]);
+  assert.deepEqual(layoutCurrencyBar(chips, "horizontal", 12, 232).at.map((box) => box.y), [0, 0, 0], "232 holds the first two, 80 more would pass it");
+  assert.deepEqual(layoutCurrencyBar(chips, "horizontal", 12, 232).at.map((box) => box.x), [0, 112, 0].map((x, i) => (i === 2 ? 0 : x)), "the third chip begins the second line");
+  assert.deepEqual(layoutCurrencyBar([{ width: 300, height: 44 }], "horizontal", 12, 100).at, [{ x: 0, y: 0, width: 300, height: 44 }], "a chip wider than the bar still stands alone on a line");
+  assert.deepEqual(layoutCurrencyBar(chips, "vertical", 12, 10).at.map((box) => box.y), [0, 59, 118], "a column never wraps");
+  // align-items: center: a taller chip sets the line, the shorter stands in the middle of it.
+  const mixed = layoutCurrencyBar([{ width: 100, height: 44 }, { width: 100, height: 55 }], "horizontal", 12);
+  assert.deepEqual(mixed.at.map((box) => box.y), [5.5, 0]);
+  assert.equal(mixed.height, 58);
 });
 
 test("negative: a chip that forgot its cap row would be a different height, and a bar that forgot the drop a different one", () => {

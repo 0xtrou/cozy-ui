@@ -77,5 +77,10 @@ or asks the owner.
   architect and the first reviewer were stopped. Haiku implementers run in parallel, each in its own worktree.
   Workflow updated in solo-engineer-hq PR #4.
 
+- 2026-12-12: "em dừng agent plan và reviewer, và bảo agent plan làm tiếp, plan cho full luôn 1 lân thôi. sau đó implement, rồi
+  reviewer + fix lại 1 lần nữa là xong luôn" (by owner). From here: one full planning pass for the whole milestone (both
+  tracks), then all implementation by Haiku (integrated by Opus once each scope's own checks pass), then one review
+  of everything, one fix pass, done. No per-scope review loop.
+
 ## Outcome
 _pending_
