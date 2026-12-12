@@ -2,24 +2,21 @@ import * as React from "react";
 import { SpatialOrderBoard } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { fitStage } from "@/docs/spatial/stage-fit";
+import { Coin, Grain, Sprout } from "@/docs/art";
+import { BuffaloFace, CatFace, Gem, Hoe, RabbitFace } from "@/docs/art/game";
 
 /** The board's size in design px, and the camera that frames it as the rule frames a board. */
 const BOARD = { width: 600, height: 400 };
 const STAGE = fitStage(BOARD.width, BOARD.height);
 
-/** A simple icon of an item: one <svg> in the ink of its surface. */
-const dot = (
-  <svg viewBox="0 0 10 10" aria-hidden>
-    <circle cx="5" cy="5" r="4" fill="currentColor" />
-  </svg>
-);
-const RICE = { id: "rice", name: "Rice seeds", icon: dot };
-const EGG = { id: "egg", name: "Egg", icon: dot };
-const HOE = { id: "hoe", name: "Iron hoe", icon: dot };
+/** The items, with the 2D order board's art (`@/docs/art`). */
+const RICE = { id: "rice", name: "Rice seeds", icon: <Grain /> };
+const CORN = { id: "corn", name: "Corn", icon: <Sprout /> };
+const HOE = { id: "hoe", name: "Iron hoe", icon: <Hoe /> };
 
 type DemoOrder = {
   id: string;
-  customer: { name: string };
+  customer: { name: string; portrait?: unknown };
   items: { id: string; name: string; icon: React.ReactNode; qty: number }[];
   reward: { currencies?: Record<string, number>; items?: { id: string; name: string; icon: React.ReactNode; qty: number }[] };
   endsAt?: number;
@@ -30,13 +27,13 @@ type DemoOrder = {
 function batch(minutes: number): DemoOrder[] {
   const ends = Date.now() + minutes * 60_000;
   return [
-    { id: "ada", customer: { name: "Ada" }, items: [{ ...RICE, qty: 4 }], reward: { currencies: { coin: 120 } }, endsAt: ends + 90_000 },
-    { id: "bo", customer: { name: "Bo" }, items: [{ ...EGG, qty: 1 }, { ...RICE, qty: 2 }], reward: { currencies: { coin: 60, gem: 1 }, items: [{ ...HOE, qty: 1 }] }, endsAt: ends + 600_000 },
-    { id: "cy", customer: { name: "Cy" }, items: [{ ...HOE, qty: 3 }], reward: { currencies: { gem: 3 } }, endsAt: ends + 1_800_000 },
+    { id: "ada", customer: { name: "Ada", portrait: <CatFace /> }, items: [{ ...RICE, qty: 4 }], reward: { currencies: { coin: 120 } }, endsAt: ends + 90_000 },
+    { id: "bo", customer: { name: "Bo", portrait: <BuffaloFace /> }, items: [{ ...CORN, qty: 1 }, { ...RICE, qty: 2 }], reward: { currencies: { coin: 60, gem: 1 }, items: [{ ...HOE, qty: 1 }] }, endsAt: ends + 600_000 },
+    { id: "cy", customer: { name: "Cy", portrait: <RabbitFace /> }, items: [{ ...HOE, qty: 3 }], reward: { currencies: { gem: 3 } }, endsAt: ends + 1_800_000 },
   ];
 }
 
-const START_HAVE: Record<string, number> = { rice: 12, egg: 1, hoe: 0 };
+const START_HAVE: Record<string, number> = { rice: 12, corn: 1, hoe: 0 };
 
 export default function SpatialOrderBoardDemo() {
   const [orders, setOrders] = React.useState<DemoOrder[]>(() => batch(4));
@@ -67,7 +64,7 @@ export default function SpatialOrderBoardDemo() {
         id="demo-orders"
         orders={orders}
         have={have}
-        currencies={{ coin: { label: "Coins", icon: dot }, gem: { label: "Gems", icon: dot } }}
+        currencies={{ coin: { label: "Coins", icon: <Coin /> }, gem: { label: "Gems", icon: <Gem /> } }}
         title="Orders"
         cardSize={180}
         refreshAt={refreshAt}

@@ -3,20 +3,22 @@ import { SpatialSkillTree, type SpatialSkillBranch, type SpatialSkillNode } from
 import { spentPoints } from "@/spatial/skill-tree-state";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { fitStage } from "@/docs/spatial/stage-fit";
+import { Fish, Grain, Pumpkin, Sprout, Sun, Tools, Tree } from "@/docs/art";
+import { Gem, Lantern, StrawHat, WateringCan } from "@/docs/art/game";
 
 /** Nine columns and five rows: wider than the stage at its smallest fit, so the tree can be panned and zoomed. */
 const NODES: SpatialSkillNode[] = [
-  { id: "ember", name: "Ember", x: 2, y: 0, maxRank: 3, cost: 1, branch: "fire", description: "Your fires burn a little longer.", rankText: (r) => `+${r * 5}% fire duration` },
-  { id: "spark", name: "Spark", x: 1, y: 1, requires: ["ember"], maxRank: 2, cost: [1, 2], branch: "fire", kind: "notable", description: "Sparks jump to the next tinder.", rankText: (r) => `${r} extra spark${r === 1 ? "" : "s"}` },
-  { id: "flint", name: "Flint", x: 3, y: 1, requires: ["ember"], branch: "fire", description: "A stone that always strikes." },
-  { id: "moss", name: "Moss", x: 0, y: 2, requires: ["spark"], branch: "earth", requiresLevel: 3, description: "Soft ground keeps the seeds." },
-  { id: "root", name: "Root", x: 2, y: 2, requiresAny: ["spark", "flint"], branch: "earth", kind: "keystone", description: "The keystone of the field: plants grow faster." },
-  { id: "oak", name: "Oak", x: 4, y: 2, requires: ["flint"], branch: "earth", requiresLevel: 2, description: "A slow, sure tree." },
-  { id: "wind", name: "Wind", x: 6, y: 2, requiresAny: ["oak"], branch: "air", description: "The breeze carries your seeds." },
-  { id: "gust", name: "Gust", x: 5, y: 3, requires: ["wind"], branch: "air", maxRank: 2, cost: 2, description: "A sudden push." },
-  { id: "mist", name: "Mist", x: 1, y: 4, requires: ["moss"], branch: "air", description: "Cool air over the fields." },
-  { id: "dew", name: "Dew", x: 3, y: 4, requires: ["root"], branch: "earth", maxRank: 2, rankText: (r) => `+${r} dew` },
-  { id: "bloom", name: "Bloom", x: 8, y: 3, requires: ["gust"], branch: "air", description: "The last flower of the season." },
+  { id: "ember", icon: <Lantern />, name: "Ember", x: 2, y: 0, maxRank: 3, cost: 1, branch: "fire", description: "Your fires burn a little longer.", rankText: (r) => `+${r * 5}% fire duration` },
+  { id: "spark", icon: <Gem />, name: "Spark", x: 1, y: 1, requires: ["ember"], maxRank: 2, cost: [1, 2], branch: "fire", kind: "notable", description: "Sparks jump to the next tinder.", rankText: (r) => `${r} extra spark${r === 1 ? "" : "s"}` },
+  { id: "flint", icon: <Tools />, name: "Flint", x: 3, y: 1, requires: ["ember"], branch: "fire", description: "A stone that always strikes." },
+  { id: "moss", icon: <Grain />, name: "Moss", x: 0, y: 2, requires: ["spark"], branch: "earth", requiresLevel: 3, description: "Soft ground keeps the seeds." },
+  { id: "root", icon: <Pumpkin />, name: "Root", x: 2, y: 2, requiresAny: ["spark", "flint"], branch: "earth", kind: "keystone", description: "The keystone of the field: plants grow faster." },
+  { id: "oak", icon: <Tree />, name: "Oak", x: 4, y: 2, requires: ["flint"], branch: "earth", requiresLevel: 2, description: "A slow, sure tree." },
+  { id: "wind", icon: <Sun />, name: "Wind", x: 6, y: 2, requiresAny: ["oak"], branch: "air", description: "The breeze carries your seeds." },
+  { id: "gust", icon: <StrawHat />, name: "Gust", x: 5, y: 3, requires: ["wind"], branch: "air", maxRank: 2, cost: 2, description: "A sudden push." },
+  { id: "mist", icon: <Fish />, name: "Mist", x: 1, y: 4, requires: ["moss"], branch: "air", description: "Cool air over the fields." },
+  { id: "dew", icon: <WateringCan />, name: "Dew", x: 3, y: 4, requires: ["root"], branch: "earth", maxRank: 2, rankText: (r) => `+${r} dew` },
+  { id: "bloom", icon: <Sprout />, name: "Bloom", x: 8, y: 3, requires: ["gust"], branch: "air", description: "The last flower of the season." },
 ];
 
 const BRANCHES: Record<string, SpatialSkillBranch> = {

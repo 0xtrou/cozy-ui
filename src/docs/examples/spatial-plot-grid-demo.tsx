@@ -1,11 +1,13 @@
 import * as React from "react";
 import { SpatialIcon, SpatialPlotGrid, SpatialText, type SpatialPlotTile, useCozySpatialTheme } from "@/spatial";
 import { SpatialSurface } from "@/spatial/surface";
-import { CheckGlyph, DropGlyph, RiceGlyph } from "@/components/ui/glyphs";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { fitStage } from "@/docs/spatial/stage-fit";
 import { plotName } from "@/spatial/plot-grid-state";
 import type { GameItem } from "@/components/ui/game-core";
+import { Grain, Pumpkin } from "@/docs/art";
+import { WateringCan } from "@/docs/art/game";
+import { RICE } from "@/docs/examples/plot-grid-data";
 
 /** The board: four plots to a row (336px) and two rows, and the bag under them, as the rule stacks them. */
 const FRAME = fitStage(360, 340, { distance: 1.8 });
@@ -16,7 +18,6 @@ const PX = 0.00375;
 /** The reference time the growing plots are planted at (epoch ms): thirty seconds ago, ripe in ninety. */
 const T0 = Date.now();
 
-const RICE = { name: "Rice", icon: <RiceGlyph />, stageIcons: [<RiceGlyph key="a" />, <RiceGlyph key="b" />, <RiceGlyph key="c" />] };
 
 const PLOTS: SpatialPlotTile<null>[] = [
   { id: "p1", state: "locked" },
@@ -30,9 +31,9 @@ const PLOTS: SpatialPlotTile<null>[] = [
 ];
 
 const BAG: GameItem[] = [
-  { id: "seed", name: "Rice seed", icon: <RiceGlyph />, quantity: 4 },
-  { id: "water", name: "Water", icon: <DropGlyph />, quantity: 2 },
-  { id: "compost", name: "Compost", icon: <CheckGlyph />, quantity: 1 },
+  { id: "seed", name: "Rice seed", icon: <Grain />, quantity: 4 },
+  { id: "water", name: "Water", icon: <WateringCan />, quantity: 2 },
+  { id: "pumpkin", name: "Pumpkin", icon: <Pumpkin />, quantity: 1 },
 ];
 
 /** An item of the bag: a press-and-drag token. It announces the drag to the plots with the window events the 2D bag uses. */
@@ -73,7 +74,7 @@ function ItemToken({ item, x, y, label }: { item: GameItem; x: number; y: number
         }}
       >
         <SpatialIcon icon={item.icon} size={side - 16} />
-        <SpatialText variant="tiny" align="center" box={{ x: 0, y: side - 4, width: side, height: 14 }} maxWidth={side}>
+        <SpatialText variant="tiny" align="center" box={{ x: 0, y: side + 2, width: side, height: 14 }} maxWidth={side}>
           {label}
         </SpatialText>
       </SpatialSurface>

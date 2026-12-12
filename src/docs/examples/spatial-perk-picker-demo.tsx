@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CheckGlyph, DropGlyph, RiceGlyph } from "@/components/ui/glyphs";
+import { Gem, Hoe, Lantern } from "@/docs/art/game";
 import { SpatialPerkPicker, type SpatialPerk } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { fitStage } from "@/docs/spatial/stage-fit";
@@ -20,9 +20,9 @@ const RARITIES = {
 };
 
 const OFFERS: SpatialPerk<null>[] = [
-  { id: "ring", name: "Fire Ring", rarity: "rare", icon: <RiceGlyph />, description: "Ten per cent more damage to the cold.", level: 0, maxLevel: 3, stats: [{ label: "Damage", value: "+10%" }], tags: ["Combat"] },
-  { id: "heart", name: "Iron Heart", rarity: "epic", icon: <CheckGlyph />, description: "Hearts hold one more hit.", level: 2, maxLevel: 3, stats: [{ label: "Hearts", value: "+1" }] },
-  { id: "dust", name: "Star Dust", rarity: "legendary", icon: <DropGlyph />, description: "Every harvest drops a little more.", locked: "Needs level 5" },
+  { id: "ring", name: "Fire Ring", rarity: "rare", icon: <Lantern />, description: "Ten per cent more damage to the cold.", level: 0, maxLevel: 3, stats: [{ label: "Damage", value: "+10%" }], tags: ["Combat"] },
+  { id: "heart", name: "Iron Heart", rarity: "epic", icon: <Hoe />, description: "Hearts hold one more hit.", level: 2, maxLevel: 3, stats: [{ label: "Hearts", value: "+1" }] },
+  { id: "dust", name: "Star Dust", rarity: "legendary", icon: <Gem />, description: "Every harvest drops a little more.", locked: "Needs level 5" },
 ];
 
 /** Offers that replace the first set after a reroll: same perks, new ids, so the reveal plays again. */
