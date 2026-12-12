@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { CloseGlyph, SearchGlyph } from "@/components/ui/glyphs";
+import { MaterialButton } from "./MaterialButton";
 import { PaletteButton } from "./PaletteButton";
 import { setMaterial, setPalette, useMaterial, usePalette } from "./palette";
 
 // The palette menu pulls in Radix menu + floating-ui; load it as its own chunk.
 const PaletteMenu = lazy(() => import("./PaletteMenu"));
+const MaterialMenu = lazy(() => import("./MaterialMenu"));
 import { GAME_COMPONENTS, SITE } from "../content";
 import { Link, useRouter, withBase } from "./router";
 
@@ -25,7 +27,6 @@ export function Header({ onSearch, menuOpen, onMenu }: {
   const { path } = useRouter();
   const palette = usePalette();
   const material = useMaterial();
-  const glass = material === "glass";
   const compSlug = path.startsWith("/docs/components/") ? path.slice("/docs/components/".length) : "";
   const isSpatial = path === "/docs/spatial" || compSlug.startsWith("spatial-");
   const isGameKit = path === "/docs/game-ui" || path === "/docs/unity" || (compSlug !== "" && GAME_COMPONENTS.includes(compSlug));
@@ -58,12 +59,9 @@ export function Header({ onSearch, menuOpen, onMenu }: {
             <span className="site-search__text">Search docs…</span>
             <kbd>⌘K</kbd>
           </button>
-          <button type="button" className="site-icon-btn" aria-pressed={glass} aria-label="Glass material" title={glass ? "Glass on" : "Glass off"} onClick={() => setMaterial(glass ? "plastic" : "glass")}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-              <rect x="3.5" y="5.5" width="17" height="14" rx="5" fill={glass ? "color-mix(in srgb, var(--cz-info) 45%, transparent)" : "var(--cz-surface-sunken)"} stroke="var(--cz-outline)" strokeWidth="2" />
-              <path d="M7 9.5c.6-1.4 1.8-2 3.4-2H14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity={glass ? 1 : 0.6} />
-            </svg>
-          </button>
+          <Suspense fallback={<MaterialButton material={material} />}>
+            <MaterialMenu material={material} setMaterial={setMaterial} />
+          </Suspense>
           <Suspense fallback={<PaletteButton palette={palette} />}>
             <PaletteMenu palette={palette} setPalette={setPalette} />
           </Suspense>

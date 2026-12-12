@@ -11,15 +11,16 @@ import { Switch } from "@/components/ui/switch";
 import { Lantern, Teapot } from "@/docs/art/game";
 import { example, GAME_COMPONENTS } from "../../content";
 import { plots, statusTone, type Plot } from "../../examples/data-table-plots";
-import { Link } from "../../site/router";
+import { Reveal } from "../../site/Reveal";
+import { Link, withBase } from "../../site/router";
 import { StageLoading } from "../../site/StageLoading";
 
 /** One kind of project: words and one next step on one side, a live demo on the other. */
-function UseBlock({ id, eyebrow, title, text, action, more, flip, flush, children }: {
-  id: string; eyebrow: string; title: string; text: ReactNode; action: ReactNode; more?: ReactNode; flip?: boolean; flush?: boolean; children: ReactNode;
+function UseBlock({ id, eyebrow, title, text, action, more, flip, flush, span, children }: {
+  span: 5 | 7; id: string; eyebrow: string; title: string; text: ReactNode; action: ReactNode; more?: ReactNode; flip?: boolean; flush?: boolean; children: ReactNode;
 }) {
   return (
-    <div id={id} className="home-use" data-flip={flip || undefined}>
+    <Reveal id={id} className={`home-use home-use--${span}`} delay={flip ? 90 : 0}>
       <div className="home-use__copy">
         <p className="home-kit__eyebrow">{eyebrow}</p>
         <h3 className="home-use__title">{title}</h3>
@@ -28,7 +29,7 @@ function UseBlock({ id, eyebrow, title, text, action, more, flip, flush, childre
         {more}
       </div>
       <div className={flush ? "home-use__demo" : "doc-stage home-use__demo home-use__stage"}>{children}</div>
-    </div>
+    </Reveal>
   );
 }
 
@@ -45,7 +46,7 @@ function MiniTable() {
 function UseApp() {
   return (
     <UseBlock
-      id="web-app" eyebrow="Web application" title="Dashboards and tools people enjoy using."
+      span={7} id="web-app" eyebrow="Web application" title="Dashboards and tools people enjoy using."
       text="Forms, tables, menus, dialogs and a full data table, all built on shadcn/ui and Radix: keyboard, screen readers and every palette included."
       action={<Button asChild><Link to="/docs/components/button">Browse components</Link></Button>}
     >
@@ -68,7 +69,7 @@ const KIT_LINKS: [string, string][] = [["inventory", "Inventory"], ["shop", "Sho
 function UseGame() {
   return (
     <UseBlock
-      id="web-game" eyebrow="Web game" flip flush title="The UI of your game, already built."
+      span={5} id="web-game" eyebrow="Web game" flip flush title="The UI of your game, already built."
       text={<>{GAME_COMPONENTS.length} game components: inventory, cards, map, shop, quests, crafting and more. Plain data in, events out, so they fit any state or engine.</>}
       action={<Button asChild variant="reward"><Link to="/docs/game-ui">Build game UI</Link></Button>}
       more={<p className="home-use__links">{KIT_LINKS.map(([slug, label]) => <Link key={slug} to={`/docs/components/${slug}`}>{label}</Link>)}<Link to="/demos/tiny-farm">Play Tiny Farm</Link></p>}
@@ -95,7 +96,7 @@ function LazyStage({ Stage, label }: { Stage: ComponentType; label: string }) {
 function Use3d() {
   return (
     <UseBlock
-      id="web-3d" eyebrow="3D" title="Controls you can press inside a 3D scene."
+      span={5} id="web-3d" eyebrow="3D" title="Controls you can press inside a 3D scene."
       text={<>Buttons, gauges, labels and panels as real meshes on React Three Fiber, from <code className="doc-inline">@0xtrou/cozy-ui/spatial</code>. 2D apps never download three.js.</>}
       action={<Button asChild variant="reward"><Link to="/demos/pump-station">Open the Pump Station</Link></Button>}
       more={<p className="home-use__links"><Link to="/docs/spatial">Cozy Spatial docs</Link><Link to="/docs/installation#spatial">Install Spatial</Link></p>}
@@ -131,9 +132,9 @@ function XrRow({ name, mode, text }: { name: string; mode: "immersive-vr" | "imm
 function UseXr() {
   return (
     <UseBlock
-      id="web-xr" eyebrow="AR / VR" flip title="The same controls, in a headset or on a table."
+      span={7} id="web-xr" eyebrow="AR / VR" flip title="The same controls, in a headset or on a table."
       text="One input model drives Desktop 3D, VR controller rays and AR placement, with keyboard and screen reader mirrors. This panel asks your browser what it can do."
-      action={<Button asChild variant="reward"><Link to="/demos/pump-station">Try VR and AR modes</Link></Button>}
+      action={<><Button asChild variant="reward"><Link to="/demos/pump-station">Try VR and AR modes</Link></Button><Button asChild variant="outline"><a href={`${withBase("/demos/pump-station/")}?xr=emulate`}>Emulated headset</a></Button></>}
     >
       <ul className="home-xr" aria-label="WebXR support on this device">
         <XrRow name="VR" mode="immersive-vr" text="Point at a control with the controller ray." />
