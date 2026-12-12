@@ -47,6 +47,12 @@ export type SpatialLayerProps = {
    * by what it holds, and no taller than the view: past that the content scrolls, when its rule scrolls.
    */
   size: { width: number; height: number | "fill" | "auto" };
+  /**
+   * The most a board that grows with its content may grow, in design px: the max-height its 2D rule gives it where
+   * that is not the whole view (.cz-map[data-layout="narrow"] .cz-map__panel: max-height min(50%, 230px)). Past it
+   * the content scrolls, when its rule scrolls.
+   */
+  maxHeight?: number;
   /** What the layer is attached to. Default "view". */
   anchor?: SpatialLayerAnchor;
   open?: boolean;
@@ -138,18 +144,23 @@ const SCRATCH: Scratch = {
 
 /**
  * What an anchor shows of itself, in world space: its meshes, texts and boards, and not the invisible volumes its
- * controls are pressed by. Null for an object that draws nothing.
+ * controls are pressed by. Nor a layer opened from it, where that is declared inside the anchor (a map's sheet,
+ * inside the map's own group): a layer stands over the scene, and the scrim of one is as large as the frame, so
+ * measured with its anchor it pushed its own board off the stage for good. Null for an object that draws nothing.
  */
 function measureAnchor(object: THREE.Object3D, into: THREE.Box3): THREE.Box3 | null {
   object.updateWorldMatrix(true, true);
   into.makeEmpty();
-  object.traverse((node) => {
+  const walk = (node: THREE.Object3D) => {
+    if (node !== object && node.userData.spatialLayer) return;
     const mesh = node as THREE.Mesh;
-    if (!mesh.isMesh || mesh.userData.spatialHit || !mesh.geometry) return;
-    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    if (!mesh.geometry.boundingBox) return;
-    into.union(SCRATCH.own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
-  });
+    if (mesh.isMesh && !mesh.userData.spatialHit && mesh.geometry) {
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) into.union(SCRATCH.own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
+    }
+    for (const child of node.children) walk(child);
+  };
+  walk(object);
   return into.isEmpty() ? null : into;
 }
 
@@ -259,6 +270,7 @@ function orderPointerHits(put: (events: { filter: FilterFunction }) => void, cur
 function SpatialLayer({
   kind,
   size,
+  maxHeight,
   anchor = "view",
   open: controlledOpen,
   defaultOpen = false,
@@ -374,6 +386,10 @@ function SpatialLayer({
   // so does the whole scrim of a modal layer.
   const scrimMark = React.useMemo<LayerMark>(() => ({ order, solid: isModal }), [order, isModal]);
   const boardMark = React.useMemo<LayerMark>(() => ({ order, solid: true }), [order]);
+  // The root and its board carry their marks from the frame they are first drawn, before the frame loop below has
+  // marked them: a layer declared inside its own anchor is left out of what the anchor shows from its first frame.
+  const rootData = React.useMemo(() => ({ spatialLayer: scrimMark }), [scrimMark]);
+  const boardData = React.useMemo(() => ({ spatialLayer: boardMark }), [boardMark]);
 
   const close = React.useCallback(() => setOpen(false), [setOpen]);
 
@@ -488,8 +504,9 @@ function SpatialLayer({
     // The frame at that depth, in design px, its origin at the bottom left.
     const frameUnit = unit * scale;
     const frame: LayerRect = { x: 0, y: 0, width: (2 * depth) / projection[0] / frameUnit, height: (2 * depth) / projection[5] / frameUnit };
-    // A board that grows with its content takes what the content measured, and no more than the frame leaves.
-    const auto = Math.min(grownRef.current ?? empty, Math.max(0, frame.height - 2 * collisionPadding));
+    // A board that grows with its content takes what the content measured, and no more than its rule lets it or
+    // the frame leaves.
+    const auto = Math.min(grownRef.current ?? empty, maxHeight ?? Infinity, Math.max(0, frame.height - 2 * collisionPadding));
     const wanted = { width: size.width, height: size.height === "fill" ? frame.height : size.height === "auto" ? auto : size.height };
     let box: LayerRect;
     let side: SpatialLayerSide = sideWanted === "center" ? "bottom" : sideWanted;
@@ -628,7 +645,7 @@ function SpatialLayer({
   const w = space.width * px(1);
   const h = space.height * px(1);
   return (
-    <group ref={rootRef} matrixAutoUpdate={false} matrixWorldAutoUpdate={false} name={id}>
+    <group ref={rootRef} matrixAutoUpdate={false} matrixWorldAutoUpdate={false} name={id} userData={rootData}>
       <mesh
         ref={veilRef}
         raycast={veilRaycast}
@@ -648,7 +665,7 @@ function SpatialLayer({
         {/* The one material a layer makes itself: it stands outside the board, and is never tested against depth. */}
         <meshBasicMaterial ref={veilMaterial} color={scrim.color} transparent opacity={0} depthTest={false} depthWrite={false} toneMapped={false} />
       </mesh>
-      <group ref={poseRef}>
+      <group ref={poseRef} userData={boardData}>
         <SpatialOverlayContext.Provider value={order}>
           <SpatialOrderContext.Provider value={order}>
             <SpatialLayerMirrorContext.Provider value={id}>

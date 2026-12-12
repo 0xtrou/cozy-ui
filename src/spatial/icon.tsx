@@ -26,6 +26,8 @@ export type SpatialIconProps = {
   at?: { x: number; y: number };
   /** Lift above the face in design px, for an icon stacked over other content. */
   lift?: number;
+  /** Where it draws among the pieces of a face: by default the order of the surface it lies on, a step above that. */
+  renderOrder?: number;
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
 };
@@ -63,7 +65,7 @@ function rasterise(svg: string): Promise<HTMLImageElement | null> {
 }
 
 /** An icon fitted to a box of `size` design px, centred where `at` says on the nearest surface: the 2D `<svg>` of the kit with its currentColor in the ink of the surface. */
-function SpatialIcon({ icon, size, color = "auto", rotation = 0, at, lift = 0, material }: SpatialIconProps) {
+function SpatialIcon({ icon, size, color = "auto", rotation = 0, at, lift = 0, material, renderOrder }: SpatialIconProps) {
   const theme = useCozySpatialTheme(material);
   const { colors, px, scale } = theme;
   const frame = useSpatialFrame();
@@ -109,7 +111,7 @@ function SpatialIcon({ icon, size, color = "auto", rotation = 0, at, lift = 0, m
   const centre = at ?? { x: frame.width / 2, y: frame.height / 2 };
   const position = frame.place({ x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side }, lift);
   return (
-    <mesh position={position} rotation={[0, 0, (-rotation * Math.PI) / 180]} renderOrder={order + 2}>
+    <mesh position={position} rotation={[0, 0, (-rotation * Math.PI) / 180]} renderOrder={renderOrder ?? order + 2}>
       <planeGeometry args={[side * px(1), side * px(1)]} />
       <SpatialUnlitMaterial map={texture} depthWrite={false} />
     </mesh>

@@ -415,3 +415,13 @@ test("an image is filtered as its rule filters it: the rule's own words go to th
   const code = image.replace(/\/\*[^]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.ok(!/grayscale\(|saturate\(|brightness\(/.test(code), "SpatialImage writes no filter of its own");
 });
+
+test("an image draws at the order of the surface it lies on: above the face of a layer it is held in, as its paint and its text do", () => {
+  // At a number of its own (2) it stood under the face of every layer, which draws at the layer's order (100 and
+  // more): read in the scene, the art of a map's place loaded and whole, under the sheet that was to show it.
+  const image = read("../src/spatial/image.tsx");
+  const paint = read("../src/spatial/paint-plane.tsx");
+  assert.ok(image.includes("const order = React.useContext(SpatialOrderContext);"), "SpatialImage reads the order of its surface");
+  assert.ok(image.includes("renderOrder={renderOrder ?? order}>"), "and draws there unless told otherwise");
+  assert.ok(paint.includes("const order = React.useContext(SpatialOrderContext);"), "as a paint plane does");
+});
