@@ -85,7 +85,8 @@ test("the board is drawn through the view: the marks in a group at the map's ori
   const board = readFileSync(new URL("../src/spatial/components/spatial-game-map.tsx", import.meta.url), "utf8");
   assert.ok(board.includes("const unit = view.zoom;"), "one map unit is the view's zoom in design px");
   assert.ok(board.includes("const origin = mapOrigin(view, box);"), "the map's origin is the view's");
-  assert.ok(board.includes("<group position={[origin.x * px(1), -origin.y * px(1), 0]}>"), "the marks stand in a group at that origin (y is up in the scene)");
+  assert.ok(board.includes("<group position={[(origin.x + border) * px(1), -(origin.y + border) * px(1), 0]}>"), "the marks stand in a group at that origin, past the border the board paints (y is up in the scene)");
+  assert.ok(board.includes("<SpatialWindow size={{ width: box.w, height: box.h }}"), "and are clipped to the water, so a label carried past its edge is not drawn over the frame");
   assert.ok(board.includes("layout.singles.filter((marker) => inWindow(marker.x, marker.y))"), "a pin off the board is not drawn");
   assert.ok(board.includes("origin: { x: (border + origin.x) * k, y: (border + origin.y) * k }"), "the board's paint is at the same origin");
 });
@@ -103,4 +104,38 @@ test("a bubble press zooms into the places it gathers, as the 2D component's onC
   const board = readFileSync(new URL("../src/spatial/components/spatial-game-map.tsx", import.meta.url), "utf8");
   assert.ok(board.includes("const z = mapClamp(Math.min((box.w * 0.5) / spanX, (box.h * 0.5) / spanY, v.zoom * 3), v.zoom * 1.6, maxZ);"), "the 2D onCluster's zoom");
   assert.ok(board.includes("zoomToCluster(members);"), "and the press calls it");
+});
+
+test("the wheel factor is the 2D's: e^(-deltaY × 0.0018), a line of wheel 16px", () => {
+  assert.ok(twoD.includes("Math.exp(-e.deltaY * 0.0018)"));
+  assert.equal(S.mapWheelFactor(0), 1);
+  assert.ok(Math.abs(S.mapWheelFactor(-300) - Math.exp(0.54)) < 1e-12);
+  assert.equal(S.mapWheelFactor(-3, 1), S.mapWheelFactor(-48, 0));
+});
+
+test("a pan moves the centre against the drag, over the zoom, and clamps at the map's edge", () => {
+  const box = { w: 400, h: 300 }, map = { w: 1200, h: 800 };
+  const v = S.mapPanView({ x: 600, y: 400, zoom: 2 }, 100, 0, box, map, 0.5, 4);
+  assert.deepEqual(v, { x: 550, y: 400, zoom: 2 });
+  const edge = S.mapPanView({ x: 600, y: 400, zoom: 2 }, -5000, 0, box, map, 0.5, 4);
+  assert.equal(edge.x, 1200 - 100);
+});
+
+test("a chosen pin under the sheet is brought to the middle of the free band; a pin clear of it keeps the view", () => {
+  const box = { w: 400, h: 300 }, map = { w: 1200, h: 800 };
+  const v = { x: 600, y: 400, zoom: 1 };
+  assert.deepEqual(S.mapRevealView(v, { x: 600, y: 400 }, box, 100, map, 0.5, 4), v);
+  const high = S.mapRevealView(v, { x: 600, y: 300 }, box, 100, map, 0.5, 4);
+  assert.equal(high, v, "a pin at 150 px above the bottom is clear of a 100 px sheet");
+  const low = S.mapRevealView(v, { x: 600, y: 460 }, box, 100, map, 0.5, 4);
+  // anchor at box.h/2 + 60 = 210, free band 200: moved so the anchor sits at 100 (free/2)
+  assert.equal(low.y, 460 - (100 - 150));
+});
+
+test("the board's drag and wheel are the view arithmetic: a drag pans, the wheel zooms about the pointer, the pointer is held", () => {
+  const board = readFileSync(new URL("../src/spatial/components/spatial-game-map.tsx", import.meta.url), "utf8");
+  assert.ok(board.includes("handlers={{ onPointerDown: onFaceDown, onPointerMove: onFaceMove, onPointerUp: onFaceUp, onPointerCancel: onFaceUp, onWheel: onFaceWheel }}"), "the water takes the press, the drag and the wheel");
+  assert.ok(board.includes("setView(mapPanView(d.view0, dx, dy, box, mapSize, minZ, maxZ));"), "a drag pans from where it began");
+  assert.ok(board.includes("setView(mapZoomAt(v, v.zoom * mapWheelFactor(e.deltaY, e.deltaMode), p.x, p.y, box, mapSize, minZ, maxZ));"), "the wheel zooms about the pointer");
+  assert.ok(board.includes("spatial?.holdNavigation?.(id);") && board.includes("spatial?.releaseNavigation?.(d.id);"), "the camera does not orbit under a drag on the water");
 });

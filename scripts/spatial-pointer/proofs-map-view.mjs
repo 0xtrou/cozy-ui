@@ -1,4 +1,4 @@
-import { check, press, status } from "./harness.mjs";
+import { check, poseDelta, press, status } from "./harness.mjs";
 
 /** The zoom and the centre the map's status line reads: "… · zoom 1.23 · centre 520, 300". */
 function viewOf(line) {
@@ -19,6 +19,28 @@ async function pressId(page, id) {
   await page.waitForTimeout(100);
   await page.mouse.up();
   await page.waitForTimeout(1200);
+}
+
+/** Moves the real mouse to (x, y), presses, drags in 12 steps of (dx, dy), releases and lets the camera damping settle (as scroller.mjs does). */
+async function drag(page, x, y, dx, dy) {
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(200);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i += 1) {
+    await page.mouse.move(x + (dx * i) / 12, y + (dy * i) / 12);
+    await page.waitForTimeout(40);
+  }
+  await page.mouse.up();
+  await page.waitForTimeout(1200);
+}
+
+/** A point on the board's water, in the canvas's own pixels: the left of the board, above the river, clear of the pins and the chips. */
+async function waterPoint(page) {
+  const rect = await page.evaluate(() => {
+    const r = document.querySelector("canvas").getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  return { x: rect.x + rect.w * 0.2, y: rect.y + rect.h * 0.45, rect };
 }
 
 export const proofs = [
@@ -129,6 +151,87 @@ export const proofs = [
       const found = viewOf(await status(page));
       check(Math.abs(found.x - 520) <= 1 && Math.abs(found.y - 300) <= 1, `the centre is ${found.x}, ${found.y}; the player is at 520, 300`);
       return `centre ${found.x}, ${found.y} at zoom ${found.zoom}`;
+    },
+  },
+
+  {
+    // A drag on the water pans the map: the view centre moves against the drag, the zoom does not change, and the camera
+    // does not orbit (the pointer is held from the press on, as the stage of the skill tree holds it). Zoomed in first,
+    // since at the fill zoom the whole map already fits the board.
+    name: "map-drag-pan",
+    page: "spatial-game-map",
+    async run({ page }) {
+      await press(page, { label: "+" });
+      const before = viewOf(await status(page));
+      const camera = await page.evaluate(() => window.__camera());
+      const at = await waterPoint(page);
+      await drag(page, at.x, at.y, 120, 0);
+      const delta = poseDelta(camera, await page.evaluate(() => window.__camera()));
+      check(delta < 1e-4, `the camera moved by ${delta} while the water was dragged: navigation was not held`);
+      const after = viewOf(await status(page));
+      check(after.x < before.x - 20, `the drag to the right did not move the centre left: ${before.x} -> ${after.x}`);
+      check(after.zoom === before.zoom, `the drag changed the zoom: ${before.zoom} -> ${after.zoom}`);
+      return `drag right over the water: centre ${before.x}, ${before.y} -> ${after.x}, ${after.y}; zoom ${after.zoom}; camera delta ${delta}`;
+    },
+  },
+  {
+    // The control of the proof above: the same drag from the canvas corner, off the board, moves the camera and not the view.
+    name: "map-drag-pan-control",
+    page: "spatial-game-map",
+    async run({ page }) {
+      await press(page, { label: "+" });
+      const before = viewOf(await status(page));
+      const camera = await page.evaluate(() => window.__camera());
+      const rect = await page.evaluate(() => {
+        const r = document.querySelector("canvas").getBoundingClientRect();
+        return { x: r.left, y: r.top };
+      });
+      await drag(page, rect.x + 25, rect.y + 25, 144, 48);
+      const delta = poseDelta(camera, await page.evaluate(() => window.__camera()));
+      check(delta > 0.5, `a drag off the board moved the camera by only ${delta}; expected more than 0.5`);
+      const after = viewOf(await status(page));
+      check(after.x === before.x && after.y === before.y, `a drag off the board moved the view: ${before.x}, ${before.y} -> ${after.x}, ${after.y}`);
+      return `drag off the board: camera moved by ${delta.toFixed(3)}, view unchanged at ${after.x}, ${after.y}`;
+    },
+  },
+  {
+    // The wheel over the water zooms the map: a notch up is a zoom in (the zoom is about the pointer, as the view arithmetic proves).
+    name: "map-wheel-zoom",
+    page: "spatial-game-map",
+    async run({ page }) {
+      // A view is reported after a change: in, then out, leaves the map at its fill zoom, and the status reads it.
+      await press(page, { label: "+" });
+      await press(page, { label: "−" });
+      const before = viewOf(await status(page));
+      const at = await waterPoint(page);
+      await page.mouse.move(at.x, at.y);
+      await page.waitForTimeout(300);
+      await page.mouse.wheel(0, -300);
+      await page.waitForTimeout(1200);
+      const after = viewOf(await status(page));
+      check(after.zoom > before.zoom, `the wheel over the water did not zoom in: ${before.zoom} -> ${after.zoom}`);
+      return `wheel up over the water: zoom ${before.zoom} -> ${after.zoom}`;
+    },
+  },
+  {
+    // The control of the wheel proof: the same wheel off the board, over the canvas corner, leaves the map's zoom alone.
+    name: "map-wheel-zoom-control",
+    page: "spatial-game-map",
+    async run({ page }) {
+      await press(page, { label: "+" });
+      await press(page, { label: "−" });
+      const before = viewOf(await status(page));
+      const rect = await page.evaluate(() => {
+        const r = document.querySelector("canvas").getBoundingClientRect();
+        return { x: r.left, y: r.top };
+      });
+      await page.mouse.move(rect.x + 25, rect.y + 25);
+      await page.waitForTimeout(300);
+      await page.mouse.wheel(0, -300);
+      await page.waitForTimeout(1200);
+      const after = viewOf(await status(page));
+      check(after.zoom === before.zoom, `the wheel off the board changed the map's zoom: ${before.zoom} -> ${after.zoom}`);
+      return `wheel off the board: zoom unchanged at ${after.zoom}`;
     },
   },
 ];

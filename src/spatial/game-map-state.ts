@@ -680,3 +680,32 @@ export function mapFindMe(player: { x: number; y: number } | null | undefined, v
 export function mapOrigin(v: MapView, box: { w: number; h: number }): { x: number; y: number } {
   return { x: box.w / 2 - v.x * v.zoom, y: box.h / 2 - v.y * v.zoom };
 }
+
+/**
+ * The zoom factor a wheel asks for, as game-map.tsx takes it: e^(-deltaY × 0.0018) for a wheel in px. A wheel in lines
+ * (deltaMode 1) is 16 px a line, so one notch zooms about as far in either case.
+ */
+export function mapWheelFactor(deltaY: number, deltaMode = 0): number {
+  return Math.exp(-(deltaMode === 1 ? deltaY * 16 : deltaY) * 0.0018);
+}
+
+/**
+ * A drag of (dx, dy) design px on the board, from the view it started at: the map moves with the pointer, so the
+ * centre moves the other way by the drag over the zoom. Clamped as the view is.
+ */
+export function mapPanView(start: MapView, dx: number, dy: number, box: { w: number; h: number }, map: { w: number; h: number }, minZ: number, maxZ: number): MapView {
+  return mapClampView({ x: start.x - dx / start.zoom, y: start.y - dy / start.zoom, zoom: start.zoom }, box, map, minZ, maxZ);
+}
+
+/**
+ * The view that brings a chosen pin above the place sheet: when the pin's anchor stands in the band the sheet covers
+ * (below `box.h - sheetH - margin`), the centre moves so the anchor stands in the middle of the free band. A pin
+ * already clear of the sheet keeps the view it has.
+ */
+export function mapRevealView(v: MapView, at: { x: number; y: number }, box: { w: number; h: number }, sheetH: number, map: { w: number; h: number }, minZ: number, maxZ: number, margin = 12): MapView {
+  const free = box.h - sheetH;
+  const anchorY = box.h / 2 + (at.y - v.y) * v.zoom;
+  if (anchorY <= free - margin) return v;
+  const wantY = free / 2;
+  return mapClampView({ x: v.x, y: at.y - (wantY - box.h / 2) / v.zoom, zoom: v.zoom }, box, map, minZ, maxZ);
+}

@@ -516,7 +516,7 @@ test("the marks draw over one another as the rule's z-index orders them: a chose
   );
   assert.ok(spatial.includes("paint={paint} z={SPATIAL_PLANE_GAP} renderOrder={drawOrder} />"), "the pin is painted at it");
   assert.ok(spatial.includes('<SpatialIcon icon={icon} size={size} at={{ x: 0, y: 0 }} lift={2} renderOrder={drawOrder} />'), "and so is its icon");
-  assert.ok(spatial.includes("read={read} drawOrder={drawOrder + LABEL_ORDER} />") && spatial.includes("const LABEL_ORDER = 0.5;"), "its label half a step higher: over the pin it is lifted with, as a DOM draws it");
+  assert.ok(spatial.includes("read={read} drawOrder={drawOrder + LABEL_ORDER} covers={covers} />") && spatial.includes("const LABEL_ORDER = 0.5;"), "its label half a step higher: over the pin it is lifted with, as a DOM draws it");
   assert.ok(spatial.includes("const playerOrder = order + 1 + MAP_LAYERS.player;") && (spatial.match(/renderOrder=\{playerOrder\}/g) ?? []).length === 3, "the player's disc, its icon and its ring at the player's");
   assert.ok(spatial.includes("renderOrder={order + 1 + MAP_LAYERS.waypoint}"), "the flag of a waypoint at its own");
   // A bubble stands where its pins gathered. Its paint unplaced in the group, it drew at the centre of the board,
