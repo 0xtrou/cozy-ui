@@ -7,3 +7,5 @@ packages/cozy-ui/dist/
 packages/cozy-ui/LICENSE
 packages/cozy-ui-mcp/node_modules/
 packages/cozy-ui-mcp/package-lock.json
+xr-shots/
+packages/cozy-ui-xr-emulator/dist/

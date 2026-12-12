@@ -218,6 +218,9 @@ importers:
       husky:
         specifier: 9.1.7
         version: 9.1.7
+      iwer:
+        specifier: 2.9.2
+        version: 2.9.2
       posthog-js:
         specifier: ^1.457.11
         version: 1.457.11(@types/react@19.3.3)(react@19.3.1)

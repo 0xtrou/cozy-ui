@@ -7,6 +7,7 @@ import {
   SpatialGauge,
   SpatialLabel,
   SpatialOrbitControls,
+  SpatialSessionOrigin,
   SpatialPanel,
   useCozySpatialColors,
   useCozyXR,
@@ -330,6 +331,7 @@ export default function PumpStationScene(props: PumpStationSceneProps) {
       <directionalLight position={[-4, 3, -4]} intensity={0.45} />
 
       <XR store={store}>
+        <SpatialSessionOrigin session={xrState.sessionMode} />
         {/* Cozy workshop floor */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <circleGeometry args={[6, 48]} />

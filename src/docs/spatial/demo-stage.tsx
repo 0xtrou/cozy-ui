@@ -11,6 +11,7 @@ import {
   SpatialA11yMirror,
   SpatialArPlacementRig,
   SpatialOrbitControls,
+  SpatialSessionOrigin,
   SpatialProvider,
   SpatialSessionContext,
   useCozySpatialColors,
@@ -234,12 +235,16 @@ export function SpatialDemoCanvas({ camera, target, orbit, onXrApi, children }: 
     });
   }, [enterVR, enterAR, exitXR, xrState, onXrApi]);
 
+  // Where the user stands in a session: the scene's aim point (on the tabletop, the scene as it was set down), on the floor.
+  const sessionAim: [number, number, number] = table ? [placed[0], 0, placed[2]] : [target[0], 0, target[2]];
+
   return (
     // Never below 2 device px per CSS px: on a 1x display the scene is drawn at twice the resolution and scaled
     // down, so type and 1px edges stay as crisp as on a Retina screen.
     <Canvas shadows dpr={[2, 3]} camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 40 }}>
       <StageLens fov={camera.fov} />
       <XR store={store}>
+        <SpatialSessionOrigin session={xrState.sessionMode} aim={sessionAim} />
         {/* In a real session a floating board is put down in the world when it opens; on a screen it follows the camera. */}
         <SpatialSessionContext.Provider value={xrState.sessionMode !== "none"}>
           <SpatialArPlacementRig>
