@@ -2217,6 +2217,41 @@
           "path": "src/spatial/speed-lines-state.ts",
           "type": "registry:file",
           "target": "spatial/speed-lines-state.ts"
+        },
+        {
+          "path": "src/spatial/crafting-state.ts",
+          "type": "registry:file",
+          "target": "spatial/crafting-state.ts"
+        },
+        {
+          "path": "src/spatial/dialogue-box-state.ts",
+          "type": "registry:file",
+          "target": "spatial/dialogue-box-state.ts"
+        },
+        {
+          "path": "src/spatial/game-menu-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-menu-state.ts"
+        },
+        {
+          "path": "src/spatial/game-shell-state.ts",
+          "type": "registry:file",
+          "target": "spatial/game-shell-state.ts"
+        },
+        {
+          "path": "src/spatial/perk-picker-state.ts",
+          "type": "registry:file",
+          "target": "spatial/perk-picker-state.ts"
+        },
+        {
+          "path": "src/spatial/plot-grid-state.ts",
+          "type": "registry:file",
+          "target": "spatial/plot-grid-state.ts"
+        },
+        {
+          "path": "src/spatial/skill-tree-state.ts",
+          "type": "registry:file",
+          "target": "spatial/skill-tree-state.ts"
         }
       ]
     },
@@ -3028,6 +3063,48 @@
       ]
     },
     {
+      "name": "spatial-perk-picker",
+      "type": "registry:ui",
+      "title": "Spatial Perk Picker",
+      "description": "3D Cozy perk picker: a row of rarity-edged perk cards, one chosen and raised, with Skip, Reroll and Take it under them.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-perk-picker.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-perk-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-skill-tree",
+      "type": "registry:ui",
+      "title": "Spatial Skill Tree",
+      "description": "3D Cozy skill tree: nodes on a grid with their lines, a bar of points, a stage you pan and zoom, and a details panel for the chosen node.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-skill-tree.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-skill-tree.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-buff-bar",
       "type": "registry:ui",
       "title": "Spatial Buff Bar",
@@ -3165,6 +3242,27 @@
       ]
     },
     {
+      "name": "spatial-plot-grid",
+      "type": "registry:ui",
+      "title": "Spatial Plot Grid",
+      "description": "3D Cozy plot grid: a sunken tray of farm plots, each tilled, planted, growing, ready, withered or locked, with items dropped on it and strokes painted across it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/game-core"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-plot-grid.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-plot-grid.tsx"
+        }
+      ]
+    },
+    {
       "name": "spatial-growth-timer",
       "type": "registry:ui",
       "title": "Spatial Growth Timer",
@@ -3226,6 +3324,75 @@
           "path": "src/spatial/components/spatial-season-calendar.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-season-calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-shell",
+      "type": "registry:ui",
+      "title": "Spatial Game Shell",
+      "description": "3D Cozy game shell: the playable stage, a HUD over it, side panels that slide in, and a centred overlay over a dimmed stage.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-shell.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-dialogue-box",
+      "type": "registry:ui",
+      "title": "Spatial Dialogue Box",
+      "description": "3D Cozy conversation box: a line typed out at a time beside a speaker's portrait, with numbered choices or a Next control under it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-dialogue-box.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-dialogue-box.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-game-menu",
+      "type": "registry:ui",
+      "title": "Spatial Game Menu",
+      "description": "3D Cozy pause menu: a dialog board of big buttons, a question step, and a settings view of sliders, switches, selects and segments.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-dialog",
+        "Cozy-UI-Framework/cozy-ui/spatial-slider",
+        "Cozy-UI-Framework/cozy-ui/spatial-switch",
+        "Cozy-UI-Framework/cozy-ui/spatial-select",
+        "Cozy-UI-Framework/cozy-ui/spatial-toggle-group",
+        "Cozy-UI-Framework/cozy-ui/spatial-tabs"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-game-menu.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-game-menu.tsx"
         }
       ]
     },
@@ -3416,6 +3583,29 @@
           "path": "src/spatial/components/spatial-shop.tsx",
           "type": "registry:file",
           "target": "spatial/components/spatial-shop.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spatial-crafting",
+      "type": "registry:ui",
+      "title": "Spatial Crafting",
+      "description": "3D Cozy crafting workbench: a recipe book with tabs and search, a bench with ingredients and a stepper, and a queue of timed jobs.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "registryDependencies": [
+        "Cozy-UI-Framework/cozy-ui/spatial-core",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
+        "Cozy-UI-Framework/cozy-ui/spatial-input",
+        "Cozy-UI-Framework/cozy-ui/spatial-progress"
+      ],
+      "files": [
+        {
+          "path": "src/spatial/components/spatial-crafting.tsx",
+          "type": "registry:file",
+          "target": "spatial/components/spatial-crafting.tsx"
         }
       ]
     },
