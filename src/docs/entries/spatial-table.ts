@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy table, the .cz-table of the kit with real depth: the board of .cz-table-wrap (its wall and outline band, --cz-radius-lg) with a head strip 44px tall — grey, sentence-case, size-xs, on the 2px outline rule — and the rows a window scrolls (SpatialScroller) while a SpatialList mounts only the ones it shows. The header sticks where the 2D sticky header sticks, at the top of the scrolling body. A column that sorts carries the 2D sort button: pressing it cycles ascending → descending → off, its arrow-up swinging about its centre on the rule's rotate transition, shown on the active column only. The hovered --cz-secondary and chosen --cz-reward tints of the rule lie over the board, a footer strip and a caption close it, and a row that opens is a control of the mirror. Tactile plastic or Liquid Glass.",
+    "3D Cozy table, the `.cz-table` of the kit with real depth: the board of `.cz-table-wrap` with a head strip 44px tall on the 2px outline rule, and the rows a window scrolls (`SpatialScroller`) while a `SpatialList` mounts only the ones it shows. A column that sorts carries the 2D sort button, cycling ascending → descending → off with its arrow swinging, shown on the active column only. The hovered and chosen tints of the rule lie over the board; a footer strip and a caption close it; a row that opens is a control of the mirror.",
   examples: [
     {
       id: "spatial-table-demo",

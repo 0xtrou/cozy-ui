@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy calendar, the `.cz-calendar` of the kit with real depth: a board in the kit's surface gradient with a head of two nav buttons and the month, over a grid of six weeks. Every day is a control: hovered it is the satin dome over `--cz-surface-top` on a 3px drop, risen 2px; held it wears the well and squashes 1.04 by 0.94; chosen it is the dome over `--cz-reward` on its own wall, lifted 2px, carried by `cz-jelly`; today draws a ring of `--cz-surface-top` just inside its outline, and a marked day a 6px dot of `--cz-success`. A range lays its band of `--cz-reward` under the days between its two ends, rounding the cells where an end stands, and previews its second end under the pointer. The weeks are a list: a `SpatialList` of week rows in a `SpatialScroller` on the board, from the first row, whatever the length.",
+    "3D Cozy calendar, the `.cz-calendar` of the kit with real depth: a board with a head of two nav buttons and the month, over a grid of six weeks. Every day is a control: hovered it wears the satin dome on a 3px drop, chosen it is the dome over `--cz-reward`, today wears a ring and a marked day a dot of `--cz-success`. A range lays its band of `--cz-reward` between its two ends and previews its second end under the pointer. The weeks are a list in a `SpatialScroller`, from the first row whatever the length.",
   examples: [
     {
       id: "spatial-calendar-demo",

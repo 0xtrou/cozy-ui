@@ -9,7 +9,7 @@ import { Gem, Lantern, StrawHat, Teapot } from "@/docs/art/game";
 /** The console's desk top, the ground the board stands on. */
 const DESK_TOP = 0.71;
 
-/** The collection of the 2D demo, its pieces read as strings: two of the ten stand locked. */
+/** The collection of the 2D demo, its pieces read as strings: three of the ten stand locked. */
 const COLLECTION: SpatialGalleryEntry[] = [
   { id: "carp", name: "River carp", icon: <Fish />, rarity: "uncommon", group: "fish", caption: "River · Dawn", description: "Common in slow water. Best caught before the sun is high.", badge: "×3" },
   { id: "pumpkin", name: "Giant pumpkin", icon: <Pumpkin />, rarity: "rare", group: "crops", caption: "Autumn", description: "Needs rich soil and a lot of patience." },

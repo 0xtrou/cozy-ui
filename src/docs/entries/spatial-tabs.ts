@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy tabs, the .cz-tabs of the kit with real depth: a sunken tray of triggers — labels in --cz-text-muted until they take their turn — with the one indicator of the rule sliding beneath the active one on --cz-motion-slow ease-bounce while the label rises onto it, and the panel coming in on the rule's cz-rise. The list is a window that scrolls along its row and hides its scrollbar, as the 2D one does. Press a trigger with the pointer, a touch or a controller ray; on the keyboard the list is one tab stop whose arrow keys move inside it. Tactile plastic or Liquid Glass.",
+    "3D Cozy tabs, the `.cz-tabs` of the kit with real depth: a sunken tray of triggers with the one indicator of the rule sliding beneath the active one while the label rises onto it, and the panel coming in on the rule's `cz-rise`. The list is a window that scrolls along its row and hides its scrollbar, as the 2D one does. Press a trigger with the pointer, a touch or a controller ray; on the keyboard the list is one tab stop whose arrow keys move inside it. Tactile plastic or Liquid Glass.",
   examples: [
     {
       id: "spatial-tabs-demo",

@@ -40,7 +40,7 @@ import { SpatialPagination, SpatialProvider } from "@0xtrou/cozy-ui/spatial"
   ],
   notes: [
     "Built from the same numbers as the 2D `.cz-pagination` and the button it is built on: 44px squares (--cz-size-touch, .cz-button--icon .cz-button--sm), 36px for the dots, the row on the --cz-space-2 gap, the steps' chevron at 1.15em of their small label.",
-    "The steps (Previous, Next) are buttons with a glyph, built the way the kit's .cz-calendar__nav is — SpatialButton's face carries a label alone — with the button's own states: hovered it rises, held it sinks into its wall, at either end of the run it is disabled and dims.",
+    "The steps (Previous, Next) are buttons with their chevron and their word — the step back with its chevron before the word, the step forward with it after, as the 2D anchor lays them out from sm up — built on SpatialButton, with the button's own states: hovered it rises, held it sinks into its wall, at either end of the run it is disabled and dims.",
     "The pager shows the window of pages the 2D pager's own demo shows; the 2D component itself is piecewise (PaginationLink, PaginationPrevious, …), and the 3D one takes the whole row.",
     "Not carried yet: the 2D link's `aria-current=\"page\"` has no field on the mirror yet — the page the user is on reads as a button like the rest; and the 2D demo hides the steps' labels under 640px, where the 3D one keeps them.",
   ],

@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy knob, the .cz-knob of the kit with real depth: a jewel cap — the satin dome under its catchlight, on a 5px wall inside a 3px outline band — that turns from 135 degrees round to the left of the top, clockwise through the top, to 135 round to its right, its pointer in the tone's colour. Its ring, arc and ticks are painted where the 2D one draws them in its 100-unit viewBox: a track 7 wide, the run to where the value stands, ticks 2 wide that light as the value passes them. Drag the dial up and down (Shift holds a fine one), wheel it, or step it by key on its SpatialA11yMirror slider. An invalid knob shakes once and turns its arc to danger; a pending one spins over the dial; a disabled one dims to 55%.",
+    "3D Cozy knob, the `.cz-knob` of the kit with real depth: a jewel cap on a 5px wall inside a 3px outline band, turning from 135 degrees left of the top, through the top, to 135 degrees right of it. Its ring, arc and ticks are painted where the 2D one draws them. Drag the dial up and down (Shift holds a fine one), wheel it, or step it by key on its SpatialA11yMirror slider. An invalid knob shakes and turns its arc to danger; a pending one spins; a disabled one dims.",
   examples: [
     {
       id: "spatial-knob-demo",

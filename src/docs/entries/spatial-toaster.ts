@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy toast, the `.cz-toast` of the kit with real depth: a 360px board in the tint its kind sets (`--cz-tint-success` for success, `--cz-tint-info` for info and warning — the rain glyph is never red — and `--cz-tint-danger` for error), the kit's satin dome and rim over it, its dark lip inside the bottom edge and its 6px drop of `--cz-outline` behind it. It comes in with `cz-pop` on `--cz-motion-slow`, the rule's own entrance. Say `toast(\"Rice is ripe\")`, or `toast.success`, `toast.info`, `toast.warning`, `toast.error`, `toast.loading` — and mount `<SpatialToaster />` once: it hangs the stack at the top of the view, the newest board in front, three shown and the rest waiting, each board a gap of 10px past the one before it. A toast lasts 4s; resting the pointer on any board expands the stack to every board's own place and pauses every timer, and pressing a board lets it go.",
+    "3D Cozy toast, the `.cz-toast` of the kit with real depth: a 360px board in the tint its kind sets (`--cz-tint-success`, `--cz-tint-info` for info and warning, `--cz-tint-danger` for error), with the kit's satin dome, its dark lip and its 6px drop. Say `toast(\"Rice is ripe\")` or `toast.success`, `.info`, `.warning`, `.error`, `.loading`, and mount `<SpatialToaster />` once: it hangs the stack at the top of what the camera sees, the newest board in front, three shown and the rest waiting. A toast lasts 4s; resting the pointer on the stack expands it and pauses every timer.",
   examples: [
     {
       id: "spatial-toaster-demo",
@@ -36,6 +36,7 @@ import { SpatialProvider, SpatialA11yMirror, SpatialToaster, toast } from "@0xtr
     { name: "toast.loading(title, options?)", type: "(title, options?) => id", default: "", description: "The plain board with the spinning ring; it never times out, and stays until it is dismissed." },
     { name: "toast.dismiss(id?)", type: "(id?) => void", default: "", description: "Closes one toast by id, or every toast of the stack with none." },
     { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Tactile plastic: the satin dome over the tint on its thick outline, and the 6px drop. Liquid Glass: a board of tinted glass that keeps --tone at --cz-glass-board, with no border (glass.css)." },
+    { name: "distance", type: "number", default: "1.2", description: "How far in front of the camera the boards stand, in metres. The stack hangs from the top of what the camera sees, as the 2D one hangs from the top of the window: give it the distance of what the scene shows, for boards the size they keep beside it." },
   ],
   notes: [
     "Each board is the kit's floating layer (`SpatialLayer`, kind `toast`): its face, its rim, its dark lip and its entrance are decided there from the rule, once, as they are for a popover, a menu, a dialog, a sheet and a tooltip.",

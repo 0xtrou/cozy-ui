@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy data table, the .cz-dt of the kit with real depth, on plain columns and rows — no TanStack Table, no dependency beyond the kit. The toolbar of .cz-dt__toolbar: the search field of the rule with its 18px glyph, one faceted filter per fixed-value column (the dashed .cz-dt__facet button with its chips, the .cz-dt__pop board of checkboxes and counts), the ghost Reset of a filtered table, the count, and the \"Columns\" menu. The board of .cz-dt__board: the sticky head with the table package's sort buttons on every column, the rows of .cz-table--data one line of 52px each with their checkboxes, hovered and chosen tints and the kit's ring inside a row the keyboard is on. A selection with bulk actions brings the .cz-dt__select-bar in on the rule's own cz-rise. The pager: the range, Rows per page on the kit's select, the page, and the four steps. Loading draws bars at the real cell sizes; empty and error keep the frame, the error live on the mirror.",
+    "3D Cozy data table, the `.cz-dt` of the kit with real depth, on plain columns and rows — no TanStack Table, no dependency beyond the kit. The toolbar: the search field, one faceted filter per fixed-value column (its dashed button and its board of checkboxes and counts), the ghost Reset, the count and the Columns menu. The board: the sticky head with a sort button on every column, rows one line of 52px each with their checkboxes, and the selection bar rising in on `cz-rise`. The pager: the range, Rows per page, the page and the four steps.",
   examples: [
     {
       id: "spatial-data-table-demo",

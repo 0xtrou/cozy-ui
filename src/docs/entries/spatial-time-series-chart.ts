@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy time-series chart, the .cz-chart of the kit with real depth: a card board with the title and legend pills of the 2D head, and the 2D plot's own 560 x 200 viewBox painted in its sunken well — the grid, the dashed thresholds, the series lines, areas and end dots, the scrubber and the 10px axis labels — on one canvas, with the scrub tooltip standing at the plot's top right. Press a pill to select its series (through the SelectionProvider the 2D chart shares); scrub by hovering or pressing the plot or by the arrow keys of its mirror node. Honest pending, error and empty states stand in for the plot.",
+    "3D Cozy time-series chart, the `.cz-chart` of the kit with real depth: a card board with the title and legend pills of the 2D head, and the 2D plot's own 560 x 200 viewBox painted in its sunken well — grid, dashed thresholds, series lines, areas and end dots, the scrubber and the axis labels — with the scrub tooltip at the plot's top right. Press a pill to select its series; scrub by hovering or pressing the plot or by the arrow keys of its mirror node. Pending, error and empty states stand in for the plot.",
   examples: [
     {
       id: "spatial-time-series-chart-demo",

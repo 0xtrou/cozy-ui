@@ -13,11 +13,11 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy game map, the `.cz-map` of the kit as a block you orbit: the water of `--cz-map-water` inside its 3px outline and `--cz-radius-lg` corner, standing 5px off its outline band, with the regions in their dashed colour, the routes in theirs, the clouds of what is not discovered yet and the names over all of it, each finished with the halo of `--cz-map-halo`; and on it the pins of the places — a teardrop of `--kc` with its catchlight and its alert dot, lifted and scaled on `--cz-motion-base` ease-bounce — the bubbles the close pins gather into, the player with its `cz-map-ping` ring, and the flag of a waypoint. Press a pin with the pointer, a touch or a controller ray, or from the mirror, where a pin is the 2D component's own button with `aria-pressed`, a bubble its button and the player and the flag `role=\"img\"` pictures. The place panel, the search, the filter chips and the zoom controls are the piece after this one.",
+    "3D Cozy game map, the `.cz-map` of the kit as a block you orbit: water inside its 3px outline on its outline band, with the regions in their dashed colour, the clouds of what is not discovered yet and the names; and on it the pins of the places, the bubbles close pins gather into, the player with its `cz-map-ping` ring, and the flag of a waypoint. Press a pin with the pointer, a touch or a controller ray. The place panel, the search, the filter chips and the zoom controls are the piece after this one.",
   examples: [
     {
       id: "spatial-game-map-demo",
-      description: "The village board of the 2D demo: the pins and kinds of the 2D map, one pin chosen — its sheet open at the foot of the board with the art, the chip of --kc, the title and the description — the player turned to its heading with the ring playing, a waypoint flag, and two regions under clouds. Press a pin to open its sheet; press the disc to close it; Explore lifts the clouds off a region.",
+      description: "The village board of the 2D demo: the pins and kinds of the 2D map, one pin chosen — its sheet open at the foot of the board with the art, the chip of --kc, the title and the description — the player turned to its heading with the ring playing, and two regions under clouds. Press a pin to open its sheet; press the disc to close it; Explore lifts the clouds off a region; Waypoint raises the flag.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"

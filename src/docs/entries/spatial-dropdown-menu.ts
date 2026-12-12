@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy dropdown menu, the `.cz-menu` of the kit with real depth: a board on a 3px outline that pops in under the control that names it (`cz-pop`, on `--cz-motion-base`) and fades out when a row is chosen, when Escape or Tab is pressed, or when something outside is pressed. A `SpatialMenuSearch` at its head stands outside the board's own window — its 2D wrap is sticky — and the rows scroll under it: items 40px tall on `--cz-font-size-sm` from 34px in, labels and separators between them, shortcuts at the right, and a highlight that lifts the row 2px on a 3px drop of `--cz-outline` over `--cz-secondary` under the kit's satin dome — a clear capsule on the glass rim under Liquid Glass. While a query is typed, the rows whose label and keywords hold every word of it stay, and the labels and the separators go. The row parts are exported for the select, which is the same board on the same parts (`.cz-menu--select` is `.cz-menu`).",
+    "3D Cozy dropdown menu, the `.cz-menu` of the kit with real depth: a board on a 3px outline that pops in under the control that names it, and fades out when a row is chosen, on Escape or Tab, or on a press outside. A search at its head stands outside the board's window, and the rows scroll under it, keeping only those that hold every word of the query: items 40px tall, with labels, separators and shortcuts, and a highlight that lifts the row 2px on a 3px drop. The row parts are exported for the select.",
   examples: [
     {
       id: "spatial-dropdown-menu-demo",

@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy item card, the `.cz-iteminfo` of the kit with real depth: the board is the rule composed — the rarity wash fading into the surface 46px down with the 4px band of rarity along its top edge and the 4px drop of outline under the board — with the icon in its sunken tile behind a thin border of the rarity, the name with the ×n of a stack, the rarity chip of `.cz-rarity` and the meta line, the description, and the sunken block of stats with the +/- the compare item gives them. The foot holds the value and the item's actions, each the kit's own button. card grows with its content as the 2D one does, compact is the 260px card a tooltip shows, panel fills its container. Under Liquid Glass every variant is the glass board the rule makes of it — flat, with the kit's sheen and rim and the rule's soft drops behind it, the compact keeping the 4px band of rarity.",
+    "3D Cozy item card, the `.cz-iteminfo` of the kit: the rarity wash fading into the surface under a 4px band of rarity, the icon in its sunken tile, the name with the ×n of a stack, the rarity chip and meta line, the sunken block of stats with the +/- the compare item gives them, and in the foot the value and the item's actions. `card` grows with its content, `compact` is the 260px card a tooltip shows, `panel` fills its container. Under Liquid Glass every variant is the glass board the rule makes of it.",
   examples: [
     {
       id: "spatial-item-info-demo",

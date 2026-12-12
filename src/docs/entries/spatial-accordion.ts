@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy accordion, the .cz-accordion of the kit with real depth: the rows stacked space-3 apart on their 4px walls, each a board in --cz-border-thick and --cz-radius-lg with its trigger strip at the top (the dome over the surface, over --cz-secondary 30% toward it while hovered) and its content below, muted and small inside the inner's padding. The open row's content unfolds on the rule's own cz-unfold and cz-fold — the opacity a pose carries, the height the board's own tween of the same tokens — while the rows below stand where the fold has reached, and the chevron turns down to up on the rule's own transition. Single or multiple, collapsible or not, as Radix's root is.",
+    "3D Cozy accordion, the `.cz-accordion` of the kit with real depth: rows stacked `--cz-space-3` apart on their 4px walls, each a board in `--cz-border-thick` and `--cz-radius-lg` with its trigger strip at the top and its content below. The open row's content unfolds on the rule's own `cz-unfold` and `cz-fold`, the rows below standing where the fold has reached, and the chevron turns from down to up on the rule's own transition. Single or multiple, collapsible or not, as Radix's root is.",
   examples: [
     {
       id: "spatial-accordion-demo",

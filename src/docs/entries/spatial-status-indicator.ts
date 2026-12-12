@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy status indicator, the .cz-status of the kit with real depth: a jewel lamp — the circle of an online or idle kind, the diamond of a warning, the square of an error, the spinner of a pending one and the flat disc of an offline one — beside its label, in the framed pill or as a bare row or dot. The lamp is painted from its rule (the glow, the jewel gradient, the outline ring) and the pill is the kit's raised block: rim light, 3px wall, 1.5px outline band. Active statuses pulse their ring out of the lamp and away (cz-status-ring); a pending one spins (cz-spin). It reads to screen readers as role=\"status\" on its SpatialA11yMirror. Under Liquid Glass the pill is a strip of tinted glass.",
+    "3D Cozy status indicator, the `.cz-status` of the kit with real depth: a jewel lamp — circle, diamond, square, spinner or flat disc by kind — beside its label, in the framed pill or as a bare row or dot. The lamp is painted from its rule and the pill is the kit's raised block. Active statuses pulse their ring out of the lamp (`cz-status-ring`); a pending one spins. It reads to screen readers as `role=\"status\"` on its SpatialA11yMirror. Under Liquid Glass the pill is a strip of tinted glass.",
   examples: [
     {
       id: "spatial-status-indicator-demo",
