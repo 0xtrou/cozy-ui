@@ -9,7 +9,7 @@ import { cssGradient, cssOuterShadows, withVars } from "../src/spatial/css.ts";
 import { glass, kitPlays, plastic, theme } from "./kit-css.mjs";
 import { colorWithAlpha, spatialAccent } from "../src/spatial/material.ts";
 import { paintStatusLamp, paintStatusRing, paintStatusSpin } from "../src/spatial/status-paint.ts";
-import { STATUS, STATUS_ANIMATION, STATUS_LAMP, STATUS_LABELS, STATUS_PAINT, statusPulse } from "../src/spatial/status-state.ts";
+import { STATUS, STATUS_ANIMATION, STATUS_LAMP, STATUS_LABELS, STATUS_PAINT, STATUS_RING_SIDE, statusPulse } from "../src/spatial/status-state.ts";
 import { SPATIAL_DEFAULT_PALETTE as palette, SPATIAL_TOKEN_DEFAULTS as tokens } from "../src/spatial/tokens.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -71,6 +71,9 @@ test("the numbers are the ones .cz-status is drawn with, in plastic and under Li
   );
   plastic.declares(".cz-status--warning .cz-status__lamp", "border-radius: 3px", "rotate: 45deg");
   plastic.declares(".cz-status--error .cz-status__lamp", "border-radius: 3px");
+  // A square stands upright: the error's rule turns it not at all, where the warning's is turned.
+  for (const body of plastic.rulesOf(".cz-status--error .cz-status__lamp")) assert.ok(!/\brotate\s*:/.test(body), `the error's lamp is not turned: "${body}"`);
+  assert.equal(plastic.declaration(".cz-status--error .cz-status__lamp", "rotate"), null);
   plastic.declares(".cz-status--offline .cz-status__lamp", "box-shadow: none", "background: var(--cz-surface-sunken)");
   plastic.declares(
     '.cz-status[data-pulse="true"] .cz-status__lamp::after',
@@ -93,6 +96,11 @@ test("the numbers are the ones .cz-status is drawn with, in plastic and under Li
   assert.equal(plastic.declaration(".cz-status--pill", "padding"), `4px var(--cz-space-3)`);
   assert.equal(tokens.space["3"], 12, "the pill's sides are --cz-space-3, the theme's");
   assert.equal(tokens.space["2"], 8, "the gap between lamp and label is --cz-space-2, the theme's");
+  // The pulse ring's box: the ::after is inset -4px round the lamp's padding box, and the kit sizes the lamp
+  // border-box (12px with its own 2px ring inside), so it is 8px grown 4px each way: 16px, read so on the 2D page.
+  plastic.declares(':where([class*="cz-"])', "box-sizing: border-box");
+  plastic.declares(':where([class*="cz-"])::after', "box-sizing: border-box");
+  assert.equal(STATUS_RING_SIDE, 16, "the pulse ring's box is 16px, not the lamp grown 4px each way");
 });
 
 test("every kind draws its own shape and its own colour, so states never rely on hue alone", () => {
@@ -206,7 +214,11 @@ test("a warning's diamond and an error's square are drawn in their own shape, gl
     });
     return rec;
   };
-  for (const [shape, turn] of [["square", 0], ["diamond", STATUS.diamondTurn]]) {
+  // The component hands the painter the diamond's turn for every shape (it has one `turn` to give); the shape
+  // decides whether it is used, so an error's square stood upright the first time only in this file's own call.
+  assert.ok(spatial.includes("corner: STATUS.squareCorner,") && spatial.includes("turn: STATUS.diamondTurn,"), "the lamp's painter is given the diamond's turn, whatever the shape");
+  for (const shape of ["square", "diamond"]) {
+    const turn = STATUS.diamondTurn;
     const rec = lamp(shape, turn);
     // The glow: drawn under the lamp, its colour the lamp at 65%, its blur 8px.
     assert.equal(rec.calls.find(([call]) => call === "=shadowColor")?.[1], colorWithAlpha(palette.danger, 0.65), "the glow is the lamp at 65%");
@@ -215,7 +227,11 @@ test("a warning's diamond and an error's square are drawn in their own shape, gl
     const rect = rec.calls.find(([call, ...args]) => call === "moveTo" && args.length === 2);
     assert.ok(rect, "the lamp is a path of its own");
     const turned = (turn * Math.PI) / 180;
-    assert.deepEqual(rec.calls.filter(([call]) => call === "rotate").map(([_, value]) => value), turn ? [turned] : [], `${shape} is turned ${turn} degrees about its centre`);
+    assert.deepEqual(rec.calls.filter(([call]) => call === "rotate").map(([_, value]) => value), shape === "diamond" ? [turned] : [], `${shape} is turned ${shape === "diamond" ? turn : 0} degrees about its centre`);
+    // Its first corner, as the path is written before the turn: the square's top edge, 3px in from its corner.
+    const [x, y] = rect.slice(1);
+    const edge = (STATUS.lamp / 2) * 2;
+    assert.deepEqual([x, y], [-edge + STATUS.squareCorner * 2, -edge], `${shape} is a 3px-cornered 12px box about its centre`);
     // The jewel gradient over the plain colour, the ring last.
     assert.ok(rec.calls.some(([call, ...args]) => call === "stop" && args[0] === 0.55 && args[1] === palette.danger), "the lamp colour from 55%");
     assert.deepEqual(rec.calls.filter(([call]) => call === "=lineWidth").at(-1)?.[1], 4, "the ring is 2px at 2 to a px");
@@ -236,19 +252,28 @@ test("a warning's diamond and an error's square are drawn in their own shape, gl
 });
 
 test("the pulse ring keeps the lamp's shape, and the spinner is a ring with its right quarter clear", () => {
-  // The ::after box: the lamp grown 4px each way, 2px of the lamp colour, round corners for a circle.
+  // The ::after box: 16px (STATUS_RING_SIDE), 2px of the lamp colour, round corners for a circle.
   const round = recorder();
-  paintStatusRing(round.ctx, 3, { x: 14, y: 14 }, STATUS.lamp + 2 * STATUS.pulseOutset, "circle", { width: STATUS.pulseRing, colour: palette.reward }, STATUS.squareCorner, STATUS.diamondTurn);
+  paintStatusRing(round.ctx, 3, { x: STATUS_RING_SIDE / 2, y: STATUS_RING_SIDE / 2 }, STATUS_RING_SIDE, "circle", { width: STATUS.pulseRing, colour: palette.reward }, STATUS.squareCorner, STATUS.diamondTurn);
   const ringArc = round.calls.find(([call]) => call === "arc");
-  assert.deepEqual(ringArc.slice(1, 4), [42, 42, 27], "a ring 20px wide at 3 to a px, stroked on its centreline");
+  assert.deepEqual(ringArc.slice(1, 4), [24, 24, 21], "a ring 16px wide at 3 to a px, stroked a half-width inside its box");
   assert.deepEqual([round.calls.find(([call]) => call === "=lineWidth")?.[1], round.calls.find(([call]) => call === "=strokeStyle")?.[1]], [6, palette.reward]);
 
-  // A warning's pulse ring is its diamond, turned with it; an error's is its square.
+  // A warning's pulse ring is its diamond, turned with it; an error's is its square. Both lie whole on their
+  // plane: a border's centreline is half its width inside its box's edge (stroked on the edge, half of it was
+  // cut off), its corner that much less round than the box's own.
   for (const shape of ["square", "diamond"]) {
     const rec = recorder();
-    paintStatusRing(rec.ctx, 2, { x: 10, y: 10 }, 20, shape, { width: STATUS.pulseRing, colour: palette.danger }, STATUS.squareCorner, STATUS.diamondTurn);
+    const k = 2;
+    paintStatusRing(rec.ctx, k, { x: STATUS_RING_SIDE / 2, y: STATUS_RING_SIDE / 2 }, STATUS_RING_SIDE, shape, { width: STATUS.pulseRing, colour: palette.danger }, STATUS.squareCorner, STATUS.diamondTurn);
     assert.deepEqual(rec.calls.filter(([call]) => call === "rotate").map(([_, value]) => value), shape === "diamond" ? [(STATUS.diamondTurn * Math.PI) / 180] : []);
     assert.equal(rec.calls.filter(([call]) => call === "arc").length, 0, `${shape} draws no circle`);
+    // The path as it is written before the turn: along the box's top, a half-width in.
+    const start = rec.calls.find(([call, ...args]) => call === "moveTo").slice(1);
+    const half = (STATUS_RING_SIDE / 2) * k;
+    const inset = (STATUS.pulseRing / 2) * k;
+    assert.deepEqual(start, [-half + inset + (STATUS.squareCorner - STATUS.pulseRing / 2) * k, -half + inset], `${shape}'s ring lies a half-width inside its box, its corner that much less round`);
+    assert.equal(rec.calls.find(([call]) => call === "=lineWidth")?.[1], STATUS.pulseRing * k, "the ring is 2px");
   }
 
   // .cz-status__spin: 8px, 2px, the arc from half past three round to quarter past eleven.
@@ -273,6 +298,7 @@ test("the component assembles the rule and decides no look of its own", () => {
   assert.ok(spatial.includes('variant === "pill" ? "plastic" : "none"'), "the bare row and the dot carry nothing of their own");
   // The lamp plane is one glow wider each way, so the glow and the ring reach past the row.
   assert.ok(spatial.includes("STATUS.lamp + 2 * (glow?.blur ?? 0)"), "the lamp's plane holds its glow");
+  assert.ok(spatial.includes("const ringSide = STATUS_RING_SIDE;"), "the ring's plane is the ::after's own box");
   // Each animation is the rule's own shorthand.
   assert.ok(spatial.includes("useKitAnimation(STATUS_ANIMATION.ring)") && spatial.includes("useKitAnimation(STATUS_ANIMATION.spin)"), "the pulse and the spin are the rule's shorthands");
   assert.ok(spatial.includes('label ?? STATUS_LABELS[status]'), "an unnamed status reads its own name");

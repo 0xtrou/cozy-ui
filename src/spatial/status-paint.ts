@@ -1,5 +1,5 @@
-// The painters of a status lamp that paint.ts's paintLamp does not draw: the square of an error and the
-// diamond of a warning, the flat lamp of an offline kind, the pulse ring in the lamp's own shape, and the
+// The painters of a status lamp that paint.ts's paintLamp does not draw: the diamond of a warning and the upright
+// square of an error, the flat lamp of an offline kind, the pulse ring in the lamp's own shape, and the
 // spinner of a pending one. Dependency-free (a canvas is asked for when something is painted; three and react
 // are never imported): the PR workflow runs the tests without node_modules.
 import { drawRoundedRect, paintArc, paintLamp, premultipliedStops } from "./paint";
@@ -35,7 +35,8 @@ export function paintStatusLamp(
     ring: { width: number; colour: string };
     /** The square's corner, in design px (.cz-status--warning and --error: 3px). */
     corner: number;
-    /** How far the square is turned, in degrees (the diamond of a warning: 45). */
+    /** How far a diamond is turned, in degrees (.cz-status--warning: 45). A square stands upright: the rule
+     * gives .cz-status--error's lamp no rotate, whatever it is handed. */
     turn: number;
   },
 ) {
@@ -62,7 +63,7 @@ export function paintStatusLamp(
   const cy = centre.y * k;
   ctx.save();
   ctx.translate(cx, cy);
-  if (spec.turn) ctx.rotate((spec.turn * Math.PI) / 180);
+  if (shape === "diamond") ctx.rotate((spec.turn * Math.PI) / 180);
   const trace = () => {
     ctx.beginPath();
     drawRoundedRect(ctx, -half, -half, 2 * half, 2 * half, spec.corner * k);
@@ -103,10 +104,10 @@ export function paintStatusLamp(
 
 /**
  * The pulse ring of a lamp (.cz-status[data-pulse="true"] .cz-status__lamp::after), the box `outer` design px
- * wide centred at `centre` (the lamp grown by STATUS.pulseOutset each way), `ring` design px of `colour`. Its
- * corners are the lamp's own (border-radius: inherit): round for a circle, `corner`-px for a square, and the
- * whole ring is turned `turn` degrees with a diamond's. A scale or a fade is its animation's to carry, not
- * painted here.
+ * wide centred at `centre` (STATUS_RING_SIDE), `ring` design px of `colour` inside its edge, as a border lies
+ * inside its box. Its corners are the lamp's own (border-radius: inherit): round for a circle, `corner`-px for a
+ * square, and the whole ring is turned `turn` degrees with a diamond's. A scale or a fade is its animation's to
+ * carry, not painted here.
  */
 export function paintStatusRing(
   ctx: CanvasRenderingContext2D,
@@ -121,14 +122,16 @@ export function paintStatusRing(
   const half = (outer / 2) * k;
   const cx = centre.x * k;
   const cy = centre.y * k;
+  // A border's centreline is half its width inside its box's edge, and a corner's is its radius less the same.
+  const inset = (ring.width / 2) * k;
   ctx.save();
   if (shape === "circle") {
     ctx.beginPath();
-    ctx.arc(cx, cy, half - (ring.width / 2) * k, 0, Math.PI * 2);
+    ctx.arc(cx, cy, half - inset, 0, Math.PI * 2);
   } else {
     ctx.translate(cx, cy);
     if (shape === "diamond") ctx.rotate((turn * Math.PI) / 180);
-    drawRoundedRect(ctx, -half, -half, 2 * half, 2 * half, corner * k);
+    drawRoundedRect(ctx, -half + inset, -half + inset, 2 * (half - inset), 2 * (half - inset), (corner - ring.width / 2) * k);
   }
   ctx.lineWidth = ring.width * k;
   ctx.strokeStyle = ring.colour;

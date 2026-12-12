@@ -14,7 +14,7 @@ export const STATUS = {
   /** A warning's lamp is a diamond: a square whose corners are 3px round, turned 45 degrees (.cz-status--warning). */
   squareCorner: 3,
   diamondTurn: 45,
-  /** The pulse ring (.cz-status[data-pulse="true"] .cz-status__lamp::after): inset -4px round the lamp, 2px of --lamp. */
+  /** The pulse ring (.cz-status[data-pulse="true"] .cz-status__lamp::after): inset -4px round the lamp's padding box, 2px of --lamp. */
   pulseOutset: 4,
   pulseRing: 2,
   /** .cz-status__spin: 8px, its ring 2px, the right quarter of it clear. */
@@ -26,6 +26,14 @@ export const STATUS = {
   pillWall: 3,
   pillBand: 1.5,
 } as const;
+
+/**
+ * How wide the pulse ring's box is, in design px: the ::after is inset -4px round the lamp's padding box, and
+ * the kit sizes a lamp border-box (.cz-status__lamp is 12px with its own 2px ring inside that), so the box is the
+ * lamp less its ring, grown 4px each way: 16px, as the 2D page lays it out. Its 2px lie inside the box, from 2px
+ * outside the lamp to its edge.
+ */
+export const STATUS_RING_SIDE: number = STATUS.lamp - 2 * STATUS.lampRing + 2 * STATUS.pulseOutset;
 
 /**
  * What each kind draws: the shape of its lamp, and the accent its --lamp is (.cz-status--online is

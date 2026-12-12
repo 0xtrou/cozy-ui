@@ -12,7 +12,7 @@ import { spatialAccent, type CozySpatialMaterial } from "../material";
 import { SpatialPaint } from "../paint-plane";
 import { SpatialLoop, type SpatialLoopProps } from "../pose-group";
 import { paintStatusLamp, paintStatusRing, paintStatusSpin } from "../status-paint";
-import { STATUS, STATUS_ANIMATION, STATUS_LAMP, STATUS_LABELS, STATUS_PAINT, statusPulse, type StatusKind } from "../status-state";
+import { STATUS, STATUS_ANIMATION, STATUS_LAMP, STATUS_LABELS, STATUS_PAINT, STATUS_RING_SIDE, statusPulse, type StatusKind } from "../status-state";
 import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, useSpatialPlacement, type SpatialBox } from "../surface";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { useCozySpatialTheme } from "../theme";
@@ -69,8 +69,8 @@ type LampPlanesProps = {
 };
 
 /**
- * The lamp, its pulse ring and its spinner, placed by the face's own frame: the glow and the ring reach past
- * the row, as the 2D box-shadow and the ::after do, and the ring runs out to 1.9 of itself while it pulses.
+ * The lamp, its pulse ring and its spinner, placed by the face's own frame: the glow and the ring reach past the
+ * row, as the 2D box-shadow and the ::after do, and the ring runs out to 1.9 of itself while it pulses.
  */
 function LampPlanes({ lampBox, ringBox, spinBox, plane, ring, spin, paintLamp, paintRing, paintSpin, ringAnimation, spinAnimation, pulsing, pending }: LampPlanesProps) {
   const frame = useSpatialFrame();
@@ -167,7 +167,7 @@ function SpatialStatusIndicator({
   // The lamp is a plane of its own, one glow wider each way: its glow and its pulse ring reach past the row,
   // as the 2D box-shadow and the ::after do.
   const lampPlane = STATUS.lamp + 2 * (glow?.blur ?? 0);
-  const ringSide = STATUS.lamp + 2 * STATUS.pulseOutset;
+  const ringSide = STATUS_RING_SIDE;
   const lampBox = { x: lampCentre.x - lampPlane / 2, y: lampCentre.y - lampPlane / 2, width: lampPlane, height: lampPlane };
   const ringRect = { x: lampCentre.x - ringSide / 2, y: lampCentre.y - ringSide / 2, width: ringSide, height: ringSide };
   const spinRect = { x: lampCentre.x - STATUS.spin / 2, y: lampCentre.y - STATUS.spin / 2, width: STATUS.spin, height: STATUS.spin };
