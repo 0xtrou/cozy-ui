@@ -1,6 +1,7 @@
 // Docs only. One rule frames every board the demos show (a bag, a table, a sheet): the board fills the stage,
 // across or from top to bottom as its shape binds, and stands on the console's wall. A board is shrunk only as
 // far as the camera can stand back: a camera far away makes a board small on purpose, and its 12px text with it.
+// Loose pieces (a row of buttons, badges, knobs) are placed by hand inside the wall, looked at as lookAtWall says.
 // StageLens (stage-lens.tsx) keeps the field of view a 1.7:1 stage has across on a narrower canvas, so a board
 // inside this frame is inside it on a phone too.
 import { SPATIAL_METERS_PER_PX } from "../../spatial/units";
@@ -22,8 +23,12 @@ const FAR = 2.2;
 export const STAGE_WALL = [0, 0.25, 0.03] as const;
 /** The desk stands in front of the wall from here down (its top, -0.21 m up): what a board puts behind it is not seen. */
 export const STAGE_DESK_TOP = -0.21;
+/** Where the wall ends above: 0.92 m tall from the desk's top. */
+export const STAGE_WALL_TOP = STAGE_DESK_TOP + 0.92;
 /** How far the desk reaches behind a board's plane (its far edge is 0.35 m behind a board on the wall): the camera, above the desk, sees its top surface cover the wall up to a line of its own. */
 const DESK_REACH = 0.35;
+/** How far a loose piece stands out from a board's plane (the demos set theirs 0.02 m out). */
+const LOOSE_Z = 0.02;
 
 export type StageFit = {
   /** Design px to metres for the board: what a component's `scale` prop takes. Never more than 1. */
@@ -100,6 +105,76 @@ export type StageUnderTrigger = StageFit & {
   /** Where the centre of the trigger stands, in metres: its left edge on the column's, at the column's head. */
   trigger: [number, number, number];
 };
+
+export type LooseStage = {
+  camera: { position: [number, number, number]; fov: number };
+  target: [number, number, number];
+  /** The line on the wall, in metres, below which the desk hides what stands where a loose piece does. */
+  floor: number;
+  /** Where the console's wall ends above (STAGE_WALL_TOP): with `floor`, the band of wall a demo has to show its pieces in. */
+  top: number;
+};
+
+/**
+ * The line on the wall, in metres, below which the desk hides what stands where a loose piece does: seen by a
+ * camera `y` metres up, `distance` in front of the pieces. The desk's top is at STAGE_DESK_TOP and its far edge
+ * 0.34 m behind their plane, so the camera, above it, sees its top surface cover the wall up to here.
+ */
+export function wallFloor(y: number, distance: number): number {
+  const reach = DESK_REACH - (STAGE_WALL[2] - LOOSE_Z);
+  return y - (y - STAGE_DESK_TOP) * (distance / (distance + reach));
+}
+
+/**
+ * How far round its target the demos' orbit lets the camera come: no lower than 0.49 of a half-turn from straight
+ * above it (xr.tsx SpatialOrbitControls), which is 1.8 degrees short of a level look. A camera set any lower is
+ * lifted to this each frame, so a rule that wants to know where the camera stands stands it here from the start.
+ * Held to the orbit's own number by tests/stage-fit.test.mjs.
+ */
+const ORBIT_MAX_POLAR = Math.PI * 0.49;
+const LEAST_PITCH = Math.PI / 2 - ORBIT_MAX_POLAR;
+
+/**
+ * The camera of loose pieces (a row of buttons, badges, knobs), standing `distance` in front of them and `aside`
+ * from the console's centre, looking at the wall by the orbit's least downward pitch. It stands at the height
+ * whose view ends at the wall's top, so the stage shows the wall from the desk's line (`floor`) to `top` and
+ * none of the page beyond the wall; a demo centres what it shows between the two. The pieces are where the demos
+ * stand them, 0.02 m out from the wall's board plane.
+ */
+export function lookAtWall(distance: number, aside = 0): LooseStage {
+  // From the camera to its target, as the crow flies: the top of the view rises over that by the field of view's
+  // upper half, less the pitch, and reaches the pieces' plane at the wall's top.
+  const sight = Math.hypot(distance, aside);
+  const cameraY = STAGE_WALL_TOP - sight * Math.tan(((STAGE_FOV / 2) * Math.PI) / 180 - LEAST_PITCH);
+  return {
+    camera: { position: [aside, cameraY, LOOSE_Z + distance], fov: STAGE_FOV },
+    target: [0, cameraY - sight * Math.tan(LEAST_PITCH), LOOSE_Z],
+    floor: wallFloor(cameraY, distance),
+    top: STAGE_WALL_TOP,
+  };
+}
+
+/** A row of measured pieces, in design px: how wide it is with `gap` between two of them, and how tall, as its tallest piece. */
+export function rowSize(sizes: readonly [width: number, height: number][], gap: number): [width: number, height: number] {
+  return [sizes.reduce((sum, [width]) => sum + width, 0) + gap * Math.max(0, sizes.length - 1), sizes.reduce((most, [, height]) => Math.max(most, height), 0)];
+}
+
+/**
+ * Where each piece of a measured row stands, in design px from the row's centre (stage-measure.tsx): side by side
+ * with `gap` between two, each centred on its own width; every piece as tall as the row stands at the row's centre
+ * and the rest are set against it. On one head line (`"head"`, a row of boards) or on one foot line (`"foot"`, the
+ * 2D demo's `items-end`).
+ */
+export function rowPlaces(sizes: readonly [width: number, height: number][], gap: number, line: "head" | "foot"): { x: number; y: number }[] {
+  const [wide, tall] = rowSize(sizes, gap);
+  let left = -wide / 2;
+  return sizes.map(([width, height]) => {
+    const x = left + width / 2;
+    left += width + gap;
+    // On a head line the shorter stand lower, on a foot line the shorter stand higher: each by half what they lack.
+    return { x, y: (line === "head" ? tall - height : height - tall) / 2 };
+  });
+}
 
 /**
  * Frames a board that opens under its own trigger (a menu, a select's list, a popover): the trigger, the offset the

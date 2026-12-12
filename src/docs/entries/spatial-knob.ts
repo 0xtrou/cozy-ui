@@ -17,7 +17,7 @@ export const doc: ComponentDoc = {
   examples: [
     {
       id: "spatial-knob-demo",
-      description: "A dial you drive — drag it up and down, hold Shift for a fine one, wheel it, or step it by key — the tones of the kit and the three sizes of the rule. Switch Pending, Error and Disabled on the big dial.",
+      description: "A dial you drive — drag it up and down, hold Shift for a fine one, wheel it, or step it by key — the tones of the kit and the three sizes of the rule. Switch Pending, Error and Disabled on the first dial.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"

@@ -1,44 +1,52 @@
 import * as React from "react";
-import { SpatialTabs, SpatialTabsContent, SpatialTabsTrigger, SpatialText, useSpatialMeasure } from "@/spatial";
+import { SpatialTabs, SpatialTabsContent, SpatialTabsTrigger, SpatialText, useCozySpatialTheme, useSpatialMeasure } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { lookAtWall } from "@/docs/spatial/stage-fit";
 
-/** One line of a panel, set on the panel's first line: the measured line box centres the text at its own
- * height below the panel's top-left corner. */
+/** The camera: 1.55 m in front of the wall, a hand's width aside, where the stage shows the wall and the desk, and no page beyond the wall. */
+const STAGE = lookAtWall(1.55, 0.02);
+/** The tabs stand about the middle of the wall the camera shows. */
+const MID = (STAGE.floor + STAGE.top) / 2;
+
+/** What each panel says: the four rooms of the farm. */
+const PANELS: Record<string, string> = {
+  fields: "Rice and vegetable plots: plant, wait, harvest.",
+  orchard: "Banana grove and luffa trellis.",
+  barn: "Chicken coop and fish pond.",
+  weather: "Two days of rain, then sun for the rest of the week.",
+};
+
+/** One line of a panel, set on the panel's first line as the page's own text: the measured line box centres it at its height below the panel's top-left corner. */
 function PanelLine({ text }: { text: string }) {
   const measure = useSpatialMeasure();
-  const line = measure(text, "small");
-  return (
-    <SpatialText variant="small" tone="muted" box={{ x: 0, y: line.height / 2 }}>
-      {text}
-    </SpatialText>
-  );
+  const line = measure(text, "body");
+  return <SpatialText variant="body" box={{ x: 0, y: line.height / 2 }}>{text}</SpatialText>;
 }
 
-/** The tabs of the demo, inside the scene: the four rooms of the farm, one trigger carrying a glyph. */
+/** The tabs of the demo, inside the scene: four triggers, one carrying a glyph. */
 function FarmTabs({ onPick }: { onPick: (where: string) => void }) {
+  const { tokens, px } = useCozySpatialTheme();
+  const measure = useSpatialMeasure();
   const [tab, setTab] = React.useState("fields");
   const pick = (next: string) => {
     setTab(next);
     onPick(next);
   };
+  // The tabs are their tray and the line of the panel a --cz-space-4 under it (.cz-tabs__content): the tray's
+  // centre, where the tabs stand, is half that panel above the middle, so the two are centred on the wall.
+  const panel = tokens.space["4"] + Math.max(...Object.values(PANELS).map((line) => measure(line, "body").height));
+  const centre: [number, number, number] = [0, MID + (panel / 2) * px(1), 0.02];
   return (
-    <SpatialTabs label="Farm" value={tab} onValueChange={pick} position={[0, 0.6, 0.02]}>
+    <SpatialTabs id="demo-tabs" label="Farm" value={tab} onValueChange={pick} position={centre}>
       <SpatialTabsTrigger value="fields" label="Fields" glyph="rice" />
       <SpatialTabsTrigger value="orchard" label="Orchard" />
       <SpatialTabsTrigger value="barn" label="Barn" />
       <SpatialTabsTrigger value="weather" label="Weather" />
-      <SpatialTabsContent value="fields">
-        <PanelLine text="Rice and vegetable plots: plant, wait, harvest." />
-      </SpatialTabsContent>
-      <SpatialTabsContent value="orchard">
-        <PanelLine text="Banana grove and luffa trellis." />
-      </SpatialTabsContent>
-      <SpatialTabsContent value="barn">
-        <PanelLine text="Chicken coop and fish pond." />
-      </SpatialTabsContent>
-      <SpatialTabsContent value="weather">
-        <PanelLine text="Two days of rain, then sun for the rest of the week." />
-      </SpatialTabsContent>
+      {Object.entries(PANELS).map(([value, text]) => (
+        <SpatialTabsContent key={value} value={value}>
+          <PanelLine text={text} />
+        </SpatialTabsContent>
+      ))}
     </SpatialTabs>
   );
 }
@@ -48,8 +56,8 @@ export default function SpatialTabsDemo() {
   return (
     <SpatialDemoFrame
       status={`On: ${tab} · Press a trigger; the indicator slides beneath it and the panel rises in.`}
-      camera={{ position: [0.02, 0.56, 1.7], fov: 38 }}
-      target={[0, 0.46, 0]}
+      camera={STAGE.camera}
+      target={STAGE.target}
       orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
     >
       <CozyConsole />

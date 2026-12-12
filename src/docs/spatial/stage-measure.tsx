@@ -7,7 +7,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { SPATIAL_METERS_PER_PX } from "../../spatial/units";
-import { fitStage, STAGE_WALL } from "./stage-fit";
+import { fitStage, rowPlaces, rowSize, STAGE_WALL } from "./stage-fit";
 
 /** One set of scratch objects per measure: a walk allocates nothing. */
 const WALK = { own: new THREE.Box3(), inverse: new THREE.Matrix4(), to: new THREE.Matrix4() };
@@ -86,41 +86,69 @@ export type MeasuredBoardProps = {
 
 /**
  * One board, or a row of boards, fitted by the stage rule (stage-fit.ts) for what they draw: each takes the
- * rule's place and scale at the distance the camera already stands, a row's boards on one foot line. Nothing is
+ * rule's place and scale at the distance the camera already stands, a row's boards on one head line. Nothing is
  * shown until every board is measured: a board is never seen standing anywhere else. `children` are the boards,
  * at their own position of zero; what they draw is measured from their first frame on.
  */
 export function MeasuredBoard({ distance, gap = 0, centre = MEASURED_STAND, children }: MeasuredBoardProps) {
   const stand = React.useRef<THREE.Group>(null);
+  const row = useMeasuredRow(children, stand, gap);
+  const stage = row.size ? fitStage(row.size[0], row.size[1], { centre, distance }) : null;
+  return (
+    <group ref={stand} position={stage?.position ?? centre} scale={stage?.scale ?? 1} visible={stage !== null}>
+      <RowPieces row={row} line="head" />
+    </group>
+  );
+}
+
+/**
+ * What a row of pieces draws, read from the scene: a ref for each piece, its size once it draws, and the row's
+ * own (rowSize) or null until every piece is measured. Sizes are in design px, in the space of `stand`.
+ */
+function useMeasuredRow(children: React.ReactNode, stand: React.RefObject<THREE.Group | null>, gap: number) {
   const items = React.Children.toArray(children);
   const refs = React.useMemo(() => Array.from({ length: items.length }, () => React.createRef<THREE.Group>()), [items.length]);
   const sizes = useDrawnSizes(refs, stand);
   const measured = sizes.length === items.length && sizes.every((size): size is DesignSize => size !== null);
-  let row: DesignSize | null = null;
-  if (measured) {
-    let width = gap * (items.length - 1);
-    let height = 0;
-    for (const [wide, tall] of sizes as DesignSize[]) {
-      width += wide;
-      height = Math.max(height, tall);
-    }
-    row = [width, height];
-  }
-  const stage = row ? fitStage(row[0], row[1], { centre, distance }) : null;
-  let left = row ? -row[0] / 2 : 0;
+  return { items, refs, sizes, size: measured ? rowSize(sizes as DesignSize[], gap) : null, gap };
+}
+
+/**
+ * The pieces of a measured row, inside the stand their sizes were read in, each where rowPlaces puts it: on one
+ * head line (a row of boards) or on one foot line (the 2D demo's `items-end`).
+ */
+function RowPieces({ row, line }: { row: ReturnType<typeof useMeasuredRow>; line: "head" | "foot" }) {
+  const places = row.size ? rowPlaces(row.sizes as DesignSize[], row.gap, line) : [];
   return (
-    <group ref={stand} position={stage?.position ?? centre} scale={stage?.scale ?? 1} visible={stage !== null}>
-      {items.map((child, i) => {
-        const [wide, tall] = sizes[i] ?? [0, 0];
-        const x = left + wide / 2;
-        left += wide + gap;
-        const y = row ? (row[1] - tall) / 2 : 0;
-        return (
-          <group key={i} ref={refs[i]} position={[x * SPATIAL_METERS_PER_PX, y * SPATIAL_METERS_PER_PX, 0]}>
-            {child}
-          </group>
-        );
-      })}
+    <>
+      {row.items.map((child, i) => (
+        <group key={i} ref={row.refs[i]} position={[(places[i]?.x ?? 0) * SPATIAL_METERS_PER_PX, (places[i]?.y ?? 0) * SPATIAL_METERS_PER_PX, 0]}>
+          {child}
+        </group>
+      ))}
+    </>
+  );
+}
+
+export type MeasuredRowProps = {
+  /** The space between two pieces of the row, in design px. */
+  gap?: number;
+  /** Where the centre of the row stands, in metres: the middle of its width, between its foot line and its tallest piece's top. */
+  centre: readonly [number, number, number];
+  children?: React.ReactNode;
+};
+
+/**
+ * Loose pieces (knobs, lamps, badges) in a row at their own size, each where what it draws puts it: `gap` apart,
+ * on one foot line, their row centred on `centre`. Nothing is shown until every piece is measured, so a piece is
+ * never seen standing anywhere else. `children` are the pieces, at their own position of zero.
+ */
+export function MeasuredRow({ gap = 0, centre, children }: MeasuredRowProps) {
+  const stand = React.useRef<THREE.Group>(null);
+  const row = useMeasuredRow(children, stand, gap);
+  return (
+    <group ref={stand} position={[...centre]} visible={row.size !== null}>
+      <RowPieces row={row} line="foot" />
     </group>
   );
 }

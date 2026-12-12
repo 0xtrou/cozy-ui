@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fitStage, fitStageUnderTrigger, stageDistance, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL } from "../src/docs/spatial/stage-fit.ts";
+import { fitStage, fitStageUnderTrigger, lookAtWall, rowPlaces, rowSize, stageDistance, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL, STAGE_WALL_TOP, wallFloor } from "../src/docs/spatial/stage-fit.ts";
 import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { SPATIAL_METERS_PER_PX } from "../src/spatial/units.ts";
 
@@ -116,6 +116,103 @@ test("the rule frames the stage StageLens keeps, and the demos frame with it", (
   // The console's wall: its centre is where a board stands.
   const stage = source("../src/docs/spatial/demo-stage.tsx");
   assert.ok(stage.includes("<mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>"), "the console's wall is where the rule puts a board");
+  // Its top, and the desk's, are the console's own numbers: 0.92 m of wall from the desk's top, 0.92 m up from its centre.
+  assert.ok(stage.includes("<boxGeometry args={[2.15, 0.92, 0.14]} />") && stage.includes("<boxGeometry args={[2.4, 0.1, 0.72]} />") && stage.includes("<mesh position={[0, -0.26, 0.04]} receiveShadow>"), "the console is the wall and the desk the rule reads");
+  assert.ok(Math.abs(STAGE_WALL_TOP - (STAGE_WALL[1] + 0.92 / 2)) < 1e-12 && Math.abs(STAGE_DESK_TOP - (-0.26 + 0.1 / 2)) < 1e-12, "the wall ends 0.46 m above its centre, the desk's top is 0.05 m above its own");
+});
+
+test("the camera of loose pieces shows the wall from the desk's line to its top, and no page beyond the wall", () => {
+  // The demos' orbit (xr.tsx SpatialOrbitControls) holds the camera no lower than 0.49 of a half-turn round its
+  // target: 1.8 degrees short of a level look. The rule's camera is the orbit's own number, read from its source.
+  assert.ok(source("../src/spatial/xr.tsx").includes("controls.maxPolarAngle = Math.PI * 0.49;"), "the orbit's least pitch is the number the rule stands its camera at");
+  const maxPolar = Math.PI * 0.49;
+  const half = (STAGE_FOV / 2) * (Math.PI / 180);
+  // Where the demos stand their loose pieces: 0.02 m out from the wall's board plane.
+  const z = 0.02;
+  // The desk's far edge is 0.34 m behind that plane (0.35 m behind a board's, at 0.03).
+  for (const [distance, aside] of [
+    [1.45, 0.1],
+    [1.5, 0],
+    [1.55, 0.02],
+    [1.6, 0.1],
+  ]) {
+    const loose = lookAtWall(distance, aside);
+    const [x, cameraY, cameraZ] = loose.camera.position;
+    assert.ok(x === aside && Math.abs(cameraZ - (z + distance)) < 1e-12, `${distance} m: the camera stands that far in front of the pieces, aside as asked`);
+    assert.ok(loose.target[0] === 0 && loose.target[2] === z, "and looks at the console's centre, on the pieces' plane");
+    assert.equal(loose.camera.fov, STAGE_FOV);
+    // As low round its target as the orbit lets it come: nothing lifts it again once it is set.
+    const drop = cameraY - loose.target[1];
+    const polar = Math.atan2(Math.hypot(x - loose.target[0], cameraZ - loose.target[2]), drop);
+    assert.ok(Math.abs(polar - maxPolar) < 1e-12, `${distance} m: ${(90 - (polar * 180) / Math.PI).toFixed(2)} degrees short of level, the orbit's own least pitch`);
+    // Over that pitch the top of the view ends at the wall's top where the pieces stand: nothing of the page
+    // beyond the wall is in it.
+    const rise = Math.hypot(distance, aside) * Math.tan(half - (Math.PI / 2 - polar));
+    assert.ok(Math.abs(cameraY + rise - STAGE_WALL_TOP) < 1e-12, `${distance} m: the top of the view is the wall's top (${(cameraY + rise).toFixed(5)} m)`);
+    assert.equal(loose.top, STAGE_WALL_TOP);
+    // The desk hides the wall below the line the camera sees its far edge at.
+    const hiddenFrom = cameraY - (cameraY - STAGE_DESK_TOP) * (distance / (distance + 0.34));
+    assert.ok(Math.abs(loose.floor - hiddenFrom) < 1e-12, `${distance} m: the desk's line is ${hiddenFrom.toFixed(4)} m`);
+    assert.ok(loose.floor < -0.1 && loose.floor > -0.2, `${distance} m: a band of wall to show pieces in, from ${loose.floor.toFixed(3)} m`);
+  }
+  // Read so in the scene (2026-12-12): for each page's then camera, `y` metres up and `distance` in front of its
+  // pieces' plane, the desk's line stood where the scene showed it, to within a millimetre.
+  for (const [y, distance, shown] of [
+    [0.28, 1.43, -0.117],
+    [0.35, 1.58, -0.111],
+    [0.52, 1.48, -0.073],
+  ]) {
+    assert.ok(Math.abs(wallFloor(y, distance) - shown) < 0.0015, `a camera ${y} m up, ${distance} m in front: the desk's line at ${shown} m in the scene, ${wallFloor(y, distance).toFixed(4)} m by the rule`);
+  }
+});
+
+test("a measured row stands its pieces side by side, on one head line or on one foot line", () => {
+  // The knob demo's four, as the scene drew them (2026-12-12): 108, 68, 86 and 108px wide, a --cz-space-6 apart.
+  const knobs = [
+    [108, 153],
+    [68, 113],
+    [86, 131],
+    [108, 153],
+  ];
+  assert.deepEqual(rowSize(knobs, 24), [442, 153], "as wide as its pieces and the gaps between, as tall as its tallest");
+  // Each centred where its own width puts it from the row's left edge, a gap between two: the row is about its centre.
+  const across = [-221 + 54, -221 + 108 + 24 + 34, -221 + 108 + 24 + 68 + 24 + 43, 221 - 54];
+  // On a head line every piece's top is the row's top: the shorter stand lower, by half what they lack.
+  const head = rowPlaces(knobs, 24, "head");
+  assert.deepEqual(head.map((place) => place.x), across);
+  assert.deepEqual(head.map((place) => place.y), [0, 20, 11, 0]);
+  assert.ok(head.every((place, i) => Math.abs(place.y + knobs[i][1] / 2 - 153 / 2) < 1e-12), "one head line");
+  // On a foot line (the 2D demo's items-end) every piece's foot is the row's foot: the shorter stand higher.
+  const foot = rowPlaces(knobs, 24, "foot");
+  assert.deepEqual(foot.map((place) => place.x), across, "the same places across");
+  assert.deepEqual(foot.map((place) => place.y), [0, -20, -11, 0]);
+  assert.ok(foot.every((place, i) => Math.abs(place.y - knobs[i][1] / 2 + 153 / 2) < 1e-12), "one foot line");
+  // One piece is the row; none is nothing.
+  assert.deepEqual(rowPlaces([[86, 127]], 24, "foot"), [{ x: 0, y: 0 }]);
+  assert.deepEqual(rowPlaces([], 24, "foot"), []);
+  assert.deepEqual(rowSize([], 24), [0, 0]);
+  // The measured rows are placed by it: a row of boards on one head line, loose pieces on one foot line, and
+  // neither shown until every piece of it is measured.
+  const measure = source("../src/docs/spatial/stage-measure.tsx");
+  assert.ok(measure.includes('<RowPieces row={row} line="head" />') && measure.includes('<RowPieces row={row} line="foot" />'), "a row of boards on one head line, a row of loose pieces on one foot line");
+  assert.ok(measure.includes("size: measured ? rowSize(sizes as DesignSize[], gap) : null"), "the row is as wide and as tall as rowSize says");
+  assert.ok(measure.includes("rowPlaces(row.sizes as DesignSize[], row.gap, line)"), "and its pieces stand where rowPlaces puts them");
+  assert.ok(measure.includes('<group ref={stand} position={[...centre]} visible={row.size !== null}>'), "a measured row stands on the centre it is given, and shows nothing until every piece is measured");
+});
+
+test("the demos of loose pieces look at the wall as the rule says, and the row of knobs is measured, not placed", () => {
+  for (const name of ["spatial-knob-demo", "spatial-separator-demo", "spatial-tabs-demo", "spatial-progress-demo", "spatial-status-indicator-demo"]) {
+    const demo = source(`../src/docs/examples/${name}.tsx`);
+    assert.ok(demo.includes("const STAGE = lookAtWall("), `${name}: its camera is the rule's for loose pieces`);
+    assert.ok(demo.includes("camera={STAGE.camera}") && demo.includes("target={STAGE.target}"), `${name}: the frame is given that camera`);
+    assert.ok(demo.includes("(STAGE.floor + STAGE.top) / 2"), `${name}: what it shows stands about the middle of the wall the camera shows`);
+  }
+  // The knobs stand where what each draws puts it: a measured row on one foot line, as the 2D demo's items-end.
+  const knobs = source("../src/docs/examples/spatial-knob-demo.tsx");
+  assert.ok(knobs.includes('<MeasuredRow centre={ROW} gap={tokens.space["6"]}>'), "the row is a gap of --cz-space-6 apart, as the 2D demo's gap-6");
+  assert.ok(!knobs.includes("position={["), "no knob of it is placed by hand");
+  // The knob demo's dial is the 2D demo's own, the middle size: no size is given to it.
+  assert.match(knobs, /id="demo-knob-speed"(?:(?!size=)[^>])*?\/>/);
 });
 
 /** What a view of the stage's field of view is, in metres, at a distance: its height, and its width (1.7 : 1). */
@@ -203,7 +300,7 @@ test("a board measured only where it stands is fitted where its camera was set f
   // stage-measure.tsx carries the camera and the scene, so it is read as source: the measured row asks for the
   // rule's place and scale at the distance its camera already stands.
   const measure = source("../src/docs/spatial/stage-measure.tsx");
-  assert.ok(measure.includes("const stage = row ? fitStage(row[0], row[1], { centre, distance }) : null;"), "the measured row takes the rule's place and scale at the distance its camera stands");
+  assert.ok(measure.includes("const stage = row.size ? fitStage(row.size[0], row.size[1], { centre, distance }) : null;"), "the measured row takes the rule's place and scale at the distance its camera stands");
   const STAND = "[STAGE_WALL[0], 0.65, STAGE_WALL[2]]";
   assert.ok(measure.includes(`export const MEASURED_STAND: [number, number, number] = ${STAND};`), "the centre a measured board's camera is set for");
   const [x, y, z] = [STAGE_WALL[0], 0.65, STAGE_WALL[2]];
