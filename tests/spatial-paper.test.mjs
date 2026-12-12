@@ -72,3 +72,17 @@ test("spatial-paper.tsx does not use the 2D painter", () => {
   const src = readFileSync(new URL("../src/paper/spatial-paper.tsx", import.meta.url), "utf8");
   assert.ok(!/from\s+["']\.\/painter["']/.test(src), "no ./painter import in the 3D wrapper");
 });
+
+test("SpatialPaper keeps a piece's drawing state off its userData", () => {
+  // <mesh userData={{ ... }} /> gets a new userData object on every render (the Pump Station's occluders do): state kept there
+  // was dropped mid-drawing, the reveal went NaN and those pieces rendered as blank paper.
+  const src = readFileSync(new URL("../src/paper/spatial-paper.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /userData\.pp(Start|Style|Root|Lander|Landing|Scale0)\b/);
+  assert.match(src, /new WeakMap<THREE\.Object3D, Piece>/);
+});
+
+test("SpatialPaper reads the pencil colours again when the palette changes", () => {
+  const src = readFileSync(new URL("../src/paper/spatial-paper.tsx", import.meta.url), "utf8");
+  assert.match(src, /cssColor\("--cz-outline"\), \[colors\]\)/);
+  assert.match(src, /cssColor\("--cz-secondary"\)\), \[tint, colors\]\)/);
+});

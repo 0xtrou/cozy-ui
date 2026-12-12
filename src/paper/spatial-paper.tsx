@@ -57,7 +57,10 @@ export type SpatialPaperProps = {
   children?: React.ReactNode;
 };
 
-type LiveDraw = { u: Uniforms; o: THREE.Object3D };
+/** when and how one piece is drawn in. Kept beside the object, not in its userData: a scene that passes userData as a prop
+ *  (<mesh userData={{ ... }} />) gets a new userData object on every render, which would drop this mid-drawing. */
+type Piece = { start: number; style?: string; root?: THREE.Object3D; lander?: boolean };
+type LiveDraw = { u: Uniforms; o: THREE.Object3D; p: Piece };
 
 const vec3Of = (v: number[]): THREE.Vector3 => new THREE.Vector3(v[0], v[1], v[2]);
 const unitRgb = (c: number[]): number[] => c.map((v) => v / 255);
@@ -211,9 +214,14 @@ export function SpatialPaper({ scale = 3.6, ink = 1, tile, tint, tintAmount = 0.
   const colors = useCozySpatialColors();
   const active = activeProp ?? Boolean(colors.isPaper);
   const live = React.useRef<LiveDraw[]>([]);
-  const tone = React.useMemo(() => (tint ? parseCss(tint) : cssColor("--cz-secondary")), [tint]);
-  const outline = React.useMemo(() => cssColor("--cz-outline"), []);
+  const tone = React.useMemo(() => (tint ? parseCss(tint) : cssColor("--cz-secondary")), [tint, colors]);
+  // read again when the palette changes (the colours Spatial resolves change with it)
+  const outline = React.useMemo(() => cssColor("--cz-outline"), [colors]);
   const group = React.useRef<THREE.Group>(null);
+  const pieces = React.useRef(new WeakMap<THREE.Object3D, Piece>());
+  const landing = React.useRef(new WeakSet<THREE.Object3D>());
+  const base = React.useRef(new WeakMap<THREE.Object3D, THREE.Vector3>());   // each component's own scale, before landing
+  const baseOf = (o: THREE.Object3D): THREE.Vector3 => { let b = base.current.get(o); if (!b) { b = o.scale.clone(); base.current.set(o, b); } return b; };
   // the wax tile is painted once, and only when something is re-skinned
   const wax = React.useMemo(() => (active ? waxTexture(tile as Record<string, number | number[]> | undefined) : null), [active]);
   const n = React.useRef(0);
@@ -223,17 +231,17 @@ export function SpatialPaper({ scale = 3.6, ink = 1, tile, tint, tintAmount = 0.
     const now = clock.elapsedTime, dur = duration * speed;
     if (progress !== undefined) {   // fixed (docs, screenshots): every piece at this point of its drawing, landing included
       const k = land(progress);
-      group.current?.children.forEach((c) => { if (!c.userData.ppScale0) c.userData.ppScale0 = c.scale.clone(); const b0 = c.userData.ppScale0; c.scale.set(b0.x * k[0], b0.y * k[1], b0.z); });
+      group.current?.children.forEach((c) => { const b0 = baseOf(c); c.scale.set(b0.x * k[0], b0.y * k[1], b0.z); });
       group.current?.traverse((o) => { if ((o as THREE.Mesh).isMesh) materialsOf(o).forEach((m) => { if (m?.userData.ppU) m.userData.ppU.ppReveal.value = progress; }); });
     }
-    else live.current = live.current.filter(({ u, o }) => {
+    else live.current = live.current.filter(({ u, p }) => {
       // like hand-drawn animation: the drawing advances on twos (12 steps a second); while it is being drawn the strokes
       // shiver a little from step to step (line boil), and the piece lands with a small squash & stretch when done
-      const cartoon = o.userData.ppStyle === "cartoon", raw = (now - o.userData.ppStart) / dur, stepN = Math.floor(Math.max(0, now - o.userData.ppStart) * 12), s = Math.min(1.1, Math.max(0, cartoon ? stepN / (12 * dur) : raw));
+      const cartoon = p.style === "cartoon", raw = (now - p.start) / dur, stepN = Math.floor(Math.max(0, now - p.start) * 12), s = Math.min(1.1, Math.max(0, cartoon ? stepN / (12 * dur) : raw));
       u.ppReveal.value = s;
       if (!u.ppOff0) u.ppOff0 = u.ppOff.value.clone();
       const b = cartoon && s < 0.8 ? 0.0025 : 0; u.ppOff.value.set((u.ppOff0 as THREE.Vector2).x + Math.sin(stepN * 12.9898) * b, (u.ppOff0 as THREE.Vector2).y + Math.sin(stepN * 78.233) * b);
-      const root: THREE.Object3D | null = cartoon && o.userData.ppLander ? o.userData.ppRoot : null; if (root) { if (!root.userData.ppScale0) root.userData.ppScale0 = root.scale.clone(); const k = land(raw), b0 = root.userData.ppScale0; root.scale.set(b0.x * k[0], b0.y * k[1], b0.z); }
+      const root: THREE.Object3D | null = cartoon && p.lander && p.root ? p.root : null; if (root) { const k = land(raw), b0 = baseOf(root); root.scale.set(b0.x * k[0], b0.y * k[1], b0.z); }
       return raw < 1.1;
     });
     if (!group.current || (n.current++ % 15)) return;
@@ -246,20 +254,22 @@ export function SpatialPaper({ scale = 3.6, ink = 1, tile, tint, tintAmount = 0.
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         if (!paperifyMaterial(m, wax, { scale, ink, box: mesh.geometry.boundingBox, tint: tone, tintAmount, outline })) return;
         const u = m.userData.ppU as Uniforms;
-        if (o.userData.ppStart === undefined) {   // first time this piece shows: schedule its drawing
+        let piece = pieces.current.get(o);
+        if (!piece) {   // first time this piece shows: schedule its drawing
           // opt out per object: userData.ppMotion = 'none' | 'draw' | 'cartoon' on the piece or any parent (most specific wins)
           let own: string | undefined;
           for (let q: THREE.Object3D | null = o; q && !own; q = q.parent) own = q.userData?.ppMotion;
           const st = resolveStyle(motion, prefersReducedMotion(), own);
-          if (st === "none") { o.userData.ppStart = -1e9; return; }
-          o.userData.ppStyle = st;
+          if (st === "none") { pieces.current.set(o, { start: -1e9 }); return; }
+          piece = { start: 0, style: st };
           let depth = 0, root: THREE.Object3D = o;
           for (let q = o.parent; q && q !== group.current; q = q.parent) { depth++; root = q; }
-          o.userData.ppRoot = root;   // the component this piece belongs to (direct child of <SpatialPaper>): it lands as a whole,
-          if (!root.userData.ppLanding) { root.userData.ppLanding = true; o.userData.ppLander = true; }   // timed by its first piece
-          o.getWorldPosition(wp); o.userData.ppStart = now + Math.min(depth, 8) * 0.12 * speed + Math.max(0, wp.x + 3) * 0.08 * speed;
+          piece.root = root;   // the component this piece belongs to (direct child of <SpatialPaper>): it lands as a whole,
+          if (!landing.current.has(root)) { landing.current.add(root); piece.lander = true; }   // timed by its first piece
+          o.getWorldPosition(wp); piece.start = now + Math.min(depth, 8) * 0.12 * speed + Math.max(0, wp.x + 3) * 0.08 * speed;
+          pieces.current.set(o, piece);
         }
-        if (progress === undefined && now - o.userData.ppStart < dur * 1.1) { u.ppReveal.value = Math.max(0, (now - o.userData.ppStart) / dur); live.current.push({ u, o }); }
+        if (progress === undefined && now - piece.start < dur * 1.1) { u.ppReveal.value = Math.max(0, (now - piece.start) / dur); live.current.push({ u, o, p: piece }); }
       });
     });
   });
