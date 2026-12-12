@@ -1,7 +1,8 @@
 // The wheel in Cozy Spatial. A piece that scrolls by itself (a window, SpatialScroller; a field of several lines,
-// SpatialField) takes the wheel while the pointer is over it, before the page does. One listener on the canvas
-// serves every such piece, the innermost first: a piece inside another one has the wheel first, and the one
-// around it only when that one has nothing more to take, as a page scrolls under a textarea that is at its end.
+// SpatialField) takes the wheel while the pointer is over it, before the page and the camera do. One listener on
+// what holds the canvas serves every such piece, the innermost first: a piece inside another one has the wheel
+// first, and the one around it only when that one has nothing more to take, as a page scrolls under a textarea
+// that is at its end.
 import * as React from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
@@ -30,6 +31,8 @@ function hear(get: () => Scene) {
   if (listening && listeningTo === get().gl) return;
   listening?.stop();
   const canvas = get().gl.domElement;
+  // On what holds the canvas, catching the wheel on its way in: before what listens on the canvas itself hears of it.
+  const holder = canvas.parentElement ?? canvas;
   const wheel = (event: WheelEvent) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -40,15 +43,18 @@ function hear(get: () => Scene) {
     // The piece nearest what was met has the wheel first, then the one around it.
     for (let node: THREE.Object3D | null = hit ?? null; node; node = node.parent) {
       if (TAKERS.get(node)?.(event)) {
-        // What a piece took is kept from the page.
+        // What a piece took is kept from the page, and from the camera: the wheel that scrolls a window does not
+        // zoom the scene. The orbit controls hear the wheel on the canvas and go by it, whoever else took it; stopped
+        // on its way in, it never reaches them.
         event.preventDefault();
+        event.stopPropagation();
         return;
       }
     }
   };
   // Not passive: what a piece takes has to be kept from the page before it scrolls.
-  canvas.addEventListener("wheel", wheel, { passive: false });
-  listening = { canvas, stop: () => canvas.removeEventListener("wheel", wheel) };
+  holder.addEventListener("wheel", wheel, { capture: true, passive: false });
+  listening = { canvas, stop: () => holder.removeEventListener("wheel", wheel, { capture: true }) };
   listeningTo = get().gl;
 }
 

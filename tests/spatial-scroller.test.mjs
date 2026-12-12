@@ -356,4 +356,10 @@ test("a pointer that drags a window's content or its scrollbar holds the camera,
   assert.ok(orbit.includes("controls.enabled = !still();"), "and again on every frame, for as long as the pointer holds what it went down on");
   assert.ok(orbit.includes('window.addEventListener("pointerup", lift, true);') && orbit.includes('window.addEventListener("pointercancel", lift, true);'), "a pointer that is up holds nothing, wherever on the page it came up");
   assert.ok(orbit.includes("releasePress?.(event.pointerId);\n      releaseNavigation?.(event.pointerId);"), "a pointer that goes down again holds nothing from before");
+  // The wheel that scrolls a window is kept from the camera too: the orbit controls hear the wheel on the canvas
+  // and go by it, whoever else took it, so a list scrolled by its wheel zoomed the scene at the same time.
+  const wheel = source("../src/spatial/wheel.ts");
+  assert.ok(wheel.includes("const holder = canvas.parentElement ?? canvas;") && wheel.includes('holder.addEventListener("wheel", wheel, { capture: true, passive: false });'), "the wheel is heard on the canvas's holder, on its way in, before the camera's own listener on the canvas");
+  assert.ok(wheel.includes("event.preventDefault();\n        event.stopPropagation();"), "and a wheel a piece took goes no further: neither to the page nor to the camera");
+  assert.ok(wheel.includes("holder.removeEventListener(\"wheel\", wheel, { capture: true })"), "let go the way it was heard");
 });
