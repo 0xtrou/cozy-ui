@@ -427,6 +427,30 @@ test("the sheet is the rules composed: painted from their words, built from the 
   assert.ok(spatial.includes("onEquipmentSelect?.(data)"), "a press hands the slot back");
   assert.ok(spatial.includes('registerMirror({ id: controlId, kind: "panel", label: character.name })'), "the sheet is a named board on the mirror");
   assert.ok(progress.includes('kind: "progress", label, value: state.now, min: 0, max, pending, invalid: error'), "a bar registers its value and range");
+  // The level chip: its two layers are painted inside its rounded edge, as a 2D background is, and its planes
+  // stand a gap apart — the chip over the portrait's face and art, its label over the chip's own face. The dome
+  // painted to the corners of the square face showed as a light square round the chip; on one plane with the
+  // chip's face, the label fought it for depth and showed in fragments.
+  const dome = spatial.slice(spatial.indexOf('paintGradient(ctx, "var(--cz-shadow-plastic)') - 420, spatial.indexOf('paintGradient(ctx, "var(--cz-shadow-plastic)'));
+  assert.ok(/drawRoundedRect\(ctx, inner\.x, inner\.y, inner\.w, inner\.h, inner\.h \/ 2\);\n\s*ctx\.clip\(\);\n/.test(dome), "the chip's dome is painted inside its rounded edge");
+  assert.ok(spatial.includes("const LEVEL_Z = { over: 3 * SPATIAL_PLANE_GAP, label: 2 * SPATIAL_PLANE_GAP };"), "the chip stands a gap above the portrait, and its label a gap above the chip");
+  assert.ok(spatial.includes("<group position={[levelAt![0], levelAt![1], LEVEL_Z.over]}>") && spatial.includes("z={LEVEL_Z.label}"), "and each of its planes is placed where that says");
+  // It comes after the portrait in the order of the face too — its drop on the portrait, the chip on it, the
+  // label on the chip — since three.js draws by each mesh's origin and not by what overlaps.
+  assert.ok(spatial.includes("const LEVEL_ORDER = { over: 4, label: 3 };"), "the chip's planes come four steps up the face's order, its label three on");
+  assert.ok(
+    spatial.includes("<SpatialOrderContext.Provider value={order + LEVEL_ORDER.over}>") && spatial.includes("renderOrder={order + LEVEL_ORDER.over + LEVEL_ORDER.label}"),
+    "and are drawn in that order",
+  );
+  // The level stands in the middle of its chip (.cz-character__level: place-items center). A block is painted from
+  // the top of its first line box: it starts half its own size up and left of the middle. (It started at the
+  // middle, and the level stood low and to the right.)
+  plastic.declares(".cz-character__level", "display: grid", "place-items: center");
+  assert.ok(
+    spatial.includes("const at = { x: 1 + (side.width - levelBlock.width) / 2, y: 1 + (side.height - levelBlock.height) / 2 };"),
+    "the level is centred in the chip",
+  );
+  assert.ok(!spatial.includes('{ x: (layout.level!.width / 2) * k, y: (layout.level!.height / 2) * k }, "center"'), "and no longer starts at the middle");
   // The actions under the sheet are the kit's own small buttons, each where its row laid it out, in the variant
   // the 2D one asks for.
   assert.ok(spatial.includes("actions?: SpatialCharacterAction[];"), "the sheet takes the app's actions, as the 2D one does");

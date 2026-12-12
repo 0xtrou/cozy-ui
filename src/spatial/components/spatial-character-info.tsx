@@ -43,7 +43,7 @@ import type { CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
 import { SpatialPaint } from "../paint-plane";
 import { paintInsetShadows } from "../shadows";
-import { SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
+import { SPATIAL_PLANE_GAP, SpatialOrderContext, SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialBadge } from "./spatial-badge";
@@ -177,6 +177,19 @@ type SheetFaceProps = {
   /** The app's actions, each at the box its row laid out for it, and the id of the button it is on the mirror. */
   actions: { action: SpatialCharacterAction; box: ReturnType<typeof layoutCharacter>["actions"][number]; id: string; variant: SpatialButtonVariant }[];
 };
+
+/**
+ * Where the level chip's planes stand, in metres over the sheet's content plane: the chip itself over the
+ * portrait's face (a gap above it) and its art (two), and its label over the chip's own face (a gap above that).
+ */
+const LEVEL_Z = { over: 3 * SPATIAL_PLANE_GAP, label: 2 * SPATIAL_PLANE_GAP };
+/**
+ * Where the chip's planes come in the order of the face, in steps above the sheet's own: after the portrait's
+ * face (two) and its art (four), so the chip's drop falls on the portrait, the chip over it and the label over
+ * the chip, as 2D paints an absolute child over its parent — whatever way the camera looks, since three.js
+ * draws the transparent pass by each mesh's origin and not by what overlaps.
+ */
+const LEVEL_ORDER = { over: 4, label: 3 };
 
 /** The sm type of the sheet: .cz-character's font-size (sm) on the kit's own line, what variant "small" resolves to. */
 function sheetStyle(tokens: { font: { sizeSm: number; weightRegular: number; lineHeight: number } }) {
@@ -346,6 +359,7 @@ function EquipTile({
 /** The sheet's content on the face of the board, in its design px. */
 function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText, selectedEquipment, onEquipmentSelect, actions }: SheetFaceProps) {
   const frame = useSpatialFrame();
+  const order = React.useContext(SpatialOrderContext);
   const { tokens, colors, read, px } = useCozySpatialTheme();
   const inkOf = (words: string): string => {
     const ink = cssColorText(words, reads);
@@ -367,6 +381,9 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
     const boxes = layout.bars[i];
     if (boxes) bars.push({ key: bar.id, label: bar.label, value: bar.value, max: bar.max, tone: bar.tone, valueText: bar.valueText, icon: bar.icon, boxes });
   });
+  // Where the level chip stands: at its box, a plane's gap above the portrait's face and its art (LEVEL_Z).
+  const levelAt = layout.level ? frame.place(layout.level) : null;
+
   return (
     <>
       {/* .cz-character__portrait: the radial stage on the rarity-tinted ring, the art at 84% of it. */}
@@ -422,9 +439,13 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
           </SpatialSurface>
         </group>
       )}
-      {/* .cz-character__level: the dome of the kit over --cz-reward, standing out of the portrait's corner. */}
+      {/* .cz-character__level: the dome of the kit over --cz-reward, standing out of the portrait's corner. In 2D
+          it is absolute in the portrait, drawn over it: here it stands a plane's gap above the portrait's face and
+          its art, and its label a gap above its own face (LEVEL_Z) — on one plane with either, it fought them for
+          depth and showed in fragments. */}
       {layout.level && character.level != null && (
-        <group position={frame.place(layout.level)}>
+        <group position={[levelAt![0], levelAt![1], LEVEL_Z.over]}>
+          <SpatialOrderContext.Provider value={order + LEVEL_ORDER.over}>
           <SpatialCast size={[layout.level.width * px(1), layout.level.height * px(1)]} radius={layout.level.height / 2} shadow={`0 ${CHARACTER_LEVEL.drop}px 0 ${colors.outline}`} />
           <SpatialSurface
             size={[layout.level.width * px(1), layout.level.height * px(1)]}
@@ -437,12 +458,18 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
             paint={(ctx, k) => {
               const wide = layout.level!.width * k;
               const tall = layout.level!.height * k;
-              // var(--cz-shadow-plastic), var(--cz-reward): the dome of the kit over the reward face.
-              drawRoundedRect(ctx, 0, 0, wide, tall, tall / 2);
-              ctx.fillStyle = inkOf("var(--cz-reward)");
-              ctx.fill();
-              paintGradient(ctx, "var(--cz-shadow-plastic)", read, { x: 0, y: 0, w: wide, h: tall }, k);
               const line = tokens.border.thin * k;
+              // var(--cz-shadow-plastic), var(--cz-reward): the two layers of the chip's background, on the padding
+              // box and inside its rounded edge, as a 2D background is. The face is a square plane: the dome painted
+              // to its corners showed as a light square round the chip.
+              const inner = { x: line, y: line, w: wide - 2 * line, h: tall - 2 * line };
+              ctx.save();
+              drawRoundedRect(ctx, inner.x, inner.y, inner.w, inner.h, inner.h / 2);
+              ctx.clip();
+              ctx.fillStyle = inkOf("var(--cz-reward)");
+              ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+              paintGradient(ctx, "var(--cz-shadow-plastic)", read, inner, k);
+              ctx.restore();
               ctx.lineWidth = line;
               ctx.strokeStyle = inkOf(CHARACTER_LEVEL.border);
               drawRoundedRect(ctx, line / 2, line / 2, wide - line, tall - line, (tall - line) / 2);
@@ -451,11 +478,19 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
           />
           <SpatialPaint
             size={{ width: layout.level.width + 2, height: layout.level.height + 2 }}
+            z={LEVEL_Z.label}
+            renderOrder={order + LEVEL_ORDER.over + LEVEL_ORDER.label}
             paint={(ctx, k) => {
               const levelBlock = measureTextBlock(`${character.level}`, small, family);
-              paintTextBlock(ctx, levelBlock, small, family, inkOf(CHARACTER_LEVEL.ink), { x: (layout.level!.width / 2) * k, y: (layout.level!.height / 2) * k }, "center", k);
+              // place-items: center: the level stands in the middle of the chip. A block is painted from the top
+              // of its first line box, so it starts half its own size up and left of the middle (it started at the
+              // middle, and stood low and to the right); the plane is a design px larger than the chip on every side.
+              const side = layout.level!;
+              const at = { x: 1 + (side.width - levelBlock.width) / 2, y: 1 + (side.height - levelBlock.height) / 2 };
+              paintTextBlock(ctx, levelBlock, small, family, inkOf(CHARACTER_LEVEL.ink), { x: at.x * k, y: at.y * k }, "left", k);
             }}
           />
+          </SpatialOrderContext.Provider>
         </group>
       )}
       {/* .cz-character__name: the rule's own size on its own line. */}
