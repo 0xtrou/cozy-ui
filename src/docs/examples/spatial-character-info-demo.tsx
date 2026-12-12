@@ -1,6 +1,8 @@
 import * as React from "react";
-import { SpatialCharacterInfo } from "@/spatial";
+import { SpatialCharacterInfo, useCozySpatialTheme, type SpatialCharacterAction } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
+import { MeasuredBoard, MEASURED_STAND } from "@/docs/spatial/stage-measure";
 import { Grain, Pumpkin } from "@/docs/art";
 import { CatFace, DuckFace, StrawHat, Hoe } from "@/docs/art/game";
 
@@ -47,32 +49,40 @@ const BINH = {
   bars: [{ id: "hp", label: "Health", value: 55, max: 80, tone: "success" as const }],
 };
 
+/** The row the two sheets make, at its tallest: Mai's 460px sheet, the row's gap, Bình's 300px one. The camera is set for it; the sheets take the rule's own place and scale for what they draw. */
+const ROW = { width: 460 + 24 + 300, height: 600 };
+/**
+ * Where the camera stands: 2.2 m in front of the sheets, as far back as the rule goes. Mai's sheet is a tall
+ * board — a 460px sheet over its portrait, bars, tiles and actions — and Bình's compact one stands beside it: the
+ * row is framed there, a little shrunk. (The demo was hand-placed at 3.4 m, and Mai's sheet was cut at its left.)
+ */
+const CAMERA = { distance: 2.2 };
+const FRAME = fitStage(ROW.width, ROW.height, { centre: MEASURED_STAND, distance: CAMERA.distance });
+
 export default function SpatialCharacterInfoDemo() {
   const [picked, setPicked] = React.useState<string | null>("head");
   const [log, setLog] = React.useState("Press an equipment slot of Mai's sheet.");
+  const { tokens } = useCozySpatialTheme();
   const pick = (slot: { id: string; label: string }) => {
     setPicked(slot.id);
     setLog(`${slot.label} picked.`);
   };
+  // The 2D demo's actions, under the sheet: each the kit's own small button.
+  const actions: SpatialCharacterAction[] = [
+    { id: "visit", label: "Visit farm", variant: "reward", onPress: () => setLog("Off to Mai's farm.") },
+    { id: "gift", label: "Send gift", variant: "secondary", onPress: () => setLog("A gift sent to Mai.") },
+  ];
   return (
-    <SpatialDemoFrame
-      status={log}
-      camera={{ position: [0.15, 0.85, 3.4], fov: 38 }}
-      target={[0, 0.55, 0]}
-      orbit={{ minDistance: 1.8, maxDistance: 7 }}
-    >
+    <SpatialDemoFrame status={log} camera={FRAME.camera} target={FRAME.target} orbit={FRAME.orbit}>
       <CozyConsole />
-      {/* The sheet of the 2D demo, with its slots pressable and the chosen one in the ring of --cz-reward. */}
-      <SpatialCharacterInfo
-        id="demo-mai"
-        character={MAI}
-        selectedEquipment={picked}
-        onEquipmentSelect={pick}
-        position={[-0.92, 0.86, 0.1]}
-      />
-      {/* The compact sheet of the HUD: portrait, name, level, xp and the bars — no status, description,
+      {/* The two sheets stand in a row by the stage rule, for what they draw. Mai's is the sheet of the 2D demo:
+          its slots pressable, the chosen one in the ring of --cz-reward, and the demo's two actions under it. Bình's
+          is the compact sheet of the HUD — portrait, name, level, xp and the bars, no status, description,
           attributes or equipment, as the 2D compact renders none. */}
-      <SpatialCharacterInfo id="demo-binh" variant="compact" character={BINH} position={[1.15, 0.9, 0.1]} />
+      <MeasuredBoard distance={CAMERA.distance} gap={tokens.space["6"]}>
+        <SpatialCharacterInfo id="demo-mai" character={MAI} selectedEquipment={picked} onEquipmentSelect={pick} actions={actions} />
+        <SpatialCharacterInfo id="demo-binh" variant="compact" character={BINH} />
+      </MeasuredBoard>
     </SpatialDemoFrame>
   );
 }

@@ -36,7 +36,8 @@ import {
   type CharacterBarTone,
   type CharacterVariant,
 } from "../character-state";
-import { rarityColour, rarityLabel } from "../item-info-state";
+import { BUTTON } from "../button-state";
+import { ITEMINFO_ACTION_VARIANT, rarityColour, rarityLabel } from "../item-info-state";
 import { useOptionalSpatialContext, useSpatialControl } from "../input";
 import type { CozySpatialMaterial } from "../material";
 import { drawRoundedRect, measureTextBlock, paintTextBlock } from "../paint";
@@ -46,6 +47,7 @@ import { SpatialSurface, useSpatialFrame, type SpatialBox } from "../surface";
 import { SpatialMaterialContext, useCozySpatialTheme } from "../theme";
 import { SpatialText, useSpatialMeasure } from "../text";
 import { SpatialBadge } from "./spatial-badge";
+import { SpatialButton, type SpatialButtonVariant } from "./spatial-button";
 import { SpatialProgress } from "./spatial-progress";
 
 /** One bar of the sheet, as the 2D component's CharacterBar: its label and value text as strings. */
@@ -135,6 +137,11 @@ export type SpatialCharacterInfoProps = {
   selectedEquipment?: string | null;
   /** Pressing an equipment slot hands the slot back, as the 2D onEquipmentSelect does. */
   onEquipmentSelect?: (slot: SpatialCharacterEquipment) => void;
+  /**
+   * The app's actions under the sheet (the 2D component's `actions`): each the kit's own small button, laid out
+   * in a row that wraps as .cz-character__actions does. None by default, as a sheet without them shows none.
+   */
+  actions?: SpatialCharacterAction[];
   /** Override surface material ("plastic" | "glass"). Inherits data-material / SpatialProvider by default. */
   material?: CozySpatialMaterial;
   position?: [number, number, number];
@@ -144,7 +151,19 @@ export type SpatialCharacterInfoProps = {
   width?: number;
 };
 
-/** What the top row, the bars, the status, the description, the attributes and the equipment stand on. */
+/**
+ * One action of the sheet (.cz-character__actions), as the 2D demo's are: the kit's own small button, by the
+ * words of its label and the Button variant the 2D one has. ghost, which the 3D kit has none of, is an outline one.
+ */
+export type SpatialCharacterAction = {
+  id: string;
+  label: string;
+  variant?: keyof typeof ITEMINFO_ACTION_VARIANT;
+  disabled?: boolean;
+  onPress?: () => void;
+};
+
+/** What the top row, the bars, the status, the description, the attributes, the equipment and the actions stand on. */
 type SheetFaceProps = {
   layout: ReturnType<typeof layoutCharacter>;
   character: SpatialCharacter;
@@ -155,6 +174,8 @@ type SheetFaceProps = {
   rarityLabelText?: string;
   selectedEquipment?: string | null;
   onEquipmentSelect?: (slot: SpatialCharacterEquipment) => void;
+  /** The app's actions, each at the box its row laid out for it, and the id of the button it is on the mirror. */
+  actions: { action: SpatialCharacterAction; box: ReturnType<typeof layoutCharacter>["actions"][number]; id: string; variant: SpatialButtonVariant }[];
 };
 
 /** The sm type of the sheet: .cz-character's font-size (sm) on the kit's own line, what variant "small" resolves to. */
@@ -323,7 +344,7 @@ function EquipTile({
 }
 
 /** The sheet's content on the face of the board, in its design px. */
-function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText, selectedEquipment, onEquipmentSelect }: SheetFaceProps) {
+function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText, selectedEquipment, onEquipmentSelect, actions }: SheetFaceProps) {
   const frame = useSpatialFrame();
   const { tokens, colors, read, px } = useCozySpatialTheme();
   const inkOf = (words: string): string => {
@@ -346,7 +367,6 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
     const boxes = layout.bars[i];
     if (boxes) bars.push({ key: bar.id, label: bar.label, value: bar.value, max: bar.max, tone: bar.tone, valueText: bar.valueText, icon: bar.icon, boxes });
   });
-
   return (
     <>
       {/* .cz-character__portrait: the radial stage on the rarity-tinted ring, the art at 84% of it. */}
@@ -589,6 +609,10 @@ function SheetFace({ layout, character, reads, glass, controlId, rarityLabelText
           </React.Fragment>
         );
       })}
+      {/* .cz-character__actions: the app's own buttons, each the kit's small one, wrapping as the row does. */}
+      {actions.map(({ action, box, id, variant }) => (
+        <SpatialButton key={id} id={id} label={action.label} variant={variant} disabled={action.disabled} onPress={action.onPress} box={box} size="sm" />
+      ))}
     </>
   );
 }
@@ -610,6 +634,7 @@ function SpatialCharacterInfo({
   slotSize = CHARACTER.slot,
   selectedEquipment,
   onEquipmentSelect,
+  actions,
   material,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
@@ -639,7 +664,7 @@ function SpatialCharacterInfo({
     ...(colour ? { "--rarity": colour } : {}),
     "--edge": colour ?? "var(--cz-outline-soft)",
   });
-  const metrics = characterMetrics(variant, slotSize, glass ? 0 : 2);
+  const metrics = characterMetrics(variant, slotSize, glass ? 0 : 2, glass ? 0 : BUTTON.border);
   const boardWidth = width ?? CHARACTER[variant].width;
   const spec = {
     name: character.name,
@@ -653,17 +678,20 @@ function SpatialCharacterInfo({
     description: character.description,
     attrs: (character.attributes ?? []).map((attr) => ({ ...attr, icon: attr.icon != null })),
     equip: character.equipment,
+    actions: actions?.map((action) => ({ label: action.label })),
   };
   const measure = React.useCallback(
-    (text: string, role: "name" | "title" | "meta" | "badge", maxWidth?: number) => {
+    (text: string, role: "name" | "title" | "meta" | "badge" | "label", maxWidth?: number) => {
       // The name is the rule's own size on its own line; title and meta are the kit's variants of the same
-      // numbers (sm and xs on the kit's line); badge is the label SpatialBadge itself measures its chips by.
+      // numbers (sm and xs on the kit's line); badge is the label SpatialBadge itself measures its chips by;
+      // label is the label a small SpatialButton sets its width by (.cz-button--sm).
       if (role === "name") return measureTextBlock(text, { size: tokens.font.sizeXl, weight: tokens.font.weightRegular, lineHeight: CHARACTER.nameLine }, tokens.font.family, maxWidth);
-      return measureBase(text, role === "title" ? "small" : role === "meta" ? "tiny" : "tooltip", maxWidth);
+      return measureBase(text, role === "title" ? "small" : role === "meta" ? "tiny" : role === "label" ? "label-sm" : "tooltip", maxWidth);
     },
     [tokens, measureBase],
   );
   const layout = React.useMemo(() => layoutCharacter(boardWidth, spec, metrics, measure), [boardWidth, spec, metrics, measure]);
+  const laidActions = (actions ?? []).map((action, i) => ({ action, box: layout.actions[i], id: `${controlId}-${action.id}`, variant: ITEMINFO_ACTION_VARIANT[action.variant ?? "default"] }));
   const size: [number, number] = [px(boardWidth), px(layout.height)];
 
   // The board's own paint in plastic: the surface fading from top to bottom, and the light along its top edge
@@ -709,6 +737,7 @@ function SpatialCharacterInfo({
             rarityLabelText={spec.rarityLabel}
             selectedEquipment={selectedEquipment}
             onEquipmentSelect={onEquipmentSelect}
+            actions={laidActions}
           />
         </SpatialSurface>
       </group>

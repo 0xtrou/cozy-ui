@@ -197,5 +197,32 @@ test("a board the camera carries stands where its size fills the stage: the dist
   const demo = source("../src/docs/examples/spatial-gallery-demo.tsx");
   assert.ok(demo.includes("return stageDistance(GALLERY.viewerWidth, tallest + LAYER_RULE.dialog.margin.top + LAYER_RULE.dialog.margin.bottom);"), "the viewer stands where its board, margins and all, fills the stage");
   assert.ok(demo.includes("viewerDistance={viewerDistance}"), "and the demo tells the gallery so");
-  assert.ok(demo.includes("fitStage(measured[0], measured[1], { centre: STAND, distance: CAMERA.distance })"), "the collection's board asks for the rule's place and scale at the distance its camera stands, for what it draws");
+});
+
+test("a board measured only where it stands is fitted where its camera was set for it", () => {
+  // stage-measure.tsx carries the camera and the scene, so it is read as source: the measured row asks for the
+  // rule's place and scale at the distance its camera already stands.
+  const measure = source("../src/docs/spatial/stage-measure.tsx");
+  assert.ok(measure.includes("const stage = row ? fitStage(row[0], row[1], { centre, distance }) : null;"), "the measured row takes the rule's place and scale at the distance its camera stands");
+  const STAND = "[STAGE_WALL[0], 0.65, STAGE_WALL[2]]";
+  assert.ok(measure.includes(`export const MEASURED_STAND: [number, number, number] = ${STAND};`), "the centre a measured board's camera is set for");
+  const [x, y, z] = [STAGE_WALL[0], 0.65, STAGE_WALL[2]];
+  // Wherever the rule lets a camera stand, it lifts no board above that centre: a camera set for it, whatever
+  // size it was set for, and a board fitted for what it draws stand on the same centre.
+  for (const distance of [1.3, 1.5, 1.8, 2.2]) {
+    for (const [width, height] of [[1, 1], [300, 200], [460, 519], [760, 420], [784, 600], [2000, 2000], [300, 5000]]) {
+      const stage = fitStage(width, height, { centre: [x, y, z], distance });
+      assert.equal(stage.position[1], y, `${width}x${height} at ${distance} m stands where its camera looks`);
+      assert.deepEqual(stage.target, [x, y, z]);
+    }
+  }
+  // A taller lift is the rule's own: a board it lifts stands higher than the wall's centre.
+  assert.ok(fitStage(300, 5000, { distance: 2.2 }).position[1] > STAGE_WALL[1], "the rule lifts a tall board off the wall's centre");
+  // The demos that measure stand their cameras there, and fit their boards for what they draw at that distance.
+  for (const name of ["spatial-gallery-demo", "spatial-character-info-demo"]) {
+    const demo = source(`../src/docs/examples/${name}.tsx`);
+    assert.ok(demo.includes("centre: MEASURED_STAND, distance: CAMERA.distance"), `${name}: the camera is set for the centre a measured board keeps`);
+    assert.ok(demo.includes("<MeasuredBoard distance={CAMERA.distance}"), `${name}: the board takes the rule's place and scale for what it draws`);
+    assert.ok(!demo.includes("position={["), `${name}: nothing of it is hand-placed`);
+  }
 });

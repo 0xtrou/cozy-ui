@@ -1,14 +1,12 @@
 import * as React from "react";
-import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
 import { SpatialGallery, useCozySpatialTheme, type SpatialGalleryEntry } from "@/spatial";
 import { galleryMeasureOf } from "@/spatial/components/spatial-gallery";
 import { GALLERY, GALLERY_VIEWER, galleryPlain, galleryUnlocked, layoutGalleryViewer } from "@/spatial/gallery-state";
 import { rarityLabel } from "@/spatial/item-info-state";
 import { LAYER_RULE } from "@/spatial/layer-rule";
-import { SPATIAL_METERS_PER_PX } from "@/spatial/units";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
-import { fitStage, stageDistance, STAGE_WALL } from "@/docs/spatial/stage-fit";
+import { fitStage, stageDistance } from "@/docs/spatial/stage-fit";
+import { MeasuredBoard, MEASURED_STAND } from "@/docs/spatial/stage-measure";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Coin, Fish, Grain, Pumpkin, Sprout, Tree } from "@/docs/art";
 import { Gem, Lantern, StrawHat, Teapot } from "@/docs/art/game";
@@ -48,10 +46,9 @@ const GROUPS = [
  * Where the camera stands: 2.2 m in front of the board, as far back as the rule goes. The collection is a wide
  * board (five columns of cards over a head and a row of tools), which the rule frames there, a little shrunk.
  */
-const CAMERA = { distance: 2.2, height: 0.6 };
-const STAND: [number, number, number] = [STAGE_WALL[0], CAMERA.height, STAGE_WALL[2]];
-/** The camera, for a board of the collection's size; the board itself takes the rule's place and scale where it stands. */
-const FRAME = fitStage(760, 420, { centre: STAND, distance: CAMERA.distance });
+const CAMERA = { distance: 2.2 };
+/** The camera, for a board of the collection's size; the board itself takes the rule's place and scale for what it draws. */
+const FRAME = fitStage(760, 420, { centre: MEASURED_STAND, distance: CAMERA.distance });
 
 /**
  * How tall the viewer's board is for an entry, in design px, as the rules make it: the dialog's border and its
@@ -79,30 +76,13 @@ function viewerBoardHeight(entry: SpatialGalleryEntry, count: string, tokens: Re
   return border + dialog.padding.top + dialog.padding.bottom + measure(locked ? "???" : galleryPlain(entry), "display", room).height + tokens.space["4"] + rows;
 }
 
-/** What a board draws, in world space: its meshes, texts and cards, and not the invisible volumes its controls are pressed by, nor the shadows round its pieces, nor a floating board of its own (a viewer), which the layer places itself. */
-function drawn(object: THREE.Object3D, into: THREE.Box3, own: THREE.Box3): THREE.Box3 {
-  const walk = (node: THREE.Object3D) => {
-    if (node !== object && node.userData.spatialLayer) return;
-    const mesh = node as THREE.Mesh;
-    if (mesh.isMesh && !mesh.userData.spatialHit && !mesh.userData.spatialShadow && mesh.geometry) {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      if (mesh.geometry.boundingBox) into.union(own.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
-    }
-    for (const child of node.children) walk(child);
-  };
-  into.makeEmpty();
-  object.updateWorldMatrix(true, true);
-  walk(object);
-  return into;
-}
-
 /**
  * The board stands by the stage rule (fitStage), where the head, the tools and the filter make its own layout put
- * it: its size is read from what it draws, every few frames, so that a filter, a font or another collection moves
- * it as its height changes. Nothing is shown until it is measured: the board is never seen standing anywhere else.
+ * it: its size is read from what it draws (MeasuredBoard), every few frames, so that a filter, a font or another
+ * collection moves it as its height changes. Nothing is shown until it is measured: the board is never seen
+ * standing anywhere else.
  */
 function OnDesk({ children }: { children: (viewerDistance: number) => React.ReactNode }) {
-  const stand = React.useRef<THREE.Group>(null);
   const { tokens } = useCozySpatialTheme();
   /**
    * How far the viewer stands in front of the camera for its board to be seen whole: the distance at which the
@@ -114,29 +94,7 @@ function OnDesk({ children }: { children: (viewerDistance: number) => React.Reac
     const tallest = Math.max(...[...COLLECTION, ...CELLAR].map((entry, index) => viewerBoardHeight(entry, `${index + 1} / 10`, tokens)));
     return stageDistance(GALLERY.viewerWidth, tallest + LAYER_RULE.dialog.margin.top + LAYER_RULE.dialog.margin.bottom);
   }, [tokens]);
-  const board = React.useRef<THREE.Group>(null);
-  const bounds = React.useMemo(() => new THREE.Box3(), []);
-  const own = React.useMemo(() => new THREE.Box3(), []);
-  const size = React.useMemo(() => new THREE.Vector3(), []);
-  const frames = React.useRef(0);
-  /** What the board is, in design px at its own scale. */
-  const [measured, setMeasured] = React.useState<[number, number] | null>(null);
-  useFrame(() => {
-    const root = board.current;
-    if (!root || frames.current++ % 8 !== 0) return;
-    if (drawn(root, bounds, own).isEmpty()) return;
-    const scale = stand.current?.scale.x ?? 1;
-    bounds.getSize(size);
-    const next: [number, number] = [size.x / scale / SPATIAL_METERS_PER_PX, size.y / scale / SPATIAL_METERS_PER_PX];
-    // Half a design px is a change; less is the tremble of a tween.
-    if (!measured || Math.abs(measured[0] - next[0]) > 0.5 || Math.abs(measured[1] - next[1]) > 0.5) setMeasured(next);
-  });
-  const stage = measured ? fitStage(measured[0], measured[1], { centre: STAND, distance: CAMERA.distance }) : null;
-  return (
-    <group ref={stand} position={stage?.position ?? STAND} scale={stage?.scale ?? 1} visible={stage !== null}>
-      <group ref={board}>{children(viewerDistance)}</group>
-    </group>
-  );
+  return <MeasuredBoard distance={CAMERA.distance}>{children(viewerDistance)}</MeasuredBoard>;
 }
 
 export default function SpatialGalleryDemo() {

@@ -2802,6 +2802,7 @@
       "registryDependencies": [
         "Cozy-UI-Framework/cozy-ui/spatial-core",
         "Cozy-UI-Framework/cozy-ui/spatial-badge",
+        "Cozy-UI-Framework/cozy-ui/spatial-button",
         "Cozy-UI-Framework/cozy-ui/spatial-progress",
         "Cozy-UI-Framework/cozy-ui/game-core"
       ],

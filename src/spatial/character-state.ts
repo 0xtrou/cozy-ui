@@ -5,6 +5,7 @@
 // The bars of the sheet are the kit's own progress bars (SpatialProgress, tone of .cz-statbar's --fill), the
 // status chips are the kit's own badges (SpatialBadge), and the numbers their layout needs come from
 // badge-state and progress-state, not from here. Dependency-free: pnpm test.
+import { BUTTON, buttonWidth } from "./button-state";
 import type { LayoutBox } from "./layout";
 import { badgeSize, BADGE } from "./badge-state";
 
@@ -39,6 +40,8 @@ export type CharacterSpec = {
   description?: string;
   attrs?: CharacterAttributeSpec[];
   equip?: CharacterEquipSpec[];
+  /** The app's actions under the sheet (.cz-character__actions), each by the words of its button. */
+  actions?: { label: string }[];
 };
 
 /** .cz-character and its two variants, as the rules lay them out (lengths in design px). */
@@ -83,6 +86,8 @@ export const CHARACTER = {
   equipSlotGap: 4,
   /** The equipment tile: --slot 56px as the 2D slotSize defaults to; __icon fills 72% of it. */
   slot: 56,
+  /** .cz-character__actions: display flex, flex-wrap wrap, gap var(--cz-space-2). */
+  actionsGap: 8,
   slotIconFill: 0.72,
   slotLockFill: 0.38,
   slotPlaceholderFill: 0.54,
@@ -213,7 +218,7 @@ export function barHeight(m: CharacterMetrics): number {
  * the statbar head, the attributes), the xs text (the equip labels and a bonus), and a badge's own label, at
  * the sm size on the 1.4 line the badge sets its text in (what SpatialBadge measures it by).
  */
-export type CharacterRole = "name" | "title" | "meta" | "badge";
+export type CharacterRole = "name" | "title" | "meta" | "badge" | "label";
 
 /** Measures one line the way the component will draw it, in design px; a width wraps the line there. */
 export type CharacterMeasure = (text: string, role: CharacterRole, maxWidth?: number) => { width: number; height: number };
@@ -243,14 +248,23 @@ export type CharacterMetrics = {
   equipGap: number;
   equipSlotGap: number;
   slot: number;
+  actionsGap: number;
+  /** The action buttons, as button-state keeps .cz-button--sm: how tall, the room under each, and how wide their border is. */
+  actionHeight: number;
+  actionMargin: number;
+  actionBorder: number;
   /** The badge's own side padding and border, as badge-state lays it out (the status chips are badges). */
   badgePadX: number;
   badgePadY: number;
   badgeBorder: number;
 };
 
-/** The variant's own lengths: what .cz-character and its [data-variant] rule lay out. */
-export function characterMetrics(variant: CharacterVariant, slot: number, badgeBorder: number): CharacterMetrics {
+/**
+ * The variant's own lengths: what .cz-character and its [data-variant] rule lay out. The chips' and the action
+ * buttons' borders are as wide as the material draws them: the kit's own in plastic (the default), none under
+ * Liquid Glass.
+ */
+export function characterMetrics(variant: CharacterVariant, slot: number, badgeBorder: number, actionBorder: number = BUTTON.border): CharacterMetrics {
   const own = CHARACTER[variant];
   return {
     padding: own.padding,
@@ -275,6 +289,10 @@ export function characterMetrics(variant: CharacterVariant, slot: number, badgeB
     equipGap: CHARACTER.equipGap,
     equipSlotGap: CHARACTER.equipSlotGap,
     slot,
+    actionsGap: CHARACTER.actionsGap,
+    actionHeight: BUTTON.minHeight.sm,
+    actionMargin: BUTTON.marginBottom.sm,
+    actionBorder,
     badgePadX: 12,
     badgePadY: BADGE.padY,
     badgeBorder,
@@ -310,6 +328,8 @@ export type CharacterLayout = {
   /** The tiles of the attributes, as the auto-fill grid lays them out. */
   attrs: CharacterAttrLayout[];
   equip: CharacterEquipLayout[];
+  /** The app's action buttons, each where its wrapped row (.cz-character__actions) lays it. */
+  actions: LayoutBox[];
   /** How far the name and the description may run before they wrap. */
   rooms: { name: number; desc: number };
 };
@@ -465,8 +485,37 @@ export function layoutCharacter(width: number, spec: CharacterSpec, m: Character
     });
   }
 
+  // ---- the actions, the app's own small buttons (.cz-character__actions: flex-wrap, gap var(--cz-space-2))
+  const actions: LayoutBox[] = [];
+  if (spec.actions?.length) {
+    const side = m.actionHeight + m.actionMargin;
+    const widths = spec.actions.map((action) => buttonWidth(measure(action.label, "label").width, "sm", m.actionBorder === 0));
+    // A button stands after the last while the row holds it with the gap between them; one the row does not
+    // hold starts the next row, as flex-wrap carries it.
+    const rows: number[][] = [];
+    let cursor = m.padding;
+    widths.forEach((width, i) => {
+      if (rows.length && cursor + m.actionsGap + width <= m.padding + inner) cursor += m.actionsGap;
+      else {
+        rows.push([]);
+        cursor = m.padding;
+      }
+      rows[rows.length - 1].push(i);
+      cursor += width;
+    });
+    const top = place(rows.length * side + (rows.length - 1) * m.actionsGap);
+    rows.forEach((row, r) => {
+      let x = m.padding;
+      row.forEach((i) => {
+        actions[i] = { x, y: top + r * (side + m.actionsGap), width: widths[i], height: m.actionHeight };
+        x += widths[i] + m.actionsGap;
+      });
+    });
+  }
+
   return {
     height: y + m.padding,
+    actions,
     top: { x: m.padding, y: topTop, width: inner, height: topHeight },
     portrait,
     level,

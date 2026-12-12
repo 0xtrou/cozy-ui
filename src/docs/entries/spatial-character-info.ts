@@ -9,16 +9,16 @@ export const doc: ComponentDoc = {
   short: "3D Cozy character sheet: the portrait on its rarity stage, the level chip, the bars, the status chips, the attributes and their +/-, the equipment slots.",
   card: {
     what: "The kit's character sheet in depth: full and compact, the bars of the kit's own progress, the chips of the kit's own badges, and the slots of .cz-slot.",
-    props: "character, variant, rarities, slotSize, selectedEquipment, onEquipmentSelect",
+    props: "character, variant, rarities, slotSize, selectedEquipment, onEquipmentSelect, actions",
   },
   dependencies: ["three", "@react-three/fiber"],
   description:
-    "3D Cozy character sheet, the `.cz-character` of the kit with real depth: the shared game board with the portrait on its radial stage, the level chip, the name and title with the rarity chip, the xp bar, the stat bars, the status chips, the description, the grid of attribute tiles with the +/- of the gear, and the grid of equipment slots, each the `.cz-slot` tile. `full` is the 460px sheet; `compact` the 300px one of portrait, name, title, xp and bars. Under Liquid Glass it is the glass board the rule makes of it.",
+    "3D Cozy character sheet, the `.cz-character` of the kit with real depth: the shared game board with the portrait on its radial stage, the level chip, the name and title with the rarity chip, the xp bar, the stat bars, the status chips, the description, the grid of attribute tiles with the +/- of the gear, the grid of equipment slots, each the `.cz-slot` tile, and the app's actions under the sheet, each the kit's own small button. `full` is the 460px sheet; `compact` the 300px one of portrait, name, title, xp and bars. Under Liquid Glass it is the glass board the rule makes of it.",
   examples: [
     {
       id: "spatial-character-info-demo",
       description:
-        "The sheet of the 2D demo — Mai, the rice farmer: her portrait, her level chip, the xp and the three bars (health, energy, mood with its own words), her three status chips, her four attributes with the gear's +/-, and three equipment slots, the straw hat and the iron hoe in theirs, the back slot locked. Press a slot to choose it; switch Liquid Glass on to see the sheet lie flat and the tiles lie at half their tone.",
+        "The sheet of the 2D demo — Mai, the rice farmer: her portrait, her level chip, the xp and the three bars (health, energy, mood with its own words), her three status chips, her four attributes with the gear's +/-, three equipment slots — the straw hat and the iron hoe in theirs, the back slot locked — and the demo's two actions under it, Visit farm and Send gift. Press a slot to choose it, an action to press it; beside her stands Bình's compact sheet, the one of the HUD. Switch Liquid Glass on to see the sheets lie flat and the tiles lie at half their tone.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"
@@ -41,6 +41,7 @@ import { SpatialProvider, SpatialA11yMirror, SpatialCharacterInfo } from "@0xtro
       }}
       selectedEquipment="head"
       onEquipmentSelect={(slot) => open(slot)}
+      actions={[{ id: "visit", label: "Visit farm", variant: "reward", onPress: visit }]}
     />
   </Canvas>
   <SpatialA11yMirror />
@@ -52,6 +53,7 @@ import { SpatialProvider, SpatialA11yMirror, SpatialCharacterInfo } from "@0xtro
     { name: "slotSize", type: "number", default: "56", description: "The equipment tile size in px (--slot), as the 2D slotSize is. The tiles share the grid's columns, never smaller than --slot + 8px." },
     { name: "selectedEquipment", type: "string | null", default: "null", description: "The slot whose tile wears .cz-slot[data-selected]'s ring — 3px of --cz-reward at 55% round the outside of the border." },
     { name: "onEquipmentSelect", type: "(slot) => void", default: "", description: "Pressing a slot — pointer, touch, controller ray or the mirror — hands the slot back, as the 2D onEquipmentSelect does." },
+    { name: "actions", type: "SpatialCharacterAction[]", default: "[]", description: "The app's actions under the sheet, as the 2D component's actions: each the kit's own small button (.cz-button--sm) by the words of its label and the Button variant it asks for — default is the primary, and ghost falls back to the outline — laid out in .cz-character__actions' row, which wraps as the 2D one does." },
     { name: "width", type: "number", default: "the variant's own", description: "Width in design px: 460 for full, 300 for compact — the max-widths their rules lay out with. The height is always the content's own." },
     { name: "material", type: '"plastic" | "glass"', default: "inherits data-material", description: "Tactile plastic, or Liquid Glass: the glass board the rule makes of it, the portrait's ring pulled to white over the rim and the float, the slots over the clear fill, the attribute tiles at half their sunken tone." },
     { name: "position / rotation / scale", type: "[number, number, number] / number", default: "[0, 0, 0] / 1", description: "3D transform in scene units (meters)." },

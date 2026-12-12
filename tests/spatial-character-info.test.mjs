@@ -7,6 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { buttonWidth } from "../src/spatial/button-state.ts";
 import { cssColorText, cssInsetShadows, withVars } from "../src/spatial/css.ts";
 import { glass, plastic, theme } from "./kit-css.mjs";
 import { spatialAccent } from "../src/spatial/material.ts";
@@ -48,7 +49,7 @@ const withRoot = withVars(theme, { ...rarityColours, "--cz-danger-ink": plastic.
 const withRim = withVars(withRoot, { "--cz-glass-rim": glass.declaration('[data-material="glass"]', "--cz-glass-rim") });
 
 /** A measure that stands in for the canvas: every character 10px wide, each role its own line height. */
-const LINE_H = { name: LINE.name, title: LINE.title, meta: LINE.meta, badge: LINE.badge };
+const LINE_H = { name: LINE.name, title: LINE.title, meta: LINE.meta, badge: LINE.badge, label: 14 * 1.2 };
 const measure = (text, role, maxWidth) => ({ width: Math.min(text.length * 10, maxWidth ?? Infinity), height: LINE_H[role] });
 
 const SHEET = {
@@ -177,6 +178,58 @@ test("the numbers are the ones .cz-character is drawn with, in plastic and under
   assert.equal(m.compact, false);
   assert.equal(characterMetrics("compact", 56, 0).compact, true);
   assert.equal(characterMetrics("compact", 56, 0).portraitSide, 64);
+  // The actions under the sheet are the kit's small buttons (.cz-button--sm): the lengths button-state keeps.
+  plastic.declares(".cz-character__actions", "display: flex", "flex-wrap: wrap", "gap: var(--cz-space-2)");
+  assert.equal(CHARACTER.actionsGap, tokens.space["2"]);
+  assert.deepEqual([m.actionHeight, m.actionMargin, m.actionBorder], [tokens.size.controlSm, tokens.depth.liftSm + 3, tokens.border.thick]);
+  assert.equal(characterMetrics("full", 56, 0, 0).actionBorder, 0, "a capsule under Liquid Glass has no border");
+});
+
+test("the actions are the kit's own small buttons, in a row that wraps as .cz-character__actions does", () => {
+  // The 2D sheet renders what the app gives it under its last block, in .cz-character__actions; the 2D demo
+  // gives it two small buttons. The 3D sheet had none of them: the demo's CTAs were missing.
+  assert.ok(twoDee.includes('{actions != null && <div className="cz-character__actions">{actions}</div>}'), "the 2D sheet renders its actions in .cz-character__actions");
+  const demo = source("../src/docs/examples/character-info-demo.tsx");
+  assert.ok(
+    demo.includes('<Button size="sm" variant="reward">Visit farm</Button><Button size="sm" variant="secondary">Send gift</Button>'),
+    "the 2D demo's actions are two small buttons",
+  );
+  // Every character 10px wide: "Visit farm" is 100px of label, and its button as wide as the label, its room and
+  // its border make it (buttonWidth): 130.
+  const m = characterMetrics("full", 56, 2);
+  const sheet = { ...SHEET, actions: [{ label: "Visit farm" }, { label: "Send gift" }] };
+  const withActions = layoutCharacter(460, sheet, m, measure);
+  const [visit, gift] = withActions.actions;
+  assert.deepEqual([visit.width, visit.height], [buttonWidth(100, "sm", false), m.actionHeight]);
+  assert.equal(visit.width, 130);
+  assert.equal(visit.x, m.padding);
+  assert.equal(gift.x, visit.x + visit.width + m.actionsGap, "the second stands a gap after the first");
+  assert.equal(gift.y, visit.y, "both on one row while the row holds them");
+  // The row is the sheet's last block: it begins a grid gap under the equipment, and each button keeps the rule's
+  // room under it, so the sheet is the taller for the row.
+  const plain = layoutCharacter(460, SHEET, m, measure);
+  const side = m.actionHeight + m.actionMargin;
+  assert.equal(visit.y, plain.height - m.padding + m.gap);
+  assert.equal(withActions.height, visit.y + side + m.padding);
+  assert.deepEqual(plain.actions, [], "a sheet given no actions lays none out, and is as tall as it was");
+  // One the row does not hold starts the next row, at the left, under the room the buttons above keep: four
+  // labels of 100px are 130 wide each, and three fill the 428px of room.
+  const four = layoutCharacter(460, { ...SHEET, actions: [1, 2, 3, 4].map((n) => ({ label: `xxxxxxxxx${n}` })) }, m, measure);
+  assert.deepEqual(
+    four.actions.map((box) => [box.x, box.y]),
+    [
+      [m.padding, visit.y],
+      [m.padding + 130 + m.actionsGap, visit.y],
+      [m.padding + 2 * (130 + m.actionsGap), visit.y],
+      [m.padding, visit.y + side + m.actionsGap],
+    ],
+  );
+  assert.equal(four.height, visit.y + 2 * side + m.actionsGap + m.padding);
+  // Under Liquid Glass the buttons have no border, and the row is the sheet's last block still.
+  const glassM = characterMetrics("full", 56, 0, 0);
+  const underGlass = layoutCharacter(460, sheet, glassM, measure);
+  assert.equal(underGlass.actions[0].width, buttonWidth(100, "sm", true));
+  assert.equal(underGlass.actions[0].y, layoutCharacter(460, SHEET, glassM, measure).height - glassM.padding + glassM.gap);
 });
 
 test("the bars are the kit's own progress bars, and the head around them is .cz-statbar's", () => {
@@ -374,6 +427,16 @@ test("the sheet is the rules composed: painted from their words, built from the 
   assert.ok(spatial.includes("onEquipmentSelect?.(data)"), "a press hands the slot back");
   assert.ok(spatial.includes('registerMirror({ id: controlId, kind: "panel", label: character.name })'), "the sheet is a named board on the mirror");
   assert.ok(progress.includes('kind: "progress", label, value: state.now, min: 0, max, pending, invalid: error'), "a bar registers its value and range");
+  // The actions under the sheet are the kit's own small buttons, each where its row laid it out, in the variant
+  // the 2D one asks for.
+  assert.ok(spatial.includes("actions?: SpatialCharacterAction[];"), "the sheet takes the app's actions, as the 2D one does");
+  assert.ok(
+    spatial.includes('<SpatialButton key={id} id={id} label={action.label} variant={variant} disabled={action.disabled} onPress={action.onPress} box={box} size="sm" />'),
+    "each is the kit's small button, at the box its row laid out",
+  );
+  assert.ok(spatial.includes('variant: ITEMINFO_ACTION_VARIANT[action.variant ?? "default"]'), "in the variant the 2D one asks for: the primary by default, as the 2D Button's");
+  assert.ok(spatial.includes('role === "label" ? "label-sm"'), "an action's label is read as the small button sets it");
+  assert.ok(spatial.includes("characterMetrics(variant, slotSize, glass ? 0 : 2, glass ? 0 : BUTTON.border)"), "a capsule under Liquid Glass has no border");
   // Nothing is a colour literal: the painters read the rules.
   const code = spatial.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.ok(!/["'][#][0-9a-fA-F]{3,8}["']/.test(code) && !/\brgba?\(/.test(code), "no colour literal in the component");
@@ -386,6 +449,13 @@ test("the page stands in the Game kit and shows the demo", () => {
   const entry = source("../src/docs/entries/spatial-character-info.ts");
   assert.equal(entry.match(/section: "([^"]+)"/)[1], "Game kit");
   assert.ok(entry.includes('id: "spatial-character-info-demo"'), "the page shows the demo");
+  assert.ok(entry.includes("onEquipmentSelect, actions"), "and names the actions among the sheet's props");
+  // The demo gives the sheet the 2D demo's two actions, and stands its two sheets by the stage rule: nothing of
+  // it is hand-placed, and nothing of it is cut.
+  const demo = source("../src/docs/examples/spatial-character-info-demo.tsx");
+  assert.ok(demo.includes('{ id: "visit", label: "Visit farm", variant: "reward"') && demo.includes('{ id: "gift", label: "Send gift", variant: "secondary"'), "the demo's actions are the 2D demo's");
+  assert.ok(demo.includes(`<MeasuredBoard distance={CAMERA.distance} gap={tokens.space["6"]}>`), "the sheets stand in a row for what they draw, by the stage rule");
+  assert.ok(!demo.includes("position={["), "nothing of the demo is hand-placed");
   // The 2D component imports the piece this one is built beside: the kit's own item card.
   assert.ok(twoDee.includes('from "./item-info"'), "the 2D sheet wears the item card's tooltip on its slots");
 });
