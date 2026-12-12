@@ -26,7 +26,7 @@ export function pushDelta(deltas: CurrencyDelta[], key: number, amount: number):
 export function deltaText(amount: number, compact: boolean): string;
 export function capFraction(shown: number, cap: number): number;
 export function layoutChip(input: ChipInput): ChipLayout;            // design px from the chip's top-left corner
-export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation, gap: number): { width: number; height: number; at: ChipBox[] };
+export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation, gap: number, maxWidth?: number): { width: number; height: number; at: ChipBox[] };   // wraps and centres like the rule's flex-wrap + align-items: center
 // currency-bar-paint.ts
 export function paintCap(ctx: CanvasRenderingContext2D, k: number, size: { width: number; height: number }, border: number, fraction: number, colours: CapColours): void;
 ```
@@ -239,20 +239,42 @@ export function layoutChip(input: ChipInput): ChipLayout {
 }
 
 /**
- * Where the bar puts its chips, in design px from the bar's top-left corner. Each chip takes its height and the
- * 3px of its drop (margin-bottom). A horizontal bar sets them side by side with its gap; a vertical one stacks
- * them and stretches them to the widest (`align-items: stretch; width: max-content`). Chips do not wrap.
+ * Where the bar puts its chips, in design px from the bar's top-left corner. Each chip takes its height and the 3px of
+ * its drop (margin-bottom). A horizontal bar sets them side by side with its gap, and, as the rule's `flex-wrap: wrap`
+ * does, starts a new line when the next chip would pass `maxWidth` (the bar's `max-width: 100%`: the width of the
+ * board it is on); the chips of a line are centred on it (`align-items: center`), the lines a gap apart. A vertical
+ * bar stacks them and stretches them to the widest (`align-items: stretch; width: max-content`), and never wraps.
  */
-export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation: CurrencyBarOrientation, gap: number): { width: number; height: number; at: ChipBox[] } {
+export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation: CurrencyBarOrientation, gap: number, maxWidth?: number): { width: number; height: number; at: ChipBox[] } {
   const slot = (chip: { height: number }) => chip.height + CURRENCY_RULE.drop;
   if (orientation === "horizontal") {
-    let x = 0;
-    const at = chips.map((chip) => {
-      const box = { x, y: 0, width: chip.width, height: chip.height };
-      x += chip.width + gap;
-      return box;
+    // The lines: a chip begins a new one when it would not fit after what the line holds (a line always holds one).
+    const lines: number[][] = [];
+    let used = 0;
+    chips.forEach((chip, i) => {
+      const last = lines[lines.length - 1];
+      if (!last || (maxWidth !== undefined && used + gap + chip.width > maxWidth)) {
+        lines.push([i]);
+        used = chip.width;
+      } else {
+        last.push(i);
+        used += gap + chip.width;
+      }
     });
-    return { width: Math.max(0, x - gap), height: chips.reduce((most, chip) => Math.max(most, slot(chip)), 0), at };
+    const at: ChipBox[] = [];
+    let y = 0;
+    let widest = 0;
+    for (const line of lines) {
+      const tall = line.reduce((most, i) => Math.max(most, slot(chips[i])), 0);
+      let x = 0;
+      for (const i of line) {
+        at[i] = { x, y: y + (tall - slot(chips[i])) / 2, width: chips[i].width, height: chips[i].height };
+        x += chips[i].width + gap;
+      }
+      widest = Math.max(widest, x - gap);
+      y += tall + gap;
+    }
+    return { width: widest, height: Math.max(0, y - gap), at };
   }
   const wide = chips.reduce((most, chip) => Math.max(most, chip.width), 0);
   let y = 0;
@@ -304,7 +326,7 @@ export function paintCap(ctx: CanvasRenderingContext2D, k: number, size: { width
 }
 ```
 
-Known traps: (a) A vertical bar's height ends with the last chip's 3px drop (its `margin-bottom`): 3 chips of 44 with a 12 gap are 165, not 162. (b) The chip is laid out for its FINAL amount, so the bar does not shift while a number counts: do not "fix" this to the shown amount. (c) Nothing here writes a colour literal; `rgb(` appears only inside the rule's own words in comments. (d) `paintCap` takes colours as arguments: the component reads them from the rule through the theme.
+Known traps: (a) A vertical bar's height ends with the last chip's 3px drop (its `margin-bottom`): 3 chips of 44 with a 12 gap are 165, not 162. A horizontal bar wraps like the rule's `flex-wrap: wrap` when `maxWidth` is given (a chip that would pass it begins a line; a line always holds one chip) and centres the chips of a line on it (`align-items: center`): chips of 44 and 55 on one line stand at y 5.5 and 0. (b) The chip is laid out for its FINAL amount, so the bar does not shift while a number counts: do not "fix" this to the shown amount. (c) Nothing here writes a colour literal; `rgb(` appears only inside the rule's own words in comments. (d) `paintCap` takes colours as arguments: the component reads them from the rule through the theme.
 
 ## Acceptance checks
 - [ ] `npx tsc -b` prints nothing.
@@ -330,7 +352,56 @@ console.log(JSON.stringify(layoutCurrencyBar([{ width: 100, height: 44 }, { widt
 Leave uncommitted.
 
 ## Amendments
-_none_
+2026-12-12: `layoutCurrencyBar` takes `maxWidth` and wraps and centres as the 2D bar does (review of batch 1, finding 4; owner's decision: parity means the 2D behaviour). An implementer who copied `currency-bar-state.ts` before this line replaces the whole function `layoutCurrencyBar` (the last function of the file) and its doc comment by the text below; nothing else of the file changed. The smoke output is unchanged.
+```ts
+/**
+ * Where the bar puts its chips, in design px from the bar's top-left corner. Each chip takes its height and the 3px of
+ * its drop (margin-bottom). A horizontal bar sets them side by side with its gap, and, as the rule's `flex-wrap: wrap`
+ * does, starts a new line when the next chip would pass `maxWidth` (the bar's `max-width: 100%`: the width of the
+ * board it is on); the chips of a line are centred on it (`align-items: center`), the lines a gap apart. A vertical
+ * bar stacks them and stretches them to the widest (`align-items: stretch; width: max-content`), and never wraps.
+ */
+export function layoutCurrencyBar(chips: { width: number; height: number }[], orientation: CurrencyBarOrientation, gap: number, maxWidth?: number): { width: number; height: number; at: ChipBox[] } {
+  const slot = (chip: { height: number }) => chip.height + CURRENCY_RULE.drop;
+  if (orientation === "horizontal") {
+    // The lines: a chip begins a new one when it would not fit after what the line holds (a line always holds one).
+    const lines: number[][] = [];
+    let used = 0;
+    chips.forEach((chip, i) => {
+      const last = lines[lines.length - 1];
+      if (!last || (maxWidth !== undefined && used + gap + chip.width > maxWidth)) {
+        lines.push([i]);
+        used = chip.width;
+      } else {
+        last.push(i);
+        used += gap + chip.width;
+      }
+    });
+    const at: ChipBox[] = [];
+    let y = 0;
+    let widest = 0;
+    for (const line of lines) {
+      const tall = line.reduce((most, i) => Math.max(most, slot(chips[i])), 0);
+      let x = 0;
+      for (const i of line) {
+        at[i] = { x, y: y + (tall - slot(chips[i])) / 2, width: chips[i].width, height: chips[i].height };
+        x += chips[i].width + gap;
+      }
+      widest = Math.max(widest, x - gap);
+      y += tall + gap;
+    }
+    return { width: widest, height: Math.max(0, y - gap), at };
+  }
+  const wide = chips.reduce((most, chip) => Math.max(most, chip.width), 0);
+  let y = 0;
+  const at = chips.map((chip) => {
+    const box = { x: 0, y, width: wide, height: chip.height };
+    y += slot(chip) + gap;
+    return box;
+  });
+  return { width: wide, height: Math.max(0, y - gap), at };
+}
+```
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.

@@ -82,5 +82,9 @@ or asks the owner.
   tracks), then all implementation by Haiku (integrated by Opus once each scope's own checks pass), then one review
   of everything, one fix pass, done. No per-scope review loop.
 
+- 2026-12-12: "plan agent không cần build example" then "không ổn em nhé, SOW chia ra cho 4 haiku implement 1 lúc là
+  xong" (by owner). The planner specifies from reading the code (not run), and splits all remaining work into four
+  parallel streams (A–D), one Haiku each, own worktree, disjoint files; Opus integrates and runs the final gates.
+
 ## Outcome
 _pending_

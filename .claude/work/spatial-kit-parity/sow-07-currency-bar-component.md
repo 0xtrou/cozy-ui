@@ -20,6 +20,7 @@ export type SpatialCurrencyBarProps = {
   highlight?: string | null; onHighlightEnd?: (id: string) => void; compact?: boolean;
   size?: "sm" | "md" | "lg"; orientation?: "horizontal" | "vertical"; onCurrencySelect?: (id: string) => void;
   labels?: Partial<CurrencyBarLabels>; material?: CozySpatialMaterial;
+  maxWidth?: number;   // the widest a row of chips may be, design px; on a board (`box`) the box's width: wraps as the 2D bar's max-width: 100% does
   position?: [number, number, number]; rotation?: [number, number, number]; scale?: number; box?: SpatialBox; lift?: number;
 };
 export { SpatialCurrencyBar };   // the one export statement, last line of the file (scripts/spatial-collect.mjs reads it)
@@ -90,6 +91,11 @@ export type SpatialCurrencyBarProps = {
   size?: CurrencyBarSize;
   /** Chips in a row or in a column. Default "horizontal". */
   orientation?: CurrencyBarOrientation;
+  /**
+   * The widest a row of chips may be, in design px, as the 2D bar's `max-width: 100%`: a chip that would pass it begins
+   * a new line, as `flex-wrap: wrap` does. On a board (`box` given) it is the box's width. Default: one line.
+   */
+  maxWidth?: number;
   /** Makes each chip a button (e.g. to open the shop on that currency). Gets the currency id. */
   onCurrencySelect?: (currencyId: string) => void;
   /** Overrides any built-in string (for translation). */
@@ -187,6 +193,7 @@ function SpatialCurrencyBar({
   compact = false,
   size = "md",
   orientation = "horizontal",
+  maxWidth,
   onCurrencySelect,
   labels: labelsProp,
   material,
@@ -243,7 +250,7 @@ function SpatialCurrencyBar({
   });
   const gap = tokens.space[CURRENCY_GAP_TOKEN[size]];
   const natural = inputs.map((input) => layoutChip(input));
-  const flow = layoutCurrencyBar(natural, orientation, gap);
+  const flow = layoutCurrencyBar(natural, orientation, gap, placed.size ? placed.size[0] / each : maxWidth);
   const layouts = orientation === "vertical" ? inputs.map((input) => layoutChip({ ...input, stretch: flow.width })) : natural;
 
   return (
@@ -320,7 +327,7 @@ The state, paint and parts files, the page files (SOW 07), generated files, `cha
 Leave uncommitted.
 
 ## Amendments
-_none_
+2026-12-12: the component takes `maxWidth` (and on a board the box's width) and passes it to `layoutCurrencyBar`; the face's z offset of the delta pill is `6 * SPATIAL_PLANE_GAP` (review finding 7); the page notes say the bar wraps and is not a list. The file above is the amended one.
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.

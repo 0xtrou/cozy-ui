@@ -10,6 +10,7 @@ Holds every length, word and animation of `currency-bar-state.ts` to `components
 | Action | Path | What goes in it |
 |---|---|---|
 | create | `tests/spatial-currency-bar.test.mjs` | below, verbatim (SOW 07 appends two tests to it) |
+| modify | `tests/spatial-game-time.test.mjs` | follow-up of SOW 03 (already integrated): replace its last test by the one in step 2 |
 
 ## Steps
 1. Create `tests/spatial-currency-bar.test.mjs` with exactly:
@@ -212,6 +213,18 @@ test("a bar sets its chips side by side, or stacks them stretched to the widest;
   // Three chips of 44 with their 3px drops, and two gaps: the last chip's drop is inside the bar, as its margin-bottom is.
   assert.deepEqual([column.width, column.height], [120, 165]);
   assert.deepEqual(layoutCurrencyBar([], "horizontal", 12), { width: 0, height: 0, at: [] });
+  // The rule's flex-wrap: a chip that would pass the bar's max-width starts a line, the lines a gap apart.
+  const wrapped = layoutCurrencyBar(chips, "horizontal", 12, 230);
+  assert.deepEqual(wrapped.at.map((box) => [box.x, box.y]), [[0, 0], [0, 59], [132, 59]], "100 + 12 + 120 is 232 > 230: the second chip wraps, the third fits after it");
+  assert.deepEqual([wrapped.width, wrapped.height], [212, 106]);
+  const exact = layoutCurrencyBar(chips, "horizontal", 12, 232);
+  assert.deepEqual(exact.at.map((box) => [box.x, box.y]), [[0, 0], [112, 0], [0, 59]], "232 holds the first two exactly; the 80 after them would pass it and begins the second line");
+  assert.deepEqual(layoutCurrencyBar([{ width: 300, height: 44 }], "horizontal", 12, 100).at, [{ x: 0, y: 0, width: 300, height: 44 }], "a chip wider than the bar still stands alone on a line");
+  assert.deepEqual(layoutCurrencyBar(chips, "vertical", 12, 10).at.map((box) => box.y), [0, 59, 118], "a column never wraps");
+  // align-items: center: a taller chip sets the line, the shorter stands in the middle of it.
+  const mixed = layoutCurrencyBar([{ width: 100, height: 44 }, { width: 100, height: 55 }], "horizontal", 12);
+  assert.deepEqual(mixed.at.map((box) => box.y), [5.5, 0]);
+  assert.equal(mixed.height, 58);
 });
 
 test("negative: a chip that forgot its cap row would be a different height, and a bar that forgot the drop a different one", () => {
@@ -223,10 +236,20 @@ test("negative: a chip that forgot its cap row would be a different height, and 
 });
 ```
 
+2. In `tests/spatial-game-time.test.mjs` replace the last test (named `negative: a copy that rounds down ...`, which tested a function it defined itself and could never fail) by exactly:
+```js
+test("negative: a copy that rounds down instead of up would read 1.5 s as 0:01, where the 2D clock says 0:02", () => {
+  assert.equal(formatDuration(1500), "0:02");
+  assert.equal(formatDuration(1500, "short"), "2s");
+  assert.equal(twoDee(1500), "0:02");
+});
+```
+
 Known traps: (0) the rule's `:hover` lift of the + (1px up) and `:active` sink (2px down) are not carried, only its drop (named in the page's notes); the test does not claim them. (a) `plastic.declaration(selector, "animation")` returns the LAST rule's value, and the sheet's reduced-motion rules say `animation: none` after it: the test reads each animation with `plastic.declares(...)` for that reason; keep it. (b) `bar.includes(...)` reads the 2D component's text: if the 2D file is reformatted these literals must be re-read, never loosened. (c) The final 3-chip column is 165 tall (see SOW 04).
 
 ## Acceptance checks
-- [ ] `node --import ./tests/resolve-ts.mjs --test tests/spatial-currency-bar.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)"` prints `# tests 10`, `# pass 10`, `# fail 0` (observed).
+- [ ] `node --import ./tests/resolve-ts.mjs --test tests/spatial-currency-bar.test.mjs tests/spatial-game-time.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)"` prints `# tests 13`, `# pass 13`, `# fail 0`.
+- [ ] Negative for the game-time follow-up: change `Math.ceil(ms / 1000)` to `Math.floor(ms / 1000)` in `game-time.ts`: the game-time test prints `not ok 2 - the copy answers ...` and `not ok 3 - negative: a copy that rounds down ...` (observed, run alone). Put it back.
 - [ ] The rule's washes, drops and shadows are held too (review finding): each of these edits to `currency-bar-state.ts`, made alone, makes the test print `# fail 1` (observed): `7%` to `9%` in `hoverWash`, `addDropHover: 3` to `4`, `addDropPress: 0` to `1`, `alertShadow` to `"var(--cz-shadow-well)"`. Put each back.
 - [ ] Negative: change `iconEm: 1.7,` to `iconEm: 1.8,` in `currency-bar-state.ts`: `not ok 2 - every length of a chip is the rule's, in plastic and under Liquid Glass` and `not ok 7 - a chip is the rule's min-height tall, and its pieces stand where the flex row puts them`, `# pass 8`, `# fail 2` (observed). Put it back.
 - [ ] Full suite, check-only collect: `# fail 0`.
@@ -238,7 +261,7 @@ The state and paint files (a failing test means the number is wrong: say so in t
 Leave uncommitted.
 
 ## Amendments
-_none_
+2026-12-12: the test holds the rule's washes, drops and shadows to the stylesheet (batch-1 review finding 2) and the wrap and the centring of `layoutCurrencyBar` (the cases `maxWidth` 230, 232, a chip wider than the bar, a column, chips of 44 and 55). `# tests 10` is unchanged: they are assertions in tests 2 and 9. Mutation of `maxWidth !== undefined && used` to `false && used` prints `not ok 9` (observed). A file written before this line is replaced by the text above.
 
 **Worktree protocol (every SOW; plan.md, "Integration strategy", has the reasons).**
 1. Work in your own worktree of the base commit the brief names: `git worktree add ../cozy-ui-sow-NN --detach <base>`, then `ln -s /home/user/cozy-ui/node_modules ../cozy-ui-sow-NN/node_modules`. Never edit `/home/user/cozy-ui` itself.

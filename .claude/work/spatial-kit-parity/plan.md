@@ -1,3 +1,35 @@
+# STATUS AND STREAMS (this section supersedes the "Batches" table and the "SOW index" further down; read it first)
+
+Owner's rule: ONE planning pass, four Haiku at once, one review at the end, one fix pass. So the rest of the milestone is **four streams**, each one Haiku in its own worktree, running its SOWs in order from start to finish at the same time: `stream-A.md`, `stream-B.md`, `stream-C.md`, `stream-D.md` (each lists its SOWs in order and marks which are FINAL and which are specified-not-run). Opus runs SOW 52 (final integration) after the four finish.
+
+## What is final and what is not (plainly)
+- **FINAL, written and run by the architect in scratch worktrees (outputs observed and pasted in the SOW):** batch-1 SOW 01 to 09 (as amended by the batch-1 review: glob entry in SOW 09, washes/drops/shadows held to the CSS, wrap-and-centre, polled announcement), the handoff's `sow-01b-harness-hardening.md` (the touch loop ran: the old harness failed 0 of 3 twice, the hardened one passed 3 of 3 three times; a reload is reported), SOW 11 (mirror groups), 12 (wallet group), 21 (icon box), 22 (ring painter and `useSpatialNow`), 23 (rich tooltip), 24 to 28 (buff bar: state, parts, component, page, three real-mouse proofs).
+- **Code run once, never drawn:** SOW 13 (price tag).
+- **Specified from reading the code, NOT run (14-20, 29-51 except the buff bar):** reward chip, order board, shop, purchase dialog, crafting, daily reward, reward reveal, growth timer, day clock, season calendar, quest log, achievements, leaderboard, perk picker, skill tree (with pan and zoom), plot grid, dialogue box, game shell, game menu, the moment foundation and the nine moments, display text, cozy-frame, game-moments, the interactive card. Each names the 2D file, the CSS selectors and line ranges, the pattern twin to copy, the parts it assembles, the files to create, ordered steps, acceptance commands and one negative check. Prop lists are "every prop of the 2D `<Name>Props`, same names": the implementer reads them from the 2D file. Line ranges marked with `grep` must be located by that command. Expect these to need the review and fix pass; none of their numbers was checked against the stylesheet by me.
+- Not run by anyone yet: `pnpm build`, `pnpm contrast`, the never-installed suite on the merged tree, `pnpm spatial:pointer` as a whole, a screen reader, a headset.
+
+## Streams and who owns what (disjoint files)
+| Stream | Owns (new files unless said) | Shared files it alone edits |
+|---|---|---|
+| A economy and mirror | currency-bar finish, `reward-state`, `reward-chip`, `price-tag*`, order-board, shop, purchase-dialog, crafting, daily-reward, reward-reveal; proofs `proofs-economy*.mjs`; handoff `harness.mjs` (01b) | `input.tsx`, `mirror-state.ts` (SOW 11), `scripts/spatial-pointer-proof.mjs` (SOW 09) |
+| B time and HUD | ring-paint, use-now, buff-bar, growth-timer, day-clock, season-calendar, quest-log, achievements, leaderboard; proofs `proofs-buffs*.mjs` | `icon.tsx`, `icon-source.ts` (SOW 21), `spatial-tooltip.tsx`, `tooltip-state.ts` (SOW 23) |
+| C progression, farm, story | perk-picker, skill-tree, plot-grid, dialogue-box, game-shell, game-menu; proofs `proofs-progress-*.mjs` | none |
+| D moments and motion | moment foundation, the nine moments, display-text, cozy-frame, game-moments; proofs `proofs-moments-*.mjs` | `src/docs/entries/spatial/sections.ts` (SOW 40), `spatial-panel.tsx` and its docs (SOW 50) |
+
+No generated file is kept by any stream. Entry `order` values are reserved (list below); each entry file is new. Pointer-proof modules are new files named per stream; the entry loads them by glob (SOW 09): until SOW 09 is merged, apply `ref/scripts/spatial-pointer-proof.mjs` to the base (Opus does it before dispatching).
+
+## Dependency graph: which can start together
+All four streams start at once, at the base commit. Cross-stream needs are late in the needing stream and Opus merges the needed SOW first:
+- B's SOW 29 (growth-timer) needs A's SOW 13 (price tag); B's SOW 31, 32 (quest-log, achievements) need A's SOW 11 (mirror lists) and 14 (reward chip); B's 33 (leaderboard) needs SOW 11. Stream B reaches them last; until A's SOWs are merged into B's base, B stops at SOW 30/51.
+- Within the streams: A: 05 to 09 (after 04, being done) then 11, 12, 13, 14, then 15 to 20 (15 needs 13, 14 and B's 22 `useSpatialNow`: if B's 22 is not merged, A uses `Date.now()` with its own interval and says so, or does 16 to 20 first). B: 21, 22, 23 are independent, then 24 to 28 in order, then 30, 51, 29, 31, 32, 33. C: no dependencies, any order (listed easiest first, skill-tree last). D: 40, 41, 47 first (foundation, display text, speed lines and flash), then 42 to 46, 50, 49, 48 last.
+- Batch-1 SOW 01, 02, 03 are integrated; 04 is in progress; 10 (batch-1 integration) is superseded by SOW 52.
+- Entry `order`: perk-picker 31, skill-tree 32, buff-bar 33, quest-log 50, achievements 51, daily-reward 52, plot-grid 60, growth-timer 61, day-clock 62, season-calendar 63, game-shell 70, dialogue-box 71, reward-reveal 72, game-menu 73, game-moments 80, combo-counter 84, cut-in 81, skill-charge 82, victory-banner 83, scoreboard 85, character-portrait 86, speed-lines 87, screen-flash 88, currency-bar 90, shop 91, purchase-dialog 92, crafting 93, order-board 94, leaderboard 100; "Motion & video": display-text 10, cozy-frame 20.
+
+## Decisions taken (conviction, Decisions 1 to 6) and where they land
+Moment layer pieces (flash, speed lines) carried: SOW 40, 47. game-shell as `SpatialGameShell`: SOW 38. cozy-frame page over `SpatialClock`: SOW 49. game-moments: SOW 48. interactive card: SOW 50. glob entry: SOW 09. "Motion & video": SOW 40. skill-tree pan/zoom: SOW 35. Wallet group and every 2D group: SOW 11, 12 (and each later twin uses `useSpatialGroup`).
+
+---
+
 # Plan: every page of the kit gets its Cozy Spatial twin (phase 1: inventory, strategy, batch 1)
 
 _Conviction: ./conviction.md (and ../feat-enhancement-handoff/conviction.md, whose non-negotiables apply) · Repo: /home/user/cozy-ui · Branch: feat/enhancement · Base the SOWs were run on: `34694f3` (src identical to `872f9b6`)_
