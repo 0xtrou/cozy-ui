@@ -1412,6 +1412,10 @@ Either npm install @0xtrou/cozy-ui and import "@0xtrou/cozy-ui/styles.css" (add 
 
 Yes. Any React 18 or 19 project set up for shadcn/ui with Tailwind CSS v4 works. The styles are plain CSS classes in one file (cozy.css), so they also work without Tailwind.
 
+### Which materials does it have?
+
+Two today: Original (soft plastic, the default) and Liquid Glass (clear capsules and frosted boards). Switch with data-material="plastic" or "glass" on the page or on one section; every component has both looks. Paper is coming soon.
+
 ### Is there a dark mode?
 
 Yes. The Lantern palette is dark and is used automatically when the system is in dark mode, unless you pin a palette with data-palette.

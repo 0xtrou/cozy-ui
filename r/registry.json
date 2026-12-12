@@ -2292,6 +2292,11 @@
           "path": "src/spatial/portrait-state.ts",
           "type": "registry:file",
           "target": "spatial/portrait-state.ts"
+        },
+        {
+          "path": "src/spatial/session-origin.ts",
+          "type": "registry:file",
+          "target": "spatial/session-origin.ts"
         }
       ]
     },

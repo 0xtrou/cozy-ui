@@ -1,0 +1,1 @@
+import{nt as e,tt as t,ut as n}from"./index-DIl0oBKw.js";n();var r=e();function i({className:e,type:n,...i}){return(0,r.jsx)(`input`,{type:n,"data-slot":`input`,className:t(`cz-input`,e),...i})}export{i as t};
