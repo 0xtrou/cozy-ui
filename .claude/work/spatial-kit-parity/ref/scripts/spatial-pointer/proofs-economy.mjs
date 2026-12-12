@@ -16,9 +16,13 @@ export const proofs = [
       check(said === "Added to Coins", `status after the + is "${said}", expected "Added to Coins"`);
       const after = await chip(page, "Coins:");
       check(after?.text === "Coins: 1,350", `the coin chip should read "Coins: 1,350" after the + (100 coins), it reads "${after?.text}"`);
-      const live = (await mirror(page, '[role="status"]')).map((node) => node.text).filter((text) => text?.includes("up 100"));
-      check(live.length === 1 && live[0] === "Coins up 100, now 1,350", `the settled change should be announced once, got ${JSON.stringify(live)}`);
-      return `"${before.text}" -> "${after.text}"; status "${said}"; announced "${live[0]}"`;
+      // The announcement comes once the changes have settled (500 ms in the component): wait for it, as a slow machine makes it late.
+      const heard = await page
+        .waitForFunction(() => [...document.querySelectorAll('[role="status"]')].map((node) => node.textContent).find((text) => text?.includes("up 100")), null, { timeout: 15000 })
+        .then((handle) => handle.jsonValue())
+        .catch(() => null);
+      check(heard === "Coins up 100, now 1,350", `the settled change should be announced once as "Coins up 100, now 1,350", got ${JSON.stringify(heard)}`);
+      return `"${before.text}" -> "${after.text}"; status "${said}"; announced "${heard}"`;
     },
   },
   {

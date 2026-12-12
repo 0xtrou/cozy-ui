@@ -51,6 +51,8 @@ import { SpatialProvider, SpatialA11yMirror, SpatialCurrencyBar } from "@0xtrou/
     "A chip is as wide as its final amount: the count runs inside it, so the bar does not shift while a number counts (the 2D chip grows with its digits). Under `prefers-reduced-motion` the amount is simply the new one.",
     "Each animation is the rule's own shorthand read by `kitAnimation`: `cz-currency-rise` for the delta pill, `cz-currency-shake-a` and `-b` for the alert.",
     "On the SpatialA11yMirror a chip is a status that says its amount and, once the changes have settled, what changed (\"Coins up 50, now 1,300\"); a chip with onCurrencySelect is a button, the + a button named \"Get more Coins\". The 2D bar's role=\"group\" name \"Wallet\" is not carried yet: the mirror's groups hold controls only.",
+    "Chips do not wrap: where the 2D bar wraps onto a second line (`flex-wrap`), this one is a single row or column, so many currencies need a wider board (or `orientation=\"vertical\"`). Chips stand on the bar's top edge, where the 2D bar centres them (a capped chip at size sm is 0.6px taller than its neighbours).",
+    "The + button carries the rule's drop (3px hovered, none pressed) but not its 1px lift and 2px sink.",
     "A chip whose icon is an image URL draws it with SpatialImage; an icon that is a React node must render one <svg>.",
   ],
 };

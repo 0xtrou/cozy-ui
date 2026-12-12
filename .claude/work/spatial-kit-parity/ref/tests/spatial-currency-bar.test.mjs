@@ -85,6 +85,15 @@ test("every length of a chip is the rule's, in plastic and under Liquid Glass", 
     "box-shadow: var(--cz-glass-rim), var(--cz-glass-float)",
   );
   const r = CURRENCY_RULE;
+  // The words the component paints with and the drops it uses are the rule's own (the sheet is the source).
+  plastic.declares("button.cz-currency__main:hover", `background: ${r.hoverWash}`);
+  plastic.declares("button.cz-currency__main:active", `background: ${r.pressWash}`);
+  plastic.declares(".cz-currency__add:hover", `box-shadow: 0 ${r.addDropHover}px 0 var(--cz-outline)`);
+  plastic.declares(".cz-currency__add:active", `box-shadow: 0 ${r.addDropPress}px 0 var(--cz-outline)`);
+  assert.ok(plastic.declaration(".cz-currency", "box-shadow").startsWith(r.wellShadow), "the chip's face is the well, then the drop");
+  assert.ok(plastic.declaration(".cz-currency[data-alert]", "box-shadow").startsWith(r.alertShadow), "an alert chip's is the bevel, then the drop");
+  assert.deepEqual([r.hoverWash, r.pressWash], ["color-mix(in srgb, var(--cz-text) 7%, transparent)", "color-mix(in srgb, var(--cz-text) 12%, transparent)"]);
+  assert.deepEqual([r.addDropHover, r.addDropPress, r.alertShadow, r.wellShadow], [3, 0, "var(--cz-shadow-bevel)", "var(--cz-shadow-well)"]);
   assert.deepEqual([r.minHeightEm.md, r.minHeightEm.sm, r.minHeightEm.lg, r.addGap, r.drop, r.padRightEm], [2.75, 2.5, 2.75, 2, 3, 0.4]);
   assert.deepEqual([r.mainGapEm, r.mainPadYEm, r.mainPadLeftEm, r.mainPadRightEm, r.iconEm, r.textGapEm, r.minChars, r.lineGapEm, r.maxEm, r.lineHeight], [0.45, 0.25, 0.3, 0.4, 1.7, 0.2, 3, 0.3, 0.82, 1.2]);
   assert.deepEqual([r.valueWeight, r.maxWeight, r.capHeightEm, r.capMinEm, r.capBorder], [800, 700, 0.4, 5, 1.5]);

@@ -35,7 +35,7 @@ import { drawRoundedRect } from "./paint";
 import { SpatialPaint } from "./paint-plane";
 import { SpatialPoseGroup } from "./pose-group";
 import { paintInsetShadows } from "./shadows";
-import { SpatialSurface, useSpatialFrame, type SpatialBox } from "./surface";
+import { SPATIAL_PLANE_GAP, SpatialSurface, useSpatialFrame, type SpatialBox } from "./surface";
 import { SpatialText, useSpatialMeasure } from "./text";
 import type { SpatialTextStyle } from "./text-style";
 import { useCozySpatialTheme } from "./theme";
@@ -84,7 +84,7 @@ export function DeltaPill({ delta, compact, size, chipHeight, material }: { delt
   const rise = useSpatialPose(useKitAnimation(CURRENCY_ANIMATION.rise), delta.key);
   return (
     // .cz-currency__deltas: centred on the chip, its bottom edge on the chip's top.
-    <group position={[0, (chipHeight / 2 + height / 2) * px(1), 0.004]}>
+    <group position={[0, (chipHeight / 2 + height / 2) * px(1), 6 * SPATIAL_PLANE_GAP]}>
       <SpatialPoseGroup pose={rise} unit={px(1)}>
         <SpatialSurface
           size={[width * px(1), height * px(1)]}

@@ -33,7 +33,8 @@ test("the copy answers as the 2D function does, in both styles, over every lengt
   }
 });
 
-test("negative: a copy that rounds down instead of up would be caught", () => {
-  const floored = (ms) => formatDuration(Math.floor(ms / 1000) * 1000 - (ms % 1000 ? 0 : 0));
-  assert.notEqual(floored(1500), twoDee(1500), "1.5 s reads 0:02 in 2D and 0:01 when floored");
+test("negative: a copy that rounds down instead of up would read 1.5 s as 0:01, where the 2D clock says 0:02", () => {
+  assert.equal(formatDuration(1500), "0:02");
+  assert.equal(formatDuration(1500, "short"), "2s");
+  assert.equal(twoDee(1500), "0:02");
 });
