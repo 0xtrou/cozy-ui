@@ -160,7 +160,7 @@
       backdrop-filter: var(--cz-glass-control-filter);
       box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25);
     }
-    .cz-checkbox[data-state="checked"] { border-color: transparent; background: var(--cz-glass-sheen), color-mix(in srgb, color-mix(in srgb, var(--cz-success) var(--cz-glass-deepen), var(--cz-text)) var(--cz-glass-tint), transparent); }
+    .cz-checkbox[data-state="checked"] { border-color: transparent; background: var(--cz-glass-sheen), color-mix(in srgb, color-mix(in srgb, var(--cz-success) var(--cz-glass-deepen), var(--cz-text)) var(--cz-glass-tint), transparent); box-shadow: var(--cz-glass-rim), 0 3px 8px -3px rgb(0 0 0 / 0.25); }
     .cz-radio__dot { box-shadow: var(--cz-glass-rim), 0 2px 4px rgb(0 0 0 / 0.25); }
     .cz-radio-card {
       border-color: transparent;
@@ -338,6 +338,9 @@
       -webkit-backdrop-filter: var(--cz-glass-control-filter);
       backdrop-filter: var(--cz-glass-control-filter);
     }
+    /* available keeps its ring and glow (it says "you can take this"); the plastic outline under the face is dropped */
+    .cz-skill__node[data-state="available"] .cz-skill__face { box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--sk) 38%, transparent); }
+    .cz-skill__node[data-state="available"][data-learnable] .cz-skill__face { box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--sk) 55%, transparent), 0 0 18px 4px color-mix(in srgb, var(--sk) 55%, transparent); }
     .cz-skill__panel, .cz-skill__sheet {
       background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-surface-top) var(--cz-glass-board), transparent);
       -webkit-backdrop-filter: var(--cz-glass-board-filter);
@@ -583,7 +586,7 @@
     .cz-daily__tile[data-big]:where(:not([data-state="claimed"], [data-state="missed"])) { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 18%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)); }
     .cz-daily__tile[data-state="today"] { background: var(--cz-glass-sheen), color-mix(in srgb, var(--cz-reward) 40%, color-mix(in srgb, var(--cz-surface) var(--cz-glass-board), transparent)); border-color: color-mix(in srgb, var(--cz-reward) 70%, transparent); box-shadow: var(--cz-glass-rim), 0 0 0 4px color-mix(in srgb, var(--cz-reward) 55%, transparent), 0 14px 26px -12px rgb(0 0 0 / 0.35); }
     .cz-daily__tile[data-state="claimed"] { border-color: transparent; background: color-mix(in srgb, var(--cz-surface-sunken) 65%, transparent); box-shadow: var(--cz-glass-rim); }
-    .cz-daily__tile[data-state="missed"] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); }
+    .cz-daily__tile[data-state="missed"] { border-color: color-mix(in srgb, var(--cz-outline) 35%, transparent); background: color-mix(in srgb, var(--cz-surface-sunken) 50%, transparent); box-shadow: none; }
 
     /* ---------- GameShell: glass panels and overlays float over the stage ---------- */
     .cz-gameshell__panel, .cz-gameshell__overlay {
