@@ -1,0 +1,8 @@
+<!doctype html><html><body style="margin:0;background:#f7e3e6"><div id=o style="padding:20px"></div>
+<script src="pp-test.js"></script><script>
+const r=PP.paintPencil(340,250,{fill:[248,220,226],line:[120,70,85],wall:[220,180,190],radius:18,lift:6,pale:true,dpr:1,seed:3,ink:.55,timed:true});
+const url=PP.motionSVG({motion:r.motion,cssW:340+10,cssH:250+10+6},3000);
+const im=new Image();im.src=url;im.style.cssText='width:350px;height:266px';document.getElementById('o').append(im);
+im.onload=()=>console.log('loaded');im.onerror=()=>console.log('err');
+fetch(url).then(x=>x.text()).then(t=>console.log(t.length, t.slice(0,300)));
+</script></body></html>

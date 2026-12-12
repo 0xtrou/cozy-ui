@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#f8e4e8;display:flex;gap:16px;padding:16px;flex-wrap:wrap" id="b">
+<script src="pp-test.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const opts = JSON.parse(q.get('o') || '{}');
+const variants = JSON.parse(q.get('v') || '[{}]');
+for (const v of variants) {
+  const o = Object.assign({ fill:[246,205,218], line:[120,60,80], wall:[220,170,185], radius:16, lift:0, pale:true, dpr:2, seed:3, pad:4, hatch:145, ink:1 }, opts, v);
+  const t0 = performance.now();
+  const { canvas } = PP.paintPencil(300, 200, o);
+  const ms = performance.now() - t0;
+  canvas.style.width = canvas.width/2 + 'px'; canvas.style.height = canvas.height/2 + 'px';
+  const d = document.createElement('div'); d.style.cssText='font:12px sans-serif'; d.append(canvas, Object.assign(document.createElement('div'), {textContent: JSON.stringify(v) + ' ' + ms.toFixed(0) + 'ms'}));
+  b.append(d);
+}
+document.title = 'done'; console.log(JSON.stringify(globalThis.__ppT));
+</script></body></html>

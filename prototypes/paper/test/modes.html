@@ -1,0 +1,8 @@
+<!doctype html><html lang="vi" data-palette="lotus" data-material="paper"><head><meta charset="utf-8"><script>document.documentElement.classList.add('pp-motion');setTimeout(function(){if(!window.__ppReady)document.documentElement.classList.remove('pp-motion')},2500)</script>
+<link rel="stylesheet" href="../../node_modules/@0xtrou/cozy-ui/dist/fonts.css"><link rel="stylesheet" href="../../node_modules/@0xtrou/cozy-ui/dist/cozy.css"><link rel="stylesheet" href="../cozy-paper.css">
+<style>body{margin:0;background:var(--cz-page);color:var(--cz-text);font-family:var(--cz-font-family);padding:30px;display:flex;gap:30px}.cz-card{width:220px;padding:18px;display:grid;gap:8px}h3,p{margin:0}</style></head><body>
+<div class="cz-card"><h3>cartoon</h3><p>mặc định</p><button class="cz-button cz-button--primary">Bắt đầu</button></div>
+<div class="cz-card" data-pp-motion="draw"><h3>draw</h3><p>data-pp-motion="draw"</p><button class="cz-button cz-button--primary">Bắt đầu</button></div>
+<div class="cz-card" data-pp-pencil="none"><h3>cartoon, không bút</h3><p>data-pp-pencil="none"</p><button class="cz-button cz-button--primary">Bắt đầu</button></div>
+<div class="cz-toast" data-sonner-toast data-mounted="false" style="position:static;width:220px;padding:14px">Toast: animation cz-pop của kit vẫn chạy</div>
+<script src="../demo-src/pp.js"></script><script>setTimeout(()=>document.querySelector(".cz-toast").dataset.mounted="true",60)</script></body></html>

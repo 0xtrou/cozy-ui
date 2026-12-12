@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cozy Paper guideline</title>
+<meta name="claude:search" content="Hướng dẫn thiết kế chất liệu Paper (giấy và bút chì màu) cho bộ Cozy UI: nguyên tắc, cấu tạo, token, vai trò thành phần, khả năng tiếp cận, hiệu năng, 3D và AR/VR. Có sân thử trực tiếp để kéo thanh trượt và xem bút chì vẽ lại thẻ và nút. Giống một design system guideline, tông hồng giấy với nét chì.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffbf4,#22161b);--band:light-dark(#f7e3e6,#2e1d24);--ink:light-dark(#2b1a20,#f6e9ec);--soft:light-dark(#6b4c56,#cdb3bb);--acc:light-dark(#9c3459,#f08fb0);--line:light-dark(#e6cdd3,#4a3139);--ok:light-dark(#2f6b2a,#8fd48a);--bad:light-dark(#a3361f,#ff9d85);--card:light-dark(#fff,#2a1b21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-size:.92em;background:var(--band);padding:1px 5px;border-radius:5px}
+html{scroll-padding-top:72px}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .wrap{display:flex;gap:18px;white-space:nowrap;padding-block:12px;font-weight:600;font-size:14.5px}
+nav a{text-decoration:none;color:var(--soft)}nav a:hover{color:var(--acc)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+header{background:var(--band)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding-block:44px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;font-weight:800}
+h3{font-size:19px;margin:22px 0 6px}
+.lede{font-size:18.5px;color:var(--soft);max-width:60ch}
+header img{width:100%;border-radius:18px;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px}
+.facts b{display:block;font-size:26px;color:var(--acc)}
+.facts span{font-size:14px;color:var(--soft)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--band)}
+p{max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{margin-top:0}
+.do,.dont{border-radius:14px;padding:14px 16px;background:var(--card);border:2px solid}
+.do{border-color:var(--ok)}.dont{border-color:var(--bad)}
+.do b{color:var(--ok)}.dont b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+.bars{display:grid;gap:8px;max-width:760px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14.5px}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--acc)}
+.bar i.p{background:var(--soft);opacity:.55}
+.bar em{font-style:normal;font-weight:800;text-align:right}
+.mark{position:relative}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 9px;border-radius:99px;border:1.5px solid}
+.tag.y{color:var(--ok)}.tag.n{color:var(--bad)}.tag.w{color:var(--soft)}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+figure img{width:100%;border-radius:14px;display:block}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.5;position:relative}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Nunito,sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--band);color:var(--ink);cursor:pointer;min-height:32px}
+/* playground */
+.play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.stage{background:#fffbf4;border-radius:18px;padding:26px;display:grid;place-items:center;min-height:330px;border:1px solid var(--line)}
+.pc{position:relative;width:min(340px,100%);height:250px}
+.pc canvas{position:absolute;pointer-events:none}
+.pc .in{position:absolute;inset:0;padding:22px;color:#2b1a20;display:grid;align-content:start;gap:8px}
+.pc h4{margin:0;font-size:21px}.pc p{margin:0;color:#6b4c56;font-size:15px}
+.btn{position:relative;margin-top:14px;justify-self:start;width:170px;height:46px;display:grid;place-items:center}
+.btn span{position:relative;font-weight:600;font-size:16px}
+.ctl{display:grid;gap:14px}
+.ctl label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.ctl output{font-weight:400;color:var(--soft)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+select{font:16px Nunito,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t{font-size:13.5px;color:var(--soft)}
+@media(max-width:820px){header .wrap,.play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap scroll">
+<a href="#principles">Nguyên tắc</a><a href="#anatomy">Cấu tạo</a><a href="#playground">Sân thử</a><a href="#tokens">Token</a><a href="#roles">Thành phần</a><a href="#a11y">Tiếp cận</a><a href="#motion">Motion</a><a href="#perf">Hiệu năng</a><a href="#spatial">3D</a><a href="#xr">AR/VR</a><a href="#limits">Giới hạn</a><a href="#code">Code</a>
+</div></nav>
+
+<header><div class="wrap">
+<div>
+<h1>Paper: giao diện vẽ bằng bút chì màu trên giấy</h1>
+<p class="lede">Chất liệu <code>data-material="paper"</code> của Cozy UI. Mỗi bề mặt được một bàn tay mô phỏng tô bằng một cây chì màu trên tờ giấy có thớ, viền vẽ bằng một cây chì đậm hơn. Nội dung (chữ, ảnh, icon) luôn sắc nét. Dùng được cho web 2D, cảnh 3D và AR/VR.</p>
+<div class="facts">
+<div><b>2 màu</b><span>giấy + chì, không gì khác</span></div>
+<div><b>145°</b><span>một hướng tô "/"</span></div>
+<div><b>≥ 6:1</b><span>chữ CTA chính (trung vị)</span></div>
+<div><b>~76 ms</b><span>vẽ một nút 180×44</span></div>
+</div>
+</div>
+<figure><img src="cards.jpg" alt="Hai thẻ bài tập tô bằng chì màu hồng nhạt, viền chì nâu, nút CTA màu mận và nút vàng"><figcaption>Thẻ + CTA, bảng màu lotus, ảnh chụp từ Chromium.</figcaption></figure>
+</div></header>
+
+<section id="principles"><div class="wrap">
+<h2>Bảy nguyên tắc</h2>
+<p>Mọi quyết định trong Paper quay về một câu: <b>trông như một người thật vừa tô bằng chì màu, nhưng đọc dễ như giao diện phẳng.</b></p>
+<div class="grid">
+<div class="card"><h3>1. Hai mực: giấy và chì</h3><p>Nhìn vào chỉ thấy màu trắng của giấy và màu của cây chì. Không gradient, không màu thứ ba. Màu chì được giải ngược sao cho trung bình khi nhìn xa đúng bằng token.</p></div>
+<div class="card"><h3>2. Token là trung bình</h3><p><code>--cz-primary</code> vẫn là nguồn sự thật. Chì đậm hơn token, giấy lộ ra làm nó nhạt lại, cộng lại bằng đúng token. Đổi bảng màu không cần đổi gì ở Paper.</p></div>
+<div class="card"><h3>3. Một bàn tay, một hướng</h3><p>Nét tô zig-zag theo hướng "/" 145° (tay phải, từ trên xuống, từ phải qua), lệch ±5° mỗi thành phần. Không tô chéo nhiều hướng: trông thành lưới, mất cảm giác tay.</p></div>
+<div class="card"><h3>4. Viền vẽ riêng, đậm hơn</h3><p>Viền là cây chì thứ hai, đậm hơn, hai lượt run tay nhẹ, có chỗ đứt vì thớ giấy. Viền bám đúng shape, không ngoằn ngoèo.</p></div>
+<div class="card"><h3>5. Không bóng</h3><p>Giấy không phản chiếu. Paper tắt <code>plastic</code>, <code>specular</code>, <code>rim</code>, <code>bevel</code>. Chiều sâu đến từ "tường" (lift) tô chì, không từ highlight.</p></div>
+<div class="card"><h3>6. Nội dung luôn sắc</h3><p>Chì chỉ nằm dưới nội dung. Chữ, icon, ảnh không bao giờ bị phủ thớ hay nhiễu. Bề mặt nền tô nhạt (ink 0.55–0.6) để nội dung nổi lên.</p></div>
+<div class="card"><h3>7. CTA đậm ở giữa, ôm nội dung</h3><p>Nút được tô dày và đậm hơn đúng ở vùng chứa nhãn/icon (đo bằng DOM Range), nhạt dần ra mép. Mắt đi thẳng vào chữ.</p></div>
+</div>
+</div></section>
+
+<section id="anatomy" class="alt"><div class="wrap">
+<h2>Cấu tạo: giấy, chì, tay, viền, tường</h2>
+<p>Paper không phải texture dán lên. Nó là một mô phỏng vật lý nhỏ, chạy một lần mỗi khi kích thước hoặc màu thay đổi.</p>
+<table class="stack">
+<thead><tr><th>Lớp</th><th>Mô hình</th><th>Tham số chính</th></tr></thead>
+<tbody>
+<tr><td>Giấy</td><td>Trường độ cao thớ giấy, lặp liền (tileable), cân bằng hạng để mọi chỗ có độ nhám như nhau. Màu giấy <code>rgb(255,251,244)</code>.</td><td>512 px, tần số 1/2/4</td></tr>
+<tr><td>Chì</td><td>Đầu chì tròn, đặt sáp mỗi 1.5 px thiết bị. Sáp chỉ bám khi <code>áp lực × profile &gt; 1 − độ cao giấy</code>: chỗ lõm của giấy còn trắng, đó là "nét chì".</td><td>tip 1.6, wax 0.6, pressure 1.5–1.9</td></tr>
+<tr><td>Tay</td><td>Các mảng zig-zag ngắn chồng lên nhau, đầu nét lởm chởm để không lộ lưới.</td><td>hatch 145°, spacing 1.4×tip, length 24–90</td></tr>
+<tr><td>Viền</td><td>Chì riêng, đậm hơn, hai lượt run. Phần viền tường chỉ hiện dưới mặt.</td><td>tip 1.45 (đậm) / 1.7 (nhạt), pressure 1.2</td></tr>
+<tr><td>Tường</td><td>Dải dưới mặt thể hiện độ nổi. Chỉ tô phần nhìn thấy.</td><td>lift 0–6 px</td></tr>
+</tbody></table>
+<h3>Giải màu</h3>
+<p>Sau khi vẽ, đo độ phủ sáp <code>coverage</code> trên mặt. Màu chì = <code>giấy + (token − giấy) × ink / coverage</code>. Với CTA, phép giải chạy trên vùng nhãn và nhắm tới một màu đích đảm bảo tương phản (xem <a href="#a11y">Tiếp cận</a>).</p>
+</div></section>
+
+<section id="playground"><div class="wrap">
+<h2>Sân thử: kéo thanh trượt, chì vẽ lại</h2>
+<p>Đây là đúng engine <code>paper-pencil.js</code>, chạy trong trang này.</p>
+<div class="play">
+<div class="stage">
+<div class="pc" id="pc">
+<div class="in"><h4>Squat 4 × 8</h4><p>Nâng tạ đòn, nghỉ 90 giây giữa các hiệp.</p>
+<div class="btn" id="btn"><span id="lbl">Bắt đầu tập</span></div></div>
+</div>
+</div>
+<div class="ctl">
+<label>Bảng màu <select id="pal"><option value="lotus">lotus</option><option value="village">village</option><option value="meadow">meadow</option><option value="river">river</option></select></label>
+<label>Ink nền thẻ <output id="o-ink"></output><input type="range" id="ink" min="0.2" max="1" step="0.05" value="0.55"></label>
+<label>Áp lực tay <output id="o-pr"></output><input type="range" id="pr" min="1" max="2" step="0.05" value="1.5"></label>
+<label>Góc tô <output id="o-ha"></output><input type="range" id="ha" min="110" max="170" step="1" value="145"></label>
+<label>Seed (bàn tay khác) <output id="o-sd"></output><input type="range" id="sd" min="1" max="40" step="1" value="7"></label>
+<label><span><input type="checkbox" id="fc" checked> CTA đậm ở giữa, ôm nhãn</span></label>
+<p class="t" id="tm">Đang vẽ…</p>
+</div>
+</div>
+</div></section>
+
+<section id="tokens" class="alt"><div class="wrap">
+<h2>Token và núm chỉnh</h2>
+<p>Paper đọc token có sẵn của Cozy UI. Thêm ba núm CSS, đặt trên bất kỳ phần tử nào.</p>
+<div class="scroll"><table>
+<thead><tr><th>Tên</th><th>Kiểu</th><th>Mặc định</th><th>Tác dụng</th></tr></thead>
+<tbody>
+<tr><td><code>data-material="paper"</code></td><td>attribute</td><td>—</td><td>Bật Paper cho cây con. Không có JS: CSS fallback (phẳng, viền đậm).</td></tr>
+<tr><td><code>--pp-ink</code></td><td>0.1–1</td><td>theo vai trò</td><td>Độ đậm tô. Thấp = nhạt, để nội dung nổi.</td></tr>
+<tr><td><code>--pp-random</code></td><td>0–1+</td><td>1</td><td>Biên độ ngẫu nhiên: hue ±7°, chroma ±12%, lightness ±2.5%, áp lực ±0.08, góc ±5°.</td></tr>
+<tr><td><code>--pp-seed</code></td><td>số nguyên</td><td>0</td><td>Đổi "bàn tay" cho cả một vùng, vẫn ổn định giữa các lần tải.</td></tr>
+<tr><td><code>--pp-r2/r3/r5/r7</code></td><td>@property, không kế thừa</td><td>nth-child</td><td>Bốn chu kỳ nguyên tố cùng nhau 2·3·5·7 = 210 tổ hợp. Hai thành phần cạnh nhau không bao giờ trùng cây chì. Không cần JS random.</td></tr>
+<tr><td><code>--cz-outline</code></td><td>màu</td><td>theo bảng màu</td><td>Màu chì viền cho bề mặt nền.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="roles"><div class="wrap">
+<h2>Vai trò thành phần</h2>
+<div class="scroll"><table>
+<thead><tr><th>Vai trò</th><th>ink</th><th>lift</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>CTA / button</td><td>0.9 (vùng nhãn: 1)</td><td>6</td><td>pressure 1.9, under 0.55, focus ôm nhãn, màu vùng nhãn đạt tương phản</td></tr>
+<tr><td>Card</td><td>0.55</td><td>6</td><td>pale, pha 42% <code>--cz-secondary</code></td></tr>
+<tr><td>Row / list item</td><td>0.6</td><td>4</td><td>pale, pha 20%</td></tr>
+<tr><td>Slot</td><td>0.6</td><td>0</td><td>pale, phẳng</td></tr>
+<tr><td>Badge</td><td>0.7</td><td>2</td><td>nhỏ, vẽ ~23 ms</td></tr>
+<tr><td>Timer / gauge fill</td><td>1</td><td>—</td><td>pad 2, chì đặc</td></tr>
+</tbody></table></div>
+<div class="grid" style="margin-top:22px">
+<div class="do"><b>Nên</b><p>Để một CTA chính mỗi màn hình; nó là chỗ đậm nhất. Bề mặt nền nhạt.</p></div>
+<div class="dont"><b>Không nên</b><p>Đặt hai CTA chính cạnh nhau: hai vùng đậm tranh nhau.</p></div>
+<div class="do"><b>Nên</b><p>Giữ token gốc, để Paper tự giải màu chì.</p></div>
+<div class="dont"><b>Không nên</b><p>Tự làm đậm token để "bù" giấy: bảng màu plastic sẽ sai theo.</p></div>
+<div class="do"><b>Nên</b><p>Đặt ảnh, video, avatar <em>trên</em> mặt giấy, giữ nguyên ảnh.</p></div>
+<div class="dont"><b>Không nên</b><p>Tô chì lên ảnh, hoặc thêm bóng/gloss lên thành phần Paper.</p></div>
+</div>
+<figure style="margin-top:24px;max-width:600px"><img src="cta.jpg" alt="Nút CTA màu mận, giữa tô dày và đậm ôm chữ Bắt đầu tập, mép nhạt dần"><figcaption>CTA: phần dày và đậm ôm đúng nhãn, mép mỏng dần.</figcaption></figure>
+</div></section>
+
+<section id="a11y" class="alt"><div class="wrap">
+<h2>Tiếp cận: chữ trên CTA đạt AA, có đo</h2>
+<p>Đo trên ảnh chụp thật (Chromium, DPR 2), loại pixel chữ, lấy trung vị màu nền trong vùng nhãn. Mốc WCAG 2.x AA cho chữ thường: 4.5:1. Chữ thân thẻ (16 px, 400) đo 5.9–7.1:1, đạt.</p>
+<h3>Nhãn trắng trên CTA chính: plastic vs paper</h3>
+<div class="bars" id="bars"></div>
+<p class="t">Thanh nhạt: plastic (màu phẳng). Thanh đậm: paper sau khi sửa. Trước khi sửa, paper chỉ đạt 3.45–3.73 (trượt).</p>
+<h3>Cách làm</h3>
+<p>Vì giấy lộ ra làm mặt nhạt hơn token, Paper giải màu chì ở vùng nhãn theo một màu đích có tương phản ≥ 6:1 với màu chữ (chỉ đổi độ sáng, giữ hue), rồi tô vùng đó với ink 1 và lớp lót dày. Mép nút vẫn nhạt như cũ. Nhãn vàng (secondary): 7.7–9.2:1.</p>
+<h3>Trung thực về phần còn lại</h3>
+<p>10% điểm giấy sáng nhất ngay sau chữ còn khoảng 2.7–3.3:1. Đây là bản chất của nét chì và WCAG đo màu nền chứ không đo hạt, nhưng với người thị lực kém hạt có thể gây nhiễu. Vì vậy:</p>
+<ul>
+<li><span class="tag w">kế hoạch</span> <code>prefers-contrast: more</code>: tắt hạt trong vùng nhãn (lót = 1).</li>
+<li><span class="tag w">kế hoạch</span> <code>forced-colors: active</code>: bỏ canvas, dùng màu hệ thống.</li>
+<li><span class="tag y">có</span> Không chuyển động: nét vẽ không nhấp nháy, seed ổn định, không animate thớ giấy. Hợp với <code>prefers-reduced-motion</code> mặc định.</li>
+<li><span class="tag y">có</span> Canvas chỉ là nền (<code>::before</code>), không có trong cây tiếp cận; chữ vẫn là chữ DOM.</li>
+</ul>
+</div></section>
+
+<section id="motion" class="alt"><div class="wrap">
+<h2>Motion: vẽ ra như phim hoạt hình</h2>
+<p>Khi một thành phần xuất hiện, nó được <b>vẽ lại đúng theo các nét đã vẽ</b> (mỗi pixel nhớ nét chì nào đã tô nó), theo cách của hoạt hình vẽ tay: nhảy theo nhịp 12 khung/giây, có cây bút chì thật đang vẽ, nét viền rung nhẹ lúc vẽ, và nảy nhẹ khi tiếp đất.</p>
+<div class="grid">
+<figure><img src="motion-2d.gif" alt="Bút chì đen vẽ viền, bút màu tô zig-zag, chữ hiện dần, thẻ nảy nhẹ, rồi tới nút"><figcaption>2D, tốc độ thật.</figcaption></figure>
+<figure><img src="motion-3d.gif" alt="Cảnh 3D được tô theo từng bước 12 khung/giây, chữ hiện cuối, nảy nhẹ"><figcaption>3D, ghép từ các khung tiến độ (render bằng phần mềm).</figcaption></figure>
+</div>
+<h3>Thứ tự, như vẽ một bức tranh</h3>
+<div class="bars" style="max-width:760px">
+<div class="bar"><span>Viền (bút đen)</span><i style="width:28%"></i><em>0–28%</em></div>
+<div class="bar"><span>Tô màu (bút màu)</span><i style="margin-left:28%;width:54%"></i><em>28–82%</em></div>
+<div class="bar"><span>Nảy khi xong</span><i style="margin-left:80%;width:20%"></i><em>80–100%</em></div>
+<div class="bar"><span>Viết nội dung</span><i style="margin-left:76%;width:24%"></i><em>76–100%</em></div>
+</div>
+<h3>Nguyên lý hoạt hình đã dùng</h3>
+<div class="grid">
+<div class="card"><h3>Vẽ "on twos"</h3><p>Hình nhảy theo bước ở 12 khung/giây, không trượt mượt. Chữ cũng hiện ra theo 4 bước.</p></div>
+<div class="card"><h3>Bút chì vẽ</h3><p>Bút chì đen chạy theo viền, rồi bút màu tô zig-zag đúng chỗ nét đang rơi xuống (tâm của phần vừa được vẽ thêm ở mỗi bước). Vẽ xong, bút nhấc đi.</p></div>
+<div class="card"><h3>Line boil</h3><p>Viền rung nhẹ khoảng 1 px giữa các bước trong lúc vẽ, đứng yên khi xong. Lúc đứng yên tuyệt đối không có hiệu ứng.</p></div>
+<div class="card"><h3>Squash &amp; stretch</h3><p>Khi nét cuối tiếp đất, thành phần dẹt xuống 4.5% rồi giãn lại, gốc ở mép dưới.</p></div>
+</div>
+<h3>Bật / tắt (opt-in, opt-out)</h3>
+<div class="scroll"><table>
+<thead><tr><th>Cấp</th><th>Cách đặt</th><th>Giá trị</th></tr></thead>
+<tbody>
+<tr><td>Phần tử hoặc vùng</td><td><code>data-pp-motion="…"</code> trên phần tử hoặc tổ tiên</td><td><code>cartoon</code> · <code>draw</code> · <code>none</code></td></tr>
+<tr><td>CSS (kế thừa)</td><td><code>--pp-motion: …</code></td><td>như trên</td></tr>
+<tr><td>Cả trang</td><td><code>initPaperPencil(document, { motion })</code></td><td>mặc định <code>'cartoon'</code>. Đặt <code>'none'</code> để tắt cho cả trang, rồi bật riêng từng phần tử.</td></tr>
+<tr><td>Cây bút (cartoon)</td><td><code>data-pp-pencil</code> · <code>--pp-pencil</code> · <code>initPaperPencil(document, { pencil })</code></td><td><code>show</code> · <code>none</code>. Tắt bút thì nét vẽ vẫn chạy y như cũ, chỉ không thấy cây bút.</td></tr>
+<tr><td>3D</td><td><code>&lt;SpatialPaper motion="…"&gt;</code>, từng vật thể: <code>userData.ppMotion</code></td><td><code>cartoon</code> · <code>draw</code> · <code>none</code></td></tr>
+<tr><td>Luôn tắt</td><td><code>prefers-reduced-motion</code>, hoặc <code>--cz-motion-base: 0ms</code></td><td>hiện ngay, không vẽ</td></tr>
+</tbody></table></div>
+<p class="t"><code>draw</code> giữ thứ tự nét nhưng chạy mượt, không có bút, không nảy: hợp với giao diện làm việc. Thứ tự ưu tiên: phần tử &gt; CSS &gt; mặc định của trang.</p>
+<h3>Tương thích với motion có sẵn của kit</h3>
+<ul>
+<li>Không đụng tới <code>animation</code>, <code>transition</code> hay <code>scale</code> của thành phần. Phần chữ hiện ra và cú nảy chạy bằng Web Animations ở chế độ cộng dồn (<code>composite: add</code>), nên hover, press và <code>scale</code>/<code>translate</code> của kit vẫn chạy chồng lên được.</li>
+<li>Hiệu ứng vào của kit (toast <code>cz-pop</code>, dialog, ...) được giữ lại trong lúc thành phần chờ tới lượt, rồi phát cùng lúc với nét vẽ đầu tiên. Đã kiểm tra với toast gắn <code>data-mounted</code> muộn. Hiệu ứng lặp vô hạn của kit không bị đụng tới.</li>
+<li>Tốc độ theo token của kit: <code>--cz-motion-base</code> chậm hơn thì vẽ chậm hơn theo cùng tỉ lệ, 0ms thì tắt.</li>
+<li>Chỉ tắt transition của kit trong đúng một khung hình lúc bắt đầu vẽ, để bóng nhựa không mờ dần trước mặt.</li>
+</ul>
+<h3>Trình duyệt và thiết bị</h3>
+<ul>
+<li>Trình duyệt thiếu tính năng nào thì chỉ bỏ đúng phần đó, thành phần luôn được tô đủ: thiếu SMIL hoặc <code>color-mix()</code> → không motion, hiện tranh ngay; thiếu <code>@property</code> (Firefox &lt; 128, Safari &lt; 16.4) → bỏ phần quét chữ; thiếu <code>scale</code>/Web Animations cộng dồn → bỏ squash &amp; stretch; thiếu IntersectionObserver → vẽ hết, không đợi cuộn tới.</li>
+<li>3D chạy với three từ 0.159 (mức thấp nhất kit cho phép) tới 0.187, <code>@react-three/fiber</code> 9 và <code>@react-three/xr</code> 6. Vào VR/AR bằng <code>XR</code> của kit vẫn giữ chất liệu giấy; lớp phủ AR (mặt phẳng nhận chạm, vòng định vị) được giữ nguyên như kit vẽ.</li>
+<li>Import được khi render phía server (SSR); <code>SpatialPaper</code> có <code>'use client'</code>.</li>
+</ul>
+<h3>Lịch vẽ</h3>
+<ul>
+<li>Vật chứa vẽ trước, thành phần bên trong đợi vật chứa xong 80%. Các thành phần cùng cấp cách nhau 90 ms. Chỉ vẽ khi lọt vào khung nhìn.</li>
+<li>Thời lượng theo diện tích: 480–1300 ms. Đổi màu ở cùng kích thước: vẽ màu mới đè lên màu cũ. Đổi kích thước: vẽ lại ngay.</li>
+<li>2D: một ảnh SVG + SMIL làm nền <code>::before</code>, không có script chạy mỗi khung hình, không chèn phần tử DOM. 3D: kênh G của tile sáp lưu thứ tự nét.</li>
+<li><code>--pp-speed: 4</code> làm chậm để duyệt. <code>replayPaper(el)</code> vẽ lại. 3D: <code>progress={0.5}</code> giữ ở một khung.</li>
+</ul>
+<pre><button class="copy">Copy</button><code>&lt;!-- trong &lt;head&gt;: không nháy giao diện phẳng; nếu script không chạy, mọi thứ tự hiện sau 2.5 s --&gt;
+&lt;script&gt;document.documentElement.classList.add('pp-motion');setTimeout(function(){if(!window.__ppReady)document.documentElement.classList.remove('pp-motion')},2500)&lt;/script&gt;
+
+initPaperPencil(document, { motion: 'cartoon' });       // mặc định của trang
+&lt;section data-pp-motion="draw"&gt;…&lt;/section&gt;           // vùng làm việc: mượt, không bút
+&lt;div class="cz-toast" data-pp-motion="none"&gt;…&lt;/div&gt;  // giữ nguyên motion của kit
+&lt;main data-pp-pencil="none"&gt;…&lt;/main&gt;               // vẫn vẽ kiểu hoạt hình, không có cây bút
+&lt;SpatialPaper motion="cartoon"&gt;…&lt;/SpatialPaper&gt;</code></pre>
+</div></section>
+
+<section id="perf"><div class="wrap">
+<h2>Hiệu năng: vẽ một lần, không bao giờ chặn khung hình</h2>
+<p>Đo trên Chromium headless (CPU, không GPU). Vẽ lại chỉ khi khoá <code>kích thước|màu|loại|ink</code> đổi. Hàng đợi cắt lát ~24 ms mỗi khung (rAF), nên trang không đứng.</p>
+<div class="bars" id="perfbars"></div>
+<h3>Ngân sách</h3>
+<ul>
+<li>Một màn hình ≤ 30 thành phần Paper, hoặc tổng diện tích ≤ ~6 thẻ 340×250.</li>
+<li>Danh sách dài: ảo hoá, hoặc dùng CSS fallback cho dòng ngoài viewport.</li>
+<li>Không đổi kích thước liên tục (animation width/height) trên thành phần Paper: mỗi khung là một lần vẽ lại.</li>
+</ul>
+</div></section>
+
+<section id="spatial" class="alt"><div class="wrap">
+<h2>3D: Cozy Spatial</h2>
+<div class="grid">
+<figure><img src="spatial-tilt.jpg" alt="Bảng điều khiển 3D nghiêng, các nút và thẻ tô chì màu, chữ sắc"><figcaption>Nghiêng: nét chì bám vật thể, không trôi.</figcaption></figure>
+<figure><img src="spatial-front.jpg" alt="Cùng cảnh 3D nhìn thẳng"><figcaption>Nhìn thẳng.</figcaption></figure>
+</div>
+<h3>Cách hoạt động</h3>
+<ul>
+<li><b>Một tile sáp</b> 1024 px, lặp liền, vẽ bằng chính engine 2D (<code>paintWaxTile</code>, phủ ~0.72, có lượt lấp lỗ). Chia sẻ cho mọi vật liệu.</li>
+<li><b>Triplanar trong không gian vật thể</b>, <code>scale 3.6</code>, offset riêng mỗi vật liệu. Nét chì dính vào panel khi panel di chuyển.</li>
+<li><b>Giải màu trong sRGB</b>, màu tối được tăng độ phủ và lót thêm để không thành đen.</li>
+<li><b>Bảo vệ chữ</b> trên các mặt vẽ sẵn (canvas): dò vòng 12 và 26 texel quanh chữ, giữ chữ nguyên và tô dày hơn quanh chữ.</li>
+<li><b>Tương phản CTA</b> cùng quy tắc với 2D: ở vùng nhãn trên màu mạnh, shader giả định nhãn là sáng hoặc tối (cái nào đọc rõ hơn) và giải màu chì về 6:1, chỉ đổi độ sáng. Thêm một chốt: dưới nhãn, khe sáp (giấy lộ ra) bị kẹp để không điểm nào dưới 5:1 so với chữ; vân chì vẫn còn, chỉ không còn đốm sáng sát chữ. Đo trên ảnh (3 lần render, vân ngẫu nhiên): nút chính trung vị 6.1–6.5:1, 10% điểm sáng nhất 4.9–5.0:1, nền cách nét chữ hơn 3px không có điểm nào dưới 4.5:1; nút vàng 7.8:1.</li>
+<li><b>Bề mặt gần trắng</b> (thẻ, mặt đồng hồ) pha 35% <code>--cz-secondary</code>, giống 2D, để thấy nét chì.</li>
+<li><b>Viền</b> vẽ bằng một cây chì riêng, đậm hơn, giống 2D. Spatial tô mọi viền (dải nền dưới nút, viền trên mặt nút) bằng <code>--cz-outline</code>, mà Paper giữ màu này nhạt cho thẻ; shader đổi viền sang chì đậm có hạt giấy, nên trên nút không còn vòng hồng nhạt. Ánh sáng chỉ được làm tối, không làm sáng hơn màu chì, nên mép vát không bóng.</li>
+<li><b>CTA</b>: đậm ở giữa theo bounding box (mesh có ánh sáng) hoặc UV (mặt vẽ sẵn).</li>
+<li>Vật liệu lit: roughness 1, metalness 0. Không specular.</li>
+</ul>
+<pre><button class="copy">Copy</button><code>&lt;SpatialPaper scale={3.6} ink={1}&gt;
+  &lt;MyPanel /&gt;
+&lt;/SpatialPaper&gt;</code></pre>
+</div></section>
+
+<section id="xr"><div class="wrap">
+<h2>AR/VR: nét chì phải lớn hơn một pixel</h2>
+<p>Trong headset, khoảng cách và góc nhìn thay đổi liên tục. Nét chì quá mảnh so với pixel màn hình sẽ lấp lánh (shimmer). Không có số liệu thiết bị nào ở đây: hãy so công thức dưới với mật độ px/độ do hãng công bố cho headset của bạn.</p>
+<h3>Công thức (từ tham số của chính Paper)</h3>
+<p>Với tile 1024 texel và <code>scale</code> s, một đơn vị thế giới (1 m) có <code>1024·s</code> texel. Ở khoảng cách d mét, một độ thị giác phủ <code>d·tan 1° ≈ 0.01745·d</code> m. Vậy <b>texel/độ ≈ 17.9 · s · d</b>, và đầu chì 2.4 texel rộng <b>2.4 / (17.9·s·d)</b> độ.</p>
+<div class="scroll"><table>
+<thead><tr><th>scale</th><th>texel/độ ở 0.6 m</th><th>texel/độ ở 1 m</th><th>texel/độ ở 2 m</th><th>Dùng khi</th></tr></thead>
+<tbody id="xrt"></tbody></table></div>
+<p class="t">Quy tắc: nét chì cần ≥ 1 px màn hình, tức texel/độ ÷ 2.4 không lớn hơn px/độ của headset. Nếu lớn hơn, giảm scale.</p>
+<h3>Hướng dẫn</h3>
+<div class="grid">
+<div class="card"><h3>Mipmap + anisotropy</h3><p>Luôn bật mipmap và anisotropy 8 cho tile (đã mặc định). Đây là thứ chống shimmer khi nhìn xiên.</p></div>
+<div class="card"><h3>Khoá theo vật thể</h3><p>Nét chì trong không gian vật thể, không theo thế giới hay theo đầu. Panel di chuyển, nét đi theo.</p></div>
+<div class="card"><h3>Không animate thớ</h3><p>Không "boil" nét chì trong XR: chuyển động ngoại vi gây khó chịu.</p></div>
+<div class="card"><h3>Passthrough (AR)</h3><p>Giấy là bề mặt đục. Đặt panel Paper lên nền giấy đặc, đừng để giấy trong suốt lộ thế giới thật sau chữ.</p></div>
+<div class="card"><h3>Chữ là mesh riêng</h3><p>Chữ dài: render chữ bằng SDF/mesh riêng, không vẽ vào canvas, để chữ luôn sắc ở mọi khoảng cách.</p></div>
+<div class="card"><h3>Kích thước chạm</h3><p>Nút CTA trong XR theo kích thước mục tiêu của nền tảng; vùng đậm vẫn ôm nhãn, không ôm vùng chạm.</p></div>
+</div>
+</div></section>
+
+<section id="limits" class="alt"><div class="wrap">
+<h2>Giới hạn đã biết</h2>
+<table class="stack">
+<thead><tr><th>Hạng mục</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+<tbody id="lim"></tbody></table>
+</div></section>
+
+<section id="code"><div class="wrap">
+<h2>Dùng trong code</h2>
+<h3>Web 2D</h3>
+<pre><button class="copy">Copy</button><code>&lt;link rel="stylesheet" href="cozy.css"&gt;
+&lt;link rel="stylesheet" href="cozy-paper.css"&gt;
+
+&lt;html data-palette="lotus" data-material="paper"&gt;
+  &lt;div class="cz-card"&gt;…
+    &lt;button class="cz-btn"&gt;Bắt đầu tập&lt;/button&gt;
+  &lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { initPaperPencil } from './paper-pencil.js';
+  initPaperPencil();
+&lt;/script&gt;</code></pre>
+<h3>Chỉnh một vùng</h3>
+<pre><button class="copy">Copy</button><code>.calm-list { --pp-ink: .45; --pp-random: .6; }
+.hero       { --pp-seed: 3; }</code></pre>
+<h3>Engine trực tiếp</h3>
+<pre><button class="copy">Copy</button><code>import { paintPencil } from './paper-pencil.js';
+const { canvas, pad, lift } = paintPencil(180, 44, {
+  fill: [178, 69, 106], line: [110, 40, 60], wall: [140, 50, 80],
+  radius: 14, lift: 6, ink: 0.9, under: 0.55,
+  focus: { x: 30, y: 12, w: 120, h: 20 },      // vùng nhãn
+  focusFill: [150, 60, 90],                      // màu đích đạt tương phản
+});</code></pre>
+<p class="t">File: <code>paper-pencil.js</code>, <code>cozy-paper.css</code>, <code>cozy-paper-spatial.jsx</code>. Trang này cũng có thể nằm trong repo dưới dạng tài liệu Markdown/HTML.</p>
+</div></section>
+
+<script src="pp.js"></script>
+<script>
+{
+const PAL={lotus:{p:[178,69,106],s:[244,195,207],surf:[250,236,238],o:[157,105,117]},village:{p:[176,74,44],s:[245,208,170],surf:[250,240,228],o:[150,100,80]},meadow:{p:[63,110,42],s:[214,232,190],surf:[244,248,234],o:[110,120,90]},river:{p:[45,106,146],s:[200,220,236],surf:[246,242,236],o:[110,110,120]}};
+const $=id=>document.getElementById(id);
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const relL=c=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const ct=(a,b)=>{const x=relL(a),y=relL(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const safe=(f)=>{let t=f;for(let i=1;i<=40&&ct(t,[255,255,255])<6;i++)t=mix(f,[40,12,24],i*.02);return t};
+function place(host,res){const c=res.canvas;c.style.left=(-res.pad)+'px';c.style.top=(-res.pad)+'px';c.style.width=(c.width/Math.min(2,window.devicePixelRatio||1))+'px';host.querySelector('canvas')?.remove();host.prepend(c)}
+let busy=0;
+function draw(){
+  if(!window.PP){$('tm').textContent='Không tải được engine.';return}
+  const P=PAL[$('pal').value],ink=+$('ink').value,pr=+$('pr').value,ha=+$('ha').value,sd=+$('sd').value,fc=$('fc').checked;
+  $('o-ink').textContent=ink;$('o-pr').textContent=pr;$('o-ha').textContent=ha+'°';$('o-sd').textContent=sd;
+  const dpr=Math.min(2,window.devicePixelRatio||1),t0=performance.now();
+  const pc=$('pc'),w=pc.offsetWidth,h=pc.offsetHeight;
+  const fill=mix(P.surf,P.s,.42);
+  place(pc,PP.paintPencil(w,h,{fill,line:mix(mix(fill,[40,12,24],.66),P.o,.35),wall:mix(fill,[120,60,70],.3),radius:18,lift:6,pale:true,dpr,seed:sd,ink,hatch:ha,pressure:pr}));
+  const b=$('btn'),l=$('lbl'),bw=b.offsetWidth,bh=b.offsetHeight;
+  const bf=mix(P.p,[255,255,255],.06);
+  const focus=fc?{x:l.offsetLeft,y:l.offsetTop,w:l.offsetWidth,h:l.offsetHeight}:null;
+  place(b,PP.paintPencil(bw,bh,{fill:bf,line:mix(bf,[60,24,36],.65),wall:mix(bf,[40,12,24],.3),radius:14,lift:6,dpr,seed:sd+3,ink:.9,hatch:ha,pressure:Math.min(2,pr+.4),under:.55,focus,focusFill:fc?safe(bf):null}));
+  l.style.color='#fff';
+  $('tm').textContent='Vẽ xong trong '+Math.round(performance.now()-t0)+' ms (thẻ + nút).';
+}
+const sched=()=>{if(busy)return;busy=requestAnimationFrame(()=>{busy=0;draw()})};
+['pal','ink','pr','ha','sd','fc'].forEach(id=>$(id).addEventListener('input',sched));
+document.fonts.ready.then(draw);
+
+const C=[['lotus',4.97,6.22],['village',5.14,6.09],['meadow',5.95,6.04],['river',5.61,6.15]];
+const mx=8;
+$('bars').innerHTML=C.map(([n,a,b])=>`<div class="bar"><span>${n} · plastic</span><i class="p" style="width:${a/mx*100}%"></i><em>${a}</em></div><div class="bar"><span>${n} · paper</span><i style="width:${b/mx*100}%"></i><em>${b}</em></div>`).join('');
+const T=[['Tạo thớ giấy (1 lần)',135],['Thẻ 340×250',254],['Dòng 340×56',82],['Nút 180×44',76],['Badge',23],['Tile 3D 1024 (1 lần)',1080]];
+$('perfbars').innerHTML=T.map(([n,v])=>`<div class="bar"><span>${n}</span><i style="width:${Math.max(2,v/1080*100)}%"></i><em>${v} ms</em></div>`).join('');
+const S=[[3.6,'Màn hình 2D / desktop 3D (mặc định)'],[1.8,'XR, panel ở tầm tay'],[1.2,'XR, panel xa hoặc headset mật độ thấp']];
+$('xrt').innerHTML=S.map(([s,u])=>`<tr><td>${s}</td>${[.6,1,2].map(d=>`<td>${Math.round(17.9*s*d)}</td>`).join('')}<td>${u}</td></tr>`).join('');
+const L=[['Chromium desktop','y','Đã kiểm tra bằng ảnh chụp và đo'],['Safari, Firefox','n','Chưa kiểm tra'],['GPU thật / headset thật','n','3D chỉ chạy qua SwiftShader; XR chưa thử trên thiết bị'],['prefers-contrast, forced-colors','w','Kế hoạch, xem phần Tiếp cận'],['Input, select, toggle, tab','w','Chưa được tô; dùng CSS fallback'],['Panel game','w','Chưa có vai trò riêng'],['Viền tường dưới nút hơi dày/nhoè','w','Đang tinh chỉnh'],['Motion trên Safari, Firefox','w','Chỉ chạy được Chromium. Đã thử từng đường dự phòng (thiếu SMIL, color-mix, @property, additive, IntersectionObserver): không lỗi, luôn vẽ đủ'],['three 0.159 (mức thấp nhất kit cho phép) và 0.187','y','Cùng hình, không lỗi shader'],['VR / AR (@react-three/xr 6, XR của kit, AR placement rig)','y','Thử qua giả lập Quest 3 (IWER), chưa thử trên kính thật / GPU thật'],['SSR (Next.js)','y','Import được trên server; SpatialPaper có \'use client\''],['CTA chữ sáng: tương phản','y','Trung vị 6.0–6.2:1, đạt AA']];
+const tg={y:'đã có',n:'chưa',w:'kế hoạch'};
+$('lim').innerHTML=L.map(([a,s,c])=>`<tr><td>${a}</td><td><span class="tag ${s}">${tg[s]}</span></td><td>${c}</td></tr>`).join('');
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=b.nextElementSibling.textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent='Đã copy'},()=>{b.textContent='Không copy được'});setTimeout(()=>b.textContent='Copy',1500)}));
+}
+</script>
+</body>
+</html>

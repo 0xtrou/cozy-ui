@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi" data-palette="lotus"><head><meta charset="utf-8"><title>Cozy Paper material</title>
+<link rel="stylesheet" href="../node_modules/@0xtrou/cozy-ui/dist/fonts.css"><link rel="stylesheet" href="../node_modules/@0xtrou/cozy-ui/dist/cozy.css"><link rel="stylesheet" href="cozy-paper.css">
+<style>body{margin:0;background:var(--cz-page);color:var(--cz-text);font-family:var(--cz-font-family);padding:36px}
+h1{margin:0 0 4px;font-weight:800}p.s{margin:0 0 28px;color:var(--cz-text-muted)}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1100px;margin:auto}
+.col{padding:26px;border-radius:24px;background:var(--cz-page)}.col h2{margin:0 0 18px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--cz-text-muted)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.cz-card{padding:18px;max-width:340px}.cz-card h3{margin:0 0 6px}
+.pal{max-width:1100px;margin:36px auto 0}.pal .wrap{margin:0 0 28px}</style></head><body>
+<h1>Cozy · Paper material <small style="font-weight:400;font-size:14px">prototype</small></h1><p class="s">data-material="plastic" (mặc định) so với data-material="paper"</p>
+<template id="t"><div class="row"><button class="cz-button cz-button--primary">Bắt đầu tập</button><button class="cz-button cz-button--reward">Nhận thưởng</button><button class="cz-button">Mặc định</button><button class="cz-button cz-button--success">Xong</button></div>
+<div class="row"><span class="cz-badge">Streak 12 ngày</span><span class="cz-badge">Mới</span></div>
+<div class="row"><input class="cz-input" placeholder="Tên bài tập…" style="width:240px"></div>
+<div class="cz-card"><h3>Squat 4 × 8</h3><div>Nâng tạ đòn, nghỉ 90 giây giữa các hiệp.</div></div></template>
+<div class="pal" id="mount"></div>
+<script>
+const t=document.getElementById('t').innerHTML;
+for(const p of['lotus','village','meadow','river','lantern']){const s=document.createElement('div');s.className='wrap';s.setAttribute('data-palette',p);
+s.innerHTML=`<div class="col" data-material="plastic" style="background:var(--cz-page)"><h2>Plastic · ${p}</h2>${t}</div><div class="col" data-material="paper" style="background:var(--cz-page)"><h2>Paper · ${p}</h2>${t}</div>`;
+document.getElementById('mount').appendChild(s);}
+</script><script src="demo-src/pp.js"></script></body></html>

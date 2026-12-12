@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi" data-palette="lotus" data-material="paper"><head><meta charset="utf-8"><script>document.documentElement.classList.add('pp-motion');setTimeout(function(){if(!window.__ppReady)document.documentElement.classList.remove('pp-motion')},2500)</script><title>Paper card + CTA</title>
+<link rel="stylesheet" href="../node_modules/@0xtrou/cozy-ui/dist/fonts.css"><link rel="stylesheet" href="../node_modules/@0xtrou/cozy-ui/dist/cozy.css"><link rel="stylesheet" href="cozy-paper.css">
+<style>body{margin:0;background:var(--cz-page);color:var(--cz-text);font-family:var(--cz-font-family);padding:40px}
+.row{display:flex;gap:46px;flex-wrap:wrap;justify-content:center}.cz-card{width:300px;padding:22px 22px 24px;display:grid;gap:10px}.cz-card h3{margin:0;font-size:22px}.cz-card p{margin:0;color:var(--cz-text-muted)}
+.cz-card .cz-button{justify-self:start;margin-top:8px}.pal{margin-bottom:44px}</style></head><body>
+<template id="t"><div class="cz-card"><span class="cz-badge" style="justify-self:start">Hôm nay</span><h3>Squat 4 × 8</h3><p>Nâng tạ đòn, nghỉ 90 giây giữa các hiệp. Giữ lưng thẳng, thở đều.</p><button class="cz-button cz-button--primary">Bắt đầu tập</button></div></template>
+<div id="m"></div><script>
+const t=document.getElementById('t').innerHTML;
+for(const p of['lotus','village','meadow','river']){const d=document.createElement('div');d.className='pal';d.setAttribute('data-palette',p);d.setAttribute('data-material','paper');d.innerHTML='<div class="row">'+t+t.replace('Squat 4 × 8','Deadlift 3 × 5').replace('cz-button--primary','cz-button--reward').replace('Bắt đầu tập','Nhận thưởng')+'</div>';document.getElementById('m').appendChild(d)}
+</script><script src="demo-src/pp.js"></script></body></html>
