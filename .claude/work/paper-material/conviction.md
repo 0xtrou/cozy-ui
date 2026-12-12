@@ -41,11 +41,13 @@ Paper is the release the marketing home (PRs #39, #41) was rebuilt for. It is th
 
 ## Open questions (for the owner)
 1. ~~Release shape~~: decided, one unified PR (see Decisions).
-2. Motion default: draw-on on by default under Paper, or opt-in? The plan proposes (prototype behaviour as the starting point); the PR lists it.
+2. ~~Motion default~~: decided, on by default (see Decisions).
 3. Version: minor bump (0.13.0)? Decided at release time; not needed to build.
 
 ## Decisions
 - 2026-12-12: one unified, large PR that includes the whole Paper material (2D, Spatial 3D, VR/AR, docs, registry, package) and the Paper motions (owner: "1 unififed pr lớn, include toàn bộ paper material em nhé, và cả paper motions nữa").
+
+- 2026-12-12: Paper motion (cartoon draw-on) is ON by default, opt-out by attribute, CSS variable or option, always off under reduced motion; ship the four real crayon PNG tiles (owner: "đồng ý cả 2, làm luôn đi em").
 
 ## Outcome
 _pending_
