@@ -1,14 +1,26 @@
 import * as React from "react";
 import { SpatialItemCard, type SpatialCardData } from "@/spatial";
 import { CozyConsole, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
+import { fitStage } from "@/docs/spatial/stage-fit";
 import { Fish, Pumpkin, Sprout } from "@/docs/art";
 import { Gem, Lantern } from "@/docs/art/game";
 
-/** The console's desk top, the ground the cards stand on. */
-const DESK_TOP = 0.71;
-
-/** A md card stands 336 design px tall (the 5/7 of its 240), at the kit's metres per design px. */
+/** The kit's metres per design px. */
 const CARD_PX = 0.00375;
+
+/** A card is 7/5 as tall as it is wide; `width` in design px. */
+const cardHeight = (width: number) => (width * 7) / 5;
+
+/** The cards of the row, each at its width in design px: the 2D demo's four, and the unowned silhouette at its end. */
+const ROW = [240, 240, 240, 320, 160];
+/** The gap the 2D demo keeps between its cards (.flex gap-6: --cz-space-6), in design px. */
+const GAP = 24;
+/** The row as one board, in design px: as wide as its cards and their gaps, as tall as its tallest card. */
+const ROW_WIDTH = ROW.reduce((sum, one) => sum + one, 0) + (ROW.length - 1) * GAP;
+const ROW_HEIGHT = Math.max(...ROW.map(cardHeight));
+/** The row fills the stage by the rule every board the demos show follows (stage-fit.ts): it stands on the console,
+ * as far as the camera stands back, and is shrunk only as far as that rule shrinks a board. */
+const STAGE = fitStage(ROW_WIDTH, ROW_HEIGHT);
 
 /** The village set of the 2D demo, its pieces read as strings. */
 const CARP: SpatialCardData = {
@@ -74,19 +86,17 @@ const PUMPKIN: SpatialCardData = {
   footer: { number: "027/060", set: "Village Set" },
 };
 
-/** A row of cards standing on the desk: each at its own width, evenly along the row. */
-function OnDesk({ widths, children }: { widths: number[]; children: React.ReactNode[] }) {
-  const span = widths.reduce((sum, one) => sum + one * CARD_PX, 0) + (widths.length - 1) * 0.16;
-  let x = -span / 2;
+/** The row of cards on the console: each at its own width, the 2D demo's gap between them, every card on the row's foot. */
+function OnDesk({ children }: { children: React.ReactNode[] }) {
+  let left = -ROW_WIDTH / 2;
   return (
-    <group position={[0, DESK_TOP + 0.0005, 0.03]}>
+    <group position={STAGE.position} scale={STAGE.scale}>
       {React.Children.map(children, (child, i) => {
-        const w = widths[i] * CARD_PX;
-        const at = x + w / 2;
-        x += w + 0.16;
-        return (
-          <group position={[at, (widths[i] * 7 * CARD_PX) / 5 / 2, 0]}>{child}</group>
-        );
+        const width = ROW[i];
+        const centre = left + width / 2;
+        left += width + GAP;
+        const foot = (cardHeight(width) - ROW_HEIGHT) / 2;
+        return <group position={[centre * CARD_PX, foot * CARD_PX, 0]}>{child}</group>;
       })}
     </group>
   );
@@ -100,27 +110,25 @@ export default function SpatialItemCardDemo() {
     <SpatialDemoFrame
       toggles={[{ id: "tilt", label: "Tilt", checked: tilt, onChange: setTilt }]}
       status={log || `Chosen: ${picked}`}
-      camera={{ position: [0.1, 1.5, 4.4], fov: 38 }}
-      target={[0, 1.15, 0]}
-      orbit={{ minDistance: 2.2, maxDistance: 9 }}
+      camera={STAGE.camera}
+      target={STAGE.target}
+      orbit={STAGE.orbit}
     >
       <CozyConsole />
-      {/* The village set at md, its states side by side: the epic lantern chosen (its reward ring and its 8px
-         rise, its holo foil over the face), the legendary moon gem turned to its back, the corn sprout's
-         silhouette for a card that is not collected yet, and the rare pumpkin at lg — every part of it scaled
-         by its width. Rest on a card and it leans toward the pointer, its foil and glare following; press one
-         and it is chosen (or, with Flip on the console, it turns over). */}
-      <OnDesk widths={[240, 240, 240, 320]}>
+      {/* The village set, its states side by side: the epic lantern chosen (its reward ring and its 8px rise, its
+         holo foil over the face), the legendary moon gem turned to its back, the rare pumpkin at lg — every part of
+         it scaled by its width — and, at the end, the corn sprout's silhouette for a card that is not collected
+         yet. Rest on a card and it leans toward the pointer, its foil and glare following; press one and it is
+         chosen (or, with Flip on the console, it turns over). */}
+      <OnDesk>
         <SpatialItemCard card={CARP} tilt={tilt} onSelect={(c) => setLog(`Played ${c.name}.`)} />
         <SpatialItemCard card={LANTERN} tilt={tilt} selected={picked === "lantern"} onSelect={(c) => { setPicked(c.id); setLog(`Chose ${c.name}.`); }} />
         <SpatialItemCard card={GEM} tilt={tilt} defaultFlipped onFlippedChange={(f) => setLog(f ? "The Moon Gem turns to its back." : "The Moon Gem turns face up.")} flipOnClick />
         <SpatialItemCard card={PUMPKIN} size={320} tilt={tilt} onSelect={(c) => setLog(`Played ${c.name}.`)} />
-      </OnDesk>
-      {/* The silhouette: the sunken face, the dashed edge carried by its wash, the "???" and "Not collected
-         yet" of the rule, the art in brightness(0). */}
-      <group position={[0, DESK_TOP + (160 * 7 * CARD_PX) / 5 / 2 + 0.9, -1.2]}>
+        {/* The silhouette: the sunken face, the dashed edge carried by its wash, the "???" and "Not collected
+            yet" of the rule, the art in brightness(0). */}
         <SpatialItemCard card={SPROUT} size="sm" owned={false} />
-      </group>
+      </OnDesk>
     </SpatialDemoFrame>
   );
 }

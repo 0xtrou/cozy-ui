@@ -7,10 +7,15 @@ export type SortDirection = "asc" | "desc" | "none";
 
 /** The lengths and faces of the table's rules, in design px, as components.css writes them. */
 export const TABLE = {
-  /** .cz-table__head: height 44px, with the 2px rule of --cz-outline under the strip. */
+  /** .cz-table__head: height 44px, with the 2px rule of --cz-outline under the strip, inside the 44px (measured on the 2D docs page). */
   headHeight: 44,
   headBorder: 2,
-  /** .cz-table--data .cz-table__cell: height 52px, its own 2px rule under the row. */
+  /**
+   * .cz-table--data .cz-table__cell: height 52px, its own 2px rule under the row. Every kit element is border-box
+   * (:where([class*="cz-"])), so the 6px of padding above and below and that rule are inside the 52px. A row whose
+   * content stands taller grows in 2D (the docs demo's rows, with two stacked actions: 58px); the rows here hold one
+   * line and keep the 52px.
+   */
   dataCellHeight: 52,
   /** .cz-table__row: border-bottom 2px; .cz-table--data .cz-table__cell: border-bottom 2px. */
   rowBorder: 2,

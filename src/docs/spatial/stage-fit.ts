@@ -47,17 +47,19 @@ const frame = (distance: number) => ({ height: 2 * HALF_VIEW * distance, width: 
 /**
  * Frames a board `width` x `height` design px: the scale it is shown at, where its centre stands (`centre`, the
  * console's wall by default), and the camera, its target and how far it may orbit. `yaw` and `pitch` turn the
- * camera aside from straight on, in degrees.
+ * camera aside from straight on, in degrees. `distance` is how far the camera already stands, for a board that is
+ * measured only where it stands (a stack of alerts): the camera is set outside the scene, where its size is not
+ * known yet, and the board takes the rule's place and scale at that distance.
  */
 export function fitStage(
   width: number,
   height: number,
-  { centre = STAGE_WALL, yaw = 0, pitch = 0 }: { centre?: readonly [number, number, number]; yaw?: number; pitch?: number } = {},
+  { centre = STAGE_WALL, yaw = 0, pitch = 0, distance: given }: { centre?: readonly [number, number, number]; yaw?: number; pitch?: number; distance?: number } = {},
 ): StageFit {
   const metres = { width: Math.max(1, width) * SPATIAL_METERS_PER_PX, height: Math.max(1, height) * SPATIAL_METERS_PER_PX };
   // How far back the camera stands for the board to fill the stage at its own size, then as far as it may.
   const own = Math.max(metres.height / (FILL * 2 * HALF_VIEW), metres.width / (FILL * 2 * HALF_VIEW * FRAMED_ASPECT));
-  const distance = Math.min(FAR, Math.max(NEAR, own));
+  const distance = given ?? Math.min(FAR, Math.max(NEAR, own));
   const room = frame(distance);
   const scale = Math.min(1, (FILL * room.height) / metres.height, (FILL * room.width) / metres.width);
   const turn = (yaw * Math.PI) / 180;
@@ -81,4 +83,28 @@ export function fitStage(
     screenPx: (514 / room.height) * SPATIAL_METERS_PER_PX * scale,
     at: (x, dy = 0) => [centre[0] + x * SPATIAL_METERS_PER_PX * scale, y + dy * SPATIAL_METERS_PER_PX * scale, centre[2]],
   };
+}
+
+export type StageUnderTrigger = StageFit & {
+  /** Where the centre of the trigger stands, in metres: its left edge on the column's, at the column's head. */
+  trigger: [number, number, number];
+};
+
+/**
+ * Frames a board that opens under its own trigger (a menu, a select's list, a popover): the trigger, the offset the
+ * layer keeps between them (LAYER_RULE.offset) and the board stand as one column, framed as a board is. The layer
+ * opens the board where the column was framed — under the trigger, its left edge on the trigger's (`align="start"`)
+ * — and, the column filling 94% of the stage, finds the room its collision padding asks. The trigger stands at
+ * `trigger`, at the stage's scale (`scale`), with a width and height of its own.
+ */
+export function fitStageUnderTrigger(
+  trigger: { width: number; height: number },
+  board: { width: number; height: number },
+  offset: number,
+  given: Parameters<typeof fitStage>[2] = {},
+): StageUnderTrigger {
+  const across = Math.max(trigger.width, board.width);
+  const tall = trigger.height + offset + board.height;
+  const stage = fitStage(across, tall, given);
+  return { ...stage, trigger: stage.at((trigger.width - across) / 2, (tall - trigger.height) / 2) };
 }

@@ -18,7 +18,7 @@ export const doc: ComponentDoc = {
     {
       id: "spatial-item-card-demo",
       description:
-        "The village set at md on the console: the river carp, the epic paper lantern chosen (its reward ring, its 8px rise, its holo foil), the legendary moon gem turned to its back, and the rare giant pumpkin at lg — every part of it grown by its width. The corn sprout stands behind as the silhouette of a card not collected yet. Rest on a card to see it lean, its foil and glare following the pointer; press one to choose it; the moon gem flips on its own press.",
+        "The village set at md on the console: the river carp, the epic paper lantern chosen (its reward ring, its 8px rise, its holo foil), the legendary moon gem turned to its back, and the rare giant pumpkin at lg — every part of it grown by its width. At the end of the row the corn sprout stands as the silhouette of a card not collected yet. Rest on a card to see it lean, its foil and glare following the pointer; press one to choose it; the moon gem flips on its own press.",
     },
   ],
   usage: `import { Canvas } from "@react-three/fiber"

@@ -58,9 +58,9 @@ export default function SpatialPopoverDemo() {
       orbit={{ minDistance: 0.6, maxDistance: 4.8 }}
     >
       <CozyConsole />
-      {/* The 2D demo's board, on the trigger that opens and closes it: under it, centred, with its arrow. */}
+      {/* The 2D demo's board, on the 2D demo's trigger (an outline button) that opens and closes it: under it, centred, with its arrow. */}
       <SpatialPopover
-        trigger={<SpatialButton id="demo-popover-trigger" label="Plot size" width={0.42} position={[TRIGGER.x, TRIGGER.y, TRIGGER.z]} />}
+        trigger={<SpatialButton id="demo-popover-trigger" label="Plot size" variant="outline" width={0.42} position={[TRIGGER.x, TRIGGER.y, TRIGGER.z]} />}
         label="Plot size"
         open={open}
         onOpenChange={setOpen}

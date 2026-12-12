@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fitStage, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL } from "../src/docs/spatial/stage-fit.ts";
+import { fitStage, fitStageUnderTrigger, STAGE_DESK_TOP, STAGE_FOV, STAGE_WALL } from "../src/docs/spatial/stage-fit.ts";
+import { LAYER_RULE } from "../src/spatial/layer-rule.ts";
 import { SPATIAL_METERS_PER_PX } from "../src/spatial/units.ts";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -115,4 +116,67 @@ test("the rule frames the stage StageLens keeps, and the demos frame with it", (
   // The console's wall: its centre is where a board stands.
   const stage = source("../src/docs/spatial/demo-stage.tsx");
   assert.ok(stage.includes("<mesh position={[0, 0.25, -0.06]} receiveShadow castShadow>"), "the console's wall is where the rule puts a board");
+});
+
+/** What a view of the stage's field of view is, in metres, at a distance: its height, and its width (1.7 : 1). */
+const viewAt = (distance) => ({ height: 2 * Math.tan((STAGE_FOV * Math.PI) / 360) * distance, width: 2 * Math.tan((STAGE_FOV * Math.PI) / 360) * 1.7 * distance });
+/** The line on the wall, in metres, below which the desk hides what stands there, seen from `distance` in front of `centre`. */
+const deskLine = (centre, distance) => centre - ((centre - STAGE_DESK_TOP) * distance) / (distance + 0.35);
+
+test("a board measured only where it stands takes the rule's place and scale at the distance the camera already stands", () => {
+  // A stack of alerts: its height is known only once it stands, so the camera is set first and the stack asks for
+  // the place and the scale that fill the stage at that distance.
+  const centre = [0, 0.55, 0.01];
+  const stack = fitStage(448, 320, { centre, distance: 1.5 });
+  const own = fitStage(448, 320, { centre });
+  assert.equal(stack.distance, 1.5, "the distance is the one given, not the one the board's size asks");
+  assert.notEqual(own.distance, stack.distance, "without it the camera is set by the board's size");
+  assert.deepEqual([stack.target, stack.position], [centre, [centre[0], centre[1], centre[2]]], "a board inside the wall's height keeps the centre it was given");
+  const view = viewAt(1.5);
+  const scale = Math.min(1, (0.94 * view.height) / (320 * SPATIAL_METERS_PER_PX), (0.94 * view.width) / (448 * SPATIAL_METERS_PER_PX));
+  assert.ok(Math.abs(stack.scale - scale) < 1e-12, "and the scale is what fills 94% of the frame at that distance");
+  // The camera stands straight in front of that centre, at that distance.
+  const [x, y, z] = stack.camera.position;
+  assert.ok(x === centre[0] && y === centre[1] && Math.abs(z - centre[2] - 1.5) < 1e-12);
+  // A stack centred low is lifted, as a board is: its foot stays above the desk's line at that distance.
+  const tall = fitStage(448, 700, { centre: [-0.6, -0.1, 0.01], distance: 1.5 });
+  const foot = tall.position[1] - (700 * SPATIAL_METERS_PER_PX * tall.scale) / 2;
+  assert.ok(foot >= deskLine(tall.position[1], 1.5) - 1e-9, `its foot (${foot.toFixed(3)} m) is above what the desk hides (from ${deskLine(tall.position[1], 1.5).toFixed(3)} m)`);
+  assert.ok(tall.position[1] > -0.1 && tall.position[0] === -0.6, "lifted off the centre it was given, and no further aside");
+});
+
+test("a board that opens under its trigger is framed with it, as one column", () => {
+  // A menu: a 112 x 48 trigger, the 6px the layer keeps between them, and a 240 x 531 board. Framed as a board
+  // 240 x 585 is, and the trigger stands at the head of that column, its left edge on the board's.
+  const offset = LAYER_RULE.menu.offset;
+  assert.equal(offset, 6);
+  const column = fitStageUnderTrigger({ width: 112, height: 48 }, { width: 240, height: 531 }, offset);
+  const board = fitStage(240, 585);
+  assert.deepEqual([column.camera, column.target, column.orbit, column.scale, column.distance, column.screenPx], [board.camera, board.target, board.orbit, board.scale, board.distance, board.screenPx], "the column is framed as a board is");
+  const k = SPATIAL_METERS_PER_PX * column.scale;
+  const [x, y, z] = column.trigger;
+  assert.ok(Math.abs(x - (-120 + 56) * k) < 1e-12 && z === column.position[2], "the trigger's centre: 120px in from the column's left edge, its left edge on the board's");
+  assert.ok(Math.abs(y - (column.position[1] + (292.5 - 24) * k)) < 1e-12, "and 24px below the column's head");
+  // What the layer then finds, in design px at the board's depth: the trigger's foot, the offset and the board
+  // inside the frame with the layer's collision padding (8px) to spare at the foot — so it neither flips above the
+  // trigger nor slides over it.
+  const frame = { height: viewAt(column.distance).height / k, width: viewAt(column.distance).width / k };
+  const spare = (frame.height - 585) / 2;
+  assert.ok(spare >= 8, `the column leaves ${spare.toFixed(1)}px below the board`);
+  // A trigger row wider than its board (two selects, 278px, over a 180px list) is what the column is as wide as.
+  const row = fitStageUnderTrigger({ width: 278, height: 48 }, { width: 180, height: 335 }, offset);
+  const same = fitStage(278, 389);
+  assert.deepEqual([row.camera, row.scale], [same.camera, same.scale]);
+  assert.ok(Math.abs(row.trigger[0] - (-139 + 139) * SPATIAL_METERS_PER_PX * row.scale) < 1e-12, "the row's centre is the column's");
+  // And the board's last row stays above the desk, as any board's does.
+  for (const fit of [column, row]) {
+    const foot = fit.position[1] - (531 * k) / 2;
+    assert.ok(foot >= deskLine(fit.position[1], fit.distance) - 1e-9, `${fit.trigger[1].toFixed(3)}: the column's foot is above what the desk hides`);
+  }
+  // The demos of a menu and of a select frame with it.
+  assert.ok(source("../src/docs/examples/spatial-dropdown-menu-demo.tsx").includes("fitStageUnderTrigger(TRIGGER, { width: WIDTH, height: BOARD }, LAYER_RULE.menu.offset)"));
+  const selectDemo = source("../src/docs/examples/spatial-select-demo.tsx");
+  assert.ok(selectDemo.includes("fitStageUnderTrigger("), "the select demo frames its two triggers with it");
+  assert.ok(selectDemo.includes("const TRIGGER = 123;") && selectDemo.includes("width={0.46}"), "at the width of their 0.46 m triggers: 123 design px, as wide as their board");
+  assert.ok(source("../src/docs/examples/spatial-alert-demo.tsx").includes("distance: CAMERA.distance"), "the alert stack asks for the rule's place and scale at the distance its camera stands");
 });
