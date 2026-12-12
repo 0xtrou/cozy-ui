@@ -1,7 +1,8 @@
 import * as React from "react";
 import type { MapMarker, MapPoint } from "@/components/ui/game-map";
 import { Button } from "@/components/ui/button";
-import { SpatialGameMap, iconMarkup } from "@/spatial";
+import { SpatialButton, SpatialGameMap, iconMarkup } from "@/spatial";
+import type { MapView } from "@/spatial/game-map-state";
 import { CozyConsole, DemoField, SpatialDemoFrame } from "@/docs/spatial/demo-stage";
 import { VillageMapArt } from "@/docs/art/map";
 import { KINDS, MAP_H, MAP_W, MARKERS, PLAYER_ICON, REGIONS, ROUTE } from "./map-data";
@@ -52,6 +53,15 @@ export default function SpatialGameMapDemo() {
   const [selected, setSelected] = React.useState<string | null>("festival");
   const [waypoint, setWaypoint] = React.useState(false);
   const [clusterNote, setClusterNote] = React.useState<string | null>(null);
+  // The last travel chosen from a place's sheet, reported on the status line.
+  const [travel, setTravel] = React.useState<string | null>(null);
+  const travelNote = travel ? ` · travel to ${travel}` : "";
+  // The view the map reports after each change: its zoom and the map point at its centre, read on the status line.
+  const [view, setViewReport] = React.useState<MapView | null>(null);
+  // The kinds the chips hide, reported on the status line.
+  const [hiddenKinds, setHiddenKinds] = React.useState<string[]>([]);
+  const hiddenNote = hiddenKinds.length ? ` · hidden ${hiddenKinds.join(", ")}` : "";
+  const viewNote = view ? ` · zoom ${view.zoom.toFixed(2)} · centre ${Math.round(view.x)}, ${Math.round(view.y)}` : "";
   const art = useMapArt();
   const underClouds = regions.filter((region) => region.discovered === false).length;
   const cloudsAtFirst = REGIONS.filter((region) => region.discovered === false).length;
@@ -84,8 +94,8 @@ export default function SpatialGameMapDemo() {
       }
       status={
         chosen
-          ? `${chosen.label}${waypoint ? " · waypoint set" : ""}${clusterNote ? ` · ${clusterNote}` : ""}`
-          : `${regions.length - underClouds} of ${regions.length} regions named${waypoint ? " · waypoint set" : ""}${clusterNote ? ` · ${clusterNote}` : ""}`
+          ? `${chosen.label}${waypoint ? " · waypoint set" : ""}${clusterNote ? ` · ${clusterNote}` : ""}${hiddenNote}${travelNote}${viewNote}`
+          : `${regions.length - underClouds} of ${regions.length} regions named${waypoint ? " · waypoint set" : ""}${clusterNote ? ` · ${clusterNote}` : ""}${hiddenNote}${travelNote}${viewNote}`
       }
       camera={{ position: [0.15, 0.85, 1.85], fov: 38 }}
       target={[0, 0.45, 0]}
@@ -106,8 +116,16 @@ export default function SpatialGameMapDemo() {
         player={{ x: PLAYER.x, y: PLAYER.y, heading: PLAYER.heading, label: PLAYER.label, icon: PLAYER_ICON }}
         waypoint={waypoint ? [560, 360] : null}
         selectedId={selected}
+        search
+        legend
+        markerActions={(marker) => (
+          <SpatialButton id="demo-travel" label="Travel" variant="primary" size="sm" onPress={() => setTravel(marker.label)} />
+        )}
+        hiddenKinds={hiddenKinds}
+        onHiddenKindsChange={setHiddenKinds}
         onMarkerSelect={(marker) => setSelected(marker ? marker.id : null)}
         onClusterActivate={(members) => setClusterNote(`bubble of ${members.length}: ${members.map((m) => m.label).join(", ")}`)}
+        onViewChange={setViewReport}
         position={[0, 0.52, 0.15]}
         rotation={[-0.4, 0, 0]}
       />

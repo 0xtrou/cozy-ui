@@ -926,7 +926,8 @@ test("the sheet's own lines are the rule's: chip, title, small, second line, des
   // The panel's blocks are the ones that exist (game-map.tsx: `selected.subtitle != null && ...`, `selected.description != null && ...`): a place with a
   // description and no second line has its description in the row after the head, and a row that is not there is not read.
   const sheet = source("../src/spatial/components/spatial-game-map.tsx");
-  assert.ok(sheet.includes("const descBox = rows[(hasImage ? 3 : 2) - (line ? 0 : 1)];"), "the description's row follows the second line only when there is one");
+  // The place's action row (markerActions) comes after the heading, so the description's row moves down by one when it is there.
+  assert.ok(sheet.includes("const descBox = rows[firstAfterHead + (actions.length ? 1 : 0) + (line ? 1 : 0)];"), "the description's row follows the second line only when there is one");
   assert.ok(map.includes("selected.subtitle != null &&") && map.includes("selected.description != null &&"), "the 2D panel draws each block only when the marker has it");
 });
 

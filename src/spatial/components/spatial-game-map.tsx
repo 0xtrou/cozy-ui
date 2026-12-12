@@ -14,7 +14,9 @@ import * as React from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { MapKind, MapMarker, MapPath, MapPlayer, MapPoint, MapRegion } from "@/components/ui/game-map";
-import { MAP_BOARD, MAP_LAYERS, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapLabelLineHeight, mapRegionNames, mapSheetHeight, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike } from "../game-map-state";
+import { MAP_BOARD, MAP_LAYERS, MAP_MARK, MAP_PANEL, MARK_ANIMATION, PANEL_LOOK, mapClusterHalo, mapLabelColour, mapLook, mapMarkColour, mapMarkerColour, mapMarkerIcon, mapMarkerLayout, mapPanelDivider, mapPathLook, mapRegionLook, mapLabelLineHeight, mapRegionNames, mapSheetHeight, visibleMarkers, type MapLook, type MapMarkerCluster, type MapMarkerLike, MAP_ZOOM_STEP, mapClampView, mapFillZoom, mapFindMe, mapFocusZoom, mapOrigin, mapZoomAt, mapZoomRange } from "../game-map-state";
+import type { MapView } from "../game-map-state";
+import { mapClamp } from "../game-map-state";
 import { paintCloseDisc, paintCluster, paintFlag, paintLabel, paintPanelIcon, paintPin, paintPlayerArrow, paintPlayerDisc, paintRing, pinLabelBox, paintMapBoard } from "../game-map-paint";
 import { mapRegionAt, MAP_SHAPES } from "../map-path";
 import { SpatialCast } from "../cast";
@@ -22,6 +24,9 @@ import { SpatialGlyph } from "../glyph";
 import { SpatialIcon } from "../icon";
 import { SpatialImage } from "../image";
 import { SpatialLayer, useSpatialLayerSpace } from "../layer";
+import { SpatialButton } from "./spatial-button";
+import { SpatialInput } from "./spatial-input";
+import { SpatialToggleGroup, SpatialToggleGroupItem } from "./spatial-toggle-group";
 import { LAYER_RULE } from "../layer-rule";
 import { SpatialPaint } from "../paint-plane";
 import { useSpatialImage } from "../image";
@@ -39,6 +44,34 @@ import type { CozySpatialMaterial } from "../material";
 import type { CssRead } from "../css";
 
 export type SpatialGameMapProps<T = unknown> = {
+  /** Controlled view: the centre in map units and the zoom (design px of the board per map unit). */
+  view?: MapView;
+  /** The view a map starts at, when it is not controlled. Default: the whole map. */
+  defaultView?: Partial<MapView>;
+  /** Called with the view after each change (zoom, locate, follow, a chosen place). */
+  onViewChange?: (view: MapView) => void;
+  /** The smallest zoom. Default: the fill zoom, where the whole map just fits the board. */
+  minZoom?: number;
+  /** The largest zoom. Default 4. */
+  maxZoom?: number;
+  /** The zoom "find me" uses when it is smaller than this. Default 1.8 × the fill zoom. */
+  focusZoom?: number;
+  /** Keep the player centred when it moves. Default false. */
+  followPlayer?: boolean;
+  /** The zoom buttons and the find-me button, on the board. Default true. */
+  controls?: boolean;
+  /** A search for the places, on the board: true, or the placeholder of its field. Default none. */
+  search?: boolean | string;
+  /** Buttons in the place sheet, e.g. Travel: the sheet lays them out in a row under the place. */
+  markerActions?: (marker: MapMarker<T>) => React.ReactNode;
+  /** Filter chips, one per kind, on the board. Default true when kinds are given. */
+  legend?: boolean;
+  /** The kinds hidden from the board (controlled). */
+  hiddenKinds?: string[];
+  /** The kinds hidden at first, when the list is not controlled. */
+  defaultHiddenKinds?: string[];
+  /** Called with the hidden kinds after each change. */
+  onHiddenKindsChange?: (kinds: string[]) => void;
   /** Stable id for the scene node and the mirror: automatic when omitted. */
   id?: string;
   /** The board's name, as the 2D component's label prop is. Default "Map". */
@@ -82,6 +115,9 @@ export type SpatialGameMapProps<T = unknown> = {
 
 /** A board on its own is as wide as the kit's own demos give a piece: a max-w-sm block (24rem, 384px). */
 const BOARD_WIDTH_M = 1.44;
+/** The place sheet's row of actions: a button's height, and the room between two of them, in design px. */
+const ACTION_ROW = 36;
+const ACTION_GAP = 8;
 /** The face of the close disc draws between its cast (a step above the board) and its × (two steps): over the one, under the other. */
 const DISC_ORDER = 1.5;
 /** A pin's label draws half a step over its own pin: a chosen pin is lifted toward the camera, and would cover the start of its name. */
@@ -270,6 +306,7 @@ function MapLabel({
 function MapCluster({
   boardId,
   cluster,
+  label,
   unit,
   colour,
   read,
@@ -277,6 +314,8 @@ function MapCluster({
 }: {
   boardId: string;
   cluster: MapMarkerCluster;
+  /** The bubble's name for the mirror: its places, and that a press zooms in. */
+  label: string;
   unit: number;
   colour: string;
   read: (name: string) => string | undefined;
@@ -284,10 +323,10 @@ function MapCluster({
 }) {
   const { tokens, px, colors } = useCozySpatialTheme();
   const controlId = `${boardId}-${cluster.id}`;
-  const names = cluster.members.map((member) => member.label).join(", ");
+
   const { pointerHandlers } = useSpatialControl({
     id: controlId,
-    label: `${cluster.members.length} places: ${names}. Zoom in`,
+    label,
     role: "button",
     onPress: () => onActivate(cluster.members),
   });
@@ -469,6 +508,60 @@ function MapWaypointMark({ boardId, point, unit, look }: { boardId: string; poin
  * and the flag of a waypoint. In Liquid Glass the board is a glass slab and the locked pill takes the 80%
  * clouds and the sheen glass.css gives it.
  */
+/** The board's own buttons: the zoom in and out, and find me, at its right edge, as the 2D controls stand. */
+function MapControls({ boardId, box, canIn, canOut, hasPlayer, onIn, onOut, onFind }: { boardId: string; box: { w: number; h: number }; canIn: boolean; canOut: boolean; hasPlayer: boolean; onIn: () => void; onOut: () => void; onFind: () => void }) {
+  // Down the top-right corner: a place sheet stands at the bottom of the board, so the buttons never sit under it.
+  const right = box.w - 12 - 36;
+  return (
+    <>
+      <SpatialButton id={`${boardId}-zoom-in`} label="+" variant="outline" size="sm" disabled={!canIn} onPress={onIn} box={{ x: right, y: 12, width: 36, height: 36 }} />
+      <SpatialButton id={`${boardId}-zoom-out`} label="−" variant="outline" size="sm" disabled={!canOut} onPress={onOut} box={{ x: right, y: 12 + 42, width: 36, height: 36 }} />
+      <SpatialButton id={`${boardId}-find`} label={hasPlayer ? "Find me" : "Show the whole map"} variant="outline" size="sm" onPress={onFind} box={{ x: right, y: 12 + 84, width: 36, height: 36 }} />
+    </>
+  );
+}
+
+/** The search field and its results, at the board's top-left corner, as the 2D search stands. */
+function MapSearch({ boardId, box, placeholder, query, results, kinds, top, inputTop, onQuery, onPick }: { boardId: string; box: { w: number; h: number }; placeholder: string; query: string; results: readonly MapMarkerLike[]; kinds?: Record<string, { label?: string }>; top: number; inputTop: number; onQuery: (value: string) => void; onPick: (marker: MapMarkerLike) => void }) {
+  const width = Math.min(box.w - 24, 260);
+  return (
+    <>
+      <SpatialInput id={`${boardId}-search`} label="Search places" value={query} onValueChange={onQuery} placeholder={placeholder} box={{ x: 12, y: inputTop, width, height: 34 }} />
+      {query && (
+        <SpatialButton id={`${boardId}-search-clear`} label="Clear" variant="outline" size="sm" onPress={() => onQuery("")} box={{ x: 12 + width - 58, y: inputTop + 34 + 6, width: 52, height: 28 }} />
+      )}
+      {results.map((marker, i) => (
+        <SpatialButton key={marker.id} id={`${boardId}-result-${marker.id}`} label={[marker.label, marker.kind ? kinds?.[marker.kind]?.label : undefined].filter(Boolean).join(" · ")} variant="outline" size="sm" onPress={() => onPick(marker)} box={{ x: 12, y: top + i * 34, width, height: 28 }} />
+      ))}
+    </>
+  );
+}
+
+/** The filter chips of the kinds, as a group of pressed toggles: a pressed kind is shown on the board. */
+function MapLegend({ boardId, box, metres, kinds, kindIds, hidden, onChange, top }: { boardId: string; box: { w: number; h: number }; metres: number; kinds: Record<string, MapKind>; kindIds: readonly string[]; hidden: readonly string[]; onChange: (hidden: string[]) => void; top: number }) {
+  const shownKinds = kindIds.filter((k) => !hidden.includes(k));
+  return (
+    <SpatialToggleGroup
+      id={`${boardId}-legend`}
+      label="Show on map"
+      type="multiple"
+      value={shownKinds}
+      onValueChange={(value) => {
+        const on = Array.isArray(value) ? value : [value];
+        onChange(kindIds.filter((k) => !on.includes(k)));
+      }}
+      // Centred in its own row under the search field: the group's position is its centre.
+      position={[-20 * metres, (box.h / 2 - top - 14) * metres, 0]}
+      // Narrower than the zoom buttons' column, so the two rows never meet.
+      scale={0.72}
+    >
+      {kindIds.map((k) => (
+        <SpatialToggleGroupItem key={k} value={k} label={kinds[k].label ?? k} />
+      ))}
+    </SpatialToggleGroup>
+  );
+}
+
 function SpatialGameMap<T = unknown>({
   id,
   label = "Map",
@@ -492,6 +585,20 @@ function SpatialGameMap<T = unknown>({
   rotation = [0, 0, 0],
   scale = 1,
   width: widthMetres = BOARD_WIDTH_M,
+  view: viewProp,
+  defaultView,
+  onViewChange,
+  minZoom,
+  maxZoom = 4,
+  focusZoom,
+  followPlayer = false,
+  controls = true,
+  search,
+  legend,
+  markerActions,
+  hiddenKinds: hiddenProp,
+  defaultHiddenKinds = [],
+  onHiddenKindsChange,
 }: SpatialGameMapProps<T>) {
   const boardId = id ?? `spatial-game-map-${React.useId()}`;
   const boardAnchor = React.useRef<THREE.Group>(null);
@@ -508,15 +615,88 @@ function SpatialGameMap<T = unknown>({
   // its box with the whole map. The marks keep the screen sizes their rule writes (a pin stays 30 × 38).
   const border = MAP_BOARD.border;
   const faceWidth = widthMetres / px(1);
-  const unit = (faceWidth - 2 * border) / mapWidth;
-  const faceHeight = unit * mapHeight + 2 * border;
+  const fitUnit = (faceWidth - 2 * border) / mapWidth;
+  const faceHeight = fitUnit * mapHeight + 2 * border;
+
+  // The view: a window onto the map, its centre and its zoom. The zoom is the design px per map unit, `unit` below.
+  // Its default is the whole map at the fill zoom, which is the board as it was: a map not told a view looks as before.
+  const box = { w: faceWidth - 2 * border, h: faceHeight - 2 * border };
+  const mapSize = { w: mapWidth, h: mapHeight };
+  const fill = mapFillZoom(box.w, box.h, mapWidth, mapHeight);
+  const { minZ, maxZ } = mapZoomRange(fill, minZoom, maxZoom);
+  const focZ = mapFocusZoom(focusZoom, fill, minZ, maxZ);
+  const [viewInner, setViewInner] = React.useState<MapView | null>(null);
+  const rawView: MapView = viewProp ?? viewInner ?? { x: defaultView?.x ?? player?.x ?? mapWidth / 2, y: defaultView?.y ?? player?.y ?? mapHeight / 2, zoom: defaultView?.zoom ?? fill };
+  const view = mapClampView(rawView, box, mapSize, minZ, maxZ);
+  const viewRef = React.useRef(view);
+  viewRef.current = view;
+  const unit = view.zoom;
+  // Where the map's point (0, 0) stands in the board, in design px from the board's top-left corner.
+  const origin = mapOrigin(view, box);
+  const setView = (next: MapView) => {
+    const clamped = mapClampView(next, box, mapSize, minZ, maxZ);
+    if (viewProp === undefined) setViewInner(clamped);
+    onViewChange?.(clamped);
+  };
+  const zoomBy = (factor: number) => {
+    const v = viewRef.current;
+    setView(mapZoomAt(v, v.zoom * factor, box.w / 2, box.h / 2, box, mapSize, minZ, maxZ));
+  };
+  const findMe = () => setView(mapFindMe(player, viewRef.current, focZ, fill, mapSize));
+  // A press on a bubble zooms into the places it gathers: the 2D onCluster's view, with no panel to keep clear.
+  const zoomToCluster = (members: readonly MapMarkerLike[]) => {
+    const xs = members.map((m) => m.x);
+    const ys = members.map((m) => m.y);
+    const v = viewRef.current;
+    const spanX = Math.max(...xs) - Math.min(...xs) + 1;
+    const spanY = Math.max(...ys) - Math.min(...ys) + 1;
+    const z = mapClamp(Math.min((box.w * 0.5) / spanX, (box.h * 0.5) / spanY, v.zoom * 3), v.zoom * 1.6, maxZ);
+    setView({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, zoom: z });
+  };
+  // The marks in the window: a mark off the board is not drawn, as it would stand over the frame.
+  const inWindow = (x: number, y: number) => {
+    const m = MAP_MARK.marker.height;
+    const px = origin.x + x * unit;
+    const py = origin.y + y * unit;
+    return px > -m && px < box.w + m && py > -m && py < box.h + m;
+  };
+  const followed = React.useRef<string | undefined>(undefined);
+  React.useEffect(() => {
+    if (!followPlayer || !player) return;
+    const key = `${player.x},${player.y}`;
+    if (followed.current === key) return;
+    followed.current = key;
+    setView({ ...viewRef.current, x: player.x, y: player.y });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [followPlayer, player?.x, player?.y]);
+  // + and - zoom, 0 finds the player, while one of the map's own controls holds the focus (its mirror node names it).
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const focused = (document.activeElement as HTMLElement | null)?.closest?.("[data-spatial-mirror]")?.getAttribute("data-spatial-mirror") ?? "";
+      if (!focused.startsWith(`${boardId}-`)) return;
+      // A key typed into the search field is text, not a zoom.
+      const el = document.activeElement as HTMLElement | null;
+      if (el?.getAttribute("role") === "textbox" || el?.tagName === "INPUT" || el?.tagName === "TEXTAREA") return;
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(MAP_ZOOM_STEP); }
+      else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomBy(1 / MAP_ZOOM_STEP); }
+      else if (e.key === "0" || e.key === "Home") { e.preventDefault(); findMe(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   // The width of a name and of a label, as the 2D component measures them: canvas text at the rule's sizes.
   const measure = React.useCallback((text: string) => measureCanvasText(`${MAP_BOARD.nameSize}px ${tokens.font.family}`, text), [tokens.font.family]);
   const measureLabel = React.useCallback((text: string) => measureCanvasText(`${MAP_MARK.label.size}px ${tokens.font.family}`, text), [tokens.font.family]);
 
   // The pins that show: not hidden, and not under the clouds of an undiscovered region.
-  const shown = React.useMemo(() => visibleMarkers(markers, regions), [markers, regions]);
+  // The chips: a kind hidden from the board leaves its pins off it (and, when it held the chosen place, un-chooses it).
+  const [hiddenInner, setHiddenInner] = React.useState<string[]>(defaultHiddenKinds);
+  const hidden = hiddenProp ?? hiddenInner;
+  const hiddenSet = React.useMemo(() => new Set(hidden), [hidden]);
+  const kindIds = Object.keys(kinds ?? {});
+  const showLegend = (legend ?? kindIds.length > 0) && kindIds.length > 0;
+  const shown = React.useMemo(() => visibleMarkers(markers, regions, hiddenSet), [markers, regions, hiddenSet]);
   const [selectedInner, setSelectedInner] = React.useState<string | null>(defaultSelectedId);
   const selectedId = selectedProp !== undefined ? selectedProp : selectedInner;
   const select = React.useCallback(
@@ -533,6 +713,24 @@ function SpatialGameMap<T = unknown>({
     if (selectedProp === undefined) setSelectedInner(null);
     onMarkerSelect?.(null);
   }, [selectedProp, onMarkerSelect]);
+  // The search: the visible places whose name holds the query, six at most; a chosen one is selected and flown to.
+  const [query, setQuery] = React.useState("");
+  const q = query.trim().toLowerCase();
+  const results = q ? shown.filter((marker) => marker.label.toLowerCase().includes(q)).slice(0, 6) : [];
+  const chooseSearch = (marker: MapMarkerLike) => {
+    if (selectedProp === undefined) setSelectedInner(marker.id);
+    onMarkerSelect?.(marker as MapMarker<T>);
+    setView({ x: marker.x, y: marker.y, zoom: Math.max(viewRef.current.zoom, focZ) });
+    setQuery("");
+  };
+  const setHidden = (next: string[]) => {
+    if (hiddenProp === undefined) setHiddenInner(next);
+    onHiddenKindsChange?.(next);
+    if (selected && selected.kind && next.includes(selected.kind)) {
+      if (selectedProp === undefined) setSelectedInner(null);
+      onMarkerSelect?.(null);
+    }
+  };
   const selectedRegion = selected ? (mapRegionAt(regions, selected.x, selected.y) as MapRegion | undefined) : undefined;
   const selectedRegionName = selectedRegion && selectedRegion.discovered !== false ? selectedRegion.name : undefined;
 
@@ -551,6 +749,8 @@ function SpatialGameMap<T = unknown>({
         water: look.water,
         background: image || null,
         unit: unit * k,
+        origin: { x: (border + origin.x) * k, y: (border + origin.y) * k },
+        mapSize: { w: mapWidth * unit * k, h: mapHeight * unit * k },
         regions: (regions ?? []).filter((region) => region.discovered !== false).map((region) => ({ points: region.points, ...mapRegionLook(read, region.color) })),
         paths: (paths ?? []).map((path) => ({ points: path.points, colour: mapPathLook(read, path.color), width: path.width ?? MAP_BOARD.pathWidth, dashed: !!path.dashed })),
         fog: (regions ?? []).filter((region) => region.discovered === false).map((region) => ({ points: region.points })),
@@ -581,7 +781,7 @@ function SpatialGameMap<T = unknown>({
         sheen: glass ? { alpha: tokens.glass.sheenAlpha, fade: tokens.glass.sheenFade } : null,
       });
     },
-    [border, faceWidth, faceHeight, tokens, glass, look, image, unit, regions, paths, read, names],
+    [border, faceWidth, faceHeight, tokens, glass, look, image, unit, origin.x, origin.y, mapWidth, mapHeight, regions, paths, read, names],
   );
 
   return (
@@ -598,7 +798,8 @@ function SpatialGameMap<T = unknown>({
         animate={false}
         paint={paint}
       >
-        {layout.singles.map((marker) => (
+        <group position={[origin.x * px(1), -origin.y * px(1), 0]}>
+        {layout.singles.filter((marker) => inWindow(marker.x, marker.y)).map((marker) => (
           <MapPin
             key={marker.id}
             boardId={boardId}
@@ -613,11 +814,12 @@ function SpatialGameMap<T = unknown>({
             onSelect={select}
           />
         ))}
-        {layout.clusters.map((gathered) => (
+        {layout.clusters.filter((gathered) => inWindow(gathered.x, gathered.y)).map((gathered) => (
           <MapCluster
             key={gathered.id}
             boardId={boardId}
             cluster={gathered}
+            label={`${gathered.members.length} places: ${gathered.members.map((member) => member.label).join(", ")}. Zoom in`}
             unit={unit}
             colour={mapMarkColour(
               read,
@@ -626,13 +828,44 @@ function SpatialGameMap<T = unknown>({
                 : "var(--cz-surface-top)",
             )}
             read={read}
-            onActivate={(members) => onClusterActivate?.(members as MapMarker<T>[])}
+            onActivate={(members) => {
+              zoomToCluster(members);
+              onClusterActivate?.(members as MapMarker<T>[]);
+            }}
           />
         ))}
         {player && (
           <MapPlayerMark boardId={boardId} x={player.x} y={player.y} heading={player.heading} label={player.label} icon={player.icon} unit={unit} look={look} />
         )}
         {waypoint && <MapWaypointMark boardId={boardId} point={waypoint} unit={unit} look={look} />}
+        </group>
+        {showLegend && (
+          <MapLegend
+            boardId={boardId}
+            box={box}
+            metres={px(1)}
+            kinds={kinds ?? {}}
+            kindIds={kindIds}
+            hidden={hidden}
+            onChange={setHidden}
+            top={12 + 14}
+          />
+        )}
+        {search && (
+          <MapSearch
+            boardId={boardId}
+            box={box}
+            placeholder={typeof search === "string" ? search : "Search places"}
+            query={query}
+            results={results}
+            kinds={kinds}
+            top={showLegend ? 12 + 34 + 6 + 34 : 12 + 34 + 6}
+            inputTop={showLegend ? 12 + 34 : 12}
+            onQuery={setQuery}
+            onPick={chooseSearch}
+          />
+        )}
+        {controls && <MapControls boardId={boardId} box={box} canIn={unit < maxZ - 1e-6} canOut={unit > minZ + 1e-6} hasPlayer={!!player} onIn={() => zoomBy(MAP_ZOOM_STEP)} onOut={() => zoomBy(1 / MAP_ZOOM_STEP)} onFind={findMe} />}
       </SpatialSurface>
       {selected && (
         <PlaceSheet
@@ -646,6 +879,7 @@ function SpatialGameMap<T = unknown>({
           colour={mapMarkColour(read, mapMarkerColour(selected, kinds))}
           read={read}
           onClose={deselect}
+          actions={markerActions ? React.Children.toArray(markerActions(selected as MapMarker<T>)) : undefined}
         />
       )}
     </group>
@@ -665,9 +899,12 @@ function PlaceSheet({
   colour,
   read,
   onClose,
+  actions,
 }: {
   boardId: string;
   boardAnchor: React.RefObject<THREE.Group | null>;
+  /** The buttons of the place (markerActions), laid out in a row under its description. */
+  actions?: React.ReactNode[];
   /** The map's own height in design px, border included: the sheet grows to half of it, and no further. */
   mapHeight: number;
   marker: MapMarkerLike;
@@ -697,7 +934,7 @@ function PlaceSheet({
       label={marker.label}
       modal={false}
     >
-      <PlaceSheetBoard boardId={boardId} marker={marker} icon={icon} kindLabel={kindLabel} regionName={regionName} colour={colour} read={read} onClose={onClose} />
+      <PlaceSheetBoard boardId={boardId} marker={marker} icon={icon} kindLabel={kindLabel} regionName={regionName} colour={colour} read={read} onClose={onClose} actions={actions} />
     </SpatialLayer>
   );
 }
@@ -718,9 +955,12 @@ function PlaceSheetBoard({
   colour,
   read,
   onClose,
+  actions = [],
 }: {
   boardId: string;
   marker: MapMarkerLike;
+  /** The buttons of the place: each is given its slot in the row under the description (a SpatialButton takes a box). */
+  actions?: React.ReactNode[];
   /** The icon the chip of --kc draws: the marker's own, or its kind's (mapMarkerIcon). A string is an image URL, which no WebGL face rasterises. */
   icon: React.ReactNode;
   kindLabel: string | undefined;
@@ -768,6 +1008,8 @@ function PlaceSheetBoard({
   const blocks: LayoutItem[] = [
     ...(hasImage ? [{ width: "fill" as const, height: panel.imageHeight }] : []),
     { width: "fill" as const, height: headHeight },
+    // The place's own buttons come straight under its heading: a sheet that scrolls keeps them in view.
+    ...(actions.length ? [{ width: "fill" as const, height: ACTION_ROW }] : []),
     ...(line ? [{ width: "fill" as const, height: line.height }] : []),
     ...(description ? [{ width: "fill" as const, height: panel.descEdge + panel.descGapTop + description.height }] : []),
   ];
@@ -775,9 +1017,11 @@ function PlaceSheetBoard({
   const headBox = rows[hasImage ? 1 : 0];
   const iconCentre = { x: headBox.x + panel.iconSide / 2, y: headBox.y + panel.iconSide / 2 };
   const titleBox = { x: headBox.x + panel.iconSide + panel.headGap, y: headBox.y };
-  const subBox = rows[hasImage ? 2 : 1];
+  const firstAfterHead = hasImage ? 2 : 1;
+  const subBox = rows[firstAfterHead + (actions.length ? 1 : 0)];
   // The description follows the second line when the place has one, and the head when it has none: the rows are only the blocks that exist.
-  const descBox = rows[(hasImage ? 3 : 2) - (line ? 0 : 1)];
+  const actionsBox = actions.length ? rows[firstAfterHead] : null;
+  const descBox = rows[firstAfterHead + (actions.length ? 1 : 0) + (line ? 1 : 0)];
   // In the frame of the content, which starts inside the sheet's padding and ends before its scrollbar: 10px in from the edge the padding keeps, at the rule's top.
   const closeBox = { x: innerW - panel.closeRight - panel.closeSide, y: panel.closeTop - pad.top, width: panel.closeSide, height: panel.closeSide };
   const discPaint = React.useCallback(
@@ -843,6 +1087,15 @@ function PlaceSheetBoard({
         </group>
       )}
       {/* .cz-map__panel-desc: the text of the place, under the rule's dashed edge. */}
+      {actionsBox && (
+        <>
+          {actions.map((child, i) => {
+            const slot = innerW / actions.length;
+            if (!React.isValidElement(child)) return null;
+            return React.cloneElement(child as React.ReactElement<{ box?: SpatialBox }>, { key: i, box: { x: i * slot + ACTION_GAP / 2, y: actionsBox.y, width: slot - ACTION_GAP, height: ACTION_ROW } });
+          })}
+        </>
+      )}
       {description && (
         <group position={frame.place({ x: 0, y: descBox.y, width: innerW, height: panel.descEdge + panel.descGapTop + description.height })}>
           <SpatialPaint

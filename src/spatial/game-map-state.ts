@@ -610,3 +610,73 @@ export const PANEL_LOOK = {
 export function mapPanelDivider(read: CssRead): string {
   return readColour(PANEL_LOOK.descDivider, read);
 }
+
+/* ---------- The view: a window onto the map (the 2D component's view arithmetic, copied) ---------- */
+
+/** A view of the map: the centre in map units and the zoom, in design px of the board per map unit (1 = one map unit per px). */
+export type MapView = { x: number; y: number; zoom: number };
+
+/** The 2D component's zoom step: zoom in and out by this, and the + and - keys. */
+export const MAP_ZOOM_STEP = 1.5;
+
+/** The 2D component's focus zoom default: 1.8 × the fill zoom. */
+export const MAP_FOCUS_SHARE = 1.8;
+
+/** Copy of `clamp` in src/components/ui/game-map.tsx. */
+export function mapClamp(v: number, a: number, b: number): number {
+  return Math.min(b, Math.max(a, v));
+}
+
+/** The fill zoom: the zoom at which the map just covers a box of `boxW` by `boxH` (1 for an empty box). */
+export function mapFillZoom(boxW: number, boxH: number, mapW: number, mapH: number): number {
+  return boxW && boxH ? Math.max(boxW / mapW, boxH / mapH) : 1;
+}
+
+/** The zoom range of a view: from the fill zoom (or `minZoom`) to `maxZoom` (4 by default), never inverted. */
+export function mapZoomRange(fill: number, minZoom?: number, maxZoom = 4): { minZ: number; maxZ: number } {
+  const minZ = minZoom ?? fill;
+  return { minZ, maxZ: Math.max(maxZoom, minZ) };
+}
+
+/** The focus zoom: `focusZoom`, or 1.8 × the fill zoom, clamped into the zoom range. */
+export function mapFocusZoom(focusZoom: number | undefined, fill: number, minZ: number, maxZ: number): number {
+  return mapClamp(focusZoom ?? fill * MAP_FOCUS_SHARE, minZ, maxZ);
+}
+
+/**
+ * Copy of `clampView` in src/components/ui/game-map.tsx with no panel padding: the zoom is clamped into its range,
+ * and the centre so that the box does not leave the map (a map smaller than the box is centred on its middle).
+ */
+export function mapClampView(v: MapView, box: { w: number; h: number }, map: { w: number; h: number }, minZ: number, maxZ: number): MapView {
+  const z = mapClamp(v.zoom, minZ, maxZ);
+  const axis = (c: number, size: number, map1: number) => {
+    const lo = size / 2 / z;
+    const hi = map1 - size / 2 / z;
+    return lo > hi ? (lo + hi) / 2 : mapClamp(c, lo, hi);
+  };
+  return { x: axis(v.x, box.w, map.w), y: axis(v.y, box.h, map.h), zoom: z };
+}
+
+/**
+ * Copy of `zoomAt` in src/components/ui/game-map.tsx: the zoom changes about the screen point (px, py), so the map
+ * point under it stays under it; the result is clamped as the view is.
+ */
+export function mapZoomAt(v: MapView, zoom: number, px: number, py: number, box: { w: number; h: number }, map: { w: number; h: number }, minZ: number, maxZ: number): MapView {
+  const z2 = mapClamp(zoom, minZ, maxZ);
+  const wx = v.x + (px - box.w / 2) / v.zoom;
+  const wy = v.y + (py - box.h / 2) / v.zoom;
+  return mapClampView({ x: wx - (px - box.w / 2) / z2, y: wy - (py - box.h / 2) / z2, zoom: z2 }, box, map, minZ, maxZ);
+}
+
+/**
+ * Copy of `findMe` in src/components/ui/game-map.tsx: with a player, centre on it at the larger of the view's zoom and
+ * the focus zoom; without one, show the whole map at the fill zoom.
+ */
+export function mapFindMe(player: { x: number; y: number } | null | undefined, view: MapView, focZ: number, fill: number, map: { w: number; h: number }): MapView {
+  return player ? { x: player.x, y: player.y, zoom: Math.max(view.zoom, focZ) } : { x: map.w / 2, y: map.h / 2, zoom: fill };
+}
+
+/** Where the map's origin (its point (0, 0)) stands in the box, in design px, for a view: the centre of the box is the view's centre. */
+export function mapOrigin(v: MapView, box: { w: number; h: number }): { x: number; y: number } {
+  return { x: box.w / 2 - v.x * v.zoom, y: box.h / 2 - v.y * v.zoom };
+}

@@ -55,6 +55,10 @@ export type MapBoardPaint = {
   background: HTMLImageElement | null;
   /** Canvas px per map unit: the zoom the 2D world's --z stands for, one on a board that shows the whole map. */
   unit: number;
+  /** Where the map's point (0, 0) stands, in canvas px. Default: the box's top-left corner (the whole map in the box). */
+  origin?: { x: number; y: number };
+  /** The size of the whole map, in canvas px, that the background art covers. Default: the box. */
+  mapSize?: { w: number; h: number };
   regions: readonly MapRegionPaint[];
   paths: readonly MapPathPaint[];
   /** The polygons under clouds, drawn over the regions and the paths, in the 2D component's order. */
@@ -100,7 +104,7 @@ function strokePolyline(ctx: CanvasRenderingContext2D, points: readonly MapPoint
  */
 export function paintMapBoard(ctx: CanvasRenderingContext2D, k: number, board: MapBoardPaint) {
   const { box, radius, unit } = board;
-  const origin = { x: box.x, y: box.y };
+  const origin = board.origin ?? { x: box.x, y: box.y };
   ctx.save();
   drawRoundedRect(ctx, box.x, box.y, box.w, box.h, radius);
   ctx.clip();
@@ -109,8 +113,9 @@ export function paintMapBoard(ctx: CanvasRenderingContext2D, k: number, board: M
   ctx.fillStyle = board.water;
   ctx.fillRect(box.x, box.y, box.w, box.h);
   if (board.background) {
-    const at = fitImage({ width: board.background.naturalWidth, height: board.background.naturalHeight }, { width: box.w, height: box.h }, "cover");
-    ctx.drawImage(board.background, box.x + at.x, box.y + at.y, at.width, at.height);
+    const size = board.mapSize ?? { w: box.w, h: box.h };
+    const at = fitImage({ width: board.background.naturalWidth, height: board.background.naturalHeight }, { width: size.w, height: size.h }, "cover");
+    ctx.drawImage(board.background, origin.x + at.x, origin.y + at.y, at.width, at.height);
   }
 
   // .cz-map__region: fill and stroke of --rc, the outline dashed 8 and 8, 2px on the screen whatever the zoom.
