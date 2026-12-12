@@ -221,6 +221,23 @@ const VEIL_HITS: THREE.Intersection[] = [];
 const TRIGGER_OF = new WeakMap<THREE.Object3D, THREE.Object3D>();
 
 /**
+ * True while a scrim asks whether the ray meets an object (its trigger, the board of a layer over it). That object
+ * may hold the scrim itself: a map declares its sheet inside the map's own group, and the sheet's anchor is that group.
+ * The scrim's own raycast was then asked again from inside the question, which asked it again, with no end.
+ */
+let asking = false;
+/** Whether the ray meets anything of `object`, its scrims left out of the answer (see `asking`). */
+function meets(raycaster: THREE.Raycaster, object: THREE.Object3D): boolean {
+  asking = true;
+  try {
+    VEIL_HITS.length = 0;
+    return raycaster.intersectObject(object, true, VEIL_HITS).length > 0;
+  } finally {
+    asking = false;
+  }
+}
+
+/**
  * How the scrim of a layer is hit, by a pointer on the screen and by the ray of an XR controller alike (both
  * ask each object what the ray meets and take what is nearest): in front of everything that is not in a layer
  * opened over it, and not at all where the ray meets a board. That is this layer's own board, which the press
@@ -228,19 +245,17 @@ const TRIGGER_OF = new WeakMap<THREE.Object3D, THREE.Object3D>();
  * layer's own trigger: opening and closing is what the trigger does itself.
  */
 function veilRaycast(this: THREE.Mesh, raycaster: THREE.Raycaster, hits: THREE.Intersection[]) {
+  // A scrim met while another one asks what the ray meets is not what is asked (and is full-frame: it would always say yes).
+  if (asking) return;
   const layer = layerMarkOf(this);
   if (!layer || !this.parent?.visible) return;
   const trigger = TRIGGER_OF.get(this);
-  if (trigger) {
-    VEIL_HITS.length = 0;
-    if (raycaster.intersectObject(trigger, true, VEIL_HITS).length > 0) return;
-  }
+  if (trigger && meets(raycaster, trigger)) return;
   for (const other of ON_STAGE) {
     const board = other.userData.spatialBoard as THREE.Object3D | undefined;
     const over = layerMarkOf(other);
     if (!board || !over || over.order < layer.order || !other.visible) continue;
-    VEIL_HITS.length = 0;
-    if (raycaster.intersectObject(board, true, VEIL_HITS).length > 0) return;
+    if (meets(raycaster, board)) return;
   }
   const first = hits.length;
   THREE.Mesh.prototype.raycast.call(this, raycaster, hits);

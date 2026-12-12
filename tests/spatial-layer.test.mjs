@@ -523,3 +523,14 @@ test("an anchor that cannot be placed takes its layer out of sight, and never le
     assert.ok(at > 0 && layer.slice(at, at + 80).match(/\{\s*hide\(\);\s*return;/), `${gone} hides the layer and places nothing`);
   }
 });
+
+test("a scrim's raycast does not ask itself: a layer declared inside its own anchor (a map's sheet) is not an endless question", () => {
+  const layer = source("../src/spatial/layer.tsx");
+  // veilRaycast asks the ray about its trigger and about the boards of the layers over it through one function, which
+  // sets `asking`, and a scrim met while it is set answers nothing: the trigger of the map's sheet holds the sheet's own scrim.
+  assert.ok(layer.includes("let asking = false;") && layer.includes("function meets(raycaster: THREE.Raycaster, object: THREE.Object3D): boolean {"), "the question is one function with a flag");
+  assert.ok(/function veilRaycast[^]*?\{\s*\/\/[^\n]*\n\s*if \(asking\) return;/.test(layer), "a scrim met inside the question returns at once");
+  assert.ok(layer.includes("if (trigger && meets(raycaster, trigger)) return;") && layer.includes("if (meets(raycaster, board)) return;"), "the trigger and the boards are asked through it");
+  assert.ok(!layer.includes("raycaster.intersectObject(trigger, true, VEIL_HITS)") && !layer.includes("raycaster.intersectObject(board, true, VEIL_HITS)"), "nothing asks the ray about them outside it");
+  assert.ok(/finally \{\s*asking = false;/.test(layer), "the flag is let go however the question ends");
+});

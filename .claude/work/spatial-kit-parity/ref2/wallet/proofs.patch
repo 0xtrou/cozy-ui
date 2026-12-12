@@ -1,0 +1,22 @@
+--- a/scripts/spatial-pointer/proofs-economy.mjs
++++ b/scripts/spatial-pointer/proofs-economy.mjs
+@@ -47,4 +47,19 @@
+       return `+ buttons: ${pluses.map((n) => n.text).join(", ")}; capped chip "${energy.text}"`;
+     },
+   },
++  {
++    name: "currency-bar-group",
++    page: "spatial-currency-bar",
++    async run({ page }) {
++      const held = await page.evaluate(() => {
++        const group = document.querySelector('[role="group"][aria-label="Wallet"]');
++        return group ? [...group.querySelectorAll("button")].map((node) => node.textContent) : null;
++      });
++      check(held, 'the mirror has no role="group" named "Wallet"');
++      check(held.includes("Coins: 1,250") && held.includes("Get more Gems") && held.includes("Energy: 35 of 60"), `the Wallet group should hold the chips and the + buttons, it holds ${JSON.stringify(held)}`);
++      const outside = await page.evaluate(() => [...document.querySelectorAll('button[data-spatial-mirror^="demo-wallet-"]')].filter((node) => /^(Coins|Gems|Energy):|^Get more /.test(node.textContent ?? "") && !node.closest('[role="group"][aria-label="Wallet"]')).map((node) => node.textContent));
++      check(outside.length === 0, `no wallet button may stand outside the group, ${JSON.stringify(outside)} do`);
++      return `Wallet group holds ${held.length} buttons: ${held.join(" | ")}`;
++    },
++  },
+ ];
