@@ -18,13 +18,13 @@ import {
   ACCORDION_GLASS,
   accordionIsOpen,
   accordionPress,
-  contentHeight,
   itemHeightOf,
+  layoutAccordionRows,
   rowSizeOf,
   stackHeight,
   toOpenList,
-  triggerHeight,
   CHEVRON_TURN,
+  type AccordionLaidRow,
   type AccordionRow,
 } from "../accordion-state";
 import { paintAccordionFace, type TriggerVeil } from "../accordion-paint";
@@ -40,17 +40,7 @@ import { SpatialWindow } from "../window";
 import { useKitAnimation, useSpatialPose, useSpatialTween } from "../use-motion";
 
 /** What one measured row carries down to its board. */
-type LaidRow = {
-  row: AccordionRow;
-  /** The title measured as the trigger sets it (md on the body line). */
-  title: { width: number; height: number };
-  /** How tall the trigger stands, in design px. */
-  trigger: number;
-  /** The content measured as the rule sets it (sm on the body line). */
-  content: { width: number; height: number };
-  /** How tall the content stands at its full, in design px. */
-  full: number;
-};
+type LaidRow = AccordionLaidRow;
 
 /** The rule numbers a board lays itself out by, in design px. */
 type Rule = {
@@ -307,15 +297,11 @@ function SpatialAccordion({
   const rule: Rule = { width, border, padX: tokens.space["4"], chevronGap: tokens.space["3"], innerPadTop: tokens.space["3"], innerPadX: tokens.space["4"] };
 
   // Every row, measured once the rule lays it out: the trigger never under 52px, the content at its full.
-  const laid = React.useMemo<LaidRow[]>(() => {
-    const innerWidth = Math.max(0, width - 2 * border);
-    const wordsWidth = Math.max(0, innerWidth - 2 * rule.padX - ACCORDION.chevron - rule.chevronGap);
-    return items.map((row) => {
-      const title = measure(row.title, "body", wordsWidth);
-      const content = measure(row.content, "small", Math.max(0, innerWidth - 2 * rule.innerPadX));
-      return { row, title, trigger: triggerHeight(title, padY), content, full: contentHeight(content, rule.innerPadTop, tokens.space["4"]) };
-    });
-  }, [items, width, border, rule, padY, measure, tokens]);
+  const innerPadBottom = tokens.space["4"];
+  const laid = React.useMemo<LaidRow[]>(
+    () => layoutAccordionRows(items, width, border, { padX: rule.padX, chevronGap: rule.chevronGap, innerPadTop: rule.innerPadTop, innerPadX: rule.innerPadX, padY, innerPadBottom }, measure),
+    [items, width, border, rule, padY, innerPadBottom, measure],
+  );
 
   // What a row stands at now, while its unfold or fold is on the way: its board tells the stack, frame by frame.
   const [live, setLive] = React.useState<Readonly<Record<string, number>>>({});

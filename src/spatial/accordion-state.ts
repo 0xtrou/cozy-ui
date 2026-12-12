@@ -86,6 +86,46 @@ export function stackHeight(rows: readonly number[], gap: number): number {
   return rows.length > 0 ? total - gap : 0;
 }
 
+/** A row measured as the rule lays it out: how tall its trigger stands, and how tall its content stands at its full, in design px. */
+export type AccordionLaidRow = {
+  row: AccordionRow;
+  /** The title measured as the trigger sets it (md on the body line). */
+  title: AccordionText;
+  trigger: number;
+  /** The content measured as the rule sets it (sm on the body line). */
+  content: AccordionText;
+  full: number;
+};
+
+/** The room the rule gives the words of a row, in design px: the trigger's padding at the sides and above and below its title, the gap before its chevron, and the inner's padding above its words, at their sides and below them. */
+export type AccordionRoom = { padX: number; chevronGap: number; innerPadTop: number; innerPadX: number; padY: number; innerPadBottom: number };
+
+/** Measures a block of text the way SpatialText draws it, in design px, inside a longest line. */
+export type AccordionMeasure = (text: string, variant: "body" | "small", maxWidth: number) => AccordionText;
+
+/**
+ * The rows of a stack `width` design px wide, inside its `border`, measured as the rule lays them out: the title
+ * beside the room the chevron takes, the content inside the inner's own padding. The stack lays itself out by
+ * it, and so may whoever frames the stack before it stands.
+ */
+export function layoutAccordionRows(rows: readonly AccordionRow[], width: number, border: number, room: AccordionRoom, measure: AccordionMeasure): AccordionLaidRow[] {
+  const innerWidth = Math.max(0, width - 2 * border);
+  const wordsWidth = Math.max(0, innerWidth - 2 * room.padX - ACCORDION.chevron - room.chevronGap);
+  return rows.map((row) => {
+    const title = measure(row.title, "body", wordsWidth);
+    const content = measure(row.content, "small", Math.max(0, innerWidth - 2 * room.innerPadX));
+    return { row, title, content, trigger: triggerHeight(title, room.padY), full: contentHeight(content, room.innerPadTop, room.innerPadBottom) };
+  });
+}
+
+/** How tall the stack stands with the rows in `open` open and the rest closed, in design px. */
+export function accordionHeight(laid: readonly AccordionLaidRow[], open: readonly string[], gap: number): number {
+  return stackHeight(
+    laid.map((row) => rowSizeOf(itemHeightOf(row.trigger, row.full, accordionIsOpen(open, row.row.value) ? 1 : 0), gap)),
+    gap,
+  );
+}
+
 /** The open values as the root holds them, a list whichever type it is: a single choice of "" is none. */
 export const toOpenList = (value: string | string[] | undefined): string[] | undefined =>
   value === undefined ? undefined : Array.isArray(value) ? value : value === "" ? [] : [value];

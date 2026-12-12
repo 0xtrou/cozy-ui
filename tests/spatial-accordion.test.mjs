@@ -17,9 +17,11 @@ import {
   ACCORDION_TRIGGER,
   CHEVRON_TURN,
   accordionIsOpen,
+  accordionHeight,
   accordionPress,
   contentHeight,
   itemHeightOf,
+  layoutAccordionRows,
   rowSizeOf,
   stackHeight,
   toOpenList,
@@ -145,6 +147,49 @@ test("a row stands as the rule lays it out, and the stack stands where its rows 
   assert.ok(spatial.includes("<SpatialScroller"), "in a SpatialScroller");
   assert.ok(spatial.includes("scrollable={false}"), "that cuts nothing away, as the 2D rule never scrolls");
   assert.ok(spatial.includes("<SpatialWindow"), "the content is clipped as overflow: hidden clips it");
+});
+
+test("the rows are measured once, for the stack and for whoever frames it: the tallest stack is every row open", () => {
+  // The docs demo frames the stack by the stage rule before it stands, for the tallest it can be, so that the
+  // camera and the scale stand still while the rows unfold: it lays the rows out by the stack's own arithmetic.
+  // The bug this holds: the stack stood by hand where its third row was behind the desk.
+  const measure = (text, role, maxWidth) => {
+    const size = role === "body" ? tokens.font.sizeMd : tokens.font.sizeSm;
+    const width = Math.min(maxWidth, text.length * size * 0.55);
+    return { width, height: Math.max(1, Math.ceil((text.length * size * 0.55) / maxWidth)) * size * tokens.font.lineHeight };
+  };
+  const rows = [
+    { value: "a", title: "Short", content: "One line of words." },
+    { value: "b", title: "A title long enough to wrap onto a second line when the stack is narrow", content: "Words that wrap." },
+    { value: "c", title: "Third", content: "Third row." },
+  ];
+  const room = { padX: tokens.space["4"], chevronGap: tokens.space["3"], innerPadTop: tokens.space["3"], innerPadX: tokens.space["4"], padY: tokens.space["3"], innerPadBottom: tokens.space["4"] };
+  const gap = tokens.space["3"] + ACCORDION.margin;
+  const laid = layoutAccordionRows(rows, 448, tokens.border.thick, room, measure);
+  // The title has the room beside the chevron; the content the inner's own.
+  const words = 448 - 2 * tokens.border.thick - 2 * room.padX - ACCORDION.chevron - room.chevronGap;
+  assert.equal(laid[0].title.width, measure("Short", "body", words).width);
+  assert.equal(laid[0].content.width, measure("One line of words.", "small", 448 - 2 * tokens.border.thick - 2 * room.innerPadX).width);
+  assert.equal(laid[0].trigger, ACCORDION.triggerMin, "a short title leaves the trigger at the rule's floor");
+  assert.equal(laid[0].full, room.innerPadTop + laid[0].content.height + room.innerPadBottom, "the content's full is the inner's padding round its words");
+  assert.ok(laid[1].trigger > ACCORDION.triggerMin, "a title that wraps makes its trigger taller than the floor");
+  // The stack's height: the closed rows' triggers and the open rows' whole boards, a gap between neighbours.
+  const closed = stackHeight(laid.map((row) => rowSizeOf(row.trigger, gap)), gap);
+  const tallest = stackHeight(laid.map((row) => rowSizeOf(itemHeightOf(row.trigger, row.full, 1), gap)), gap);
+  assert.equal(accordionHeight(laid, [], gap), closed);
+  assert.equal(accordionHeight(laid, ["a", "b", "c"], gap), tallest);
+  for (const open of [[], ["a"], ["b"], ["c"]]) {
+    const height = accordionHeight(laid, open, gap);
+    assert.ok(height >= closed && height <= tallest, `${JSON.stringify(open)}: ${height} stands between the closed stack and the tallest`);
+  }
+  assert.ok(accordionHeight(laid, ["b"], gap) > closed, "one row open is taller than the closed stack");
+  // The stack itself lays its rows out by the same function.
+  assert.ok(spatial.includes("() => layoutAccordionRows(items, width, border, {"), "the stack measures its rows by it");
+  // And the docs demo frames the stack by the stage rule for the tallest.
+  const demo = source("../src/docs/examples/spatial-accordion-demo.tsx");
+  assert.ok(demo.includes("const stage = fitStage(WIDTH, tallest, { centre: STAND, distance: CAMERA.distance });"), "the stack takes the rule's place and scale at the distance the camera stands");
+  assert.ok(demo.includes("layoutAccordionRows(") && demo.includes("ROWS.map((row) => row.value),"), "for the tallest stack: every row open");
+  assert.ok(!demo.includes("position={[0, 0.14, 0.01]}"), "no longer by hand, where its third row stood behind the desk");
 });
 
 test("the root keeps the open rows the way Radix's root keeps them", () => {
