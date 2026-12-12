@@ -37,13 +37,15 @@ export function useCozyXR(): CozyXRHandle {
   React.useEffect(() => {
     let alive = true;
     const xr = typeof navigator !== "undefined" ? (navigator as Navigator & { xr?: XRSystem }).xr : undefined;
-    if (!xr?.isSessionSupported) return;
-    Promise.all([
-      xr.isSessionSupported("immersive-vr").catch(() => false),
-      xr.isSessionSupported("immersive-ar").catch(() => false),
-    ]).then(([vr, ar]) => {
-      if (alive) setXrState((s) => ({ ...s, supportedVR: vr, supportedAR: ar }));
-    });
+    if (xr?.isSessionSupported) {
+      Promise.all([
+        xr.isSessionSupported("immersive-vr").catch(() => false),
+        xr.isSessionSupported("immersive-ar").catch(() => false),
+      ]).then(([vr, ar]) => {
+        if (alive) setXrState((s) => ({ ...s, supportedVR: vr, supportedAR: ar }));
+      });
+    }
+    // Always follow the store: a page may get navigator.xr (a polyfill, a runtime added later) after this mounts.
     const unsub = store.subscribe((st) => {
       if (!alive) return;
       const mode = st.mode ?? null;

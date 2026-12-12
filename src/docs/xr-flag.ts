@@ -5,8 +5,8 @@
 /** True when the page was opened with ?xr=emulate. */
 export const xrEmulateRequested = (search: string): boolean => new URLSearchParams(search).get("xr") === "emulate";
 
-/** Loads the emulator package (its own chunk, with iwer) and installs it. Call before the app mounts. */
+/** Loads the emulator package (its own chunk, with iwer) and installs it; the stage switch then starts on. Call before the app mounts. */
 export async function installDocsEmulator(): Promise<void> {
-  const { installXREmulator } = await import("@0xtrou/cozy-ui-xr-emulator");
-  installXREmulator();
+  const { installDocsEmulatorFromFlag } = await import("./xr-emulation");
+  await installDocsEmulatorFromFlag();
 }
