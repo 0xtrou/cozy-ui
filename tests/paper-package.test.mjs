@@ -22,13 +22,13 @@ test("the library build has a paper/index entry", () => {
   assert.match(read("vite.lib.config.ts"), /"paper\/index":\s*"src\/paper\/index\.ts"/);
 });
 
-test("no paper module imports three.js; only spatial-paper.tsx may, and only react.tsx imports react", () => {
+test("no paper module imports three.js; only spatial-paper.tsx may; react only in react.tsx and spatial-paper.tsx (a JSX component)", () => {
   const problems = [];
   for (const f of paperFiles) {
     const text = read(`src/paper/${f}`);
     const imports = [...text.matchAll(/^import\s+(?!type\s)[^;]*?\sfrom\s+["']([^"']+)["']/gm)].map((m) => m[1]);
     if (f !== "spatial-paper.tsx" && imports.some((s) => s === "three" || s.startsWith("@react-three/"))) problems.push(`${f} imports three.js`);
-    if (f !== "react.tsx" && imports.some((s) => s === "react" || s === "react-dom")) problems.push(`${f} imports react`);
+    if (f !== "react.tsx" && f !== "spatial-paper.tsx" && imports.some((s) => s === "react" || s === "react-dom")) problems.push(`${f} imports react`);
   }
   assert.deepEqual(problems, []);
 });
