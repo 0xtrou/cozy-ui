@@ -1,0 +1,51 @@
+name: XR emulator
+
+# Informational only. An emulated Meta Quest 3 (@0xtrou/cozy-ui-xr-emulator, through the docs flag ?xr=emulate)
+# enters immersive VR and AR on the Spatial Button docs page: scripts/xr-check.mjs. SwiftShader on the runner: it
+# proves sessions, rendering and errors, not frame rate or optics.
+# NEVER add "XR emulator" to the required status checks / branch protection: nothing may depend on this job.
+# The check that counts is `pnpm xr` passing locally or in the dev container.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/spatial/**"
+      - "src/docs/spatial/**"
+      - "src/docs/xr-flag.ts"
+      - "src/main.tsx"
+      - "src/docs/examples/spatial-*"
+      - "packages/cozy-ui-xr-emulator/**"
+      - "scripts/xr-check.mjs"
+      - ".github/workflows/xr.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  xr:
+    name: Emulated VR and AR
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # The repo does not depend on Playwright (scripts/make-og.mjs and screenshots.mjs use a global one). A runner has
+      # no browser, so this job installs one and exposes it through NODE_PATH.
+      - run: npm install -g playwright@1.63.0
+      - run: playwright install --with-deps chromium
+      - run: NODE_PATH="$(npm root -g)" pnpm xr
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xr-shots
+          path: xr-shots/
+          if-no-files-found: ignore

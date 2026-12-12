@@ -8,7 +8,12 @@ import { defineConfig } from "vite";
 export default defineConfig(({ mode }) => ({
   base: mode === "single" ? "./" : "/cozy-ui/",
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "./src"),
+      "@0xtrou/cozy-ui-xr-emulator": path.resolve(import.meta.dirname, "./packages/cozy-ui-xr-emulator/src/index.ts"),
+    },
+  },
   build:
     mode === "single"
       ? { outDir: "dist-single", assetsInlineLimit: 100_000_000, cssCodeSplit: false, chunkSizeWarningLimit: 10_000, rollupOptions: { output: { codeSplitting: false } } }

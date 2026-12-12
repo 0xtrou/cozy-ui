@@ -47,7 +47,8 @@ The hooks are wired by the `prepare` script, which runs when `pnpm install` chan
 | `src/components/ui/` | The components (shadcn APIs). |
 | `src/docs/` | The documentation site. |
 | `registry.json` → `public/r/*.json` | shadcn registry, built by `shadcn build`. |
-| `scripts/` | Tokens, contrast check, prerender (SEO), logo and social card. |
+| `scripts/` | Tokens, contrast check, prerender (SEO), logo and social card, `xr-check.mjs` (`pnpm xr`). |
+| `packages/cozy-ui-xr-emulator/` | An emulated Meta Quest (IWER) as `navigator.xr`, for tests and apps; the kit never imports it. |
 
 ## Develop
 
@@ -59,6 +60,7 @@ pnpm contrast   # WCAG AA check for every palette
 pnpm test       # unit tests (dependency-free: no node_modules needed) and the PR template checks
 pnpm spatial:collect  # after a change under src/spatial: the index, the registry and the READMEs
 pnpm build:package  # the npm package in packages/cozy-ui/dist
+pnpm xr         # after pnpm build: an emulated Quest enters VR and AR on a docs page (see PLAYBOOK section 16)
 ```
 
 Releases are cut from a maintainer machine or container, not CI: bump `packages/cozy-ui/package.json` (and `packages/cozy-ui-mcp` if it changed), commit, then run `NPMJS_API_KEY=... pnpm release`. It checks, builds, publishes any version not yet on npm and pushes the `vX.Y.Z` tag. npm may hold a new version as a staged package until a maintainer approves it with 2FA.
@@ -94,6 +96,8 @@ A Cozy Spatial component (`SpatialButton`, `SpatialProgress`, `SpatialTooltip`, 
    keeps it apart from its pure part, as `paint.ts` is apart from `texture.ts` and `fonts.ts`.
 5. Gates, in order: `pnpm spatial:collect`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before a pull request. No
    dependency is added, and nothing in `src/spatial` imports drei.
+6. To check a change in VR and AR without a headset, run `pnpm build && pnpm xr`: an emulated Meta Quest 3 enters both
+   sessions on the Spatial Button page and the screenshots land in `xr-shots/` (PLAYBOOK section 16).
 
 
 By contributing you agree that your work is released under the [MIT license](LICENSE).

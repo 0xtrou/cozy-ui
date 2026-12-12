@@ -1,9 +1,10 @@
 import * as React from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { createXRStore, XR } from "@react-three/xr";
+import { createXRStore, XR, XROrigin } from "@react-three/xr";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useOptionalSpatialContext } from "./input";
+import { sessionOriginPosition, type SessionKind } from "./session-origin";
 import { useCozySpatialColors } from "./theme";
 
 export type CozyXRSessionState = {
@@ -260,4 +261,24 @@ function SpatialArPlacementRig({ children }: SpatialArPlacementRigProps) {
   );
 }
 
-export { XR, SpatialOrbitControls, SpatialArPlacementRig };
+export type SpatialSessionOriginProps = {
+  /** The session the app is in (CozyXRHandle xrState.sessionMode). "none" renders nothing. */
+  session: CozyXRSessionState["sessionMode"];
+  /** The point of the scene to bring in front of the user, in metres. Only x and z are read: the user stands on the floor. Default [0, 0, 0]. */
+  aim?: [number, number, number];
+  /** Metres between the user and aim. Default 2 in VR, 1.8 in AR. */
+  distance?: number;
+};
+
+/**
+ * Puts the user in front of the scene when a WebXR session starts. In a session the user's feet are the XR origin,
+ * the world origin unless this moves it, so a scene modelled around the origin would surround them. Render it inside
+ * <XR>; it moves the user, never the scene, so scene coordinates and AR placement keep their meaning.
+ */
+function SpatialSessionOrigin({ session, aim = [0, 0, 0], distance }: SpatialSessionOriginProps) {
+  if (session === "none") return null;
+  const kind: SessionKind = session === "immersive-ar" ? "ar" : "vr";
+  return <XROrigin position={sessionOriginPosition(aim, kind, distance)} />;
+}
+
+export { XR, SpatialOrbitControls, SpatialArPlacementRig, SpatialSessionOrigin };

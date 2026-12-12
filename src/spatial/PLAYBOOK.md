@@ -254,7 +254,7 @@ Said plainly, so nothing is promised: `aria-describedby` between a trigger and i
 backdrop blur under Liquid Glass; `mix-blend-mode`, `mask-image` and `clip-path` (paint such a layer in one canvas
 of the piece, with the canvas's own `globalCompositeOperation`); `backdrop-filter`; a filter over a glyph other
 than an image's (`SpatialImage filter`); `currentColor`, `light-dark()` and colour spaces outside srgb in the
-reader. `prefers-reduced-motion` and a real WebXR session have not been exercised in a browser.
+reader. `prefers-reduced-motion` has not been exercised in a browser. A WebXR session is exercised on an emulated Meta Quest 3 (section 16), not on a real headset.
 
 ## 15. Props and cameras: pieces with no 2D rule
 
@@ -265,3 +265,20 @@ reader. `prefers-reduced-motion` and a real WebXR session have not been exercise
 - **Materials are the kit's** (`SpatialLitMaterial`, `SpatialUnlitMaterial`); a prop's shape is plain three.js geometry elements in the component.
 - **Time** is `t` (seconds), else `<SpatialClock time>`, else the live clock, through `useSpatialTime`. React context does not cross an R3F `<Canvas>`, so a `CozyFrame` outside the canvas cannot drive a piece inside it. Under `prefers-reduced-motion` a piece without `t` shows its settled state (`rest`).
 - Pure modules import only `./timing` (a copy of `src/lib/timeline.ts`, held to it by `tests/spatial-timing.test.mjs`), never `@/lib` and never `../lib`: the registry installs foundation files into `spatial/`, where those paths do not exist.
+
+## 16. Proving a WebXR session: `pnpm xr`
+
+`pnpm xr` enters an immersive VR and an immersive AR session on the Spatial Button docs page, so "renders in VR and AR" is checked, not assumed.
+
+```bash
+pnpm build      # once: the check serves the prerendered dist/ and never builds
+pnpm xr         # about 30 s; screenshots in xr-shots/ (git-ignored)
+```
+
+What it does: serves `dist/`, opens `/cozy-ui/docs/components/spatial-button/?xr=emulate` in the pre-installed headless Chromium on SwiftShader, where the docs install an emulated Meta Quest 3 from `@0xtrou/cozy-ui-xr-emulator` before React mounts, presses the stage's own "Enter WebXR VR" and "Enter WebXR AR" buttons, and writes `desktop.png`, `vr.png` and `ar.png`. It exits non-zero when a session does not start (`immersive-vr`, then `immersive-ar`), when the page throws or logs a console error, when a stage screenshot is blank (the scene must be in view at the headset's default pose), or when a second copy of three or the `@pmndrs/xr` emulator chunk is loaded (that pair threw `material.onBuild is not a function` on every frame). `XR_PORT` changes the port (default 4181).
+
+What it does not prove: frame rate, real optics, multiview, controller or hand input on a headset, or anything a GPU does differently from SwiftShader. Look at the three screenshots after a change to a foundation module; a pass says the scene is drawn, not that it looks right.
+
+The emulator is its own package, `packages/cozy-ui-xr-emulator` (`installXREmulator()`, built on IWER, depends on `iwer` alone). `@0xtrou/cozy-ui` never imports it and `useCozyXR` never starts an emulator (`tests/xr-emulator.test.mjs`). An app enables it in development only, behind `import.meta.env.DEV`; the package README shows how. The docs site opens it with `?xr=emulate`; without that flag nothing is loaded.
+
+Where the user stands. In a session the user's feet are the XR origin, the world origin unless moved, so a scene modelled around the origin would surround them. Mount `<SpatialSessionOrigin session={xrState.sessionMode} aim={[x, 0, z]} />` inside `<XR>`: it puts the user 2 m (VR) or 1.8 m (AR) from the scene's aim point, facing it, and never moves the scene (`src/spatial/session-origin.ts`, with tests). The docs stages do this; `useCozyXR` does not, so an app that wants it mounts the component.

@@ -261,6 +261,7 @@ export {
   useCozyXR,
   SpatialOrbitControls,
   SpatialArPlacementRig,
+  SpatialSessionOrigin,
 } from "./xr";
 export type {
   CozyXRSessionState,
@@ -268,7 +269,10 @@ export type {
   CozyXRHandle,
   SpatialOrbitControlsProps,
   SpatialArPlacementRigProps,
+  SpatialSessionOriginProps,
 } from "./xr";
+export { SESSION_DISTANCE, sessionOriginPosition } from "./session-origin";
+export type { SessionKind } from "./session-origin";
 
 // The clock the props and the camera are drawn by: a `t` prop, a SpatialClock, or the kit's own clock.
 export { SpatialClock, useSpatialTime } from "./clock";
